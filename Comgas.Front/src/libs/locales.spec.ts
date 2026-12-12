@@ -3,7 +3,8 @@ import en from '../../public/locales/en/translation.json';
 
 import { SUPPORTED_LANGUAGES } from 'constants/languages';
 
-type Translations = { [key: string]: string | Translations };
+/** Las listas (por ejemplo, `includes`) se aplanan por posición: `includes.0`, `includes.1`. */
+type Translations = { [key: string]: string | string[] | Translations };
 
 /** Aplana el JSON de traducciones en claves con puntos: `home.title`. */
 const flatten = (translations: Translations, prefix = ''): Record<string, string> =>
@@ -11,7 +12,7 @@ const flatten = (translations: Translations, prefix = ''): Record<string, string
     const path = prefix ? `${prefix}.${key}` : key;
     return typeof value === 'string'
       ? { ...keys, [path]: value }
-      : { ...keys, ...flatten(value, path) };
+      : { ...keys, ...flatten(value as Translations, path) };
   }, {});
 
 const LOCALES: Record<string, Record<string, string>> = {

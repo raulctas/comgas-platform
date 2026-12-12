@@ -1,0 +1,146 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--container-padding) var(--space-16);
+}
+
+.loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16) 0;
+}
+
+.product {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.name {
+  font-size: var(--font-size-3xl);
+}
+
+.description {
+  font-size: var(--font-size-lg);
+}
+
+.buyBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: var(--control-border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.amount {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-primary);
+}
+
+.unit,
+.audience,
+.noContract {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.includes,
+.pickup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.includes h2,
+.pickup h2,
+.others h2 {
+  font-size: var(--font-size-2xl);
+}
+
+.includes ul,
+.pickup ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.includes li,
+.pickup li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.includes svg {
+  flex-shrink: 0;
+  color: var(--color-success);
+}
+
+.pickup svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.pickup {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-alt);
+}
+
+.others {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+.others ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 768px) {
+  .product {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: var(--space-10) var(--space-12);
+  }
+
+  .name {
+    font-size: var(--font-size-4xl);
+  }
+
+  .others ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

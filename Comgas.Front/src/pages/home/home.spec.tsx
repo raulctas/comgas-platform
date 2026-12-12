@@ -36,7 +36,7 @@ describe('Home', () => {
     expect(await services.findAllByRole('article')).toHaveLength(3);
     expect(services.getByRole('link', { name: 'Cilindro nuevo con gas' })).toHaveAttribute(
       'href',
-      '/products/cilindro-nuevo',
+      '/products/cilindro-nuevo-10kg',
     );
     expect(services.getByText(/^105\sUS\$$/)).toBeInTheDocument();
     expect(services.getByText(/^39\sUS\$$/)).toBeInTheDocument();

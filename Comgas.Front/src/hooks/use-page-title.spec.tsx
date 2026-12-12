@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react';
 
-import { renderWithProviders } from 'test/test-utils';
+import { renderHookWithProviders, renderWithProviders } from 'test/test-utils';
 
 import { usePageTitle } from './use-page-title';
 
@@ -30,5 +30,14 @@ describe('usePageTitle', () => {
     renderWithProviders(<Page title="Productos" />);
 
     expect(document.title).toBe('Productos · COMGAS');
+  });
+});
+
+describe('usePageTitle con null', () => {
+  it('no cambia el título', () => {
+    document.title = 'Anterior';
+    renderHookWithProviders(() => usePageTitle(null));
+
+    expect(document.title).toBe('Anterior');
   });
 });

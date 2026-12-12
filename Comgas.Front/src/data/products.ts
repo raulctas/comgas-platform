@@ -7,14 +7,14 @@ import type { Schemas } from 'libs/api/schemas';
 export const PRODUCTS: Schemas['ProductDto'][] = [
   {
     productId: 'e0f33f5b-dc92-52ec-9585-b19ff5b5a6c1',
-    slug: 'cilindro-nuevo',
+    slug: 'cilindro-nuevo-10kg',
     type: 'NewCylinderWithGas',
     weightKilograms: 10,
     price: { amount: 105, currencyId: 'USD' },
   },
   {
     productId: '8bf74349-28a5-5fbe-b4f0-88fbde5fd54d',
-    slug: 'recarga',
+    slug: 'recarga-10kg',
     type: 'Refill',
     weightKilograms: 10,
     price: { amount: 39, currencyId: 'USD' },

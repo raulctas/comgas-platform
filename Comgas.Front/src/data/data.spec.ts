@@ -32,6 +32,6 @@ describe('datos simulados', () => {
   it('los precios son los acordados con el cliente', () => {
     expect(
       PRODUCTS.map(({ slug, price }) => `${slug}=${price.amount} ${price.currencyId}`),
-    ).toEqual(['cilindro-nuevo=105 USD', 'recarga=39 USD', 'modulo-instalacion=20 USD']);
+    ).toEqual(['cilindro-nuevo-10kg=105 USD', 'recarga-10kg=39 USD', 'modulo-instalacion=20 USD']);
   });
 });

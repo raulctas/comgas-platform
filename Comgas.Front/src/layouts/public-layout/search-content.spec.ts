@@ -25,7 +25,7 @@ describe('searchContent', () => {
     expect(searchContent(tEn, 'refill')[0]).toMatchObject({
       id: 'refill',
       title: 'Cylinder refill',
-      to: '/products/recarga',
+      to: '/products/recarga-10kg',
     });
   });
 });
