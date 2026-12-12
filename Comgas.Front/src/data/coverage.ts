@@ -2,8 +2,8 @@ import type { Schemas } from 'libs/api/schemas';
 
 /**
  * Cobertura provisional (Datos iniciales y protección de datos): las 16 provincias de
- * Cuba y los municipios donde COMGAS SURL entrega hoy. Los municipios sin puntos de
- * entrega se añadirán cuando el cliente los confirme.
+ * Cuba; de las provincias con cobertura, todos sus municipios, con o sin puntos de
+ * entrega. El resto de municipios se añadirán cuando el cliente los confirme.
  */
 export interface MockProvince {
   provinceId: Schemas['Guid'];
@@ -37,6 +37,7 @@ export const PROVINCES: MockProvince[] = [
 ];
 
 export const MUNICIPALITIES: MockMunicipality[] = [
+  // Con puntos de entrega
   {
     municipalityId: '091faa83-28ee-5424-8cad-46167f879213',
     provinceId: '092e3a1d-559e-5d57-a929-ee00f19aa3a4',
@@ -96,5 +97,132 @@ export const MUNICIPALITIES: MockMunicipality[] = [
     provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
     name: 'Boyeros',
     hasCoverage: true,
+  },
+  // Sin puntos de entrega todavía (de las provincias con cobertura)
+  {
+    municipalityId: '446bc38a-0c79-579d-9831-ec930744dbb2',
+    provinceId: 'b190ee61-0e44-5f44-9aa5-cc904f0cc379',
+    name: 'Yaguajay',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '02d4f1df-ec88-5357-a903-0da2a880048d',
+    provinceId: 'b190ee61-0e44-5f44-9aa5-cc904f0cc379',
+    name: 'Jatibonico',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '509b9042-1437-5519-8f42-d49ed06b581f',
+    provinceId: 'b190ee61-0e44-5f44-9aa5-cc904f0cc379',
+    name: 'Taguasco',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '6b35164c-56c8-5d04-beec-f269b7b81d1c',
+    provinceId: 'b190ee61-0e44-5f44-9aa5-cc904f0cc379',
+    name: 'Cabaiguán',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '875cfbe9-a09f-58af-bce9-c5e6fbdfcb20',
+    provinceId: 'b190ee61-0e44-5f44-9aa5-cc904f0cc379',
+    name: 'Fomento',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '5c606065-d7a6-5f01-8fed-34b1f75b6427',
+    provinceId: 'b190ee61-0e44-5f44-9aa5-cc904f0cc379',
+    name: 'Sancti Spíritus',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '5e6cc207-6385-53e7-b24a-a97d1bb3b93f',
+    provinceId: 'b190ee61-0e44-5f44-9aa5-cc904f0cc379',
+    name: 'La Sierpe',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: 'd3291769-5303-58e2-8f5f-556f992788df',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Playa',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '91f0e831-33ea-5b20-946e-4d33d419553e',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Plaza de la Revolución',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: 'a5505db1-3056-51cc-994e-66ffdb1a8e3e',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Centro Habana',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '222d2a0c-f384-5f9b-95d3-999d4720a290',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'La Habana Vieja',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '389982e1-1b28-5b55-967a-9dbcff9eb4b2',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Regla',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '7b0edc16-278b-5c90-b8d9-a8a6774fef0e',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'La Habana del Este',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: 'e5f12360-9553-576b-9dad-ff661c950b86',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Guanabacoa',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: 'f662fbc2-b61e-5266-b0c4-0a362e0dc644',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'San Miguel del Padrón',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '2c8e3ee8-6138-5b7a-9a93-3d3b34d937f4',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Diez de Octubre',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '559b4595-9a8e-5ea8-87f7-52fba9fea5f3',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Cerro',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '5b4b064f-4019-55e9-a9a8-6427eb57f76d',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Marianao',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '20183e0f-2447-5679-9fc1-f1c8fd432b29',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'La Lisa',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '3f4b4135-a2ca-5a98-9787-586f2ada645b',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Arroyo Naranjo',
+    hasCoverage: false,
+  },
+  {
+    municipalityId: '3bd6f3e3-656c-511c-ac93-4b433ab903e6',
+    provinceId: '4f26c842-26da-5dd6-95f4-b0db3670384a',
+    name: 'Cotorro',
+    hasCoverage: false,
   },
 ];

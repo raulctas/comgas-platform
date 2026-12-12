@@ -227,7 +227,10 @@
     "openingHours": "Opening hours",
     "phone": "Phone",
     "closed": "No opening hours published",
-    "hoursLine": "{{days}}, {{opensAt}} to {{closesAt}}"
+    "hoursLine": "{{days}}, {{opensAt}} to {{closesAt}}",
+    "services": "Services",
+    "provisional": "Provisional details",
+    "provisionalNote": "Address, opening hours and phone to be confirmed."
   },
   "productsPage": {
     "title": "Products and services",
@@ -262,5 +265,19 @@
       "invoice": "The electronic invoice arrives by email once the DGII accepts it."
     },
     "othersTitle": "Other services"
+  },
+  "pickupPointsPage": {
+    "title": "Pickup points",
+    "lead": "This is where you pick up your gas, from 24 hours after payment. Choose your province and municipality to see each point’s address, opening hours and services.",
+    "municipalityWithoutPoints": "{{name}} (no points)",
+    "quickTitle": "Provinces with pickup points:",
+    "noCoverageText": "We are expanding our network. If you would like us to reach your area, write to us.",
+    "contactLink": "Write to us",
+    "noPointsTitle": "There are no pickup points in {{name}} yet",
+    "noPointsText": "Here are the ones in {{province}} province. Would you like a point closer to you?",
+    "error": "We couldn't load the pickup points.",
+    "helpTitle": "Can't find a point near you?",
+    "helpText": "When buying you can choose any point, even outside your municipality. If you have questions about a point,",
+    "helpLink": "write to us"
   }
 }

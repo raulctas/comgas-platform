@@ -5,6 +5,7 @@ import { routes as routePaths } from 'constants/routes';
 import { PublicLayout } from 'layouts/public-layout';
 import { Home } from 'pages/home';
 import { NotFound } from 'pages/not-found';
+import { PickupPoints } from 'pages/pickup-points';
 import { ProductDetail } from 'pages/product-detail';
 import { Products } from 'pages/products';
 
@@ -20,6 +21,7 @@ export const routes = (
       <Route path={routePaths.home} element={<Home />} />
       <Route path={routePaths.products} element={<Products />} />
       <Route path={routePaths.productDetail(':slug')} element={<ProductDetail />} />
+      <Route path={routePaths.pickupPoints} element={<PickupPoints />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     {DesignSystem && <Route path={routePaths.designSystem} element={<DesignSystem />} />}

@@ -1,4 +1,4 @@
-import { Clock, MapPin, Phone } from 'lucide-react';
+import { Clock, MapPin, Package, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { PickupPoint } from 'interfaces/catalog';
@@ -9,17 +9,26 @@ import styles from './pickup-point-card.module.css';
 interface PickupPointCardProps {
   pickupPoint: PickupPoint;
   headingLevel?: 3 | 4;
+  /** Nombres de los servicios que ofrece, ya traducidos. */
+  services?: string[];
 }
 
 /** Punto de entrega: nombre, lugar, dirección, horario (hora de Cuba) y teléfono. */
-export const PickupPointCard = ({ pickupPoint, headingLevel = 3 }: PickupPointCardProps) => {
+export const PickupPointCard = ({
+  pickupPoint,
+  headingLevel = 3,
+  services,
+}: PickupPointCardProps) => {
   const { t, i18n } = useTranslation();
   const Heading = `h${headingLevel}` as const;
   const hours = formatOpeningHours(pickupPoint.openingHours, i18n.language);
 
   return (
     <article className={styles.card}>
-      <div>
+      <div className={styles.header}>
+        {pickupPoint.isProvisional && (
+          <p className={styles.provisional}>{t('pickupPoints.provisional')}</p>
+        )}
         <Heading className={styles.name}>{pickupPoint.name}</Heading>
         <p className={styles.place}>
           {pickupPoint.municipalityName}, {pickupPoint.provinceName}
@@ -59,6 +68,15 @@ export const PickupPointCard = ({ pickupPoint, headingLevel = 3 }: PickupPointCa
             <span className={styles.muted}>{t('common.cubaTime')}</span>
           </dd>
         </div>
+        {services && services.length > 0 && (
+          <div className={styles.row}>
+            <dt>
+              <Package aria-hidden="true" size={18} />
+              <span className="visually-hidden">{t('pickupPoints.services')}</span>
+            </dt>
+            <dd>{new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(services)}</dd>
+          </div>
+        )}
         {pickupPoint.phone && (
           <div className={styles.row}>
             <dt>
@@ -71,6 +89,9 @@ export const PickupPointCard = ({ pickupPoint, headingLevel = 3 }: PickupPointCa
           </div>
         )}
       </dl>
+      {pickupPoint.isProvisional && (
+        <p className={styles.provisionalNote}>{t('pickupPoints.provisionalNote')}</p>
+      )}
     </article>
   );
 };

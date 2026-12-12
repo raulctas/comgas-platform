@@ -1889,11 +1889,12 @@ components:
       description: Hora de Cuba; un día ausente = cerrado
     PickupPointDto:
       type: object
-      required: [pickupPointId, code, name, municipalityName, provinceName, address, openingHours, availableProductIds]
+      required: [pickupPointId, code, name, municipalityName, provinceName, address, openingHours, availableProductIds, isProvisional]
       properties:
         pickupPointId: {$ref: '#/components/schemas/Guid'}
         code: {type: string}
         name: {type: string}
+        isProvisional: {type: boolean, description: 'Dirección, horario o teléfono pendientes de confirmar; la web lo marca como provisional'}
         municipalityName: {type: string}
         provinceName: {type: string}
         address: {type: string}

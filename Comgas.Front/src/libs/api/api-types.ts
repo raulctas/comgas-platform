@@ -1381,6 +1381,8 @@ export interface components {
       pickupPointId: components['schemas']['Guid'];
       code: string;
       name: string;
+      /** @description Dirección, horario o teléfono pendientes de confirmar; la web lo marca como provisional */
+      isProvisional: boolean;
       municipalityName: string;
       provinceName: string;
       address: string;
