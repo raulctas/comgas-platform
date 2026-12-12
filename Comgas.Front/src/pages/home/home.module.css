@@ -9,7 +9,3 @@
   margin: 0 auto;
   padding: var(--space-8) var(--container-padding);
 }
-
-.language {
-  align-self: flex-end;
-}

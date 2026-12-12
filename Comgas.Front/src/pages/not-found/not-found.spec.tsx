@@ -18,3 +18,15 @@ describe('NotFound', () => {
     expect(document.title).toBe('Página no encontrada · COMGAS');
   });
 });
+
+describe('NotFound en inglés', () => {
+  it('traduce el aviso y los enlaces sugeridos', () => {
+    renderWithProviders(<NotFound />, { language: 'en' });
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Pickup points' })).toHaveAttribute(
+      'href',
+      '/pickup-points',
+    );
+  });
+});

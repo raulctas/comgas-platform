@@ -7,7 +7,8 @@
     "brandName": "COMGAS",
     "loading": "Loading",
     "homeLink": "Go to the home page",
-    "languageSelector": "Website language"
+    "languageSelector": "Website language",
+    "skipToContent": "Skip to content"
   },
   "home": {
     "title": "LPG for your home or business in Cuba",
@@ -15,6 +16,88 @@
   },
   "notFound": {
     "title": "Page not found",
-    "text": "The page you are looking for does not exist or has moved."
+    "text": "The page you're looking for doesn't exist or has moved. Go back home or try one of these links.",
+    "code": "Error 404",
+    "suggestions": "You may be looking for"
+  },
+  "nav": {
+    "menu": "Menu",
+    "mainNavigation": "Main menu",
+    "contract": "Sign up",
+    "buy": "Buy",
+    "sections": {
+      "products": "Products and services",
+      "purchase": "Sign-up and purchases",
+      "locations": "Locations and contact",
+      "rights": "Rights and duties",
+      "complaints": "Complaints and suggestions",
+      "education": "Learn",
+      "faq": "FAQ",
+      "legal": "Legal information"
+    },
+    "items": {
+      "allProducts": "All services",
+      "newCylinder": "New cylinder with gas",
+      "refill": "Cylinder refill",
+      "installationModule": "Installation kit",
+      "contract": "Sign up for the service",
+      "buy": "Buy with my contract number",
+      "trackOrder": "Track my order",
+      "howItWorks": "How it works",
+      "pickupPoints": "Pickup points",
+      "aboutUs": "About us",
+      "contact": "Contact",
+      "rights": "Rights and duties",
+      "complaints": "Send a complaint or suggestion",
+      "safety": "Cylinder safety",
+      "faq": "Frequently asked questions",
+      "legal": "Legal notice",
+      "privacy": "Privacy policy",
+      "terms": "Terms of service and sale"
+    }
+  },
+  "search": {
+    "open": "Search the site",
+    "label": "What are you looking for?",
+    "placeholder": "For example: refill, opening hours, invoice",
+    "suggestions": "Most searched",
+    "resultsCount_one": "{{count}} result",
+    "resultsCount_other": "{{count}} results",
+    "noResults": "We couldn't find anything. Try another word or check the FAQ.",
+    "keywords": {
+      "allProducts": "prices products gas lpg cylinder tank",
+      "newCylinder": "buy new cylinder tank 10 kg price",
+      "refill": "refill fill empty tank exchange 10 kg",
+      "installationModule": "regulator hose installation stove",
+      "contract": "register contract id card family business",
+      "buy": "pay payment purchase relative abroad card",
+      "trackOrder": "order status qr pickup reservation code",
+      "howItWorks": "steps how to buy pick up empty cylinder",
+      "pickupPoints": "where pick up address opening hours municipality province",
+      "aboutUs": "company mission vision comgas",
+      "contact": "phone email write help",
+      "rights": "rights duties customer company",
+      "complaints": "complaint claim suggestion problem",
+      "safety": "safety leak smell handling danger",
+      "faq": "questions help delivery times invoice",
+      "legal": "legal notice company",
+      "privacy": "personal data privacy",
+      "terms": "terms contract sale refund"
+    }
+  },
+  "footer": {
+    "tagline": "LPG for families and businesses in Cuba, bought online and collected at pickup points.",
+    "whoIsWho": "Who is who",
+    "sellerRole": "Sells and invoices",
+    "sellerCountry": "Dominican Republic",
+    "providerRole": "Delivers in Cuba",
+    "providerCountry": "At its pickup points",
+    "links": "Links",
+    "copyright": "© {{year}} COMGAS",
+    "prices": "Prices in US dollars (USD)."
+  },
+  "demo": {
+    "label": "Demo version",
+    "text": "Sign-ups, orders and payments are not accepted yet, and the data shown is sample data."
   }
 }
