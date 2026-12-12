@@ -17,6 +17,7 @@ Web de Comgas en React 18, Vite y TypeScript estricto, a partir de los estándar
 | `yarn lint`       | ESLint sin avisos                                 |
 | `yarn type-check` | Comprobación de tipos                             |
 | `yarn test`       | Tests con Vitest y Testing Library                |
+| `yarn e2e`        | Pruebas de extremo a extremo con Playwright       |
 | `yarn format`     | Formatea con Prettier                             |
 
 ## Carpetas
@@ -51,3 +52,14 @@ Cada carpeta tiene un alias de importación (`components/…`, `pages/…`, etc.
   ```
 
   El SEO sale bajo a propósito mientras la web sea de demostración (`noindex`).
+
+## Pruebas de extremo a extremo
+
+`yarn e2e` compila la web, la sirve en el puerto 4174 y recorre con Playwright, en escritorio y en móvil (`e2e/`):
+
+- portada → producto → compra hasta el botón Pagar, y un contrato suspendido;
+- contratar como familia y como negocio;
+- cambio de idioma (textos, título, `lang` y que se recuerda);
+- buscador de puntos de entrega, en la portada y en su página.
+
+La primera vez hay que instalar el navegador: `yarn playwright install chromium`. También se puede usar el Chrome del sistema: `CHROME_PATH=/ruta/a/chrome yarn e2e`. En la CI corre en un job aparte y deja el informe como artefacto.
