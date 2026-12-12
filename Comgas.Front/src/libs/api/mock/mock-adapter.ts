@@ -1,0 +1,81 @@
+import { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+
+import { MOCK_ROUTES, MockResponse } from './mock-routes';
+
+const DEFAULT_DELAY_MS = 300;
+
+const mockDelay = () => {
+  if (import.meta.env.MODE === 'test') return 0;
+  const configured = Number(import.meta.env.VITE_MOCK_DELAY_MS);
+  return Number.isFinite(configured) && configured >= 0 ? configured : DEFAULT_DELAY_MS;
+};
+
+const wait = (milliseconds: number) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
+
+/** Ruta sin la base (`/api`) ni la querystring: `/provinces/123/municipalities`. */
+const pathOf = (config: InternalAxiosRequestConfig) => {
+  const url = new URL(config.url ?? '', 'http://mock.local/');
+  const base = (config.baseURL ?? '').replace(/\/$/, '');
+  const path =
+    url.pathname.startsWith(base) && base !== '' ? url.pathname.slice(base.length) : url.pathname;
+  return { path: path || '/', query: url.searchParams };
+};
+
+/** Une los parámetros de axios (`params`) con los que vengan en la URL. */
+const queryOf = (config: InternalAxiosRequestConfig, fromUrl: URLSearchParams) => {
+  const query = new URLSearchParams(fromUrl);
+  Object.entries((config.params ?? {}) as Record<string, unknown>).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      query.set(key, String(value));
+    }
+  });
+  return query;
+};
+
+const toResponse = (config: InternalAxiosRequestConfig, result: MockResponse): AxiosResponse => ({
+  data: result.data,
+  status: result.status,
+  statusText: String(result.status),
+  headers: { 'x-trace-id': 'mock-trace-id' },
+  config,
+});
+
+/**
+ * Adaptador de axios para el modo simulado: resuelve la petición con las rutas de
+ * mock-routes.ts y los datos de src/data, con un pequeño retraso para que se vean
+ * los estados de carga. Una ruta que no existe responde 404 como la API.
+ */
+export const mockAdapter: AxiosAdapter = async (config) => {
+  const { path, query } = pathOf(config);
+  const method = (config.method ?? 'get').toUpperCase();
+
+  await wait(mockDelay());
+
+  for (const route of MOCK_ROUTES) {
+    if (route.method !== method) continue;
+    const match = route.pattern.exec(path);
+    if (!match) continue;
+
+    const result = route.handle({ params: match.groups ?? {}, query: queryOf(config, query) });
+    const response = toResponse(config, result);
+    if (result.status >= 400) {
+      throw new AxiosError(
+        `Mock ${result.status}`,
+        String(result.status),
+        config,
+        undefined,
+        response,
+      );
+    }
+    return response;
+  }
+
+  const notFound = toResponse(config, {
+    status: 404,
+    data: { status: 404, title: 'Not Found', traceId: 'mock-trace-id' },
+  });
+  throw new AxiosError('Mock 404', 'ERR_BAD_REQUEST', config, undefined, notFound);
+};
