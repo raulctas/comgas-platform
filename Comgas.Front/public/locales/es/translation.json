@@ -279,5 +279,422 @@
     "helpTitle": "¿No encuentras un punto cerca?",
     "helpText": "Al comprar puedes elegir cualquier punto, aunque no sea el de tu municipio. Si tienes dudas sobre un punto,",
     "helpLink": "escríbenos"
+  },
+  "contentPage": {
+    "contactTitle": "¿Te queda alguna duda?",
+    "contactText": "Escríbenos y te respondemos por escrito:",
+    "contactLink": "ir a contacto"
+  },
+  "howItWorksPage": {
+    "title": "Cómo funciona",
+    "lead": "Contratas una vez, compras cuando lo necesites (tú o un familiar desde cualquier país) y recoges tu gas en el punto de entrega que elijas.",
+    "sections": {
+      "contract": {
+        "title": "1. Contrátate",
+        "text": [
+          "Rellena el formulario de contrato con tus datos: si eres una familia o un negocio, el nombre del titular, su carné de identidad, un teléfono, un correo y tu domicilio en Cuba.",
+          "Al enviarlo recibes al momento tu número de contrato, también por correo. Con ese número se hacen todas las compras."
+        ],
+        "items": [
+          "Familias: para uso doméstico.",
+          "Negocios: mipymes, trabajadores por cuenta propia, iglesias, hostales, restaurantes, empresas 100 % extranjeras y otros."
+        ]
+      },
+      "buy": {
+        "title": "2. Compra con tu número de contrato",
+        "text": [
+          "Puede comprar el propio titular o cualquier otra persona, por ejemplo un familiar fuera de Cuba. Solo hace falta el número de contrato y una tarjeta emitida fuera de Cuba."
+        ],
+        "items": [
+          "Comprueba que el contrato es el correcto: te mostramos el nombre del titular enmascarado y su municipio.",
+          "Elige los servicios: cilindros nuevos, recargas o módulos de instalación.",
+          "Elige el punto de entrega donde se recogerá el pedido.",
+          "Indica los datos de quien paga y paga con tarjeta, en dólares estadounidenses."
+        ]
+      },
+      "afterPayment": {
+        "title": "3. Después del pago",
+        "items": [
+          "Al confirmarse el pago recibes por correo el código QR de recogida y un enlace para seguir el pedido.",
+          "La factura electrónica llega en otro correo en cuanto la acepta la DGII, y se puede descargar desde el enlace de seguimiento."
+        ]
+      },
+      "pickup": {
+        "title": "4. Recoge en tu punto",
+        "text": [
+          "A partir de las 24 horas del pago, el titular del contrato recoge el pedido en el punto elegido, en su horario."
+        ],
+        "items": [
+          "Presenta el código QR (en el móvil o impreso) y su carné de identidad.",
+          "Presencia el pesaje del cilindro, la retirada del sello y la revisión de la válvula.",
+          "En las recargas, entrega uno de los cilindros de su contrato, vacío y en buen estado, y se lleva uno lleno."
+        ],
+        "after": [
+          "Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos con los datos del contrato."
+        ]
+      },
+      "container": {
+        "title": "Política de envase",
+        "text": [
+          "La recarga es un cambio de cilindro vacío por cilindro lleno. Si en una recarga no se entrega el cilindro vacío, no se puede entregar el lleno y el importe no se devuelve, porque el gas ya se ha reservado y transportado al punto."
+        ]
+      },
+      "limits": {
+        "title": "Cuántos cilindros puede tener un contrato",
+        "text": [
+          "Cada contrato puede comprar cilindros nuevos hasta un límite: por ahora, dos para familias y diez para negocios. Las recargas pueden ser tantas como cilindros tenga el contrato, y los módulos de instalación se pueden comprar siempre."
+        ]
+      }
+    }
+  },
+  "safetyPage": {
+    "title": "Seguridad con los cilindros de gas",
+    "lead": "Conectar un cilindro de gas licuado al fogón es sencillo, pero exige cuidado porque es un combustible a presión. Tu prioridad debe ser evitar fugas y asegurar la ventilación. Sigue esta guía paso a paso.",
+    "sections": {
+      "location": {
+        "title": "Antes de empezar: revisa la ubicación",
+        "text": [
+          "Prepara el entorno antes de tocar el cilindro. El gas licuado es más pesado que el aire y tiende a acumularse en el suelo."
+        ],
+        "items": [
+          {
+            "label": "Ventilación obligatoria:",
+            "text": "la cocina debe tener ventilación permanente (rejillas o una ventana entreabierta). Nunca tapes las rejillas."
+          },
+          {
+            "label": "Ubicación del cilindro:",
+            "text": "siempre en posición vertical, sobre una superficie plana y estable. No lo tumbes ni lo inclines. Evita sótanos o lugares por debajo del nivel del suelo."
+          },
+          {
+            "label": "Distancia de seguridad:",
+            "text": "colócalo cerca del fogón, para que el tubo no se tense, pero lejos de fuentes de calor (horno, hornillas, calentadores) y de enchufes eléctricos."
+          },
+          {
+            "label": "Revisa el equipo:",
+            "text": "el tubo flexible debe estar en buen estado, sin grietas, y nunca debe pasar por detrás del fogón ni tocar superficies calientes. Comprueba que no esté vencida la fecha de caducidad impresa en el tubo."
+          }
+        ]
+      },
+      "connect": {
+        "title": "Cómo conectar el cilindro, paso a paso",
+        "text": [
+          "Si es un cilindro nuevo o acabas de cambiar el vacío por uno lleno, sigue este orden:"
+        ],
+        "items": [
+          {
+            "label": "Cierra todo:",
+            "text": "la llave del regulador en posición de cerrado y los mandos del fogón apagados."
+          },
+          {
+            "label": "Retira el sello:",
+            "text": "quita el tapón o sello de la válvula del cilindro tirando de la lengüeta con la mano. No uses cuchillos ni objetos punzantes que puedan dañar la válvula."
+          },
+          {
+            "label": "Acopla el regulador:",
+            "text": "colócalo sobre la válvula y baja el anillo de su base hasta oír un \"clic\" claro, que indica que ha quedado bloqueado. Tira suavemente del regulador hacia arriba: no debe salirse."
+          },
+          {
+            "label": "Abre el gas:",
+            "text": "gira la llave del regulador hacia la posición de abierto (suele tener el dibujo de una llama) solo cuando vayas a encender el fogón."
+          }
+        ]
+      },
+      "test": {
+        "title": "La prueba de seguridad: agua con jabón",
+        "text": [
+          "Es la más importante. No te fíes solo del \"clic\": antes de encender el fogón, comprueba que no hay fugas."
+        ],
+        "items": [
+          "Prepara un poco de agua con jabón (lavavajillas o jabón de manos).",
+          "Abre la llave del regulador, con el fogón todavía apagado.",
+          "Aplica la espuma con una brocha o una esponja sobre la unión entre el regulador y el cilindro, y sobre la unión del tubo con el fogón.",
+          "Observa: si aparecen burbujas que crecen, hay una fuga. Si la espuma se queda quieta, la conexión es estanca."
+        ]
+      },
+      "daily": {
+        "title": "Uso diario y cierre",
+        "items": [
+          {
+            "label": "Al encender:",
+            "text": "abre primero la llave del regulador, acerca la llama (un encendedor largo) al quemador y abre el mando del fogón. Si usas fósforos, enciéndelos antes de abrir el gas."
+          },
+          {
+            "label": "Al terminar:",
+            "text": "cierra primero los mandos del fogón y, por último, la llave del regulador del cilindro. Cierra el cilindro cada vez que termines de cocinar para evitar fugas lentas."
+          }
+        ]
+      },
+      "emergency": {
+        "title": "Si hueles a gas",
+        "text": [
+          "El gas lleva un olor característico, como a huevo podrido, para que puedas detectarlo. Si lo hueles:"
+        ],
+        "items": [
+          {
+            "label": "No enciendas nada:",
+            "text": "no toques interruptores de luz, no enciendas fósforos y no uses el teléfono móvil dentro de la cocina. Una chispa mínima puede causar una explosión."
+          },
+          {
+            "label": "Cierra la llave",
+            "text": "del regulador del cilindro inmediatamente."
+          },
+          {
+            "label": "Ventila:",
+            "text": "abre puertas y ventanas para que el gas se disperse."
+          },
+          {
+            "label": "Desconecta con cuidado:",
+            "text": "si puedes hacerlo sin encender nada, desconecta el regulador, pon el tapón protector y saca el cilindro a un lugar exterior muy ventilado."
+          },
+          {
+            "label": "Pide ayuda:",
+            "text": "no intentes reparar la fuga. Avisa al servicio de averías de COMGAS (el teléfono se publicará aquí) o a los servicios de emergencia."
+          }
+        ]
+      },
+      "limits": {
+        "title": "Lo que nunca debes hacer",
+        "items": [
+          {
+            "label": "No manipules la válvula del cilindro.",
+            "text": "Si sospechas que tiene un problema, no la desmontes ni la fuerces: llévalo al punto de entrega y te lo cambiamos."
+          },
+          {
+            "label": "No trasvases gas",
+            "text": "de un cilindro a otro."
+          },
+          {
+            "label": "No uses el tubo como soporte:",
+            "text": "no cuelgues trapos ni objetos del tubo flexible."
+          },
+          {
+            "label": "Instalaciones fijas:",
+            "text": "si necesitas cambiar el tubo o hacer una instalación empotrada, que lo haga un instalador de gas autorizado."
+          }
+        ],
+        "after": [
+          "Si sigues estos pasos y, ante cualquier duda, prefieres llamar a un profesional, usarás tu gas en casa con seguridad."
+        ]
+      }
+    },
+    "index": "En esta guía"
+  },
+  "aboutUsPage": {
+    "title": "Quiénes somos",
+    "lead": "Esta plataforma la hacen posible dos empresas: una vende y factura desde República Dominicana, y la otra entrega el gas en sus puntos de Cuba.",
+    "seller": {
+      "role": "Vende y factura",
+      "name": "ENERGY & COMGAS SRL",
+      "motto": "Energía que mueve el Caribe",
+      "text": [
+        "Sociedad dominicana radicada en una Zona Franca de República Dominicana. Es la titular de esta web: firma el contrato de servicio contigo, cobra los pagos con tarjeta y emite la factura electrónica.",
+        "Para entregar el gas en Cuba contrata ese servicio a COMGAS SURL."
+      ]
+    },
+    "provider": {
+      "role": "Entrega en Cuba",
+      "name": "COMGAS SURL",
+      "text": [
+        "Empresa dedicada a la comercialización de gas licuado del petróleo (GLP) en Cuba. Gestiona los puntos de entrega: comprueba tu código QR y tu carné, te entrega el gas y te contacta si no recoges tu pedido."
+      ]
+    },
+    "missionTitle": "Misión",
+    "mission": "Garantizar el suministro confiable y seguro de gas licuado en Cuba, mediante procesos eficientes, transparentes y sostenibles, que fortalezcan la economía nacional y la confianza de nuestros clientes.",
+    "visionTitle": "Visión",
+    "vision": "Ser el referente nacional en la comercialización de gas licuado del petróleo (GLP), destacando por innovación, seguridad energética y compromiso con el desarrollo sostenible."
+  },
+  "rightsPage": {
+    "title": "Derechos y deberes",
+    "lead": "Lo que puedes esperar de nosotros y lo que te pedimos a ti, para que el servicio sea seguro y justo para todos.",
+    "companyTitle": "La empresa",
+    "customerTitle": "Los clientes",
+    "sections": {
+      "companyDuties": {
+        "title": "Deberes de la empresa",
+        "items": [
+          {
+            "label": "Seguridad y calidad:",
+            "text": "suministrar GLP que cumpla las especificaciones técnicas y de seguridad, con cilindros en buen estado, sin fugas y con el peso correcto. Un cilindro entregado con fuga, defecto o falta de peso se sustituye sin coste."
+          },
+          {
+            "label": "Información clara:",
+            "text": "publicar en la web los precios, los puntos de entrega con su horario, cómo comprar y cualquier cambio en las condiciones del servicio, y explicar las medidas básicas de seguridad."
+          },
+          {
+            "label": "Quejas atendidas:",
+            "text": "investigar y responder por escrito las quejas y sugerencias en un plazo razonable, con canales de contacto claros."
+          },
+          {
+            "label": "Respeto y privacidad:",
+            "text": "dar un trato amable, respetuoso y no discriminatorio en todos los puntos de entrega, y proteger tus datos personales según la política de privacidad."
+          }
+        ]
+      },
+      "companyRights": {
+        "title": "Derechos de la empresa",
+        "items": [
+          {
+            "label": "Requisitos en cada entrega:",
+            "text": "que el titular presente su carné de identidad y el código QR del pedido; en las recargas, que entregue uno de los cilindros de su contrato, vacío y en buen estado."
+          },
+          {
+            "label": "Uso seguro:",
+            "text": "que se informe de inmediato de cualquier olor a gas o fuga, y que no se trasvase gas entre cilindros ni se manipule la instalación o la válvula."
+          },
+          {
+            "label": "Datos ciertos:",
+            "text": "que los datos del contrato sean verdaderos y se mantengan al día."
+          },
+          {
+            "label": "Suspensión:",
+            "text": "suspender el contrato si los datos son falsos, si hay un uso peligroso de los cilindros o si se incumplen las condiciones de forma reiterada."
+          }
+        ]
+      },
+      "customerRights": {
+        "title": "Derechos de los clientes",
+        "items": [
+          {
+            "label": "El servicio pactado:",
+            "text": "tener tu pedido en el punto elegido a partir de las 24 horas del pago, con un cilindro en buen estado y el peso completo, y su sustitución sin coste si tiene fuga o no funciona bien."
+          },
+          {
+            "label": "Información:",
+            "text": "conocer los puntos de entrega y su horario antes de ir, y recibir información veraz sobre cómo usar el gas con seguridad y qué hacer en una emergencia."
+          },
+          {
+            "label": "Atención y reclamaciones:",
+            "text": "ser atendido con respeto, presentar quejas y sugerencias y recibir una respuesta por escrito."
+          },
+          {
+            "label": "Tu contrato:",
+            "text": "pedir que se corrijan tus datos y darte de baja cuando quieras, sin que afecte a los pedidos ya pagados."
+          }
+        ]
+      },
+      "customerDuties": {
+        "title": "Deberes de los clientes",
+        "items": [
+          "Dar datos ciertos y avisar de cualquier cambio de domicilio o teléfono.",
+          "Recoger el pedido con el código QR y el carné del titular, y guardar el QR sin compartirlo.",
+          "En las recargas, entregar el cilindro vacío en buen estado.",
+          "Mantener el cilindro en posición vertical, en un lugar ventilado y lejos de fuentes de calor.",
+          "No manipular la válvula ni trasvasar el gas.",
+          "Avisar de inmediato de cualquier olor a gas, sin accionar interruptores eléctricos."
+        ]
+      }
+    }
+  },
+  "faqPage": {
+    "title": "Preguntas frecuentes",
+    "lead": "Las dudas más habituales sobre el contrato, la compra, la recogida y la factura.",
+    "groups": [
+      {
+        "title": "Contrato",
+        "questions": [
+          {
+            "q": "¿Cómo me contrato?",
+            "a": [
+              "Rellena el formulario de contrato con tus datos y los de tu domicilio en Cuba. Recibes el número de contrato al momento y por correo."
+            ]
+          },
+          {
+            "q": "¿Pueden contratarse los negocios?",
+            "a": [
+              "Sí: mipymes, trabajadores por cuenta propia, iglesias, hostales, restaurantes, empresas 100 % extranjeras y otros. Al contratar se indica el tipo de negocio, su nombre y su NIT."
+            ]
+          },
+          {
+            "q": "¿Cuántos cilindros puede tener un contrato?",
+            "a": [
+              "Por ahora, hasta dos cilindros nuevos para familias y hasta diez para negocios. Recargas, tantas como cilindros tenga el contrato."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Compra y pago",
+        "questions": [
+          {
+            "q": "¿Puede comprar un familiar desde fuera de Cuba?",
+            "a": [
+              "Sí. Cualquier persona mayor de edad puede comprar con tu número de contrato y una tarjeta emitida fuera de Cuba. El pedido siempre se entrega al titular del contrato."
+            ]
+          },
+          {
+            "q": "¿En qué moneda se paga?",
+            "a": [
+              "En dólares estadounidenses (USD), con tarjeta, en la página segura de la pasarela de pago. No guardamos los datos de tu tarjeta."
+            ]
+          },
+          {
+            "q": "¿Hay gastos de entrega?",
+            "a": [
+              "No. El pedido se recoge en el punto de entrega elegido, así que solo pagas los servicios."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Recogida",
+        "questions": [
+          {
+            "q": "¿Cuándo puedo recoger mi pedido?",
+            "a": ["A partir de las 24 horas del pago, en el horario del punto de entrega elegido."]
+          },
+          {
+            "q": "¿Qué tengo que llevar al punto?",
+            "a": [
+              "El código QR que llega por correo (en el móvil o impreso) y el carné de identidad del titular. En las recargas, además, el cilindro vacío."
+            ]
+          },
+          {
+            "q": "¿Qué pasa si no llevo el cilindro vacío en una recarga?",
+            "a": [
+              "No se puede entregar el cilindro lleno ni devolver el importe, porque el gas ya está reservado y en el punto. Por eso pedimos llevarlo siempre."
+            ]
+          },
+          {
+            "q": "¿Puede recogerlo otra persona?",
+            "a": ["Por ahora, el pedido se entrega solo al titular del contrato."]
+          },
+          {
+            "q": "¿Y si no lo recojo a tiempo?",
+            "a": [
+              "Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos con los datos del contrato."
+            ]
+          },
+          {
+            "q": "¿Qué hago si el cilindro tiene una fuga o le falta peso?",
+            "a": [
+              "Al recogerlo presencias el pesaje y la revisión de la válvula. Si después notas una fuga, un defecto o falta de peso, te lo sustituimos sin coste. Si hueles a gas, sigue la guía de seguridad."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Factura y ayuda",
+        "questions": [
+          {
+            "q": "¿Cómo recibo la factura?",
+            "a": [
+              "ENERGY & COMGAS SRL emite una factura electrónica que llega al correo de quien paga en cuanto la acepta la DGII. También se puede descargar desde el enlace de seguimiento del pedido."
+            ]
+          },
+          {
+            "q": "¿Cómo sigo mi pedido?",
+            "a": [
+              "Con el enlace que llega por correo al pagar. Si lo has perdido, puedes recuperarlo con el código de reserva y tu correo."
+            ]
+          },
+          {
+            "q": "¿Cómo presento una queja o una sugerencia?",
+            "a": [
+              "Desde el formulario de quejas y sugerencias, con tu número de contrato. Te respondemos por escrito."
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

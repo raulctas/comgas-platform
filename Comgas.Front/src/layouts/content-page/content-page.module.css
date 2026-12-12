@@ -1,0 +1,43 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--container-padding) var(--space-16);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 64ch;
+}
+
+.lead {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+}
+
+/* Líneas de lectura cómodas. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  max-width: 72ch;
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 72ch;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-secondary);
+}
+
+.contact h2 {
+  font-size: var(--font-size-xl);
+}
