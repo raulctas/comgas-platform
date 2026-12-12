@@ -12,12 +12,17 @@ export const MAIN_CONTENT_ID = 'main-content';
 /** Estructura de la zona pública: aviso de demostración, cabecera, contenido y pie. */
 export const PublicLayout = () => {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
-  // Cada página nueva empieza arriba.
+  // Cada página nueva empieza arriba, salvo que el enlace apunte a una sección (#id).
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (target) {
+      target.scrollIntoView?.({ block: 'start' });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
 
   return (
     <>

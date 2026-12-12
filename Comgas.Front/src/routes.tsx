@@ -4,6 +4,7 @@ import { Route } from 'react-router-dom';
 import { routes as routePaths } from 'constants/routes';
 import { PublicLayout } from 'layouts/public-layout';
 import { AboutUs } from 'pages/about-us';
+import { Contact } from 'pages/contact';
 import { Faq } from 'pages/faq';
 import { Home } from 'pages/home';
 import { HowItWorks } from 'pages/how-it-works';
@@ -32,6 +33,7 @@ export const routes = (
       <Route path={routePaths.aboutUs} element={<AboutUs />} />
       <Route path={routePaths.rights} element={<Rights />} />
       <Route path={routePaths.faq} element={<Faq />} />
+      <Route path={routePaths.contact} element={<Contact />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     {DesignSystem && <Route path={routePaths.designSystem} element={<DesignSystem />} />}

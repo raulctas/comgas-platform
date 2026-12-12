@@ -696,5 +696,55 @@
         ]
       }
     ]
+  },
+  "validation": {
+    "required": "This field is required.",
+    "minLength_one": "Enter at least {{count}} character.",
+    "minLength_other": "Enter at least {{count}} characters.",
+    "maxLength_one": "Enter at most {{count}} character.",
+    "maxLength_other": "Enter at most {{count}} characters.",
+    "email": "Enter a valid email, for example name@email.com.",
+    "emailOrPhone": "Enter an email or a phone number so we can reply.",
+    "contractNumber": "The contract number looks like this: CG-2027-000123-7.",
+    "reservationCode": "The reservation code has 10 letters and numbers.",
+    "acceptPrivacy": "You need to accept the privacy policy."
+  },
+  "contactPage": {
+    "title": "Contact",
+    "lead": "Write to us with your questions or send us a complaint or suggestion about the service. We reply in writing.",
+    "channels": {
+      "pending": "We will soon publish the customer service email and phone number here.",
+      "answer": "We reply in writing, to the email or phone number you give us.",
+      "faq": "Many answers are already in the"
+    },
+    "messageTitle": "Write to us",
+    "messageLead": "For questions about the service, the pickup points or your order.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "emailOrPhoneHint": "Give an email or a phone number so we can reply.",
+      "message": "Message",
+      "messageHint": "Between 10 and 4,000 characters.",
+      "acceptsPrivacy": "I have read the <privacy>privacy policy</privacy> and agree to my details being used to reply to me."
+    },
+    "send": "Send message",
+    "demoSentTitle": "Sending will be available very soon",
+    "demoSentText": "This is a demo version: your message has not been sent or stored. Thanks for trying it.",
+    "complaint": {
+      "title": "Complaints and suggestions",
+      "lead": "With your contract number we can look into your case. We give you a tracking number and reply in writing.",
+      "type": "What would you like to send?",
+      "types": {
+        "Complaint": "A complaint",
+        "Suggestion": "A suggestion"
+      },
+      "contractNumber": "Contract number",
+      "reservationCode": "Order reservation code",
+      "reservationCodeHint": "Optional: if it is about a specific order.",
+      "emailHint": "We will send our reply here.",
+      "message": "Tell us what happened or what you would improve",
+      "send": "Send"
+    }
   }
 }
