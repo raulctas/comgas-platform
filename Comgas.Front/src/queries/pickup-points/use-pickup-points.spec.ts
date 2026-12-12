@@ -26,6 +26,7 @@ describe('puntos de entrega', () => {
         { weekDay: 'Wednesday', opensAt: '08:00', closesAt: '16:00' },
       ],
       availableProductIds: [],
+      isProvisional: false,
     });
 
     expect(point.openingHours.map(({ weekDay }) => weekDay)).toEqual(['wednesday', 'friday']);

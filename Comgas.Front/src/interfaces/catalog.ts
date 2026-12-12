@@ -59,4 +59,6 @@ export interface PickupPoint {
   /** Ordenado de lunes a domingo; un día que no aparece está cerrado. */
   openingHours: OpeningHour[];
   productIds: string[];
+  /** Dirección, horario o teléfono pendientes de confirmar. */
+  isProvisional: boolean;
 }

@@ -22,6 +22,7 @@ const point: PickupPoint = {
     { weekDay: 'saturday', opensAt: '08:00', closesAt: '12:00' },
   ],
   productIds: [],
+  isProvisional: false,
 };
 
 describe('PickupPointCard', () => {
