@@ -1,4 +1,4 @@
-import { capitalize, formatMoney, formatOpeningHours, formatWeekDays } from './format';
+import { capitalize, formatMoney, formatOpeningHours, formatWeekDays, maskName } from './format';
 
 describe('formatMoney', () => {
   it('usa el formato del idioma y quita los decimales en importes redondos', () => {
@@ -39,5 +39,13 @@ describe('formatOpeningHours', () => {
 describe('capitalize', () => {
   it('pone la primera letra en mayúscula', () => {
     expect(capitalize('lunes y jueves', 'es')).toBe('Lunes y jueves');
+  });
+});
+
+describe('maskName', () => {
+  it('deja la inicial del nombre, el primer apellido y la inicial del segundo', () => {
+    expect(maskName('María Pérez García')).toBe('M. Pérez G.');
+    expect(maskName('  ana   lópez ')).toBe('A. lópez');
+    expect(maskName('Yoandry')).toBe('Y.');
   });
 });

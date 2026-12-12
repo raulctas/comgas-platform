@@ -77,3 +77,20 @@ export const formatOpeningHours = (
 /** Primera letra en mayúscula, según el idioma. */
 export const capitalize = (text: string, language: string) =>
   text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
+
+/**
+ * Nombre enmascarado, como lo devuelve la API (ContractCreatedDto.holderMaskedName):
+ * inicial del nombre, primer apellido y inicial del segundo. "María Pérez García" → "M. Pérez G.".
+ */
+export const maskName = (fullName: string) => {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return '';
+  }
+  if (parts.length === 1) {
+    return `${parts[0].charAt(0).toLocaleUpperCase()}.`;
+  }
+  const [first, firstSurname, ...rest] = parts;
+  const second = rest.length > 0 ? ` ${rest[0].charAt(0).toLocaleUpperCase()}.` : '';
+  return `${first.charAt(0).toLocaleUpperCase()}. ${firstSurname}${second}`;
+};

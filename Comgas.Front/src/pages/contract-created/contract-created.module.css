@@ -1,0 +1,79 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--container-padding) var(--space-16);
+}
+
+.icon {
+  color: var(--color-success);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-6);
+  border: var(--control-border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.card dt {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.card dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.number dd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sample {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  white-space: nowrap;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.note {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.mail {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.mail svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (width >= 768px) {
+  .sample {
+    font-size: var(--font-size-3xl);
+  }
+}
