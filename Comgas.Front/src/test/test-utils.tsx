@@ -13,6 +13,8 @@ export const createTestI18n = (language = 'es'): I18n => {
   void instance.init({
     lng: language,
     fallbackLng: 'es',
+    supportedLngs: ['es', 'en'],
+    nonExplicitSupportedLngs: true,
     resources: { es: { translation: es }, en: { translation: en } },
     interpolation: { escapeValue: false },
     initImmediate: false,
@@ -31,7 +33,7 @@ export const renderWithProviders = (
   { route = '/', language = 'es', ...options }: ProvidersOptions = {},
 ) => {
   const testI18n = createTestI18n(language);
-  return render(
+  const result = render(
     <I18nextProvider i18n={testI18n}>
       <MemoryRouter
         initialEntries={[route]}
@@ -42,4 +44,5 @@ export const renderWithProviders = (
     </I18nextProvider>,
     options,
   );
+  return { ...result, i18n: testI18n };
 };

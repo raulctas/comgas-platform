@@ -1,8 +1,13 @@
 {
+  "meta": {
+    "title": "COMGAS · LPG in Cuba",
+    "description": "Buy liquefied petroleum gas (LPG) for homes and businesses in Cuba, with collection at pickup points."
+  },
   "common": {
     "brandName": "COMGAS",
     "loading": "Loading",
-    "homeLink": "Go to the home page"
+    "homeLink": "Go to the home page",
+    "languageSelector": "Website language"
   },
   "home": {
     "title": "LPG for your home or business in Cuba",

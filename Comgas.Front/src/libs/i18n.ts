@@ -1,9 +1,21 @@
-import i18n from 'i18next';
+import i18n, { i18n as I18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import Backend from 'i18next-http-backend';
 
-import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from 'constants/languages';
+import { DEFAULT_LANGUAGE, LANGUAGE_QUERY_PARAM, SUPPORTED_LANGUAGES } from 'constants/languages';
+
+/** Mantiene <html lang> igual al idioma activo (lectores de pantalla, traductores, buscadores). */
+export const syncDocumentLanguage = (instance: I18n) => {
+  const apply = () => {
+    const language = instance.resolvedLanguage ?? instance.language;
+    if (language) {
+      document.documentElement.lang = language;
+    }
+  };
+  instance.on('languageChanged', apply);
+  apply();
+};
 
 /**
  * Inicializa i18next. Los textos se cargan desde `/locales/{{lng}}/translation.json`.
@@ -12,10 +24,7 @@ import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from 'constants/languages';
  * El idioma de la cuenta del cliente se añade en la fase 2.
  */
 export const i18nextInit = () => {
-  // Mantiene <html lang> sincronizado con el idioma activo.
-  i18n.on('languageChanged', (language) => {
-    document.documentElement.lang = language;
-  });
+  syncDocumentLanguage(i18n);
 
   return i18n
     .use(Backend)
@@ -31,8 +40,10 @@ export const i18nextInit = () => {
       defaultNS: 'translation',
       detection: {
         order: ['querystring', 'localStorage', 'navigator'],
-        lookupQuerystring: 'lng',
+        lookupQuerystring: LANGUAGE_QUERY_PARAM,
         caches: ['localStorage'],
+        // «en-US» o «es-CU» del navegador se quedan en «en» y «es».
+        convertDetectedLanguage: (language: string) => language.split('-')[0],
       },
       interpolation: {
         escapeValue: false,

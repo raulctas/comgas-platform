@@ -4,7 +4,12 @@
   flex-direction: column;
   justify-content: center;
   gap: var(--space-4);
+  width: 100%;
   max-width: var(--container-max-width);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-4);
+  padding: var(--space-8) var(--container-padding);
+}
+
+.language {
+  align-self: flex-end;
 }
