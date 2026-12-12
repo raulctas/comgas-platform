@@ -707,7 +707,11 @@
     "emailOrPhone": "Escribe un correo o un teléfono para poder responderte.",
     "contractNumber": "El número de contrato tiene este formato: CG-2027-000123-7.",
     "reservationCode": "El código de reserva tiene 10 letras y números.",
-    "acceptPrivacy": "Tienes que aceptar la política de privacidad."
+    "acceptPrivacy": "Tienes que aceptar la política de privacidad.",
+    "nationalId": "El carné de identidad tiene 11 dígitos, sin espacios ni letras.",
+    "phone": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
+    "municipality": "Elige el municipio de tu domicilio.",
+    "acceptTerms": "Tienes que aceptar las condiciones del contrato de servicio."
   },
   "contactPage": {
     "title": "Contacto",
@@ -746,5 +750,84 @@
       "message": "Cuéntanos qué ha pasado o qué mejorarías",
       "send": "Enviar"
     }
+  },
+  "businessType": {
+    "Mipyme": "Mipyme",
+    "SelfEmployed": "Trabajador por cuenta propia",
+    "Church": "Iglesia",
+    "Hostel": "Hostal",
+    "Restaurant": "Restaurante",
+    "ForeignCompany": "Empresa 100 % extranjera",
+    "Other": "Otro"
+  },
+  "contractPage": {
+    "title": "Contratar el servicio",
+    "step": "Paso 1 de 2 · Contrato",
+    "heading": "Contrata el gas en tu casa o tu negocio",
+    "lead": "Al terminar recibes tu número de contrato. Con él, tú o un familiar fuera de Cuba podéis comprar y pagar en línea.",
+    "segment": {
+      "legend": "¿Para quién es el servicio?",
+      "Family": {
+        "title": "Familia",
+        "text": "Para uso doméstico."
+      },
+      "Business": {
+        "title": "Negocio",
+        "text": "Mipymes, cuentapropistas, hostales, restaurantes y más."
+      }
+    },
+    "business": {
+      "type": "Tipo de negocio",
+      "typePlaceholder": "Elige el tipo de negocio",
+      "name": "Nombre del negocio",
+      "taxId": "NIT"
+    },
+    "holder": {
+      "legend": "Titular del contrato",
+      "legendBusiness": "Persona de contacto del negocio",
+      "fullName": "Nombre y apellidos",
+      "nationalId": "Carné de identidad",
+      "nationalIdHint": "11 dígitos. Lo presentarás al recoger cada pedido.",
+      "phone": "Teléfono",
+      "phoneHint": "Con prefijo del país, por ejemplo +53 5 123 4567.",
+      "email": "Correo electrónico",
+      "emailHint": "Aquí te enviaremos el número de contrato."
+    },
+    "address": {
+      "legend": "Domicilio",
+      "hint": "Es un dato de contacto: el gas se recoge siempre en un punto de entrega, que eliges al comprar.",
+      "municipalityPlaceholder": "Elige tu municipio",
+      "address": "Dirección",
+      "addressHint": "Calle, número y lo que ayude a encontrarla.",
+      "seePoints": "Ver puntos",
+      "noServiceTitle": "Todavía no damos servicio en {{name}}",
+      "noServiceText": "Estamos ampliando la red de puntos de entrega. Si quieres que lleguemos a tu zona,",
+      "pointsInMunicipality_one": "En {{name}} hay {{count}} punto de entrega. Lo eliges al comprar.",
+      "pointsInMunicipality_other": "En {{name}} hay {{count}} puntos de entrega. Lo eliges al comprar.",
+      "pointsInProvince_one": "En {{name}} todavía no hay puntos de entrega. El más cercano está en la provincia de {{province}}.",
+      "pointsInProvince_other": "En {{name}} todavía no hay puntos de entrega. Hay {{count}} en la provincia de {{province}}."
+    },
+    "acceptsTerms": "Acepto las <terms>condiciones del contrato de servicio</terms>.",
+    "acceptsPrivacy": "He leído la <privacy>política de privacidad</privacy>, incluido que mis datos se guardan fuera de Cuba y se comunican a COMGAS SURL para la entrega.",
+    "submit": "Crear mi contrato",
+    "aside": {
+      "title": "Qué pasa después",
+      "step1": "Recibes tu número de contrato al momento y por correo.",
+      "step2": "Con ese número, tú o un familiar compráis y elegís el punto de entrega.",
+      "step3": "Recoges a partir de las 24 horas del pago con tu código QR y tu carné.",
+      "already": "¿Ya tienes contrato?",
+      "buyLink": "Comprar ahora"
+    }
+  },
+  "contractCreatedPage": {
+    "title": "Tu contrato está listo",
+    "demoTitle": "Versión de demostración",
+    "demoText": "No se ha creado ningún contrato ni se han guardado tus datos. Así es como lo verás cuando la web esté en marcha.",
+    "number": "Número de contrato",
+    "numberNote": "Aquí verás tu número real. Guárdalo: lo necesitarás para cada compra.",
+    "holder": "Titular",
+    "municipality": "Municipio",
+    "mail": "También te llegará por correo a {{email}}, con un enlace para comprar.",
+    "buy": "Comprar ahora"
   }
 }

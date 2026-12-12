@@ -9,6 +9,7 @@ export const routes = {
   productDetail: (slug: string) => `/products/${slug}`,
   pickupPoints: '/pickup-points',
   contract: '/contract',
+  contractCreated: '/contract/created',
   buy: '/buy',
   orderFind: '/orders/find',
   howItWorks: '/how-it-works',
