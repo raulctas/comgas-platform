@@ -1,0 +1,2672 @@
+openapi: 3.1.0
+info:
+  title: Comgas API
+  version: 0.1.0-definicion
+  description: |
+    Contrato de la API de la plataforma de venta de GLP: vende y factura ENERGY & COMGAS SRL (República Dominicana)
+    y entrega COMGAS SURL en sus puntos de entrega en Cuba, con código QR.
+    Generado a partir de la pestaña "Contratos de la API" del documento de definición.
+    Es un borrador de definición: los valores marcados como provisionales se confirman con el cliente.
+
+    Convenciones:
+    - JSON en camelCase, enums como texto, fechas en UTC con `Z`, importes como `Money`.
+    - Errores en formato Problem Details (RFC 9457) con `code` (ComgasErrorType) y `traceId`.
+    - La sesión es la cookie HttpOnly `comgas-session`. Toda petición que cambia datos lleva `X-XSRF-TOKEN`
+      (salvo `POST /payment-notifications`).
+    - Los pedidos sin cuenta se leen con la cabecera `X-Order-Access-Token`.
+
+    Roles: Customer (Cliente), Manager (Gestor) y Admin (Administrador); la política Manager admite también Admin.
+    Idiomas: es y en; la web envía Accept-Language y la API lo usa para los mensajes de validación.
+    Trazabilidad: cada respuesta lleva X-Trace-Id, el mismo valor que traceId en Problem Details.
+    El QR de recogida se envía al confirmarse el pago (order.paid y commercial.order_paid); la factura llega aparte (order.invoice_issued) cuando la DGII la acepta.
+    No hay gastos de entrega: el cliente recoge en el punto.
+servers:
+  - url: https://api.{dominio}
+    variables:
+      dominio:
+        default: comgas.example
+tags:
+  - name: Accounts
+  - name: Contracts
+  - name: Catalog
+  - name: Orders
+  - name: Payments
+  - name: Complaints
+  - name: Management - Orders
+  - name: Management - Contracts
+  - name: Management - Invoices
+  - name: Management - Complaints
+  - name: Administration
+
+paths:
+  # ---------------------------------------------------------------- Cuentas y sesión
+  /antiforgery-token:
+    get:
+      tags: [Accounts]
+      operationId: getAntiforgeryToken
+      summary: Emite el token antiforgery (cookie con el secreto y token en la respuesta)
+      security: []
+      responses:
+        '200':
+          description: Token para enviar en X-XSRF-TOKEN
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AntiforgeryTokenDto'}
+
+  /accounts:
+    post:
+      tags: [Accounts]
+      operationId: registerCustomer
+      summary: Crea la cuenta opcional del pagador
+      security: [xsrf: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterCustomerCommand'}
+      responses:
+        '201':
+          description: Cuenta creada; se envía account.verify
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RegisterCustomerDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  /accounts/email-confirmations:
+    post:
+      tags: [Accounts]
+      operationId: confirmEmail
+      security: [xsrf: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ConfirmEmailCommand'}
+      responses:
+        '204': {description: 'Correo confirmado'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+
+  /accounts/email-confirmations/resend:
+    post:
+      tags: [Accounts]
+      operationId: resendEmailConfirmation
+      security: [{session: [], xsrf: []}]
+      responses:
+        '204': {description: 'Correo reenviado'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /sessions:
+    post:
+      tags: [Accounts]
+      operationId: login
+      summary: Abre sesión (10 por minuto e IP); la API emite la cookie comgas-session
+      security: [xsrf: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginCommand'}
+      responses:
+        '200':
+          description: Sesión abierta
+          headers:
+            Set-Cookie:
+              schema: {type: string}
+              description: comgas-session (HttpOnly, Secure, SameSite=Strict)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CurrentUserDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+      description: Un correo sin confirmar sí puede iniciar sesión (el historial responde 403 EmailNotConfirmed). Un gestor sin doble factor activado recibe una sesión limitada TwoFactorSetupPending 
+        (15 minutos) que solo admite GET ~/accounts/me y POST ~/accounts/me/two-factor; el resto responde 403 TwoFactorSetupRequired.
+
+  /sessions/current:
+    delete:
+      tags: [Accounts]
+      operationId: logout
+      security: [{session: [], xsrf: []}]
+      responses:
+        '204': {description: 'Sesión cerrada y cookie borrada'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /password-resets:
+    post:
+      tags: [Accounts]
+      operationId: requestPasswordReset
+      security: [xsrf: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RequestPasswordResetCommand'}
+      responses:
+        '204': {description: 'Siempre, exista o no el correo'}
+    put:
+      tags: [Accounts]
+      operationId: resetPassword
+      security: [xsrf: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ResetPasswordCommand'}
+      responses:
+        '204': {description: 'Contraseña cambiada; se cierran todas las sesiones'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+
+  /accounts/me:
+    get:
+      tags: [Accounts]
+      operationId: getCurrentUser
+      security: [session: []]
+      responses:
+        '200':
+          description: Usuario de la sesión
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CurrentUserDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /accounts/me/profile:
+    put:
+      tags: [Accounts]
+      operationId: updateCustomerProfile
+      description: 'Rol: Customer'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateCustomerProfileCommand'}
+      responses:
+        '200':
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CurrentUserDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /accounts/me/two-factor:
+    post:
+      tags: [Accounts]
+      operationId: configureTwoFactor
+      description: 'Roles: Manager, Admin. Sin código devuelve la clave; con código la activa.'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ConfigureTwoFactorCommand'}
+      responses:
+        '200':
+          description: Clave para la aplicación autenticadora
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TwoFactorSetupDto'}
+        '204': {description: 'Doble factor activado'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  # ---------------------------------------------------------------- Contratos
+  /contracts:
+    post:
+      tags: [Contracts]
+      operationId: createContract
+      summary: Alta de contrato (anónimo, 5 por hora e IP)
+      security: [xsrf: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateContractCommand'}
+      responses:
+        '201':
+          description: Contrato activo; se envía contract.created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ContractCreatedDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+      description: Deja en cola contract.created al titular y commercial.contract_created a la Dirección Comercial de COMGAS SURL.
+
+  /contracts/{contractNumber}/purchase-options:
+    get:
+      tags: [Contracts]
+      operationId: getContractPurchaseOptions
+      summary: Lo que puede comprar un contrato (anónimo, 30 por hora e IP)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ContractNumber'
+      responses:
+        '200':
+          description: Opciones de compra, sin datos personales completos
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ContractPurchaseOptionsDto'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  # ---------------------------------------------------------------- Catálogo
+  /products:
+    get:
+      tags: [Catalog]
+      operationId: getProducts
+      security: []
+      responses:
+        '200':
+          description: Productos activos por sortOrder
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ProductDto'}
+
+  /products/{slug}:
+    get:
+      tags: [Catalog]
+      operationId: getProductBySlug
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: {type: string, pattern: '^[a-z0-9-]{3,60}$'}
+      responses:
+        '200':
+          description: Producto
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProductDto'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /provinces:
+    get:
+      tags: [Catalog]
+      operationId: getProvinces
+      security: []
+      responses:
+        '200':
+          description: Provincias
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ProvinceDto'}
+
+  /provinces/{provinceId}/municipalities:
+    get:
+      tags: [Catalog]
+      operationId: getMunicipalitiesByProvinceId
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ProvinceId'
+      responses:
+        '200':
+          description: Municipios con cobertura, días y productos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/MunicipalityDto'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /pickup-points:
+    get:
+      tags: [Catalog]
+      operationId: getPickupPoints
+      summary: Puntos de entrega activos por provincia o municipio
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ProvinceIdQuery'
+        - $ref: '#/components/parameters/MunicipalityIdQuery'
+        - name: productId
+          in: query
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '200':
+          description: Puntos activos, sin paginar
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/PickupPointDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+
+  /delivery-statistics:
+    get:
+      tags: [Catalog]
+      operationId: getDeliveryStatistics
+      security: []
+      responses:
+        '200':
+          description: Cilindros entregados (caché de 10 minutos)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeliveryStatisticsDto'}
+
+  # ---------------------------------------------------------------- Compra y seguimiento
+  /orders:
+    post:
+      tags: [Orders]
+      operationId: placeOrder
+      summary: Crea el pedido de un contrato (anónimo o Customer, 20 por hora e IP)
+      security: [xsrf: [], {session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PlaceOrderCommand'}
+      responses:
+        '201':
+          description: Pedido en Placed; el token de acceso solo se devuelve aquí
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PlacedOrderDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    get:
+      tags: [Orders]
+      operationId: getOrdersByCustomer
+      description: 'Rol: Customer. Pedidos hechos con la cuenta. 403 EmailNotConfirmed si el correo de la cuenta no está confirmado.'
+      security: [session: []]
+      parameters:
+        - $ref: '#/components/parameters/PageIndex'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema: {$ref: '#/components/schemas/OrderStatus'}
+        - name: sortBy
+          in: query
+          schema: {type: string, enum: [createdAt, total], default: createdAt}
+      responses:
+        '200':
+          description: Página de pedidos
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OrderSummaryPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /orders/{reservationCode}:
+    get:
+      tags: [Orders]
+      operationId: getOrderByReservationCode
+      security: [orderAccessToken: [], session: []]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      responses:
+        '200':
+          description: Detalle visible para el pagador
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OrderDetailDto'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /orders/{reservationCode}/payments:
+    post:
+      tags: [Orders]
+      operationId: startOrderPayment
+      security: [{orderAccessToken: [], xsrf: []}, {session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      responses:
+        '201':
+          description: Datos para ir a la pasarela
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PaymentRedirectDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /orders/{reservationCode}/invoice:
+    get:
+      tags: [Orders]
+      operationId: getOrderInvoice
+      security: [orderAccessToken: [], session: []]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      responses:
+        '200':
+          description: Factura (Content-Disposition factura-{invoiceNumber}.pdf)
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /orders/{reservationCode}/pickup-code:
+    get:
+      tags: [Orders]
+      operationId: getOrderPickupCode
+      summary: QR de recogida y código de verificación (Cache-Control no-store)
+      security: [orderAccessToken: [], session: []]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      responses:
+        '200':
+          description: QR de recogida
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PickupCodeDto'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /orders/access-links:
+    post:
+      tags: [Orders]
+      operationId: resendOrderAccessLink
+      summary: Reenvía un enlace nuevo de seguimiento (5 por hora e IP)
+      security: [xsrf: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ResendOrderAccessLinkCommand'}
+      responses:
+        '204': {description: 'Siempre, coincidan o no los datos'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  # ---------------------------------------------------------------- Pagos
+  /payment-notifications:
+    post:
+      tags: [Payments]
+      operationId: confirmPayment
+      summary: Notificación firmada de la pasarela (sin antiforgery)
+      description: |
+        El cuerpo y las cabeceras dependen de la pasarela; el adaptador de IPaymentGateway los interpreta y valida la firma.
+        Responde 200 también si la notificación ya estaba registrada (no repite efectos).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: {type: object, additionalProperties: true}
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: 'Notificación procesada'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+
+  # ---------------------------------------------------------------- Contacto y quejas
+  /contact-messages:
+    post:
+      tags: [Complaints]
+      operationId: submitContactMessage
+      summary: Mensaje de contacto (5 por hora e IP)
+      security: [xsrf: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SubmitContactMessageCommand'}
+      responses:
+        '201':
+          description: Mensaje recibido
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TrackingCodeDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /complaints:
+    post:
+      tags: [Complaints]
+      operationId: submitComplaint
+      summary: Queja o sugerencia (5 por hora e IP)
+      description: Si se indica reservationCode, exige X-Order-Access-Token de ese pedido.
+      security: [xsrf: [], {orderAccessToken: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SubmitComplaintCommand'}
+      responses:
+        '201':
+          description: Queja recibida
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TrackingCodeDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  # ---------------------------------------------------------------- Gestión de pedidos
+  /management/orders:
+    get:
+      tags: [Management - Orders]
+      operationId: getOrdersByFilters
+      description: 'Rol: Manager'
+      security: [session: []]
+      parameters:
+        - name: pickupPointId
+          in: query
+          schema: {$ref: '#/components/schemas/Guid'}
+        - $ref: '#/components/parameters/Statuses'
+        - $ref: '#/components/parameters/ProvinceIdQuery'
+        - $ref: '#/components/parameters/MunicipalityIdQuery'
+        - name: segment
+          in: query
+          schema: {$ref: '#/components/schemas/CustomerSegment'}
+        - name: paidFrom
+          in: query
+          schema: {type: string, format: date}
+        - name: paidTo
+          in: query
+          schema: {type: string, format: date}
+        - name: notCollected
+          in: query
+          schema: {type: boolean}
+          description: Solo los marcados "Sin recoger" (más de 72 h)
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/PageIndex'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum:
+              - pickupAvailableFrom
+              - paidAt
+              - createdAt
+              - pickupPointName
+              - status
+            default: pickupAvailableFrom
+      responses:
+        '200':
+          description: Página de pedidos
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedOrderSummaryPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/orders/status-counts:
+    get:
+      tags: [Management - Orders]
+      operationId: getOrderStatusCounts
+      description: 'Rol: Manager. Acepta los filtros de lugar y fecha de getOrdersByFilters.'
+      security: [session: []]
+      parameters:
+        - $ref: '#/components/parameters/ProvinceIdQuery'
+        - $ref: '#/components/parameters/MunicipalityIdQuery'
+      responses:
+        '200':
+          description: Recuento por estado
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/OrderStatusCountDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/orders/exports:
+    get:
+      tags: [Management - Orders]
+      operationId: exportOrdersByFilters
+      description: 'Rol: Manager. Mismos filtros que getOrdersByFilters, hasta 5.000 filas.'
+      security: [session: []]
+      parameters:
+        - $ref: '#/components/parameters/Statuses'
+        - $ref: '#/components/parameters/ProvinceIdQuery'
+        - $ref: '#/components/parameters/MunicipalityIdQuery'
+        - $ref: '#/components/parameters/Search'
+      responses:
+        '200':
+          description: Excel
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/orders/status-changes:
+    post:
+      tags: [Management - Orders]
+      operationId: changeOrdersStatus
+      description: 'Rol: Manager. Cambio en bloque (CON-13).'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeOrdersStatusCommand'}
+      responses:
+        '200':
+          description: Resultado por pedido
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BulkStatusChangeResultDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /management/conciliations:
+    get:
+      tags: [Management - Orders]
+      operationId: getConciliationReport
+      description: 'Rol: Manager. Excel de cobros, pedidos, facturas y descuadres del periodo (máximo 31 días, hora de Cuba).'
+      security: [session: []]
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema: {type: string, format: date}
+        - name: to
+          in: query
+          required: true
+          schema: {type: string, format: date}
+      responses:
+        '200':
+          description: Fichero Excel
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/orders/{reservationCode}:
+    get:
+      tags: [Management - Orders]
+      operationId: getManagedOrderByReservationCode
+      description: 'Rol: Manager. Cada lectura queda en ManagementReadAudits.'
+      security: [session: []]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      responses:
+        '200':
+          description: Ficha completa
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedOrderDetailDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /management/orders/{reservationCode}/status-changes:
+    post:
+      tags: [Management - Orders]
+      operationId: changeOrderStatus
+      description: 'Rol: Manager'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeOrderStatusCommand'}
+      responses:
+        '200': {$ref: '#/components/responses/ManagedOrder'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/pickup-codes/verifications:
+    post:
+      tags: [Management - Orders]
+      operationId: verifyPickupCode
+      description: 'Rol: Manager, 10 por minuto y usuario. Confronta el QR presentado con el generado en la compra; no cambia nada.'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VerifyPickupCodeQuery'}
+      responses:
+        '200':
+          description: El código corresponde a este pedido
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PickupVerificationDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /management/orders/{reservationCode}/deliveries:
+    post:
+      tags: [Management - Orders]
+      operationId: registerOrderDelivery
+      description: 'Rol: Manager'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterOrderDeliveryCommand'}
+      responses:
+        '200': {$ref: '#/components/responses/ManagedOrder'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/orders/{reservationCode}/cylinder-replacements:
+    post:
+      tags: [Management - Orders]
+      operationId: replaceDeliveredCylinder
+      description: 'Rol: Manager. Solo en pedidos entregados; deja el evento CylinderReplaced. Errores: OrderInvalidStatusTransition, CylinderNotInOrder, CylinderHeldByAnotherContract, CylinderUnderweight.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReplaceDeliveredCylinderCommand'}
+      responses:
+        '200': {$ref: '#/components/responses/ManagedOrder'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/orders/{reservationCode}/pickup-point:
+    put:
+      tags: [Management - Orders]
+      operationId: changeOrderPickupPoint
+      description: 'Rol: Manager. El QR no cambia; deja en cola order.pickup_point_changed.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeOrderPickupPointCommand'}
+      responses:
+        '200': {$ref: '#/components/responses/ManagedOrder'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/orders/{reservationCode}/contact-attempts:
+    post:
+      tags: [Management - Orders]
+      operationId: registerOrderContactAttempt
+      description: 'Rol: Manager. Contacto con el titular que no ha recogido.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterOrderContactAttemptCommand'}
+      responses:
+        '201': {description: Contacto registrado}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /management/orders/{reservationCode}/notes:
+    post:
+      tags: [Management - Orders]
+      operationId: addOrderNote
+      description: 'Rol: Manager'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AddOrderNoteCommand'}
+      responses:
+        '201': {description: 'Nota añadida'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /management/orders/{reservationCode}/refunds:
+    post:
+      tags: [Management - Orders]
+      operationId: refundOrder
+      description: 'Rol: Admin. Total: solo pedidos cancelados (pasa a Refunded). Parcial: cualquier pedido pagado, también entregado, sin cambiar el estado. Cada reembolso crea en Pending la nota de crédito
+        electrónica (e-CF tipo 34) que referencia la factura del pedido.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RefundOrderCommand'}
+      responses:
+        '200': {$ref: '#/components/responses/ManagedOrder'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  # ---------------------------------------------------------------- Gestión de contratos
+  /management/contracts:
+    get:
+      tags: [Management - Contracts]
+      operationId: getContractsByFilters
+      description: 'Rol: Manager'
+      security: [session: []]
+      parameters:
+        - name: segment
+          in: query
+          schema: {$ref: '#/components/schemas/CustomerSegment'}
+        - name: businessType
+          in: query
+          schema: {$ref: '#/components/schemas/BusinessType'}
+        - name: statuses
+          in: query
+          schema:
+            type: array
+            items: {$ref: '#/components/schemas/ContractStatus'}
+        - $ref: '#/components/parameters/ProvinceIdQuery'
+        - $ref: '#/components/parameters/MunicipalityIdQuery'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/PageIndex'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sortBy
+          in: query
+          schema: {type: string, enum: [createdAt, contractNumber], default: createdAt}
+      responses:
+        '200':
+          description: Página de contratos
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedContractSummaryPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/contracts/{contractNumber}:
+    get:
+      tags: [Management - Contracts]
+      operationId: getManagedContractByNumber
+      description: 'Rol: Manager. Cada lectura queda en ManagementReadAudits.'
+      security: [session: []]
+      parameters:
+        - $ref: '#/components/parameters/ContractNumber'
+      responses:
+        '200': {$ref: '#/components/responses/ManagedContract'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Management - Contracts]
+      operationId: updateContract
+      description: 'Rol: Manager'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ContractNumber'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateContractCommand'}
+      responses:
+        '200': {$ref: '#/components/responses/ManagedContract'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  /management/contracts/{contractNumber}/status-changes:
+    post:
+      tags: [Management - Contracts]
+      operationId: changeContractStatus
+      description: 'Rol: Manager'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ContractNumber'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeContractStatusCommand'}
+      responses:
+        '200': {$ref: '#/components/responses/ManagedContract'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  /management/contracts/{contractNumber}/data-export:
+    get:
+      tags: [Management - Contracts]
+      operationId: getContractDataExport
+      description: 'Rol: Admin. Derecho de acceso a los datos.'
+      security: [session: []]
+      parameters:
+        - $ref: '#/components/parameters/ContractNumber'
+      responses:
+        '200':
+          description: PDF con datos, pedidos y facturas
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /management/contracts/{contractNumber}/anonymizations:
+    post:
+      tags: [Management - Contracts]
+      operationId: anonymizeContract
+      description: 'Rol: Admin. No se permite con pedidos sin entregar.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ContractNumber'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AnonymizeContractCommand'}
+      responses:
+        '204': {description: 'Contrato anonimizado y dado de baja'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  # ---------------------------------------------------------------- Facturas
+  /management/invoices:
+    get:
+      tags: [Management - Invoices]
+      operationId: getManagedInvoicesByFilters
+      description: 'Rol: Manager'
+      security: [session: []]
+      parameters:
+        - name: issuedFrom
+          in: query
+          schema: {type: string, format: date}
+        - name: issuedTo
+          in: query
+          schema: {type: string, format: date}
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/PageIndex'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de facturas
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvoiceSummaryPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/invoices/{invoiceNumber}:
+    get:
+      tags: [Management - Invoices]
+      operationId: getManagedInvoiceByNumber
+      description: 'Rol: Manager'
+      security: [session: []]
+      parameters:
+        - name: invoiceNumber
+          in: path
+          required: true
+          schema: {type: string, pattern: '^[A-Z]{1,4}-[0-9]{4}-[0-9]{6}$'}
+      responses:
+        '200':
+          description: PDF de la factura
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  # ---------------------------------------------------------------- Quejas en gestión
+  /management/complaints:
+    get:
+      tags: [Management - Complaints]
+      operationId: getComplaintsByFilters
+      description: 'Rol: Manager'
+      security: [session: []]
+      parameters:
+        - name: statuses
+          in: query
+          schema:
+            type: array
+            items: {$ref: '#/components/schemas/ComplaintStatus'}
+        - name: types
+          in: query
+          schema:
+            type: array
+            items: {$ref: '#/components/schemas/ComplaintType'}
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/PageIndex'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de quejas
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedComplaintPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/complaints/{complaintId}/answers:
+    post:
+      tags: [Management - Complaints]
+      operationId: answerComplaint
+      description: 'Rol: Manager'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: complaintId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AnswerComplaintCommand'}
+      responses:
+        '200':
+          description: Queja respondida
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedComplaintDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  # ---------------------------------------------------------------- Administración
+  /management/products:
+    get:
+      tags: [Administration]
+      operationId: getManagedProducts
+      description: 'Rol: Admin'
+      security: [session: []]
+      responses:
+        '200':
+          description: Todos los productos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ManagedProductDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Administration]
+      operationId: createProduct
+      description: 'Rol: Admin'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateProductCommand'}
+      responses:
+        '201':
+          description: Producto creado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProductDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  /management/products/{productId}:
+    put:
+      tags: [Administration]
+      operationId: updateProduct
+      description: 'Rol: Admin. Slug, tipo y peso no cambian.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateProductCommand'}
+      responses:
+        '200':
+          description: Producto actualizado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProductDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /management/municipalities/{municipalityId}/coverage:
+    put:
+      tags: [Administration]
+      operationId: updateMunicipalityCoverage
+      description: 'Rol: Admin. Activa o desactiva el municipio; días y productos van en cada punto.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: municipalityId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateMunicipalityCoverageCommand'}
+      responses:
+        '200':
+          description: Cobertura actualizada
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MunicipalityDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /management/provinces/{provinceId}/municipalities:
+    get:
+      tags: [Administration]
+      operationId: getManagedMunicipalitiesByProvinceId
+      description: 'Rol: Admin. Incluye los inactivos.'
+      security: [session: []]
+      parameters:
+        - $ref: '#/components/parameters/ProvinceId'
+      responses:
+        '200':
+          description: Municipios
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ManagedMunicipalityDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /management/pickup-points:
+    get:
+      tags: [Administration]
+      operationId: getManagedPickupPoints
+      description: 'Rol: Manager'
+      security: [session: []]
+      parameters:
+        - $ref: '#/components/parameters/ProvinceIdQuery'
+        - $ref: '#/components/parameters/MunicipalityIdQuery'
+        - name: isActive
+          in: query
+          schema: {type: boolean}
+      responses:
+        '200':
+          description: Todos los puntos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ManagedPickupPointDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Administration]
+      operationId: createPickupPoint
+      description: 'Rol: Admin'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreatePickupPointCommand'}
+      responses:
+        '201':
+          description: Punto creado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedPickupPointDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/pickup-points/{pickupPointId}:
+    put:
+      tags: [Administration]
+      operationId: updatePickupPoint
+      description: 'Rol: Admin'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: pickupPointId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdatePickupPointCommand'}
+      responses:
+        '200':
+          description: Punto actualizado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedPickupPointDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  /management/invoice-issuer:
+    put:
+      tags: [Administration]
+      operationId: updateInvoiceIssuer
+      description: 'Rol: Admin. Solo afecta a las facturas que se emitan después.'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateInvoiceIssuerCommand'}
+      responses:
+        '200':
+          description: Emisor actualizado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvoiceIssuerDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/staff-members:
+    get:
+      tags: [Administration]
+      operationId: getStaffMembers
+      description: 'Rol: Admin'
+      security: [session: []]
+      responses:
+        '200':
+          description: Gestores y administradores
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/StaffMemberDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Administration]
+      operationId: inviteStaffMember
+      description: 'Rol: Admin'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InviteStaffMemberCommand'}
+      responses:
+        '201':
+          description: Gestor invitado; se envía staff.invite
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StaffMemberDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  /management/staff-members/{userId}:
+    delete:
+      tags: [Administration]
+      operationId: deactivateStaffMember
+      description: 'Rol: Admin. Revoca sus sesiones.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '204': {description: 'Acceso desactivado'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /management/staff-members/{userId}/role:
+    put:
+      tags: [Administration]
+      operationId: changeStaffMemberRole
+      description: 'Rol: Admin. No el propio rol ni el último administrador; revoca las sesiones del usuario.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeStaffMemberRoleCommand'}
+      responses:
+        '200':
+          description: Rol cambiado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StaffMemberDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /management/process-issues:
+    get:
+      tags: [Administration]
+      operationId: getProcessIssues
+      description: 'Rol: Manager (consulta); los reintentos son de Admin'
+      security: [session: []]
+      parameters:
+        - name: kinds
+          in: query
+          schema: {type: array, items: {type: string, enum: [FailedEmail, PendingInvoice, RejectedInvoice, ConciliationMismatch]}}
+        - name: from
+          in: query
+          schema: {type: string, format: date}
+        - name: to
+          in: query
+          schema: {type: string, format: date}
+      responses:
+        '200':
+          description: Procesos con errores
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/ProcessIssueDto'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /management/outbox-emails/{outboxEmailId}/retries:
+    post:
+      tags: [Administration]
+      operationId: retryOutboxEmail
+      description: 'Rol: Admin'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: outboxEmailId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '204': {description: Correo de nuevo en cola}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /management/invoices/{invoiceNumber}/electronic-retries:
+    post:
+      tags: [Management - Invoices]
+      operationId: retryElectronicInvoice
+      description: 'Rol: Admin. Reenvía la factura a la DGII; nunca cambia importes.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: invoiceNumber
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '202': {description: Reenvío programado}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: comgas-session
+      description: Cookie HttpOnly emitida por POST /sessions; sesión guardada en MySQL.
+    xsrf:
+      type: apiKey
+      in: header
+      name: X-XSRF-TOKEN
+      description: Token antiforgery de GET /antiforgery-token; obligatorio en POST, PUT, PATCH y DELETE.
+    orderAccessToken:
+      type: apiKey
+      in: header
+      name: X-Order-Access-Token
+      description: Token de acceso del pedido, devuelto una sola vez al crearlo y enviado por correo en el enlace de seguimiento.
+
+  parameters:
+    ContractNumber:
+      name: contractNumber
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/ContractNumber'}
+    ReservationCode:
+      name: reservationCode
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/ReservationCode'}
+    ProvinceId:
+      name: provinceId
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Guid'}
+    ProvinceIdQuery:
+      name: provinceId
+      in: query
+      schema: {$ref: '#/components/schemas/Guid'}
+    MunicipalityIdQuery:
+      name: municipalityId
+      in: query
+      schema: {$ref: '#/components/schemas/Guid'}
+    Statuses:
+      name: statuses
+      in: query
+      schema:
+        type: array
+        items: {$ref: '#/components/schemas/OrderStatus'}
+    Search:
+      name: search
+      in: query
+      schema: {type: string, maxLength: 60}
+    PageIndex:
+      name: pageIndex
+      in: query
+      schema: {type: integer, minimum: 0, default: 0}
+    PageSize:
+      name: pageSize
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+
+  responses:
+    BadRequest:
+      description: Validación (code = Validation, con errors) o regla de negocio (code = ComgasErrorType)
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    Unauthorized:
+      description: Sin sesión, sesión caducada o revocada
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    Forbidden:
+      description: Rol insuficiente
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    NotFound:
+      description: No existe o no es accesible (no se distingue)
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    Conflict:
+      description: ConcurrentUpdate, Duplicated o estado que no permite la operación (ContractNotActive)
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    TooManyRequests:
+      description: Límite de peticiones superado
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    ManagedOrder:
+      description: Ficha del pedido actualizada
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ManagedOrderDetailDto'}
+    ManagedContract:
+      description: Ficha del contrato
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ManagedContractDetailDto'}
+
+  schemas:
+    # ------------------------------------------------------------ Tipos básicos
+    Guid:
+      type: string
+      format: uuid
+    ContractNumber:
+      type: string
+      description: Prefijo, año, correlativo y dígito de control
+      pattern: '^CG-[0-9]{4}-[0-9]{6}-[0-9]$'
+      examples: ['CG-2027-000123-7']
+    ReservationCode:
+      type: string
+      description: 10 caracteres sin símbolos confundibles
+      pattern: '^[A-HJ-NP-Z2-9]{10}$'
+    Money:
+      type: object
+      required: [amount, currencyId]
+      properties:
+        amount: {type: number, multipleOf: 0.01}
+        currencyId: {type: string, minLength: 3, maxLength: 3, examples: ['USD']}
+    WeekDay:
+      type: string
+      enum: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+    LanguageCode:
+      type: string
+      enum: [es, en]
+    UserRole:
+      type: string
+      enum: [Customer, Manager, Admin]
+    OrderStatus:
+      type: string
+      enum:
+        - Placed
+        - Paid
+        - InWarehouse
+        - ReadyForPickup
+        - Delivered
+        - Incident
+        - Cancelled
+        - Refunded
+    ContactChannel: {type: string, enum: [Phone, Email, WhatsApp]}
+    ContactResult: {type: string, enum: [Reached, NoAnswer, WrongNumber, WillCollect]}
+    ElectronicInvoiceStatus: {type: string, enum: [Pending, Accepted, AcceptedWithConditions, Rejected]}
+    ProductType:
+      type: string
+      enum: [NewCylinderWithGas, Refill, InstallationModule]
+    CustomerSegment:
+      type: string
+      enum: [Family, Business]
+    BusinessType:
+      type: string
+      enum: [Mipyme, SelfEmployed, Church, Hostel, Restaurant, ForeignCompany, Other]
+    ContractStatus:
+      type: string
+      enum: [Active, Suspended, Terminated]
+    ComplaintType:
+      type: string
+      enum: [Contact, Complaint, Suggestion]
+    ComplaintStatus:
+      type: string
+      enum: [Open, Answered, Closed]
+    PaymentStatus:
+      type: string
+      enum: [Pending, Succeeded, Failed]
+    PaymentKind:
+      type: string
+      enum: [Payment, Refund]
+    ComgasErrorType:
+      type: string
+      enum:
+        - Validation
+        - Unauthorized
+        - Forbidden
+        - NotFound
+        - ConcurrentUpdate
+        - Duplicated
+        - TooManyRequests
+        - AntiforgeryTokenInvalid
+        - ContractNotFound
+        - ContractNotActive
+        - ContractInvalidStatusTransition
+        - ContractBusinessDataRequired
+        - TermsNotAccepted
+        - CylinderLimitExceeded
+        - RefillExceedsHeldCylinders
+        - OrderWithoutLines
+        - OrderInvalidStatusTransition
+        - OrderCurrencyMismatch
+        - OrderAccessDenied
+        - OrderPaymentExpired
+        - OrderNotCancelled
+        - NoteRequired
+        - PickupPointNotFound
+        - PickupPointNotActive
+        - ProductNotAvailableAtPickupPoint
+        - PickupCodeMismatch
+        - PickupNotYetAvailable
+        - PickupAtAnotherPoint
+        - OrderAlreadyDelivered
+        - InvalidOpeningHours
+        - ElectronicInvoiceRejected
+        - ElectronicInvoiceProviderUnavailable
+        - ReturnedCylinderMismatch
+        - CylinderHeldByAnotherContract
+        - PaymentAmountMismatch
+        - PaymentAlreadyCompleted
+        - PaymentGatewayError
+        - InvalidSignature
+        - RefundExceedsPaidAmount
+        - InvoiceAlreadyIssued
+        - InvoiceIssuerNotConfigured
+        - InvalidNationalId
+        - InvalidPhoneNumber
+        - ComplaintAlreadyAnswered
+        - EmailNotConfirmed
+        - EmailAlreadyConfirmed
+        - InvalidCredentials
+        - InvalidToken
+        - WeakPassword
+        - TwoFactorCodeRequired
+        - InvalidTwoFactorCode
+        - AccountLocked
+        - CannotDeactivateYourself
+        - ExportTooLarge
+        - LastAdminRequired
+        - CannotChangeOwnRole
+        - EmailNotFailed
+        - InvoiceAlreadyAccepted
+        - TwoFactorSetupRequired
+        - CylinderUnderweight
+        - CylinderNotInOrder
+        - CreditNoteExceedsInvoice
+        - ContractHasPendingOrders
+    ProblemDetails:
+      type: object
+      required: [type, title, status, code, traceId]
+      properties:
+        type: {type: string}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        code: {$ref: '#/components/schemas/ComgasErrorType'}
+        traceId: {type: string}
+        errors:
+          type: object
+          description: Errores por campo (solo en Validation)
+          additionalProperties:
+            type: array
+            items: {type: string}
+    PageBase:
+      type: object
+      required: [pageIndex, totalCount, totalPages]
+      properties:
+        pageIndex: {type: integer}
+        totalCount: {type: integer}
+        totalPages: {type: integer}
+
+    # ------------------------------------------------------------ Cuentas
+    AntiforgeryTokenDto:
+      type: object
+      required: [requestToken]
+      properties:
+        requestToken: {type: string}
+    RegisterCustomerCommand:
+      type: object
+      required: [email, password, fullName, countryId, languageCode, acceptsTerms]
+      properties:
+        email: {type: string, format: email, maxLength: 254}
+        password: {type: string, minLength: 10, maxLength: 128}
+        fullName: {type: string, minLength: 2, maxLength: 120}
+        phone: {type: [string, 'null'], maxLength: 30}
+        countryId: {type: string, minLength: 2, maxLength: 2}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+        acceptsTerms: {type: boolean, const: true}
+    RegisterCustomerDto:
+      type: object
+      required: [userId, email, isEmailConfirmed]
+      properties:
+        userId: {$ref: '#/components/schemas/Guid'}
+        email: {type: string}
+        isEmailConfirmed: {type: boolean}
+    ConfirmEmailCommand:
+      type: object
+      required: [userId, token]
+      properties:
+        userId: {$ref: '#/components/schemas/Guid'}
+        token: {type: string}
+    LoginCommand:
+      type: object
+      required: [email, password]
+      properties:
+        email: {type: string, format: email}
+        password: {type: string}
+        twoFactorCode: {type: [string, 'null'], minLength: 6, maxLength: 6}
+    RequestPasswordResetCommand:
+      type: object
+      required: [email]
+      properties:
+        email: {type: string, format: email}
+    ResetPasswordCommand:
+      type: object
+      required: [userId, token, newPassword]
+      properties:
+        userId: {$ref: '#/components/schemas/Guid'}
+        token: {type: string}
+        newPassword: {type: string, minLength: 10}
+    ConfigureTwoFactorCommand:
+      type: object
+      properties:
+        code: {type: [string, 'null'], minLength: 6, maxLength: 6}
+    TwoFactorSetupDto:
+      type: object
+      required: [sharedKey, authenticatorUri]
+      properties:
+        sharedKey: {type: string}
+        authenticatorUri: {type: string}
+    CurrentUserDto:
+      type: object
+      required: [userId, email, fullName, role, languageCode, isTwoFactorEnabled, sessionExpiresAt]
+      properties:
+        userId: {$ref: '#/components/schemas/Guid'}
+        email: {type: string}
+        fullName: {type: string}
+        role: {$ref: '#/components/schemas/UserRole'}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+        isTwoFactorEnabled: {type: boolean}
+        sessionExpiresAt: {type: string, format: date-time}
+    UpdateCustomerProfileCommand:
+      type: object
+      required: [fullName, countryId, languageCode]
+      properties:
+        fullName: {type: string, minLength: 2, maxLength: 120}
+        phone: {type: [string, 'null'], maxLength: 30}
+        countryId: {type: string, minLength: 2, maxLength: 2}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+
+    # ------------------------------------------------------------ Contratos
+    ContractData:
+      type: object
+      description: Datos del contrato que se escriben al crearlo o editarlo
+      required: [segment, holderFullName, nationalId, phone, email, municipalityId, address, languageCode]
+      properties:
+        segment: {$ref: '#/components/schemas/CustomerSegment'}
+        businessType:
+          description: Obligatorio si segment = Business
+          oneOf:
+            - $ref: '#/components/schemas/BusinessType'
+            - type: 'null'
+        businessName: {type: [string, 'null'], minLength: 2, maxLength: 150, description: Obligatorio si segment = Business}
+        taxId: {type: [string, 'null'], maxLength: 20, description: 'NIT; obligatorio en negocios (provisional)'}
+        holderFullName: {type: string, minLength: 2, maxLength: 120}
+        nationalId: {type: string, pattern: '^[0-9]{11}$'}
+        phone: {type: string, maxLength: 30, description: E.164}
+        email: {type: string, format: email, maxLength: 254}
+        municipalityId: {$ref: '#/components/schemas/Guid'}
+        address: {type: string, minLength: 5, maxLength: 250, description: Domicilio de contacto; la entrega es siempre en un punto}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+    CreateContractCommand:
+      allOf:
+        - $ref: '#/components/schemas/ContractData'
+        - type: object
+          required: [acceptsTerms, acceptsPrivacy, idempotencyKey]
+          properties:
+            acceptsTerms: {type: boolean, const: true}
+            acceptsPrivacy: {type: boolean, const: true}
+            website: {type: [string, 'null'], maxLength: 0, description: Campo trampa}
+            idempotencyKey: {$ref: '#/components/schemas/Guid'}
+    ContractCreatedDto:
+      type: object
+      required: [contractNumber, holderMaskedName, municipalityName, createdAt]
+      properties:
+        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        holderMaskedName: {type: string, examples: ['M. Pérez G.']}
+        municipalityName: {type: string}
+        createdAt: {type: string, format: date-time}
+    PurchaseOptionDto:
+      type: object
+      required: [productId, slug, type, price, maxItemsQuantity]
+      properties:
+        productId: {$ref: '#/components/schemas/Guid'}
+        slug: {type: string}
+        type: {$ref: '#/components/schemas/ProductType'}
+        price: {$ref: '#/components/schemas/Money'}
+        maxItemsQuantity: {type: integer, minimum: 0, description: '0 si no puede comprarlo ahora; en cilindro nuevo, límite del segmento menos cilindros que tiene'}
+    ContractPurchaseOptionsDto:
+      type: object
+      required: [contractNumber, segment, holderMaskedName, municipalityName, provinceName, heldCylindersQuantity, options]
+      properties:
+        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        segment: {$ref: '#/components/schemas/CustomerSegment'}
+        holderMaskedName: {type: string}
+        municipalityName: {type: string}
+        provinceName: {type: string}
+        suggestedPickupPointId:
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
+          description: El último punto elegido o el primero del municipio
+        heldCylindersQuantity: {type: integer, minimum: 0}
+        options:
+          type: array
+          items: {$ref: '#/components/schemas/PurchaseOptionDto'}
+
+    # ------------------------------------------------------------ Catálogo
+    ProductDto:
+      type: object
+      required: [productId, slug, type, price]
+      properties:
+        productId: {$ref: '#/components/schemas/Guid'}
+        slug: {type: string}
+        type: {$ref: '#/components/schemas/ProductType'}
+        weightKilograms: {type: [number, 'null']}
+        price: {$ref: '#/components/schemas/Money'}
+    ManagedProductDto:
+      allOf:
+        - $ref: '#/components/schemas/ProductDto'
+        - type: object
+          required: [name, sortOrder, isActive]
+          properties:
+            name: {type: string}
+            sortOrder: {type: integer}
+            isActive: {type: boolean}
+    ProvinceDto:
+      type: object
+      required: [provinceId, name, hasCoverage]
+      properties:
+        provinceId: {$ref: '#/components/schemas/Guid'}
+        name: {type: string}
+        hasCoverage: {type: boolean}
+    MunicipalityDto:
+      type: object
+      required:
+        - municipalityId
+        - name
+        - hasCoverage
+        - pickupPointsQuantity
+      properties:
+        municipalityId: {$ref: '#/components/schemas/Guid'}
+        name: {type: string}
+        hasCoverage: {type: boolean, description: true si tiene al menos un punto de entrega activo}
+        pickupPointsQuantity: {type: integer, minimum: 0}
+    ManagedMunicipalityDto:
+      allOf:
+        - $ref: '#/components/schemas/MunicipalityDto'
+        - type: object
+          required: [isActive]
+          properties:
+            isActive: {type: boolean}
+    OpeningHourDto:
+      type: object
+      required: [weekDay, opensAt, closesAt]
+      properties:
+        weekDay: {$ref: '#/components/schemas/WeekDay'}
+        opensAt: {type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$', examples: ['08:00']}
+        closesAt: {type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$', examples: ['16:00']}
+      description: Hora de Cuba; un día ausente = cerrado
+    PickupPointDto:
+      type: object
+      required: [pickupPointId, code, name, municipalityName, provinceName, address, openingHours, availableProductIds]
+      properties:
+        pickupPointId: {$ref: '#/components/schemas/Guid'}
+        code: {type: string}
+        name: {type: string}
+        municipalityName: {type: string}
+        provinceName: {type: string}
+        address: {type: string}
+        directions: {type: [string, 'null']}
+        phone: {type: [string, 'null']}
+        openingHours:
+          type: array
+          items: {$ref: '#/components/schemas/OpeningHourDto'}
+        availableProductIds:
+          type: array
+          items: {$ref: '#/components/schemas/Guid'}
+        latitude: {type: [number, 'null']}
+        longitude: {type: [number, 'null']}
+    ManagedPickupPointDto:
+      allOf:
+        - $ref: '#/components/schemas/PickupPointDto'
+        - type: object
+          required: [isActive, sortOrder, pendingPickupOrdersQuantity, notCollectedOrdersQuantity, rowVersion]
+          properties:
+            isActive: {type: boolean}
+            sortOrder: {type: integer}
+            pendingPickupOrdersQuantity: {type: integer}
+            notCollectedOrdersQuantity: {type: integer}
+            rowVersion: {type: integer}
+    DeliveryStatisticsDto:
+      type: object
+      required: [deliveredCylindersTotal, deliveredCylindersLastWeek]
+      properties:
+        deliveredCylindersTotal: {type: integer}
+        deliveredCylindersLastWeek: {type: integer}
+
+    # ------------------------------------------------------------ Pedidos
+    OrderLineInput:
+      type: object
+      required: [productId, itemsQuantity]
+      properties:
+        productId: {$ref: '#/components/schemas/Guid'}
+        itemsQuantity: {type: integer, minimum: 1, maximum: 10, description: provisional}
+    PayerInput:
+      type: object
+      required: [fullName, email, countryId]
+      properties:
+        fullName: {type: string, minLength: 2, maxLength: 120}
+        email: {type: string, format: email}
+        phone: {type: [string, 'null'], maxLength: 30}
+        countryId: {type: string, minLength: 2, maxLength: 2}
+    PlaceOrderCommand:
+      type: object
+      required: [contractNumber, pickupPointId, lines, payer, languageCode, acceptsTerms, idempotencyKey]
+      properties:
+        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        pickupPointId: {$ref: '#/components/schemas/Guid'}
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items: {$ref: '#/components/schemas/OrderLineInput'}
+        payer: {$ref: '#/components/schemas/PayerInput'}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+        acceptsTerms: {type: boolean, const: true}
+        idempotencyKey: {$ref: '#/components/schemas/Guid'}
+    PlacedOrderDto:
+      type: object
+      required: [reservationCode, accessToken, total, order]
+      properties:
+        reservationCode: {$ref: '#/components/schemas/ReservationCode'}
+        accessToken: {type: string, description: Solo en esta respuesta}
+        total: {$ref: '#/components/schemas/Money'}
+        order: {$ref: '#/components/schemas/OrderDetailDto'}
+    PaymentRedirectDto:
+      type: object
+      required: [paymentId, method, url, formFields]
+      properties:
+        paymentId: {$ref: '#/components/schemas/Guid'}
+        method: {type: string, enum: [GET, POST]}
+        url: {type: string, format: uri}
+        formFields:
+          type: object
+          additionalProperties: {type: string}
+    ResendOrderAccessLinkCommand:
+      type: object
+      required: [reservationCode, email]
+      properties:
+        reservationCode: {$ref: '#/components/schemas/ReservationCode'}
+        email: {type: string, format: email}
+    OrderLineDto:
+      type: object
+      required: [productId, slug, type, unitPrice, itemsQuantity, lineTotal]
+      properties:
+        productId: {$ref: '#/components/schemas/Guid'}
+        slug: {type: string}
+        type: {$ref: '#/components/schemas/ProductType'}
+        unitPrice: {$ref: '#/components/schemas/Money'}
+        itemsQuantity: {type: integer}
+        lineTotal: {$ref: '#/components/schemas/Money'}
+    TimelineEventDto:
+      type: object
+      required: [occurredAt, type]
+      properties:
+        occurredAt: {type: string, format: date-time}
+        type: {type: string}
+        status:
+          oneOf:
+            - $ref: '#/components/schemas/OrderStatus'
+            - type: 'null'
+        note: {type: [string, 'null']}
+        createdByName: {type: [string, 'null'], description: Solo en gestión}
+    OrderDetailDto:
+      type: object
+      required:
+        - reservationCode
+        - status
+        - isNotCollected
+        - createdAt
+        - contract
+        - pickupPoint
+        - hasPickupCode
+        - payer
+        - lines
+        - subtotal
+        - total
+        - expectedReturnedCylindersQuantity
+        - timeline
+        - canRetryPayment
+      properties:
+        reservationCode: {$ref: '#/components/schemas/ReservationCode'}
+        status: {$ref: '#/components/schemas/OrderStatus'}
+        createdAt: {type: string, format: date-time}
+        paidAt: {type: [string, 'null'], format: date-time}
+        pickupAvailableFrom: {type: [string, 'null'], format: date-time, description: Pago + 24 h, llevado a la siguiente apertura del punto: null}
+        isNotCollected: {type: boolean, description: Marcado "Sin recoger" (más de 72 h sin recoger)}
+        deliveredAt: {type: [string, 'null'], format: date-time}
+        cancelledAt: {type: [string, 'null'], format: date-time}
+        contract:
+          type: object
+          required: [contractNumber, holderMaskedName, municipalityName, provinceName]
+          properties:
+            contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+            holderMaskedName: {type: string}
+            municipalityName: {type: string}
+            provinceName: {type: string}
+        pickupPoint: {$ref: '#/components/schemas/PickupPointDto'}
+        hasPickupCode: {type: boolean, description: true desde el pago hasta la entrega; el QR se pide en /pickup-code}
+        payer:
+          type: object
+          required: [fullName, emailMasked]
+          properties:
+            fullName: {type: string}
+            emailMasked: {type: string}
+        lines:
+          type: array
+          items: {$ref: '#/components/schemas/OrderLineDto'}
+        subtotal: {$ref: '#/components/schemas/Money'}
+        total: {$ref: '#/components/schemas/Money'}
+        expectedReturnedCylindersQuantity: {type: integer}
+        invoice:
+          oneOf:
+            - type: object
+              required: [invoiceNumber, issuedAt, isAvailable]
+              properties:
+                invoiceNumber: {type: string}
+                electronicNcf: {type: [string, 'null'], description: e-NCF asignado por la DGII}
+                issuedAt: {type: string, format: date-time}
+                isAvailable: {type: boolean, description: true cuando la DGII acepta la factura}
+            - type: 'null'
+        timeline:
+          type: array
+          items: {$ref: '#/components/schemas/TimelineEventDto'}
+        canRetryPayment: {type: boolean}
+    PickupCodeDto:
+      type: object
+      required: [qrSvg, verificationCode, pickupAvailableFrom, pickupPoint]
+      properties:
+        qrSvg: {type: string, description: QR ya dibujado en SVG; solo contiene un código opaco}
+        verificationCode: {type: string, minLength: 6, maxLength: 6}
+        pickupAvailableFrom: {type: string, format: date-time}
+        pickupPoint: {$ref: '#/components/schemas/PickupPointDto'}
+    OrderSummaryDto:
+      type: object
+      required: [reservationCode, createdAt, status, contractNumber, municipalityName, total, itemsQuantity]
+      properties:
+        reservationCode: {$ref: '#/components/schemas/ReservationCode'}
+        createdAt: {type: string, format: date-time}
+        status: {$ref: '#/components/schemas/OrderStatus'}
+        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        municipalityName: {type: string}
+        total: {$ref: '#/components/schemas/Money'}
+        itemsQuantity: {type: integer}
+    OrderSummaryPage:
+      allOf:
+        - $ref: '#/components/schemas/PageBase'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: {$ref: '#/components/schemas/OrderSummaryDto'}
+
+    # ------------------------------------------------------------ Contacto y quejas
+    SubmitContactMessageCommand:
+      type: object
+      required: [name, message, acceptsPrivacy]
+      description: email o phone obligatorio
+      properties:
+        name: {type: string, minLength: 2, maxLength: 120}
+        email: {type: [string, 'null'], format: email}
+        phone: {type: [string, 'null'], maxLength: 30}
+        message: {type: string, minLength: 10, maxLength: 4000}
+        website: {type: [string, 'null'], maxLength: 0, description: Campo trampa}
+        acceptsPrivacy: {type: boolean, const: true}
+    SubmitComplaintCommand:
+      type: object
+      required: [type, contractNumber, senderName, senderEmail, message]
+      properties:
+        type: {type: string, enum: [Complaint, Suggestion]}
+        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        reservationCode:
+          oneOf:
+            - $ref: '#/components/schemas/ReservationCode'
+            - type: 'null'
+        senderName: {type: string, minLength: 2, maxLength: 120}
+        senderEmail: {type: string, format: email}
+        message: {type: string, minLength: 10, maxLength: 4000}
+    TrackingCodeDto:
+      type: object
+      required: [trackingCode]
+      properties:
+        trackingCode: {type: string}
+
+    # ------------------------------------------------------------ Gestión de pedidos
+    ManagedOrderSummaryDto:
+      type: object
+      required:
+        - reservationCode
+        - status
+        - contractNumber
+        - segment
+        - holderFullName
+        - holderPhone
+        - pickupPointName
+        - productsSummary
+        - total
+        - isNotCollected
+        - contactAttemptsQuantity
+        - rowVersion
+      properties:
+        reservationCode: {$ref: '#/components/schemas/ReservationCode'}
+        status: {$ref: '#/components/schemas/OrderStatus'}
+        paidAt: {type: [string, 'null'], format: date-time}
+        pickupAvailableFrom: {type: [string, 'null'], format: date-time}
+        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        segment: {$ref: '#/components/schemas/CustomerSegment'}
+        holderFullName: {type: string}
+        holderPhone: {type: string}
+        pickupPointName: {type: string}
+        productsSummary: {type: string}
+        total: {$ref: '#/components/schemas/Money'}
+        isNotCollected: {type: boolean}
+        contactAttemptsQuantity: {type: integer}
+        rowVersion: {type: integer}
+    ManagedOrderSummaryPage:
+      allOf:
+        - $ref: '#/components/schemas/PageBase'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: {$ref: '#/components/schemas/ManagedOrderSummaryDto'}
+    OrderStatusCountDto:
+      type: object
+      required: [status, ordersQuantity]
+      properties:
+        status: {$ref: '#/components/schemas/OrderStatus'}
+        ordersQuantity: {type: integer}
+    PaymentDto:
+      type: object
+      required: [kind, amount, status]
+      properties:
+        kind: {$ref: '#/components/schemas/PaymentKind'}
+        amount: {$ref: '#/components/schemas/Money'}
+        status: {$ref: '#/components/schemas/PaymentStatus'}
+        providerReference: {type: [string, 'null']}
+        completedAt: {type: [string, 'null'], format: date-time}
+    ManagedOrderDetailDto:
+      allOf:
+        - $ref: '#/components/schemas/OrderDetailDto'
+        - type: object
+          required:
+            - contractId
+            - holder
+            - fullPayer
+            - contactAttempts
+            - internalNotes
+            - allowedNextStatuses
+            - rowVersion
+            - payments
+          properties:
+            contractId: {$ref: '#/components/schemas/Guid'}
+            holder:
+              type: object
+              required: [holderFullName, nationalId, phone, email, address]
+              description: Para cotejar el carné en la entrega y contactar si no recoge
+              properties:
+                holderFullName: {type: string}
+                nationalId: {type: string}
+                phone: {type: string}
+                email: {type: string}
+                address: {type: string}
+            fullPayer:
+              type: object
+              required: [fullName, email, countryId]
+              properties:
+                fullName: {type: string}
+                email: {type: string}
+                phone: {type: [string, 'null']}
+                countryId: {type: string}
+                customerUserId:
+                  oneOf:
+                    - $ref: '#/components/schemas/Guid'
+                    - type: 'null'
+            contactAttempts:
+              type: array
+              items: {$ref: '#/components/schemas/ContactAttemptDto'}
+            electronicInvoiceStatus:
+              oneOf:
+                - {$ref: '#/components/schemas/ElectronicInvoiceStatus'}
+                - type: 'null'
+            internalNotes:
+              type: array
+              items:
+                type: object
+                required: [createdAt, createdByName, note]
+                properties:
+                  createdAt: {type: string, format: date-time}
+                  createdByName: {type: string}
+                  note: {type: string}
+            allowedNextStatuses:
+              type: array
+              items: {$ref: '#/components/schemas/OrderStatus'}
+            rowVersion: {type: integer}
+            payments:
+              type: array
+              items: {$ref: '#/components/schemas/PaymentDto'}
+    ContactAttemptDto:
+      type: object
+      required: [occurredAt, channel, result, createdByName]
+      properties:
+        occurredAt: {type: string, format: date-time}
+        channel: {$ref: '#/components/schemas/ContactChannel'}
+        result: {$ref: '#/components/schemas/ContactResult'}
+        note: {type: [string, 'null']}
+        createdByName: {type: string}
+    ChangeOrderStatusCommand:
+      type: object
+      required: [targetStatus, rowVersion]
+      properties:
+        targetStatus: {type: string, enum: [InWarehouse, ReadyForPickup, Incident, Cancelled]}
+        note: {type: [string, 'null'], maxLength: 500, description: Obligatoria al pasar a Incident o Cancelled y al salir de Incident}
+        rowVersion: {type: integer}
+    ChangeOrdersStatusCommand:
+      type: object
+      required: [reservationCodes, targetStatus]
+      properties:
+        reservationCodes:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {$ref: '#/components/schemas/ReservationCode'}
+        targetStatus: {type: string, enum: [InWarehouse, ReadyForPickup, Incident, Cancelled]}
+        note: {type: [string, 'null'], maxLength: 500}
+    BulkStatusChangeResultDto:
+      type: object
+      required: [changed, failed]
+      properties:
+        changed:
+          type: array
+          items: {$ref: '#/components/schemas/ReservationCode'}
+        failed:
+          type: array
+          items:
+            type: object
+            required: [reservationCode, code]
+            properties:
+              reservationCode: {$ref: '#/components/schemas/ReservationCode'}
+              code: {$ref: '#/components/schemas/ComgasErrorType'}
+    RegisterOrderDeliveryCommand:
+      type: object
+      required: [pickupPointId, deliveredCylinders, returnedCylinderSerialNumbers, rowVersion, checks]
+      properties:
+        pickupCode: {type: [string, 'null'], maxLength: 80, description: Contenido del QR escaneado}
+        verificationCode: {type: [string, 'null'], minLength: 6, maxLength: 6, description: Si se entrega sin QR}
+        pickupPointId: {$ref: '#/components/schemas/Guid'}
+        deliveredCylinders:
+          type: array
+          description: Tantos como cilindros nuevos + recargas; vacío si solo hay módulos
+          items:
+            type: object
+            required:
+              - serialNumber
+              - grossWeightKilograms
+            properties:
+              serialNumber: {type: string, maxLength: 30}
+              grossWeightKilograms: {type: number, minimum: 5, maximum: 40, description: 'Peso bruto en la báscula; neto = bruto − tara del cilindro'}
+              tareWeightKilograms: {type: [number, 'null'], minimum: 5, maximum: 30, description: Solo si el cilindro se registra por primera vez}
+        returnedCylinderSerialNumbers:
+          type: array
+          description: Tantos como recargas; cualquiera de los cilindros del contrato
+          items: {type: string, maxLength: 30}
+        receivedBy: {type: [string, 'null'], maxLength: 120, description: 'Quién recogió, si no fue el titular'}
+        deliveredAt: {type: [string, 'null'], format: date-time}
+        rowVersion: {type: integer}
+        checks:
+          type: object
+          description: Comprobaciones presenciadas por quien recoge
+          required: [weighedInFrontOfCustomer, sealRemoved, valveChecked]
+          properties:
+            weighedInFrontOfCustomer: {type: boolean, const: true}
+            sealRemoved: {type: boolean, const: true}
+            valveChecked: {type: boolean, const: true}
+      description: Uno de los dos códigos es obligatorio
+    ChangeOrderPickupPointCommand:
+      type: object
+      required: [pickupPointId, note, rowVersion]
+      properties:
+        pickupPointId: {$ref: '#/components/schemas/Guid'}
+        note: {type: string, maxLength: 500}
+        rowVersion: {type: integer}
+    RegisterOrderContactAttemptCommand:
+      type: object
+      required: [channel, result]
+      properties:
+        channel: {$ref: '#/components/schemas/ContactChannel'}
+        result: {$ref: '#/components/schemas/ContactResult'}
+        note: {type: [string, 'null'], maxLength: 500}
+    VerifyPickupCodeQuery:
+      type: object
+      description: pickupCode, o reservationCode con verificationCode
+      properties:
+        pickupCode: {type: [string, 'null'], maxLength: 80}
+        reservationCode:
+          oneOf:
+            - $ref: '#/components/schemas/ReservationCode'
+            - type: 'null'
+        verificationCode: {type: [string, 'null'], minLength: 6, maxLength: 6}
+    PickupVerificationDto:
+      type: object
+      required: [reservationCode, status, pickupPoint, isAvailableNow, pickupAvailableFrom, holder, lines, expectedReturnedCylindersQuantity, rowVersion]
+      properties:
+        reservationCode: {$ref: '#/components/schemas/ReservationCode'}
+        status: {$ref: '#/components/schemas/OrderStatus'}
+        pickupPoint:
+          type: object
+          required: [pickupPointId, name]
+          properties:
+            pickupPointId: {$ref: '#/components/schemas/Guid'}
+            name: {type: string}
+        isAvailableNow: {type: boolean}
+        pickupAvailableFrom: {type: string, format: date-time}
+        holder:
+          type: object
+          required: [holderFullName, nationalId]
+          properties:
+            holderFullName: {type: string}
+            nationalId: {type: string}
+        lines:
+          type: array
+          items: {$ref: '#/components/schemas/OrderLineDto'}
+        expectedReturnedCylindersQuantity: {type: integer}
+        rowVersion: {type: integer}
+    AddOrderNoteCommand:
+      type: object
+      required: [note, isVisibleToPayer]
+      properties:
+        note: {type: string, minLength: 1, maxLength: 500}
+        isVisibleToPayer: {type: boolean}
+    RefundOrderCommand:
+      type: object
+      required: [amount, reason, rowVersion]
+      properties:
+        amount: {type: number, minimum: 0.01}
+        reason: {type: string, maxLength: 500}
+        rowVersion: {type: integer}
+
+    # ------------------------------------------------------------ Gestión de contratos
+    ManagedContractSummaryDto:
+      type: object
+      required: [contractNumber, segment, holderFullName, municipalityName, status, heldCylindersQuantity, ordersQuantity, createdAt]
+      properties:
+        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        segment: {$ref: '#/components/schemas/CustomerSegment'}
+        businessType:
+          oneOf:
+            - $ref: '#/components/schemas/BusinessType'
+            - type: 'null'
+        holderFullName: {type: string}
+        businessName: {type: [string, 'null']}
+        municipalityName: {type: string}
+        status: {$ref: '#/components/schemas/ContractStatus'}
+        heldCylindersQuantity: {type: integer}
+        ordersQuantity: {type: integer}
+        createdAt: {type: string, format: date-time}
+    ManagedContractSummaryPage:
+      allOf:
+        - $ref: '#/components/schemas/PageBase'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: {$ref: '#/components/schemas/ManagedContractSummaryDto'}
+    ManagedContractDetailDto:
+      allOf:
+        - $ref: '#/components/schemas/ContractData'
+        - type: object
+          required: [contractNumber, status, statusHistory, heldCylinders, lastOrders, rowVersion]
+          properties:
+            contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+            status: {$ref: '#/components/schemas/ContractStatus'}
+            anonymizedAt: {type: [string, 'null'], format: date-time}
+            statusHistory:
+              type: array
+              items:
+                type: object
+                required: [occurredAt, status, createdByName]
+                properties:
+                  occurredAt: {type: string, format: date-time}
+                  status: {$ref: '#/components/schemas/ContractStatus'}
+                  reason: {type: [string, 'null']}
+                  createdByName: {type: string}
+            heldCylinders:
+              type: array
+              items:
+                type: object
+                required: [serialNumber, assignedAt]
+                properties:
+                  serialNumber: {type: string}
+                  assignedAt: {type: string, format: date-time}
+            lastOrders:
+              type: array
+              items: {$ref: '#/components/schemas/OrderSummaryDto'}
+            rowVersion: {type: integer}
+    UpdateContractCommand:
+      allOf:
+        - $ref: '#/components/schemas/ContractData'
+        - type: object
+          required: [note, rowVersion]
+          properties:
+            note: {type: string, maxLength: 500}
+            rowVersion: {type: integer}
+    ChangeContractStatusCommand:
+      type: object
+      required: [targetStatus, reason, rowVersion]
+      properties:
+        targetStatus: {$ref: '#/components/schemas/ContractStatus'}
+        reason: {type: string, maxLength: 500}
+        rowVersion: {type: integer}
+    AnonymizeContractCommand:
+      type: object
+      required: [note, rowVersion]
+      properties:
+        note: {type: string, minLength: 5, maxLength: 500, description: Referencia de la solicitud del titular}
+        rowVersion: {type: integer}
+
+    # ------------------------------------------------------------ Facturas
+    InvoiceSummaryDto:
+      type: object
+      required: [invoiceNumber, issuedAt, reservationCode, contractNumber, payerFullName, total, kind, electronicStatus]
+      properties:
+        invoiceNumber: {type: string}
+        kind: {$ref: '#/components/schemas/InvoiceKind'}
+        referencedInvoiceNumber: {type: [string, 'null'], description: 'En una nota de crédito, la factura que modifica'}
+        electronicNcf: {type: [string, 'null']}
+        electronicStatus: {$ref: '#/components/schemas/ElectronicInvoiceStatus'}
+        issuedAt: {type: string, format: date-time}
+        reservationCode: {$ref: '#/components/schemas/ReservationCode'}
+        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        payerFullName: {type: string}
+        total: {$ref: '#/components/schemas/Money'}
+      description: Facturas y notas de crédito; el total de una nota de crédito va en negativo
+    InvoiceSummaryPage:
+      allOf:
+        - $ref: '#/components/schemas/PageBase'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: {$ref: '#/components/schemas/InvoiceSummaryDto'}
+    UpdateInvoiceIssuerCommand:
+      type: object
+      required: [legalName, taxId, address, country, email, invoiceSeries, electronicType, serviceProviderName]
+      properties:
+        legalName: {type: string, maxLength: 150, description: ENERGY & COMGAS SRL}
+        taxId: {type: string, maxLength: 30, description: RNC (República Dominicana)}
+        electronicType: {type: string, enum: ['31', '32', '46'], description: Tipo de e-CF de la DGII (a confirmar con el contador)}
+        serviceProviderName: {type: string, maxLength: 150, description: COMGAS SURL, prestador de la entrega: null}
+        address: {type: string, maxLength: 250}
+        country: {type: string, minLength: 2, maxLength: 2}
+        email: {type: string, format: email}
+        phone: {type: [string, 'null'], maxLength: 30}
+        invoiceSeries: {type: string, pattern: '^[A-Z]{1,4}$'}
+        legalText: {type: [string, 'null'], maxLength: 1000}
+    InvoiceIssuerDto:
+      allOf:
+        - $ref: '#/components/schemas/UpdateInvoiceIssuerCommand'
+        - type: object
+          required: [isProvisional]
+          properties:
+            isProvisional: {type: boolean}
+
+    # ------------------------------------------------------------ Quejas en gestión
+    ManagedComplaintDto:
+      type: object
+      required: [complaintId, trackingCode, type, status, message, senderName, createdAt]
+      properties:
+        complaintId: {$ref: '#/components/schemas/Guid'}
+        trackingCode: {type: string}
+        type: {$ref: '#/components/schemas/ComplaintType'}
+        status: {$ref: '#/components/schemas/ComplaintStatus'}
+        contractNumber:
+          oneOf:
+            - $ref: '#/components/schemas/ContractNumber'
+            - type: 'null'
+        reservationCode:
+          oneOf:
+            - $ref: '#/components/schemas/ReservationCode'
+            - type: 'null'
+        message: {type: string}
+        reply: {type: [string, 'null']}
+        senderName: {type: string}
+        senderEmail: {type: [string, 'null']}
+        senderPhone: {type: [string, 'null']}
+        createdAt: {type: string, format: date-time}
+        repliedAt: {type: [string, 'null'], format: date-time}
+        repliedByName: {type: [string, 'null']}
+    ManagedComplaintPage:
+      allOf:
+        - $ref: '#/components/schemas/PageBase'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: {$ref: '#/components/schemas/ManagedComplaintDto'}
+    AnswerComplaintCommand:
+      type: object
+      required: [reply]
+      properties:
+        reply: {type: string, minLength: 10, maxLength: 4000}
+
+    # ------------------------------------------------------------ Administración
+    CreateProductCommand:
+      type: object
+      required: [slug, name, type, price, currencyId, sortOrder, isActive]
+      properties:
+        slug: {type: string, pattern: '^[a-z0-9-]{3,60}$'}
+        name: {type: string, maxLength: 100}
+        type: {$ref: '#/components/schemas/ProductType'}
+        weightKilograms: {type: [number, 'null'], description: 10 en cilindro y recarga; null en módulo}
+        price: {type: number, minimum: 0.01, maximum: 10000}
+        currencyId: {type: string, minLength: 3, maxLength: 3}
+        sortOrder: {type: integer}
+        isActive: {type: boolean}
+    UpdateProductCommand:
+      type: object
+      required: [name, price, currencyId, sortOrder, isActive]
+      properties:
+        name: {type: string, maxLength: 100}
+        price: {type: number, minimum: 0.01, maximum: 10000}
+        currencyId: {type: string, minLength: 3, maxLength: 3}
+        sortOrder: {type: integer}
+        isActive: {type: boolean}
+    UpdateMunicipalityCoverageCommand:
+      type: object
+      required: [isActive]
+      properties:
+        isActive: {type: boolean}
+      description: Los días y los productos van en cada punto de entrega
+    PickupPointData:
+      type: object
+      required: [name, municipalityId, address, openingHours, availableProductIds, sortOrder, isActive]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 120}
+        municipalityId: {$ref: '#/components/schemas/Guid'}
+        address: {type: string, minLength: 5, maxLength: 250}
+        directions: {type: [string, 'null'], maxLength: 500}
+        phone: {type: [string, 'null'], maxLength: 30}
+        openingHours:
+          type: array
+          minItems: 1
+          maxItems: 7
+          items: {$ref: '#/components/schemas/OpeningHourDto'}
+        availableProductIds:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/Guid'}
+        latitude: {type: [number, 'null']}
+        longitude: {type: [number, 'null']}
+        sortOrder: {type: integer}
+        isActive: {type: boolean}
+    CreatePickupPointCommand:
+      allOf:
+        - $ref: '#/components/schemas/PickupPointData'
+        - type: object
+          required: [code]
+          properties:
+            code: {type: string, pattern: '^[A-Z0-9-]{3,12}$'}
+    UpdatePickupPointCommand:
+      allOf:
+        - $ref: '#/components/schemas/PickupPointData'
+        - type: object
+          required: [rowVersion]
+          properties:
+            rowVersion: {type: integer}
+      description: Los pedidos ya pagados conservan su punto
+    StaffMemberDto:
+      type: object
+      required: [userId, email, fullName, role, isActive, isTwoFactorEnabled]
+      properties:
+        userId: {$ref: '#/components/schemas/Guid'}
+        email: {type: string}
+        fullName: {type: string}
+        role: {type: string, enum: [Manager, Admin]}
+        isActive: {type: boolean}
+        isTwoFactorEnabled: {type: boolean}
+        lastLoginAt: {type: [string, 'null'], format: date-time}
+    InviteStaffMemberCommand:
+      type: object
+      required: [email, fullName, role, languageCode]
+      properties:
+        email: {type: string, format: email}
+        fullName: {type: string, minLength: 2, maxLength: 120}
+        role: {type: string, enum: [Manager, Admin]}
+        pickupPointIds: {type: array, items: {$ref: '#/components/schemas/Guid'}}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+    ChangeStaffMemberRoleCommand:
+      type: object
+      required: [role]
+      properties:
+        role: {type: string, enum: [Manager, Admin]}
+        pickupPointIds: {type: array, items: {$ref: '#/components/schemas/Guid'}, description: Solo para Manager; filtro por defecto del panel}
+    ProcessIssueDto:
+      type: object
+      required: [kind, occurredAt, correlationId, canRetry]
+      properties:
+        kind: {type: string, enum: [FailedEmail, PendingInvoice, RejectedInvoice, ConciliationMismatch]}
+        occurredAt: {type: string, format: date-time}
+        reservationCode: {type: [string, 'null']}
+        invoiceNumber: {type: [string, 'null']}
+        outboxEmailId:
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
+        templateCode: {type: [string, 'null']}
+        attemptsQuantity: {type: [integer, 'null']}
+        lastError: {type: [string, 'null']}
+        correlationId: {type: string}
+        canRetry: {type: boolean}
+    DeliveredCylinderInput:
+      type: object
+      required: [serialNumber, grossWeightKilograms]
+      properties:
+        serialNumber: {type: string, maxLength: 30}
+        grossWeightKilograms: {type: number, minimum: 5, maximum: 40}
+        tareWeightKilograms: {type: [number, 'null'], minimum: 5, maximum: 30}
+    ReplaceDeliveredCylinderCommand:
+      type: object
+      required: [returnedSerialNumber, deliveredCylinder, reason, rowVersion]
+      description: Sustitución sin coste de un cilindro entregado con fuga, defecto o falta de peso; no mueve dinero ni factura
+      properties:
+        returnedSerialNumber: {type: string, maxLength: 30, description: Uno de los cilindros entregados en ese pedido}
+        deliveredCylinder: {$ref: '#/components/schemas/DeliveredCylinderInput'}
+        reason: {type: string, maxLength: 500}
+        rowVersion: {type: integer}
+    InvoiceKind: {type: string, enum: [Invoice, CreditNote]}
