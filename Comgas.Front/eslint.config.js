@@ -91,7 +91,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/**/*.spec.{ts,tsx}', 'src/test/**/*.{ts,tsx}'],
+    // Los tests y la muestra del sistema de diseño (solo en desarrollo) pueden usar textos fijos.
+    files: [
+      'src/**/*.spec.{ts,tsx}',
+      'src/test/**/*.{ts,tsx}',
+      'src/pages/design-system/**/*.{ts,tsx}',
+    ],
     rules: { 'i18next/no-literal-string': 'off' },
   },
   prettier,
