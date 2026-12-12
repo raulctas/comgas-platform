@@ -5,7 +5,7 @@ Plataforma web de venta de GLP en Cuba. Vende y factura ENERGY & COMGAS SRL (Rep
 | Carpeta | Contenido |
 | --- | --- |
 | `Comgas.Front` | Web en React, Vite y TypeScript (fase 1: web pública) |
-| `Comgas.Api` | API en ASP.NET Core (fase 2) |
+| `Comgas.Api` | API en ASP.NET Core (fase 2; de momento, solo su README) |
 | `docs` | Manual de incidencias y contrato OpenAPI |
 | `deploy` | Configuración del servidor y scripts de despliegue |
 
