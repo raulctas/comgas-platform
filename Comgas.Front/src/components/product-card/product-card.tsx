@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 
 import type { Product, ProductType } from 'interfaces/catalog';
 import { formatMoney } from 'libs/format';
+import { ProductImage } from 'components/product-image';
 
 import styles from './product-card.module.css';
 
@@ -19,13 +20,20 @@ interface ProductCardProps {
   to: string;
   /** Nivel del título según la página (por defecto h3). */
   headingLevel?: 2 | 3;
+  /** Imagen del servicio en lugar del icono (catálogo). */
+  showImage?: boolean;
 }
 
 /**
  * Tarjeta de un servicio: nombre, para quién es, precio y enlace a su ficha. Los
  * textos salen de `products.items.<slug>`; el precio, de la API.
  */
-export const ProductCard = ({ product, to, headingLevel = 3 }: ProductCardProps) => {
+export const ProductCard = ({
+  product,
+  to,
+  headingLevel = 3,
+  showImage = false,
+}: ProductCardProps) => {
   const { t, i18n } = useTranslation();
   const Icon = ICONS[product.type];
   const Heading = `h${headingLevel}` as const;
@@ -33,9 +41,13 @@ export const ProductCard = ({ product, to, headingLevel = 3 }: ProductCardProps)
 
   return (
     <article className={styles.card}>
-      <span className={styles.icon} aria-hidden="true">
-        <Icon size={28} />
-      </span>
+      {showImage ? (
+        <ProductImage type={product.type} />
+      ) : (
+        <span className={styles.icon} aria-hidden="true">
+          <Icon size={28} />
+        </span>
+      )}
       <Heading className={styles.name}>
         <Link to={to} className={styles.link}>
           {t(`${key}.name`)}

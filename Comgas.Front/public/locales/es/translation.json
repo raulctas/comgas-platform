@@ -10,7 +10,9 @@
     "languageSelector": "Idioma de la web",
     "skipToContent": "Saltar al contenido",
     "retry": "Reintentar",
-    "cubaTime": "(hora de Cuba)"
+    "cubaTime": "(hora de Cuba)",
+    "home": "Inicio",
+    "breadcrumbs": "Estás en"
   },
   "home": {
     "title": "Gas licuado para tu hogar o tu negocio en Cuba",
@@ -184,25 +186,41 @@
   "products": {
     "seeDetails": "Ver detalles",
     "items": {
-      "cilindro-nuevo": {
+      "cilindro-nuevo-10kg": {
         "name": "Cilindro nuevo con gas",
         "description": "Un cilindro nuevo con 10 kg de gas licuado. El cilindro pasa a ser tuyo.",
         "audience": "Para familias y negocios, hasta el límite de cilindros de tu contrato.",
-        "priceUnit": "cilindro con 10 kg"
+        "priceUnit": "cilindro con 10 kg",
+        "includes": [
+          "Un cilindro nuevo, que pasa a ser 100 % tuyo",
+          "10 kg de gas licuado (mezcla de propano y butano)",
+          "Pesaje delante de ti, retirada del sello y revisión de la válvula al recogerlo"
+        ]
       },
-      "recarga": {
+      "recarga-10kg": {
         "name": "Recarga de 10 kg",
         "description": "Entregas tu cilindro vacío y te llevas uno lleno. Solo pagas el gas.",
         "audience": "Para contratos que ya tienen cilindro propio.",
-        "priceUnit": "por recarga"
+        "priceUnit": "por recarga",
+        "includes": [
+          "10 kg de gas licuado (mezcla de propano y butano)",
+          "Cambio de tu cilindro vacío por uno lleno en el punto de entrega",
+          "Pesaje delante de ti, retirada del sello y revisión de la válvula al recogerlo"
+        ]
       },
       "modulo-instalacion": {
         "name": "Módulo de instalación",
         "description": "El módulo para conectar el cilindro a tu cocina con seguridad.",
         "audience": "Para cualquier contrato, solo o junto con el gas.",
-        "priceUnit": "por módulo"
+        "priceUnit": "por módulo",
+        "includes": [
+          "Un módulo de instalación del servicio de gas por unidad",
+          "Se puede comprar solo o junto con el gas",
+          "Estamos confirmando el contenido exacto del módulo; lo verás aquí muy pronto"
+        ]
       }
-    }
+    },
+    "illustrativeImage": "Imagen ilustrativa"
   },
   "pickupPoints": {
     "address": "Dirección",
@@ -210,5 +228,39 @@
     "phone": "Teléfono",
     "closed": "Sin horario publicado",
     "hoursLine": "{{days}}, de {{opensAt}} a {{closesAt}}"
+  },
+  "productsPage": {
+    "title": "Productos y servicios",
+    "lead": "Gas licuado (GLP) en cilindros de 10 kg y módulos de instalación, para familias y negocios. Compras en línea y recoges en tu punto de entrega.",
+    "notesTitle": "Antes de comprar",
+    "notes": {
+      "audience": {
+        "title": "Familias y negocios",
+        "text": "Cada contrato tiene un límite de cilindros: dos para familias y diez para negocios, por ahora."
+      },
+      "container": {
+        "title": "En la recarga, tu cilindro vacío",
+        "text": "Para recargar, el titular lleva al punto uno de los cilindros de su contrato, vacío, y se lleva uno lleno."
+      },
+      "noDelivery": {
+        "title": "Sin gastos de entrega",
+        "text": "Recoges en el punto de entrega que elijas, así que solo pagas el servicio."
+      }
+    }
+  },
+  "productDetail": {
+    "loading": "Cargando el servicio",
+    "error": "No hemos podido cargar este servicio.",
+    "buyCta": "Comprar",
+    "noContract": "¿Aún no tienes contrato?",
+    "contractLink": "Contrátate primero",
+    "includesTitle": "Qué incluye",
+    "pickupTitle": "Cómo se recoge",
+    "pickup": {
+      "when": "Puedes recoger a partir de las 24 horas del pago, en el punto de entrega que elijas al comprar.",
+      "how": "Presentas el código QR que te llega por correo y el carné del titular del contrato.",
+      "invoice": "La factura electrónica te llega por correo cuando la acepta la DGII."
+    },
+    "othersTitle": "Otros servicios"
   }
 }

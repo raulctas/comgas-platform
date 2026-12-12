@@ -10,14 +10,14 @@ describe('catálogo', () => {
     expect(
       toProduct({
         productId: 'p1',
-        slug: 'recarga',
+        slug: 'recarga-10kg',
         type: 'Refill',
         weightKilograms: 10,
         price: { amount: 39, currencyId: 'USD' },
       }),
     ).toEqual({
       id: 'p1',
-      slug: 'recarga',
+      slug: 'recarga-10kg',
       type: 'refill',
       weightKilograms: 10,
       price: { amount: 39, currency: 'USD' },
@@ -29,8 +29,8 @@ describe('catálogo', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.map(({ slug, price }) => [slug, price.amount])).toEqual([
-      ['cilindro-nuevo', 105],
-      ['recarga', 39],
+      ['cilindro-nuevo-10kg', 105],
+      ['recarga-10kg', 39],
       ['modulo-instalacion', 20],
     ]);
     expect(result.current.data?.[2].weightKilograms).toBeNull();

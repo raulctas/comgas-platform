@@ -18,8 +18,8 @@ export const MENU_SECTIONS: NavigationSection[] = [
     id: 'products',
     items: [
       { id: 'allProducts', to: routes.products },
-      { id: 'newCylinder', to: routes.productDetail('cilindro-nuevo') },
-      { id: 'refill', to: routes.productDetail('recarga') },
+      { id: 'newCylinder', to: routes.productDetail('cilindro-nuevo-10kg') },
+      { id: 'refill', to: routes.productDetail('recarga-10kg') },
       { id: 'installationModule', to: routes.productDetail('modulo-instalacion') },
     ],
   },

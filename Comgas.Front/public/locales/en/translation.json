@@ -10,7 +10,9 @@
     "languageSelector": "Website language",
     "skipToContent": "Skip to content",
     "retry": "Try again",
-    "cubaTime": "(Cuba time)"
+    "cubaTime": "(Cuba time)",
+    "home": "Home",
+    "breadcrumbs": "You are here"
   },
   "home": {
     "title": "LPG for your home or business in Cuba",
@@ -184,25 +186,41 @@
   "products": {
     "seeDetails": "See details",
     "items": {
-      "cilindro-nuevo": {
+      "cilindro-nuevo-10kg": {
         "name": "New cylinder with gas",
         "description": "A new cylinder with 10 kg of LPG. The cylinder becomes yours.",
         "audience": "For families and businesses, up to your contract’s cylinder limit.",
-        "priceUnit": "cylinder with 10 kg"
+        "priceUnit": "cylinder with 10 kg",
+        "includes": [
+          "A new cylinder that becomes 100% yours",
+          "10 kg of LPG (propane and butane mix)",
+          "Weighing in front of you, seal removal and valve check at pickup"
+        ]
       },
-      "recarga": {
+      "recarga-10kg": {
         "name": "10 kg refill",
         "description": "Hand in your empty cylinder and take a full one. You only pay for the gas.",
         "audience": "For contracts that already have their own cylinder.",
-        "priceUnit": "per refill"
+        "priceUnit": "per refill",
+        "includes": [
+          "10 kg of LPG (propane and butane mix)",
+          "Your empty cylinder exchanged for a full one at the pickup point",
+          "Weighing in front of you, seal removal and valve check at pickup"
+        ]
       },
       "modulo-instalacion": {
         "name": "Installation kit",
         "description": "The kit to connect the cylinder to your stove safely.",
         "audience": "For any contract, on its own or with gas.",
-        "priceUnit": "per kit"
+        "priceUnit": "per kit",
+        "includes": [
+          "One gas service installation kit per unit",
+          "Can be bought on its own or with gas",
+          "We are confirming the exact contents of the kit; you will see them here soon"
+        ]
       }
-    }
+    },
+    "illustrativeImage": "Illustrative image"
   },
   "pickupPoints": {
     "address": "Address",
@@ -210,5 +228,39 @@
     "phone": "Phone",
     "closed": "No opening hours published",
     "hoursLine": "{{days}}, {{opensAt}} to {{closesAt}}"
+  },
+  "productsPage": {
+    "title": "Products and services",
+    "lead": "LPG in 10 kg cylinders and installation kits, for families and businesses. Buy online and pick up at your pickup point.",
+    "notesTitle": "Before you buy",
+    "notes": {
+      "audience": {
+        "title": "Families and businesses",
+        "text": "Each contract has a cylinder limit: two for families and ten for businesses, for now."
+      },
+      "container": {
+        "title": "For refills, your empty cylinder",
+        "text": "To refill, the contract holder brings one of the contract’s empty cylinders to the point and takes a full one."
+      },
+      "noDelivery": {
+        "title": "No delivery charges",
+        "text": "You pick up at the point you choose, so you only pay for the service."
+      }
+    }
+  },
+  "productDetail": {
+    "loading": "Loading the service",
+    "error": "We couldn't load this service.",
+    "buyCta": "Buy",
+    "noContract": "Don't have a contract yet?",
+    "contractLink": "Sign up first",
+    "includesTitle": "What's included",
+    "pickupTitle": "How pickup works",
+    "pickup": {
+      "when": "You can pick up from 24 hours after payment, at the pickup point you choose when buying.",
+      "how": "Show the QR code you receive by email and the contract holder’s ID card.",
+      "invoice": "The electronic invoice arrives by email once the DGII accepts it."
+    },
+    "othersTitle": "Other services"
   }
 }
