@@ -1,8 +1,13 @@
 {
+  "meta": {
+    "title": "COMGAS · Gas licuado en Cuba",
+    "description": "Compra de gas licuado (GLP) para familias y negocios en Cuba, con recogida en puntos de entrega."
+  },
   "common": {
     "brandName": "COMGAS",
     "loading": "Cargando",
-    "homeLink": "Ir al inicio"
+    "homeLink": "Ir al inicio",
+    "languageSelector": "Idioma de la web"
   },
   "home": {
     "title": "Gas licuado para tu hogar o tu negocio en Cuba",
