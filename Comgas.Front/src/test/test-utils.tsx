@@ -33,7 +33,12 @@ export const renderWithProviders = (
   const testI18n = createTestI18n(language);
   return render(
     <I18nextProvider i18n={testI18n}>
-      <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+      <MemoryRouter
+        initialEntries={[route]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        {ui}
+      </MemoryRouter>
     </I18nextProvider>,
     options,
   );

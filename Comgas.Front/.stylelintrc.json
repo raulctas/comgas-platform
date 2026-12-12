@@ -1,0 +1,46 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "plugins": ["stylelint-declaration-strict-value"],
+  "ignoreFiles": ["dist/**", "coverage/**", "src/styles/design-tokens.css"],
+  "rules": {
+    "selector-class-pattern": null,
+    "keyframes-name-pattern": null,
+    "declaration-no-important": [true, { "severity": "warning" }],
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "/color$/",
+        "fill",
+        "stroke",
+        "font-size",
+        "font-family",
+        "font-weight",
+        "line-height",
+        "border-radius",
+        "box-shadow",
+        "/^(margin|padding)/",
+        "gap",
+        "row-gap",
+        "column-gap"
+      ],
+      {
+        "ignoreValues": [
+          "inherit",
+          "initial",
+          "unset",
+          "currentcolor",
+          "currentColor",
+          "transparent",
+          "none",
+          "auto",
+          "0",
+          "1",
+          "50%",
+          "100%",
+          "-1px",
+          "1px"
+        ],
+        "message": "Usa una variable de design-tokens.css (\"${property}: ${value}\")."
+      }
+    ]
+  }
+}

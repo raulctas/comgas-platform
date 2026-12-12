@@ -1,3 +1,5 @@
+import { Spinner } from 'components/spinner';
+
 import styles from './page-loader.module.css';
 
 interface PageLoaderProps {
@@ -8,6 +10,6 @@ interface PageLoaderProps {
 /** Indicador de carga a pantalla completa. */
 export const PageLoader = ({ label }: PageLoaderProps) => (
   <div className={styles.loader}>
-    <div className={styles.spinner} role="status" aria-label={label} />
+    <Spinner size="lg" label={label} />
   </div>
 );

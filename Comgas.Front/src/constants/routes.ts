@@ -4,4 +4,6 @@
  */
 export const routes = {
   home: '/',
+  /** Muestra del sistema de diseño; solo existe en desarrollo. */
+  designSystem: '/design-system',
 } as const;

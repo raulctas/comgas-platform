@@ -1,0 +1,56 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.checkbox {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.checkbox[aria-invalid='true'] {
+  outline: 2px solid var(--color-error);
+  outline-offset: 1px;
+}
+
+.label {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-snug);
+  cursor: pointer;
+}
+
+.hint,
+.error {
+  margin-left: var(--space-8);
+  font-size: var(--font-size-sm);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-error);
+}
+
+.error svg {
+  width: 16px;
+  height: 16px;
+  margin-top: var(--space-0-5);
+  flex-shrink: 0;
+}
