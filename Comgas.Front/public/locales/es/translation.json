@@ -921,5 +921,263 @@
       "paySoon": "El pago en línea estará disponible próximamente",
       "seller": "Vende y factura ENERGY & COMGAS SRL (República Dominicana). Entrega COMGAS SURL en Cuba."
     }
+  },
+  "legalDocument": {
+    "draftTitle": "Borrador pendiente de revisión",
+    "draftText": "Este texto es un borrador (versión 0.1) que aún debe revisar un abogado. Los datos marcados como pendientes llegarán cuando el cliente los confirme.",
+    "pending": "Pendiente",
+    "pendingLabel": "Dato pendiente: {{text}}",
+    "version": "Versión {{version}} · fecha pendiente",
+    "otherDocuments": "Otros textos legales",
+    "prevails": "Este texto se publica en español e inglés con la misma versión; la versión en español es la de referencia."
+  },
+  "legalPage": {
+    "title": "Aviso legal",
+    "sections": [
+      {
+        "title": "Titular de la web",
+        "text": [
+          "Este sitio web, [[dominio]], es propiedad de ENERGY & COMGAS SRL, sociedad de responsabilidad limitada constituida en la República Dominicana, con domicilio en [[dirección en la Zona Franca]], RNC [[RNC]], inscrita en [[registro mercantil]]. Correo de contacto: [[correo]]. Teléfono: [[teléfono]]."
+        ]
+      },
+      {
+        "title": "Prestador del servicio en Cuba",
+        "text": [
+          "La entrega del gas licuado del petróleo (GLP) en Cuba la realiza COMGAS SURL, [[forma jurídica]], con domicilio en [[dirección en Cuba]], por contrato con ENERGY & COMGAS SRL, en los puntos de entrega publicados en la web."
+        ]
+      },
+      {
+        "title": "Objeto",
+        "text": [
+          "La web permite contratar el servicio de suministro de GLP en Cuba, comprar cilindros, recargas y módulos de instalación, pagarlos en línea y seguir los pedidos."
+        ]
+      },
+      {
+        "title": "Condiciones de uso",
+        "text": [
+          "Quien usa la web se compromete a dar datos ciertos, a no usarla para fines ilícitos y a no intentar acceder a zonas o datos que no le corresponden. ENERGY & COMGAS SRL puede suspender el acceso a quien incumpla estas condiciones."
+        ]
+      },
+      {
+        "title": "Propiedad intelectual",
+        "text": [
+          "Los textos, imágenes, logotipos y el diseño de la web pertenecen a ENERGY & COMGAS SRL o a sus licenciantes. No se pueden reproducir sin permiso."
+        ]
+      },
+      {
+        "title": "Responsabilidad",
+        "text": [
+          "ENERGY & COMGAS SRL procura que la información de la web sea correcta y esté disponible, pero no responde de interrupciones por mantenimiento, causas técnicas ajenas o fuerza mayor."
+        ]
+      },
+      {
+        "title": "Ley y jurisdicción",
+        "text": [
+          "Este aviso se rige por la ley de la República Dominicana, [[derechos del consumidor según su país de residencia, por revisar]]."
+        ]
+      }
+    ]
+  },
+  "privacyPage": {
+    "title": "Política de privacidad",
+    "tableHeaders": ["Si eres…", "Datos", "Para qué", "Por qué podemos"],
+    "table": [
+      [
+        "Titular del contrato",
+        "Nombre, carné de identidad, teléfono, correo, domicilio y, si es un negocio, su nombre, tipo y NIT",
+        "Darte de alta, entregarte el pedido en el punto que se elija (comprobando tu carné y el código QR), avisarte si no lo recoges y controlar los cilindros",
+        "Para cumplir el contrato de servicio"
+      ],
+      [
+        "Pagador",
+        "Nombre, correo, teléfono, país",
+        "Cobrar, enviarte la factura y avisarte del pedido",
+        "Para cumplir la compra y las obligaciones fiscales"
+      ],
+      [
+        "Quien nos escribe",
+        "Nombre, correo o teléfono, mensaje",
+        "Responderte",
+        "Tu consentimiento o el contrato, si es una queja"
+      ],
+      [
+        "Usuario con cuenta",
+        "Correo, contraseña (cifrada), datos de perfil",
+        "Darte acceso a tu historial",
+        "Para cumplir el contrato"
+      ]
+    ],
+    "sections": [
+      {
+        "title": "Quién trata tus datos",
+        "text": [
+          "El responsable es ENERGY & COMGAS SRL (datos en el aviso legal). COMGAS SURL recibe los datos necesarios para entregar en Cuba y conciliar las ventas, y solo puede usarlos para eso. Aplicamos la Ley 172-13 de la República Dominicana sobre protección de datos de carácter personal. Para cualquier cuestión de privacidad: [[correo de privacidad]]."
+        ]
+      },
+      {
+        "title": "Qué datos tratamos y para qué",
+        "after": [
+          "No tratamos los datos de tu tarjeta: los escribes en la página de la pasarela de pago, que nos informa solo del resultado. No usamos tus datos para publicidad ni para decisiones automáticas."
+        ]
+      },
+      {
+        "title": "Cuánto tiempo los guardamos",
+        "text": [
+          "Mientras tu contrato o tu cuenta estén activos. Después, las facturas y los datos de los pedidos se guardan el tiempo que exige la ley ([[plazo legal]]); el resto se anonimiza. Los mensajes de contacto, [[plazo]] desde la respuesta."
+        ]
+      },
+      {
+        "title": "Con quién los compartimos",
+        "text": [
+          "Solo con quien nos ayuda a prestar el servicio: el alojamiento de la web (Dinahosting, España), la pasarela de pago ([[pasarela de pago]]), el proveedor de correo ([[proveedor de correo]]), el proveedor de facturación electrónica ([[proveedor de facturación]]) y la Dirección General de Impuestos Internos de la República Dominicana para las facturas, y COMGAS SURL para la entrega en Cuba. No vendemos tus datos."
+        ]
+      },
+      {
+        "title": "Dónde se guardan",
+        "text": [
+          "En servidores en España. Si eres titular de un contrato en Cuba, tus datos se guardan fuera de Cuba; al aceptar esta política en el formulario de contrato consientes este traslado. También consientes que se comuniquen a COMGAS SURL, en Cuba, para la entrega. [[requisitos de la Ley 149/2022 de Cuba, por revisar]]"
+        ]
+      },
+      {
+        "title": "Tus derechos",
+        "text": [
+          "Puedes pedir ver tus datos, corregirlos, borrarlos, oponerte a su uso o limitarlo, escribiendo a [[correo de privacidad]] desde el correo del contrato o del pedido. Te responderemos en [[plazo de respuesta]]. Si borras tus datos, conservaremos solo lo que exija la ley (por ejemplo, las facturas). [[vía de reclamación según la Ley 172-13]]"
+        ]
+      },
+      {
+        "title": "Cookies",
+        "text": [
+          "Solo usamos cookies técnicas, necesarias para que la web funcione: la de sesión (si inicias sesión) y la de seguridad contra envíos falsificados de formularios. No usamos cookies de análisis ni de publicidad. Tu preferencia de idioma se guarda en tu navegador."
+        ]
+      },
+      {
+        "title": "Registros técnicos",
+        "text": [
+          "Para detectar y resolver errores, el servidor guarda registros técnicos durante 30 días. No contienen datos de tarjeta, contraseñas ni documentos de identidad, y los correos y teléfonos aparecen enmascarados."
+        ]
+      },
+      {
+        "title": "Seguridad",
+        "text": [
+          "Toda la web va cifrada (HTTPS), las contraseñas se guardan cifradas, el acceso del personal requiere doble factor y solo el personal de gestión ve tus datos completos."
+        ]
+      },
+      {
+        "title": "Cambios",
+        "text": [
+          "Si cambiamos esta política, publicaremos la nueva versión con su fecha y, si el cambio es importante, te avisaremos por correo."
+        ]
+      }
+    ]
+  },
+  "termsPage": {
+    "title": "Condiciones del servicio y de venta",
+    "partsTitle": ["Condiciones del contrato de servicio", "Condiciones de venta"],
+    "service": [
+      {
+        "title": "Partes",
+        "text": [
+          "Este contrato se celebra entre ENERGY & COMGAS SRL y la persona o negocio que lo solicita en la web (\"el titular\"). ENERGY & COMGAS SRL vende y factura; la entrega en Cuba la presta COMGAS SURL por encargo suyo."
+        ]
+      },
+      {
+        "title": "Objeto",
+        "text": [
+          "El suministro de GLP en cilindros de 10 kg, que el titular recoge en los puntos de entrega publicados en la web, y los módulos de instalación del servicio de gas ([[forma de entrega o instalación del módulo]])."
+        ]
+      },
+      {
+        "title": "Alta",
+        "text": [
+          "El contrato se activa al enviar el formulario con datos ciertos y aceptar estas condiciones. El titular recibe un número de contrato, que identifica su servicio. Cualquier persona puede pagar pedidos de ese contrato, pero el pedido siempre se entrega al titular, en el punto elegido al comprar, contra el código QR del pedido y su carné de identidad."
+        ]
+      },
+      {
+        "title": "Obligaciones del titular",
+        "items": [
+          "Dar datos ciertos y avisar de cualquier cambio de domicilio o teléfono.",
+          "Recoger el pedido en el punto elegido a partir de las 24 horas del pago, presentando el código QR y su carné, y guardar el QR sin compartirlo; el pedido solo se entrega al titular [[o a quien autorice, según la regla que fije el cliente]].",
+          "Usar y guardar los cilindros según las instrucciones de seguridad publicadas en la web: en lugar ventilado, lejos de fuentes de calor, en posición vertical y sin manipular la válvula.",
+          "En cada recarga, entregar en el punto su cilindro vacío en buen estado, que se cambia por uno lleno.",
+          "No revender ni ceder el servicio a terceros."
+        ]
+      },
+      {
+        "title": "Los cilindros",
+        "text": [
+          "El cilindro comprado con el primer pedido (105 USD) pasa a ser propiedad del titular al entregárselo. En cada recarga (39 USD, solo el gas), el titular entrega su cilindro vacío y recibe otro lleno de las mismas características, que pasa a ser suyo; el vacío entregado pasa a ser de la empresa. Cada cilindro tiene un número que queda registrado en el contrato."
+        ]
+      },
+      {
+        "title": "Obligaciones de ENERGY & COMGAS SRL, que las cumple a través de COMGAS SURL",
+        "text": [
+          "Tener el pedido disponible en el punto elegido a partir de las 24 horas del pago, con cilindros revisados y del peso indicado; contactar al titular si 72 horas después de estar disponible no lo ha recogido; entregar los módulos contratados; sustituir sin coste un cilindro entregado con fuga, defecto o falta de peso; atender las quejas e incidencias."
+        ]
+      },
+      {
+        "title": "Suspensión y baja",
+        "text": [
+          "ENERGY & COMGAS SRL puede suspender el contrato, también a propuesta de COMGAS SURL, si los datos son falsos, si hay un uso peligroso de los cilindros o si el titular incumple de forma reiterada. El titular puede dar de baja el contrato en cualquier momento escribiendo a [[correo]]; la baja no afecta a los pedidos ya pagados."
+        ]
+      },
+      {
+        "title": "Ley aplicable",
+        "text": [
+          "[[ley aplicable, por definir con el abogado: dominicana para el contrato y la venta, cubana para la entrega en Cuba]]"
+        ]
+      }
+    ],
+    "sale": [
+      {
+        "title": "Vendedor",
+        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."]
+      },
+      {
+        "title": "Productos y precios",
+        "text": [
+          "Cilindro nuevo con 10 kg de GLP: 105 USD. Recarga de 10 kg: 39 USD. Módulo de instalación del servicio de gas: 20 USD por módulo. Los precios [[incluyen impuestos o no, según el contador]] y la puesta a disposición en el punto de entrega. El cilindro de 105 USD es del cliente; la recarga cobra solo el gas. El precio aplicable es el que se muestra al pagar."
+        ]
+      },
+      {
+        "title": "Quién puede comprar",
+        "text": [
+          "Cualquier persona mayor de edad, con un número de contrato válido y una tarjeta emitida fuera de Cuba. El pedido se entrega al titular del contrato en el punto de entrega elegido al comprar. Cada contrato puede comprar cilindros nuevos hasta el límite de su tipo (2 para familias y 10 para negocios, provisional) y tantas recargas como cilindros tenga."
+        ]
+      },
+      {
+        "title": "Pago",
+        "text": [
+          "Se paga en línea, en la página segura de la pasarela de pago. El pedido se confirma cuando la pasarela confirma el cobro; si no se paga en [[plazo de pago]], se cancela solo."
+        ]
+      },
+      {
+        "title": "Factura",
+        "text": [
+          "Al confirmarse el pago, ENERGY & COMGAS SRL emite la factura electrónica (e-CF) conforme a la normativa dominicana. El código QR de recogida se envía al confirmarse el pago; la factura llega al correo del pagador en cuanto la DGII la acepta y se puede descargar desde el enlace de seguimiento. Cada reembolso, total o parcial, se documenta con una nota de crédito electrónica."
+        ]
+      },
+      {
+        "title": "Entrega",
+        "text": [
+          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. El titular presenta el código QR del pedido (en el móvil o impreso) y su carné; el personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. El titular presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no lo ha recogido, le contactaremos con los datos del contrato. El número del cilindro entregado consta en el comprobante de entrega. [[cuánto tiempo se guarda un pedido sin recoger y qué pasa después]]"
+        ]
+      },
+      {
+        "title": "Cancelaciones y reembolsos",
+        "text": ["[[política de cancelaciones y reembolsos, por definir con el cliente]]"]
+      },
+      {
+        "title": "Reclamaciones",
+        "text": [
+          "Por el formulario de contacto, con el número de contrato, o en [[correo]]. Se responden en un máximo de [[plazo]]."
+        ]
+      },
+      {
+        "title": "Ley aplicable",
+        "text": [
+          "La ley de la República Dominicana, sin perjuicio de los derechos del consumidor en su país de residencia."
+        ]
+      }
+    ]
   }
 }

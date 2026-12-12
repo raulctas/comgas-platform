@@ -11,6 +11,7 @@ import { ContractCreated } from 'pages/contract-created';
 import { Faq } from 'pages/faq';
 import { Home } from 'pages/home';
 import { HowItWorks } from 'pages/how-it-works';
+import { LegalNotice, PrivacyPolicy, Terms } from 'pages/legal-document';
 import { NotFound } from 'pages/not-found';
 import { PickupPoints } from 'pages/pickup-points';
 import { ProductDetail } from 'pages/product-detail';
@@ -40,6 +41,9 @@ export const routes = (
       <Route path={routePaths.contract} element={<Contract />} />
       <Route path={routePaths.contractCreated} element={<ContractCreated />} />
       <Route path={routePaths.buy} element={<Buy />} />
+      <Route path={routePaths.legal} element={<LegalNotice />} />
+      <Route path={routePaths.privacy} element={<PrivacyPolicy />} />
+      <Route path={routePaths.terms} element={<Terms />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     {DesignSystem && <Route path={routePaths.designSystem} element={<DesignSystem />} />}
