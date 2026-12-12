@@ -1335,7 +1335,9 @@ export interface components {
       contractNumber: components['schemas']['ContractNumber'];
       segment: components['schemas']['CustomerSegment'];
       holderMaskedName: string;
+      municipalityId: components['schemas']['Guid'];
       municipalityName: string;
+      provinceId: components['schemas']['Guid'];
       provinceName: string;
       /** @description El último punto elegido o el primero del municipio */
       suggestedPickupPointId?: components['schemas']['Guid'] | null;

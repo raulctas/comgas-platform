@@ -1,3 +1,4 @@
+import { CONTRACTS, contractLocation, CYLINDER_LIMITS, MAX_ITEMS_PER_LINE } from 'data/contracts';
 import { DELIVERY_STATISTICS } from 'data/delivery-statistics';
 import { MUNICIPALITIES, PROVINCES } from 'data/coverage';
 import { MockPickupPoint, PICKUP_POINTS } from 'data/pickup-points';
@@ -43,7 +44,56 @@ const toPickupPointDto = (point: MockPickupPoint): Schemas['PickupPointDto'] => 
   return dto as Schemas['PickupPointDto'];
 };
 
+/**
+ * GET ~/contracts/{contractNumber}/purchase-options: lo que puede comprar el contrato
+ * ahora (cilindros nuevos hasta su límite, recargas hasta los cilindros que tiene).
+ */
+const purchaseOptions = (contractNumber: string) => {
+  const contract = CONTRACTS.find((item) => item.contractNumber === contractNumber);
+  if (!contract) {
+    return problem(404, 'ContractNotFound');
+  }
+  if (contract.status !== 'Active') {
+    return problem(409, 'ContractNotActive');
+  }
+  const { municipality, province, suggestedPickupPointId } = contractLocation(contract);
+  const held = contract.heldCylindersQuantity;
+  const maxFor = (type: Schemas['ProductType']) => {
+    const max =
+      type === 'NewCylinderWithGas'
+        ? CYLINDER_LIMITS[contract.segment] - held
+        : type === 'Refill'
+          ? held
+          : MAX_ITEMS_PER_LINE;
+    return Math.max(0, Math.min(max, MAX_ITEMS_PER_LINE));
+  };
+  const options: Schemas['ContractPurchaseOptionsDto'] = {
+    contractNumber: contract.contractNumber,
+    segment: contract.segment,
+    holderMaskedName: contract.holderMaskedName,
+    municipalityId: municipality.municipalityId,
+    municipalityName: municipality.name,
+    provinceId: province.provinceId,
+    provinceName: province.name,
+    suggestedPickupPointId,
+    heldCylindersQuantity: held,
+    options: PRODUCTS.map(({ productId, slug, type, price }) => ({
+      productId,
+      slug,
+      type,
+      price,
+      maxItemsQuantity: maxFor(type),
+    })),
+  };
+  return ok(options);
+};
+
 export const MOCK_ROUTES: MockRoute[] = [
+  {
+    method: 'GET',
+    pattern: /^\/contracts\/(?<contractNumber>[\w-]+)\/purchase-options$/,
+    handle: ({ params }) => purchaseOptions(params.contractNumber),
+  },
   {
     method: 'GET',
     pattern: /^\/products$/,

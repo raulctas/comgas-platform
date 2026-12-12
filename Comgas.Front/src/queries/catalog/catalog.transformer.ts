@@ -7,6 +7,8 @@ const PRODUCT_TYPES: Record<Schemas['ProductType'], ProductType> = {
   InstallationModule: 'installationModule',
 };
 
+export const toProductType = (type: Schemas['ProductType']): ProductType => PRODUCT_TYPES[type];
+
 export const toMoney = ({ amount, currencyId }: Schemas['Money']): Money => ({
   amount,
   currency: currencyId,
@@ -15,7 +17,7 @@ export const toMoney = ({ amount, currencyId }: Schemas['Money']): Money => ({
 export const toProduct = (dto: Schemas['ProductDto']): Product => ({
   id: dto.productId,
   slug: dto.slug,
-  type: PRODUCT_TYPES[dto.type],
+  type: toProductType(dto.type),
   price: toMoney(dto.price),
   weightKilograms: dto.weightKilograms ?? null,
 });

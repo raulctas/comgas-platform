@@ -8,6 +8,11 @@ export const queryKeys = {
     products: () => [...queryKeys.catalog.all, 'products'] as const,
     product: (slug: string) => [...queryKeys.catalog.all, 'products', slug] as const,
   },
+  contracts: {
+    all: ['contract'] as const,
+    purchaseOptions: (contractNumber: string) =>
+      [...queryKeys.contracts.all, contractNumber, 'purchase-options'] as const,
+  },
   coverage: {
     all: ['coverage'] as const,
     provinces: () => [...queryKeys.coverage.all, 'provinces'] as const,

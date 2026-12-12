@@ -62,3 +62,29 @@ export interface PickupPoint {
   /** Dirección, horario o teléfono pendientes de confirmar. */
   isProvisional: boolean;
 }
+
+export type CustomerSegment = 'family' | 'business';
+
+/** Un servicio que el contrato puede comprar ahora, con su máximo. */
+export interface PurchaseOption {
+  productId: string;
+  slug: string;
+  type: ProductType;
+  price: Money;
+  /** 0 si ahora no puede comprarlo. */
+  maxQuantity: number;
+}
+
+/** Lo que puede comprar un contrato (sin datos personales completos). */
+export interface PurchaseOptions {
+  contractNumber: string;
+  segment: CustomerSegment;
+  holderMaskedName: string;
+  municipalityId: string;
+  municipalityName: string;
+  provinceId: string;
+  provinceName: string;
+  suggestedPickupPointId: string | null;
+  heldCylinders: number;
+  options: PurchaseOption[];
+}

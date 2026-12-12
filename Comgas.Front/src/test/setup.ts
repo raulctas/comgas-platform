@@ -7,6 +7,7 @@ expect.extend(axeMatchers);
 
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
 });
 
 // jsdom no implementa el desplazamiento; el layout sube al principio al navegar.

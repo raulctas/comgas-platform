@@ -72,7 +72,7 @@ describe('Contract', () => {
 
     await chooseProvince(user, 'Cienfuegos');
     await chooseMunicipality(user, 'Cruces');
-    expect(await screen.findByText(/En Cruces hay 1 punto de entrega/)).toBeInTheDocument();
+    expect(await screen.findByText(/En Cruces hay 2 puntos de entrega/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver puntos' })).toHaveAttribute(
       'href',
       expect.stringContaining('municipality='),

@@ -30,8 +30,8 @@ describe('cobertura', () => {
     const { result } = renderHookWithProviders(() => useMunicipalities(cienfuegos.id));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toHaveLength(8);
-    expect(result.current.data?.every(({ pickupPointsQuantity }) => pickupPointsQuantity === 1)).toBe(
-      true,
-    );
+    expect(
+      result.current.data?.map(({ name, pickupPointsQuantity }) => `${name}: ${pickupPointsQuantity}`),
+    ).toContain('Cruces: 2');
   });
 });

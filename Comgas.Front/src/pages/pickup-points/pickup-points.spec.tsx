@@ -59,7 +59,7 @@ describe('PickupPoints', () => {
 
     await user.selectOptions(await provinceSelect(), 'Cienfuegos');
     expect(
-      await screen.findByRole('heading', { level: 2, name: '8 puntos de entrega' }),
+      await screen.findByRole('heading', { level: 2, name: '9 puntos de entrega' }),
     ).toBeInTheDocument();
 
     const municipality = screen.getByRole('combobox', { name: 'Municipio' });

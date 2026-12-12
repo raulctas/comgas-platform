@@ -711,7 +711,9 @@
     "nationalId": "The ID card number has 11 digits, with no spaces or letters.",
     "phone": "Enter the phone number with the country code, for example +53 5 123 4567.",
     "municipality": "Choose the municipality of your address.",
-    "acceptTerms": "You need to accept the service contract terms."
+    "acceptTerms": "You need to accept the service contract terms.",
+    "country": "Choose the payer’s country.",
+    "acceptSaleTerms": "You need to accept the terms of sale."
   },
   "contactPage": {
     "title": "Contact",
@@ -829,5 +831,95 @@
     "municipality": "Municipality",
     "mail": "It will also be emailed to {{email}}, with a link to buy.",
     "buy": "Buy now"
+  },
+  "quantity": {
+    "decrease": "Remove one {{label}}",
+    "increase": "Add one {{label}}",
+    "current_one": "{{count}} × {{label}}",
+    "current_other": "{{count}} × {{label}}"
+  },
+  "orderSummary": {
+    "title": "Summary",
+    "empty": "You haven’t chosen any service yet.",
+    "total": "Total",
+    "indicative": "Indicative total: the final amount is calculated at payment.",
+    "pickup": "You pick up at {{name}} from 24 hours after payment."
+  },
+  "buyPage": {
+    "title": "Buy gas",
+    "lead": "With the contract number, the holder or anyone else can buy and pay. The order is collected at the pickup point you choose.",
+    "stepOf": "Step {{number}} of {{total}}:",
+    "change": "Change",
+    "continue": "Continue",
+    "steps": {
+      "contract": "Contract",
+      "services": "What do you need?",
+      "pickup": "Where will you pick it up?",
+      "payer": "Who is paying?"
+    },
+    "contract": {
+      "number": "Contract number",
+      "numberHint": "You received it by email when you signed up.",
+      "search": "Search",
+      "loading": "Looking up the contract",
+      "isThisIt": "Is this the contract?",
+      "confirm": "Yes, continue",
+      "segment": {
+        "family": "Family",
+        "business": "Business"
+      },
+      "held_one": "{{count}} own cylinder",
+      "held_other": "{{count}} own cylinders",
+      "notFoundTitle": "We couldn’t find that contract",
+      "notFoundText": "Check the number in the email you received when signing up. If you can’t find it,",
+      "notActiveTitle": "This contract is not active",
+      "notActiveText": "While it is suspended, no purchases can be made. To sort it out,",
+      "errorTitle": "We couldn’t check the contract",
+      "errorText": "Try again in a few minutes. If it still doesn’t work,",
+      "noContract": "Don’t have a contract yet?"
+    },
+    "samples": {
+      "title": "Sample contracts (demo)",
+      "text": "Press one to try each case:",
+      "empty": "Family with no cylinders",
+      "twoCylinders": "Family with 2 cylinders (can’t buy new cylinders any more)",
+      "business": "Business with 3 cylinders",
+      "suspended": "Suspended contract",
+      "unknown": "Contract that doesn’t exist"
+    },
+    "services": {
+      "newCylinderHint_one": "The cylinder becomes yours. You have {{count}}; you can have up to {{limit}}.",
+      "newCylinderHint_other": "The cylinder becomes yours. You have {{count}}; you can have up to {{limit}}.",
+      "newCylinderLimit_one": "You already have your contract’s maximum number of cylinders ({{count}}).",
+      "newCylinderLimit_other": "You already have your contract’s maximum number of cylinders ({{count}}).",
+      "refillHint_one": "Up to {{count}} refill: as many as your cylinders.",
+      "refillHint_other": "Up to {{count}} refills: as many as your cylinders.",
+      "noCylinders_one": "Your contract has no cylinders yet: buy a new cylinder first.",
+      "noCylinders_other": "Your contract has no cylinders yet: buy a new cylinder first.",
+      "unavailable_one": "Not available for your contract right now.",
+      "unavailable_other": "Not available for your contract right now.",
+      "refillNote": "The holder must bring one of their cylinders to the point, empty and in good condition. Without it, the full one is not handed over and the amount is not refunded.",
+      "chooseOne": "Choose at least one service to continue."
+    },
+    "pickup": {
+      "inMunicipality": "Pickup points in {{municipality}}.",
+      "inProvince": "Pickup points in {{province}} province.",
+      "rules": "You can pick up from 24 hours after payment, showing the QR code and the holder’s ID card. If you haven’t picked it up 72 hours later, we will contact you.",
+      "suggested": "Suggested",
+      "missing": "Doesn’t offer: {{services}}",
+      "wholeProvince": "See pickup points in all of {{province}} province",
+      "onlyMunicipality": "See only pickup points in {{municipality}}",
+      "choose": "Choose a pickup point to continue."
+    },
+    "payer": {
+      "lead": "It can be someone else, for example a relative outside Cuba. The pickup QR code, the invoice and the tracking link go to their email and the holder’s.",
+      "emailHint": "The QR code and invoice will arrive here.",
+      "country": "Country",
+      "countryPlaceholder": "Choose the country",
+      "acceptsTerms": "I accept the <terms>terms of sale</terms>, including no refund if the empty cylinder is not handed in for a refill.",
+      "pay": "Pay {{total}}",
+      "paySoon": "Online payment will be available soon",
+      "seller": "Sold and invoiced by ENERGY & COMGAS SRL (Dominican Republic). Delivered by COMGAS SURL in Cuba."
+    }
   }
 }
