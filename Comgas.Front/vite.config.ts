@@ -71,6 +71,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Las pruebas de extremo a extremo (e2e/) son de Playwright, no de Vitest.
+    include: ['src/**/*.spec.{ts,tsx}'],
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
