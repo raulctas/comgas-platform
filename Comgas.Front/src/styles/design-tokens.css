@@ -13,7 +13,7 @@
   --color-primary-soft: #3d4a66;
   --color-accent: #f28c28; /* naranja: llamadas a la acción; siempre con texto marino */
   --color-accent-hover: #f59e45;
-  --color-accent-text: #b35a00; /* naranja legible como texto sobre blanco */
+  --color-accent-text: #9a4d00; /* naranja legible como texto sobre blanco y sobre los fondos de sección */
   --color-secondary: #e8f4fb; /* azul claro: fondos destacados */
 
   /* ---------- Color: texto ---------- */

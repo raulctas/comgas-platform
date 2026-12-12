@@ -20,12 +20,6 @@
   color: var(--color-text-muted);
 }
 
-.loading {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-8) 0;
-}
-
 .grid {
   display: grid;
   grid-template-columns: 1fr;

@@ -83,12 +83,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.loading {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-8) 0;
-}
-
 .productGrid,
 .pointGrid,
 .steps,

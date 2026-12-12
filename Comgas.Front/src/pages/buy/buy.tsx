@@ -2,11 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
-import { Breadcrumbs } from 'components/breadcrumbs';
 import { OrderSummary, OrderSummaryLine } from 'components/order-summary';
 import { PurchaseStep, PurchaseStepStatus } from 'components/purchase-step';
-import { routes } from 'constants/routes';
-import { usePageTitle } from 'hooks/use-page-title';
 import { formatMoney } from 'libs/format';
 import { loadPurchase, savePurchase } from 'libs/purchase-storage';
 import { usePurchaseOptions } from 'queries/contracts';
@@ -20,13 +17,12 @@ import { ServicesStep } from './services-step';
 type Step = 1 | 2 | 3 | 4;
 
 /**
- * Comprar con número de contrato (Pantallas y rutas, Comprar): cuatro pasos y la
- * caja de resumen. La compra en curso sobrevive a una recarga (sessionStorage); los
- * datos del pagador, no. En la fase 1 el pago no está disponible.
+ * Los cuatro pasos de la compra y la caja de resumen. La compra en curso sobrevive a
+ * una recarga (sessionStorage); los datos del pagador, no. En la fase 1 el pago no
+ * está disponible. Se carga bajo demanda desde BuyPage.
  */
-export const Buy = () => {
+export const BuyFlow = () => {
   const { t, i18n } = useTranslation();
-  usePageTitle(t('buyPage.title'));
   const [searchParams] = useSearchParams();
   const stored = useMemo(loadPurchase, []);
 
@@ -91,15 +87,7 @@ export const Buy = () => {
   );
 
   return (
-    <div className={styles.page}>
-      <Breadcrumbs
-        items={[{ label: t('common.home'), to: routes.home }, { label: t('buyPage.title') }]}
-      />
-      <header className={styles.header}>
-        <h1>{t('buyPage.title')}</h1>
-        <p className={styles.lead}>{t('buyPage.lead')}</p>
-      </header>
-
+    <>
       <details className={styles.mobileSummary}>
         <summary>
           {t('orderSummary.title')} · {totalText}
@@ -192,6 +180,6 @@ export const Buy = () => {
           {summary}
         </aside>
       </div>
-    </div>
+    </>
   );
 };

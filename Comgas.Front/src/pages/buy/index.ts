@@ -1,1 +1,2 @@
-export { Buy } from './buy';
+export { Buy } from './buy-page';
+export { loadBuyFlow } from './load-buy-flow';

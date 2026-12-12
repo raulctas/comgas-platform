@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation } from 'react-router-dom';
+
+import { Spinner } from 'components/spinner';
 
 import { DemoBanner } from './demo-banner';
 import styles from './public-layout.module.css';
@@ -32,7 +34,16 @@ export const PublicLayout = () => {
       <DemoBanner />
       <SiteHeader />
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>
-        <Outlet />
+        {/* Las páginas se cargan bajo demanda: mientras llega una, la cabecera y el pie siguen ahí. */}
+        <Suspense
+          fallback={
+            <div className={styles.loading}>
+              <Spinner size="lg" label={t('common.loading')} />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
       <SiteFooter />
     </>

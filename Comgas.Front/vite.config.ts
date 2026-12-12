@@ -19,15 +19,38 @@ const reloadOnLocaleChange = (): Plugin => ({
   },
 });
 
+/** Versión de los textos: cambia en cada build (ver `define`). */
+const LOCALES_VERSION = Date.now().toString(36);
+
+/**
+ * Precarga el español, que es el idioma de reserva y se descarga siempre: así llega
+ * a la vez que el JavaScript y no después (F1-15, Lighthouse).
+ */
+const preloadDefaultLocale = (): Plugin => ({
+  name: 'preload-default-locale',
+  transformIndexHtml: () => [
+    {
+      tag: 'link',
+      attrs: {
+        rel: 'preload',
+        href: `/locales/es/translation.json?v=${LOCALES_VERSION}`,
+        as: 'fetch',
+        crossorigin: 'anonymous',
+      },
+      injectTo: 'head',
+    },
+  ],
+});
+
 const fromRoot = (folder: string) => new URL(`./src/${folder}`, import.meta.url).pathname;
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), reloadOnLocaleChange()],
+  plugins: [react(), reloadOnLocaleChange(), preloadDefaultLocale()],
   define: {
     // Versión de los textos: cambia en cada build y va en la dirección de los
     // `translation.json`, para que tras publicar nadie use textos antiguos.
-    __LOCALES_VERSION__: JSON.stringify(Date.now().toString(36)),
+    __LOCALES_VERSION__: JSON.stringify(LOCALES_VERSION),
   },
   resolve: {
     // Garantiza una única copia de React (evita "Invalid hook call").
