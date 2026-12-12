@@ -4,6 +4,7 @@ import { Route } from 'react-router-dom';
 import { routes as routePaths } from 'constants/routes';
 import { PublicLayout } from 'layouts/public-layout';
 import { AboutUs } from 'pages/about-us';
+import { Buy } from 'pages/buy';
 import { Contact } from 'pages/contact';
 import { Contract } from 'pages/contract';
 import { ContractCreated } from 'pages/contract-created';
@@ -38,6 +39,7 @@ export const routes = (
       <Route path={routePaths.contact} element={<Contact />} />
       <Route path={routePaths.contract} element={<Contract />} />
       <Route path={routePaths.contractCreated} element={<ContractCreated />} />
+      <Route path={routePaths.buy} element={<Buy />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     {DesignSystem && <Route path={routePaths.designSystem} element={<DesignSystem />} />}

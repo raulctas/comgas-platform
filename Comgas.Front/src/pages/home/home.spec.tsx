@@ -68,7 +68,7 @@ describe('Home', () => {
 
       await user.selectOptions(province, 'Cienfuegos');
 
-      expect(await screen.findByText('8 puntos de entrega')).toBeInTheDocument();
+      expect(await screen.findByText('9 puntos de entrega')).toBeInTheDocument();
       const municipality = screen.getByRole('combobox', { name: 'Municipio' });
       await waitFor(() => expect(municipality).toBeEnabled());
 

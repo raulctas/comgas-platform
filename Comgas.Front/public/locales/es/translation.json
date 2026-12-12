@@ -711,7 +711,9 @@
     "nationalId": "El carné de identidad tiene 11 dígitos, sin espacios ni letras.",
     "phone": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
     "municipality": "Elige el municipio de tu domicilio.",
-    "acceptTerms": "Tienes que aceptar las condiciones del contrato de servicio."
+    "acceptTerms": "Tienes que aceptar las condiciones del contrato de servicio.",
+    "country": "Elige el país de quien paga.",
+    "acceptSaleTerms": "Tienes que aceptar las condiciones de venta."
   },
   "contactPage": {
     "title": "Contacto",
@@ -829,5 +831,95 @@
     "municipality": "Municipio",
     "mail": "También te llegará por correo a {{email}}, con un enlace para comprar.",
     "buy": "Comprar ahora"
+  },
+  "quantity": {
+    "decrease": "Quitar uno de {{label}}",
+    "increase": "Añadir uno de {{label}}",
+    "current_one": "{{count}} de {{label}}",
+    "current_other": "{{count}} de {{label}}"
+  },
+  "orderSummary": {
+    "title": "Resumen",
+    "empty": "Todavía no has elegido ningún servicio.",
+    "total": "Total",
+    "indicative": "Total orientativo: el importe definitivo se calcula al pagar.",
+    "pickup": "Recoges en {{name}} a partir de las 24 horas del pago."
+  },
+  "buyPage": {
+    "title": "Comprar gas",
+    "lead": "Con el número de contrato, el titular o cualquier otra persona puede comprar y pagar. El pedido se recoge en el punto de entrega que elijas.",
+    "stepOf": "Paso {{number}} de {{total}}:",
+    "change": "Cambiar",
+    "continue": "Continuar",
+    "steps": {
+      "contract": "Contrato",
+      "services": "¿Qué necesitas?",
+      "pickup": "¿Dónde lo recoges?",
+      "payer": "¿Quién paga?"
+    },
+    "contract": {
+      "number": "Número de contrato",
+      "numberHint": "Lo recibiste por correo al contratar.",
+      "search": "Buscar",
+      "loading": "Buscando el contrato",
+      "isThisIt": "¿Es este el contrato?",
+      "confirm": "Sí, continuar",
+      "segment": {
+        "family": "Familia",
+        "business": "Negocio"
+      },
+      "held_one": "{{count}} cilindro propio",
+      "held_other": "{{count}} cilindros propios",
+      "notFoundTitle": "No encontramos ese contrato",
+      "notFoundText": "Revisa el número en el correo que recibiste al contratar. Si no lo encuentras,",
+      "notActiveTitle": "Este contrato no está activo",
+      "notActiveText": "Mientras esté suspendido no se pueden hacer compras. Para resolverlo,",
+      "errorTitle": "No hemos podido comprobar el contrato",
+      "errorText": "Inténtalo de nuevo en unos minutos. Si sigue sin funcionar,",
+      "noContract": "¿Aún no tienes contrato?"
+    },
+    "samples": {
+      "title": "Contratos de ejemplo (demostración)",
+      "text": "Pulsa uno para probar cada caso:",
+      "empty": "Familia sin cilindros",
+      "twoCylinders": "Familia con 2 cilindros (ya no puede comprar cilindros nuevos)",
+      "business": "Negocio con 3 cilindros",
+      "suspended": "Contrato suspendido",
+      "unknown": "Contrato que no existe"
+    },
+    "services": {
+      "newCylinderHint_one": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
+      "newCylinderHint_other": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
+      "newCylinderLimit_one": "Ya tienes el máximo de cilindros de tu contrato ({{count}}).",
+      "newCylinderLimit_other": "Ya tienes el máximo de cilindros de tu contrato ({{count}}).",
+      "refillHint_one": "Hasta {{count}} recarga: tantas como cilindros tienes.",
+      "refillHint_other": "Hasta {{count}} recargas: tantas como cilindros tienes.",
+      "noCylinders_one": "Tu contrato aún no tiene cilindros: compra primero un cilindro nuevo.",
+      "noCylinders_other": "Tu contrato aún no tiene cilindros: compra primero un cilindro nuevo.",
+      "unavailable_one": "Ahora no está disponible para tu contrato.",
+      "unavailable_other": "Ahora no está disponible para tu contrato.",
+      "refillNote": "El titular debe llevar al punto uno de sus cilindros, vacío y en buen estado. Sin él no se entrega el lleno ni se devuelve el importe.",
+      "chooseOne": "Elige al menos un servicio para continuar."
+    },
+    "pickup": {
+      "inMunicipality": "Puntos de entrega en {{municipality}}.",
+      "inProvince": "Puntos de entrega en la provincia de {{province}}.",
+      "rules": "Podrás recoger a partir de 24 horas después del pago, presentando el código QR y el carné del titular. Si 72 horas después no lo has recogido, te contactaremos.",
+      "suggested": "Sugerido",
+      "missing": "No ofrece: {{services}}",
+      "wholeProvince": "Ver los puntos de toda la provincia de {{province}}",
+      "onlyMunicipality": "Ver solo los puntos de {{municipality}}",
+      "choose": "Elige un punto de entrega para continuar."
+    },
+    "payer": {
+      "lead": "Puede ser otra persona, por ejemplo un familiar fuera de Cuba. A su correo y al del titular llegan el QR de recogida, la factura y el enlace para seguir el pedido.",
+      "emailHint": "Aquí llegarán el QR y la factura.",
+      "country": "País",
+      "countryPlaceholder": "Elige el país",
+      "acceptsTerms": "Acepto las <terms>condiciones de venta</terms>, incluida la de no reembolso si no se entrega el cilindro vacío en una recarga.",
+      "pay": "Pagar {{total}}",
+      "paySoon": "El pago en línea estará disponible próximamente",
+      "seller": "Vende y factura ENERGY & COMGAS SRL (República Dominicana). Entrega COMGAS SURL en Cuba."
+    }
   }
 }

@@ -1,0 +1,374 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--container-padding) var(--space-16);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 64ch;
+}
+
+.lead,
+.muted {
+  color: var(--color-text-muted);
+}
+
+.lead {
+  font-size: var(--font-size-lg);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+/* Resumen: plegable bajo el título en móvil, caja fija en escritorio. */
+.mobileSummary {
+  padding: var(--space-1) var(--space-4);
+  border: var(--control-border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.mobileSummary summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.mobileSummary[open] {
+  padding-bottom: var(--space-4);
+}
+
+.mobileSummary[open] summary {
+  margin-bottom: var(--space-3);
+}
+
+.aside {
+  display: none;
+}
+
+.asideTitle {
+  font-size: var(--font-size-xl);
+}
+
+/* Paso 1 */
+.contractForm {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.contractCard {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-secondary);
+  color: var(--color-primary);
+}
+
+.contractCard > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.contractQuestion {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.contractNumber {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.samples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border-control);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+.samples h3 {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+}
+
+.samples ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.samples button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  min-height: var(--control-height-md);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-primary);
+  text-align: left;
+}
+
+.samples button:hover {
+  background-color: var(--color-surface-muted);
+}
+
+.sampleNumber {
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+}
+
+/* Paso 2 */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--control-border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.unavailable {
+  background-color: var(--color-surface-alt);
+}
+
+.optionText {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.optionName {
+  font-size: var(--font-size-lg);
+}
+
+.optionPrice {
+  font-weight: var(--font-weight-semibold);
+}
+
+.refillNote {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-warning-bg);
+  font-size: var(--font-size-sm);
+}
+
+.refillNote svg {
+  flex-shrink: 0;
+  color: var(--color-warning);
+}
+
+.stepError {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-error-strong);
+}
+
+/* Paso 3 */
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.point {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--control-border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.point input {
+  flex-shrink: 0;
+  width: var(--space-5);
+  height: var(--space-5);
+  margin-top: var(--space-0-5);
+  accent-color: var(--color-primary);
+}
+
+.point:has(input:checked) {
+  border-color: var(--color-primary);
+  background-color: var(--color-secondary);
+}
+
+.pointDisabled {
+  background-color: var(--color-surface-alt);
+  cursor: not-allowed;
+}
+
+.pointBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pointName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.pointLine {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.pointLine svg {
+  flex-shrink: 0;
+  margin-top: var(--space-0-5);
+  color: var(--color-primary);
+}
+
+.pointMissing {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-error-strong);
+}
+
+.badge {
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-size: var(--font-size-xs);
+}
+
+.linkButton {
+  min-height: var(--control-height-md);
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+}
+
+/* Paso 4 */
+.payer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.pay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.paySoon {
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  color: var(--color-primary);
+}
+
+.seller {
+  font-size: var(--font-size-xs);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+@media (width >= 768px) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .contractForm {
+    grid-template-columns: 1fr auto;
+  }
+
+  /* A la altura del campo, no de su etiqueta. */
+  .contractForm > button {
+    margin-top: calc(var(--space-6) + var(--space-1));
+  }
+}
+
+@media (width >= 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .mobileSummary {
+    display: none;
+  }
+
+  .aside {
+    position: sticky;
+    top: var(--space-20);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border: var(--control-border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+}

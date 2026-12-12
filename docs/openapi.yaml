@@ -1817,12 +1817,14 @@ components:
         maxItemsQuantity: {type: integer, minimum: 0, description: '0 si no puede comprarlo ahora; en cilindro nuevo, límite del segmento menos cilindros que tiene'}
     ContractPurchaseOptionsDto:
       type: object
-      required: [contractNumber, segment, holderMaskedName, municipalityName, provinceName, heldCylindersQuantity, options]
+      required: [contractNumber, segment, holderMaskedName, municipalityId, municipalityName, provinceId, provinceName, heldCylindersQuantity, options]
       properties:
         contractNumber: {$ref: '#/components/schemas/ContractNumber'}
         segment: {$ref: '#/components/schemas/CustomerSegment'}
         holderMaskedName: {type: string}
+        municipalityId: {$ref: '#/components/schemas/Guid'}
         municipalityName: {type: string}
+        provinceId: {$ref: '#/components/schemas/Guid'}
         provinceName: {type: string}
         suggestedPickupPointId:
           oneOf:

@@ -46,7 +46,7 @@ describe('puntos de entrega', () => {
     );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data).toHaveLength(8);
+    expect(result.current.data).toHaveLength(9);
     expect(result.current.data?.every(({ provinceName }) => provinceName === 'Cienfuegos')).toBe(
       true,
     );

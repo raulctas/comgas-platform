@@ -1,0 +1,36 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: var(--control-border-width) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--color-primary);
+}
+
+.button:disabled {
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+.button:hover:not(:disabled) {
+  background-color: var(--color-surface-muted);
+}
+
+.value {
+  min-width: var(--space-8);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}

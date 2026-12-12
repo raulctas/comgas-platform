@@ -27,7 +27,7 @@ const MONDAY_TO_SATURDAY: WeekDay[] = [
 ];
 
 /**
- * Un punto de entrega provisional por municipio con cobertura, con los días de la
+ * Un punto de entrega provisional por municipio con cobertura (dos en Cruces), con los días de la
  * tabla de distribución del 11 de diciembre (versión B). Dirección, teléfono y
  * horario reales pendientes del cliente (Preguntas al cliente, Entrega).
  */
@@ -36,6 +36,10 @@ const PROVISIONAL_POINTS: {
   municipality: string;
   code: string;
   weekDays: WeekDay[];
+  /** Por defecto, "COMGAS <municipio>". */
+  name?: string;
+  /** Por defecto, todos los servicios. */
+  productIds?: string[];
 }[] = [
   {
     pickupPointId: '6b11e32d-5f10-57b3-a855-d67e465b5c0b',
@@ -60,6 +64,18 @@ const PROVISIONAL_POINTS: {
     municipality: 'Cruces',
     code: 'CFG-CRU',
     weekDays: ['Tuesday'],
+  },
+  // Segundo punto de ejemplo en Cruces, sin módulos de instalación, para probar que
+  // la compra solo deja elegir los puntos que ofrecen todo lo seleccionado.
+  {
+    pickupPointId: 'f3ca61ec-58a5-5eb1-880f-8ded2ea8f309',
+    municipality: 'Cruces',
+    code: 'CFG-CRU-MT',
+    name: 'COMGAS Mal Tiempo',
+    weekDays: ['Tuesday', 'Friday'],
+    productIds: PRODUCTS.filter(({ type }) => type !== 'InstallationModule').map(
+      ({ productId }) => productId,
+    ),
   },
   {
     pickupPointId: 'c148eec6-ad6b-508c-b2ee-0e1b4122dfb8',
@@ -100,7 +116,7 @@ const PROVISIONAL_POINTS: {
 ];
 
 export const PICKUP_POINTS: MockPickupPoint[] = PROVISIONAL_POINTS.map(
-  ({ pickupPointId, municipality, code, weekDays }) => {
+  ({ pickupPointId, municipality, code, weekDays, name, productIds }) => {
     const municipalityData = MUNICIPALITIES.find(({ name }) => name === municipality)!;
     const province = PROVINCES.find(
       ({ provinceId }) => provinceId === municipalityData.provinceId,
@@ -108,7 +124,7 @@ export const PICKUP_POINTS: MockPickupPoint[] = PROVISIONAL_POINTS.map(
     return {
       pickupPointId,
       code,
-      name: `COMGAS ${municipality}`,
+      name: name ?? `COMGAS ${municipality}`,
       provinceId: province.provinceId,
       provinceName: province.name,
       municipalityId: municipalityData.municipalityId,
@@ -119,7 +135,7 @@ export const PICKUP_POINTS: MockPickupPoint[] = PROVISIONAL_POINTS.map(
       latitude: null,
       longitude: null,
       openingHours: openOn(weekDays),
-      availableProductIds: ALL_PRODUCTS,
+      availableProductIds: productIds ?? ALL_PRODUCTS,
       isProvisional: true,
     };
   },
