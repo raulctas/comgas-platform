@@ -1,0 +1,50 @@
+name: Web (CI)
+
+# Comprueba la web en cada pull request a main y en cada cambio que entra en main.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: front-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  front:
+    name: Web - lint, tipos, tests y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Comgas.Front
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: Comgas.Front/yarn.lock
+
+      - name: Instalar dependencias
+        run: yarn install --frozen-lockfile --non-interactive
+
+      - name: Formato (Prettier)
+        run: yarn format:check
+
+      - name: Lint (ESLint)
+        run: yarn lint
+
+      - name: Tipos (TypeScript)
+        run: yarn type-check
+
+      - name: Tests (Vitest)
+        run: yarn test
+
+      - name: Build
+        run: yarn build
