@@ -3,8 +3,12 @@ import en from '../../public/locales/en/translation.json';
 
 import { SUPPORTED_LANGUAGES } from 'constants/languages';
 
-/** Las listas (por ejemplo, `includes`) se aplanan por posición: `includes.0`, `includes.1`. */
-type Translations = { [key: string]: string | string[] | Translations };
+/**
+ * Valor de un fichero de traducción. Las listas (por ejemplo, `includes` o las
+ * preguntas frecuentes) se aplanan por posición: `includes.0`, `includes.1`.
+ */
+type TranslationValue = string | TranslationValue[] | { [key: string]: TranslationValue };
+type Translations = { [key: string]: TranslationValue };
 
 /** Aplana el JSON de traducciones en claves con puntos: `home.title`. */
 const flatten = (translations: Translations, prefix = ''): Record<string, string> =>

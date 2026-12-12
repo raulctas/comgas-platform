@@ -279,5 +279,422 @@
     "helpTitle": "Can't find a point near you?",
     "helpText": "When buying you can choose any point, even outside your municipality. If you have questions about a point,",
     "helpLink": "write to us"
+  },
+  "contentPage": {
+    "contactTitle": "Still have questions?",
+    "contactText": "Write to us and we will reply in writing:",
+    "contactLink": "go to contact"
+  },
+  "howItWorksPage": {
+    "title": "How it works",
+    "lead": "You sign up once, buy whenever you need (you or a relative from any country) and pick up your gas at the pickup point you choose.",
+    "sections": {
+      "contract": {
+        "title": "1. Sign up",
+        "text": [
+          "Fill in the contract form with your details: whether you are a family or a business, the holder’s name, their ID card, a phone number, an email and your address in Cuba.",
+          "When you send it you get your contract number straight away, and by email too. All purchases are made with that number."
+        ],
+        "items": [
+          "Families: for household use.",
+          "Businesses: small companies, self-employed workers, churches, guesthouses, restaurants, 100% foreign-owned companies and others."
+        ]
+      },
+      "buy": {
+        "title": "2. Buy with your contract number",
+        "text": [
+          "The holder or anyone else can buy, for example a relative outside Cuba. All you need is the contract number and a card issued outside Cuba."
+        ],
+        "items": [
+          "Check it is the right contract: we show the holder’s masked name and municipality.",
+          "Choose the services: new cylinders, refills or installation kits.",
+          "Choose the pickup point where the order will be collected.",
+          "Enter the payer’s details and pay by card, in US dollars."
+        ]
+      },
+      "afterPayment": {
+        "title": "3. After payment",
+        "items": [
+          "Once the payment is confirmed you receive the pickup QR code and a tracking link by email.",
+          "The electronic invoice arrives in a separate email as soon as the DGII accepts it, and can be downloaded from the tracking link."
+        ]
+      },
+      "pickup": {
+        "title": "4. Pick up at your point",
+        "text": [
+          "From 24 hours after payment, the contract holder collects the order at the chosen point, during its opening hours."
+        ],
+        "items": [
+          "Show the QR code (on a phone or printed) and their ID card.",
+          "Watch the cylinder being weighed, the seal removed and the valve checked.",
+          "For refills, hand in one of the contract’s cylinders, empty and in good condition, and take a full one."
+        ],
+        "after": [
+          "If 72 hours after it becomes available you have not picked it up, we will contact you using the contract details."
+        ]
+      },
+      "container": {
+        "title": "Empty cylinder policy",
+        "text": [
+          "A refill is an exchange of an empty cylinder for a full one. If the empty cylinder is not handed in for a refill, the full one cannot be delivered and the amount is not refunded, because the gas has already been reserved and taken to the point."
+        ]
+      },
+      "limits": {
+        "title": "How many cylinders a contract can have",
+        "text": [
+          "Each contract can buy new cylinders up to a limit: for now, two for families and ten for businesses. Refills can be as many as the contract’s cylinders, and installation kits can always be bought."
+        ]
+      }
+    }
+  },
+  "safetyPage": {
+    "title": "Gas cylinder safety",
+    "lead": "Connecting an LPG cylinder to your stove is simple, but it needs care because it is a pressurised fuel. Your priority must be to avoid leaks and keep the room ventilated. Follow this step-by-step guide.",
+    "sections": {
+      "location": {
+        "title": "Before you start: check the location",
+        "text": [
+          "Prepare the area before touching the cylinder. LPG is heavier than air and tends to collect at floor level."
+        ],
+        "items": [
+          {
+            "label": "Ventilation is a must:",
+            "text": "the kitchen needs permanent ventilation (vents or a window left ajar). Never block the vents."
+          },
+          {
+            "label": "Cylinder position:",
+            "text": "always upright, on a flat and stable surface. Do not lay it down or tilt it. Avoid basements or places below ground level."
+          },
+          {
+            "label": "Safe distance:",
+            "text": "place it near the stove so the hose is not stretched, but away from heat sources (oven, burners, heaters) and electrical sockets."
+          },
+          {
+            "label": "Check the equipment:",
+            "text": "the flexible hose must be in good condition, with no cracks, and must never run behind the stove or touch hot surfaces. Check that the expiry date printed on the hose has not passed."
+          }
+        ]
+      },
+      "connect": {
+        "title": "How to connect the cylinder, step by step",
+        "text": [
+          "If it is a new cylinder or you have just exchanged the empty one for a full one, follow this order:"
+        ],
+        "items": [
+          {
+            "label": "Close everything:",
+            "text": "regulator tap closed and stove knobs off."
+          },
+          {
+            "label": "Remove the seal:",
+            "text": "take the cap or seal off the cylinder valve by pulling the tab by hand. Do not use knives or sharp objects that could damage the valve."
+          },
+          {
+            "label": "Fit the regulator:",
+            "text": "place it on the valve and push down the ring at its base until you hear a clear \"click\", which means it is locked. Pull the regulator gently upwards: it must not come off."
+          },
+          {
+            "label": "Open the gas:",
+            "text": "turn the regulator tap to the open position (it usually shows a flame) only when you are about to light the stove."
+          }
+        ]
+      },
+      "test": {
+        "title": "The safety test: soapy water",
+        "text": [
+          "This is the most important one. Do not rely on the \"click\" alone: before lighting the stove, check there are no leaks."
+        ],
+        "items": [
+          "Mix a little water and soap (washing-up liquid or hand soap).",
+          "Open the regulator tap, with the stove still off.",
+          "Apply the foam with a brush or sponge to the joint between the regulator and the cylinder, and to the joint between the hose and the stove.",
+          "Watch: if growing bubbles appear, there is a leak. If the foam stays still, the connection is tight."
+        ]
+      },
+      "daily": {
+        "title": "Daily use and closing",
+        "items": [
+          {
+            "label": "When lighting:",
+            "text": "open the regulator tap first, bring the flame (a long lighter) to the burner and open the stove knob. If you use matches, strike them before opening the gas."
+          },
+          {
+            "label": "When finished:",
+            "text": "close the stove knobs first and, last of all, the cylinder regulator tap. Close the cylinder every time you finish cooking to avoid slow leaks."
+          }
+        ]
+      },
+      "emergency": {
+        "title": "If you smell gas",
+        "text": [
+          "Gas has a distinctive smell, like rotten eggs, so that you can detect it. If you smell it:"
+        ],
+        "items": [
+          {
+            "label": "Do not switch anything on:",
+            "text": "do not touch light switches, strike matches or use your mobile phone in the kitchen. The smallest spark can cause an explosion."
+          },
+          {
+            "label": "Close the tap",
+            "text": "on the cylinder regulator immediately."
+          },
+          {
+            "label": "Ventilate:",
+            "text": "open doors and windows so the gas disperses."
+          },
+          {
+            "label": "Disconnect carefully:",
+            "text": "if you can do it without switching anything on, disconnect the regulator, fit the protective cap and take the cylinder to a well-ventilated outdoor place."
+          },
+          {
+            "label": "Get help:",
+            "text": "do not try to repair the leak yourself. Contact the COMGAS emergency line (the number will be published here) or the emergency services."
+          }
+        ]
+      },
+      "limits": {
+        "title": "What you must never do",
+        "items": [
+          {
+            "label": "Do not tamper with the cylinder valve.",
+            "text": "If you suspect it has a problem, do not take it apart or force it: bring it to the pickup point and we will exchange it."
+          },
+          {
+            "label": "Do not transfer gas",
+            "text": "from one cylinder to another."
+          },
+          {
+            "label": "Do not use the hose as a hook:",
+            "text": "do not hang cloths or objects from the flexible hose."
+          },
+          {
+            "label": "Fixed installations:",
+            "text": "if you need to change the hose or make a built-in installation, have it done by an authorised gas installer."
+          }
+        ],
+        "after": [
+          "If you follow these steps and, whenever in doubt, call a professional, you will use your gas at home safely."
+        ]
+      }
+    },
+    "index": "In this guide"
+  },
+  "aboutUsPage": {
+    "title": "About us",
+    "lead": "Two companies make this platform possible: one sells and invoices from the Dominican Republic, and the other delivers the gas at its pickup points in Cuba.",
+    "seller": {
+      "role": "Sells and invoices",
+      "name": "ENERGY & COMGAS SRL",
+      "motto": "Energy that moves the Caribbean",
+      "text": [
+        "A Dominican company based in a Free Zone of the Dominican Republic. It owns this website: it signs the service contract with you, takes the card payments and issues the electronic invoice.",
+        "To deliver the gas in Cuba, it contracts that service to COMGAS SURL."
+      ]
+    },
+    "provider": {
+      "role": "Delivers in Cuba",
+      "name": "COMGAS SURL",
+      "text": [
+        "A company dedicated to selling liquefied petroleum gas (LPG) in Cuba. It runs the pickup points: it checks your QR code and ID card, hands over the gas and contacts you if you do not collect your order."
+      ]
+    },
+    "missionTitle": "Mission",
+    "mission": "To guarantee a reliable and safe supply of LPG in Cuba, through efficient, transparent and sustainable processes that strengthen the national economy and our customers’ trust.",
+    "visionTitle": "Vision",
+    "vision": "To be the national benchmark in selling liquefied petroleum gas (LPG), standing out for innovation, energy security and commitment to sustainable development."
+  },
+  "rightsPage": {
+    "title": "Rights and duties",
+    "lead": "What you can expect from us and what we ask of you, so the service is safe and fair for everyone.",
+    "companyTitle": "The company",
+    "customerTitle": "Customers",
+    "sections": {
+      "companyDuties": {
+        "title": "Company duties",
+        "items": [
+          {
+            "label": "Safety and quality:",
+            "text": "supply LPG that meets technical and safety specifications, in cylinders in good condition, with no leaks and the correct weight. A cylinder delivered with a leak, defect or missing weight is replaced free of charge."
+          },
+          {
+            "label": "Clear information:",
+            "text": "publish on the website the prices, the pickup points and their opening hours, how to buy and any change to the service terms, and explain basic safety measures."
+          },
+          {
+            "label": "Complaints handled:",
+            "text": "look into and answer complaints and suggestions in writing within a reasonable time, with clear contact channels."
+          },
+          {
+            "label": "Respect and privacy:",
+            "text": "treat everyone kindly, respectfully and without discrimination at every pickup point, and protect your personal data as set out in the privacy policy."
+          }
+        ]
+      },
+      "companyRights": {
+        "title": "Company rights",
+        "items": [
+          {
+            "label": "Requirements at every pickup:",
+            "text": "that the holder shows their ID card and the order’s QR code; for refills, that they hand in one of the contract’s cylinders, empty and in good condition."
+          },
+          {
+            "label": "Safe use:",
+            "text": "that any smell of gas or leak is reported immediately, and that gas is not transferred between cylinders nor the installation or valve tampered with."
+          },
+          {
+            "label": "True details:",
+            "text": "that the contract details are true and kept up to date."
+          },
+          {
+            "label": "Suspension:",
+            "text": "to suspend the contract if the details are false, if cylinders are used dangerously or if the terms are repeatedly breached."
+          }
+        ]
+      },
+      "customerRights": {
+        "title": "Customer rights",
+        "items": [
+          {
+            "label": "The agreed service:",
+            "text": "to have your order at the chosen point from 24 hours after payment, with a cylinder in good condition and full weight, and to have it replaced free of charge if it leaks or does not work properly."
+          },
+          {
+            "label": "Information:",
+            "text": "to know the pickup points and their opening hours before going, and to receive truthful information on how to use gas safely and what to do in an emergency."
+          },
+          {
+            "label": "Service and complaints:",
+            "text": "to be treated with respect, to send complaints and suggestions and to receive a written answer."
+          },
+          {
+            "label": "Your contract:",
+            "text": "to ask for your details to be corrected and to cancel whenever you want, without affecting orders already paid."
+          }
+        ]
+      },
+      "customerDuties": {
+        "title": "Customer duties",
+        "items": [
+          "Give true details and report any change of address or phone number.",
+          "Collect the order with the QR code and the holder’s ID card, and keep the QR code private.",
+          "For refills, hand in the empty cylinder in good condition.",
+          "Keep the cylinder upright, in a ventilated place and away from heat sources.",
+          "Do not tamper with the valve or transfer the gas.",
+          "Report any smell of gas immediately, without using electrical switches."
+        ]
+      }
+    }
+  },
+  "faqPage": {
+    "title": "Frequently asked questions",
+    "lead": "The most common questions about the contract, buying, pickup and the invoice.",
+    "groups": [
+      {
+        "title": "Contract",
+        "questions": [
+          {
+            "q": "How do I sign up?",
+            "a": [
+              "Fill in the contract form with your details and your address in Cuba. You get your contract number straight away and by email."
+            ]
+          },
+          {
+            "q": "Can businesses sign up?",
+            "a": [
+              "Yes: small companies, self-employed workers, churches, guesthouses, restaurants, 100% foreign-owned companies and others. When signing up you give the type of business, its name and its tax ID (NIT)."
+            ]
+          },
+          {
+            "q": "How many cylinders can a contract have?",
+            "a": [
+              "For now, up to two new cylinders for families and up to ten for businesses. Refills, as many as the contract’s cylinders."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Buying and payment",
+        "questions": [
+          {
+            "q": "Can a relative outside Cuba buy for me?",
+            "a": [
+              "Yes. Any adult can buy with your contract number and a card issued outside Cuba. The order is always handed over to the contract holder."
+            ]
+          },
+          {
+            "q": "Which currency do I pay in?",
+            "a": [
+              "In US dollars (USD), by card, on the payment gateway’s secure page. We do not store your card details."
+            ]
+          },
+          {
+            "q": "Are there delivery charges?",
+            "a": [
+              "No. The order is collected at the chosen pickup point, so you only pay for the services."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Pickup",
+        "questions": [
+          {
+            "q": "When can I pick up my order?",
+            "a": ["From 24 hours after payment, during the chosen pickup point’s opening hours."]
+          },
+          {
+            "q": "What do I need to bring to the point?",
+            "a": [
+              "The QR code you receive by email (on a phone or printed) and the holder’s ID card. For refills, also the empty cylinder."
+            ]
+          },
+          {
+            "q": "What if I don’t bring the empty cylinder for a refill?",
+            "a": [
+              "The full cylinder cannot be handed over and the amount cannot be refunded, because the gas is already reserved and at the point. That is why we ask you to always bring it."
+            ]
+          },
+          {
+            "q": "Can someone else pick it up?",
+            "a": ["For now, the order is only handed over to the contract holder."]
+          },
+          {
+            "q": "What if I don’t pick it up in time?",
+            "a": [
+              "If 72 hours after it becomes available you have not picked it up, we will contact you using the contract details."
+            ]
+          },
+          {
+            "q": "What if the cylinder leaks or is underweight?",
+            "a": [
+              "At pickup you watch the weighing and the valve check. If you later notice a leak, a defect or missing weight, we replace it free of charge. If you smell gas, follow the safety guide."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Invoice and help",
+        "questions": [
+          {
+            "q": "How do I get the invoice?",
+            "a": [
+              "ENERGY & COMGAS SRL issues an electronic invoice that reaches the payer’s email as soon as the DGII accepts it. It can also be downloaded from the order tracking link."
+            ]
+          },
+          {
+            "q": "How do I track my order?",
+            "a": [
+              "With the link you receive by email when you pay. If you have lost it, you can recover it with the reservation code and your email."
+            ]
+          },
+          {
+            "q": "How do I send a complaint or suggestion?",
+            "a": [
+              "Through the complaints and suggestions form, with your contract number. We reply in writing."
+            ]
+          }
+        ]
+      }
+    ]
   }
 }
