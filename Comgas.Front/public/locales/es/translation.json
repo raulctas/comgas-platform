@@ -1,0 +1,15 @@
+{
+  "common": {
+    "brandName": "COMGAS",
+    "loading": "Cargando",
+    "homeLink": "Ir al inicio"
+  },
+  "home": {
+    "title": "Gas licuado para tu hogar o tu negocio en Cuba",
+    "text": "Estamos preparando la nueva web de COMGAS. Muy pronto podrás contratarte, elegir tu punto de entrega y comprar en línea."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "La página que buscas no existe o ha cambiado de dirección."
+  }
+}

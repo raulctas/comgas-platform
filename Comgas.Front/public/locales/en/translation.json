@@ -1,0 +1,15 @@
+{
+  "common": {
+    "brandName": "COMGAS",
+    "loading": "Loading",
+    "homeLink": "Go to the home page"
+  },
+  "home": {
+    "title": "LPG for your home or business in Cuba",
+    "text": "We are preparing the new COMGAS website. Soon you will be able to sign up, choose your pickup point and buy online."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has moved."
+  }
+}

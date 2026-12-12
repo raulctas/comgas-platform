@@ -1,0 +1,33 @@
+/**
+ * Design tokens. Valores provisionales tomados del logotipo recibido; el sistema
+ * de diseño completo (tipografía, componentes, contraste comprobado) es la tarea F1-03.
+ * Un módulo CSS nunca escribe un color, un tamaño o un espaciado sueltos: usa estas variables.
+ */
+:root {
+  /* Color */
+  --color-primary: #1b2a4a;
+  --color-accent: #f28c28;
+  --color-error: #d7263d;
+  --color-secondary: #e8f4fb;
+  --color-text: #1b2a4a;
+  --color-text-muted: #5a6880;
+  --color-background: #ffffff;
+
+  /* Tipografía */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-body);
+
+  /* Espaciado (escala de 4 px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Estructura */
+  --container-max-width: 1200px;
+}
