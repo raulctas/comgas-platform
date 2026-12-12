@@ -921,5 +921,263 @@
       "paySoon": "Online payment will be available soon",
       "seller": "Sold and invoiced by ENERGY & COMGAS SRL (Dominican Republic). Delivered by COMGAS SURL in Cuba."
     }
+  },
+  "legalDocument": {
+    "draftTitle": "Draft pending review",
+    "draftText": "This text is a draft (version 0.1) that still has to be reviewed by a lawyer. Details marked as pending will be added once the client confirms them.",
+    "pending": "Pending",
+    "pendingLabel": "Pending detail: {{text}}",
+    "version": "Version {{version}} · date pending",
+    "otherDocuments": "Other legal texts",
+    "prevails": "This text is published in Spanish and English with the same version. In case of any discrepancy, the Spanish version prevails."
+  },
+  "legalPage": {
+    "title": "Legal notice",
+    "sections": [
+      {
+        "title": "Website owner",
+        "text": [
+          "This website, [[domain]], is owned by ENERGY & COMGAS SRL, a limited liability company incorporated in the Dominican Republic, with registered address at [[address in the Free Zone]], RNC [[RNC]], registered with [[commercial registry]]. Contact email: [[email]]. Phone: [[phone]]."
+        ]
+      },
+      {
+        "title": "Service provider in Cuba",
+        "text": [
+          "Liquefied petroleum gas (LPG) is delivered in Cuba by COMGAS SURL, [[legal form]], with address at [[address in Cuba]], under contract with ENERGY & COMGAS SRL, at the pickup points published on the website."
+        ]
+      },
+      {
+        "title": "Purpose",
+        "text": [
+          "The website lets you sign up for the LPG supply service in Cuba, buy cylinders, refills and installation kits, pay for them online and track orders."
+        ]
+      },
+      {
+        "title": "Terms of use",
+        "text": [
+          "Users agree to provide true information, not to use the website for unlawful purposes and not to try to access areas or data that do not belong to them. ENERGY & COMGAS SRL may suspend access for anyone who breaches these terms."
+        ]
+      },
+      {
+        "title": "Intellectual property",
+        "text": [
+          "The texts, images, logos and design of the website belong to ENERGY & COMGAS SRL or its licensors. They may not be reproduced without permission."
+        ]
+      },
+      {
+        "title": "Liability",
+        "text": [
+          "ENERGY & COMGAS SRL strives to keep the information on the website accurate and available, but is not liable for interruptions due to maintenance, third-party technical causes or force majeure."
+        ]
+      },
+      {
+        "title": "Governing law and jurisdiction",
+        "text": [
+          "This notice is governed by the law of the Dominican Republic, [[consumer rights in the country of residence, to be reviewed]]."
+        ]
+      }
+    ]
+  },
+  "privacyPage": {
+    "title": "Privacy policy",
+    "tableHeaders": ["If you are…", "Data", "What for", "Legal basis"],
+    "table": [
+      [
+        "Contract holder",
+        "Name, ID card number, phone, email, address and, for a business, its name, type and tax ID",
+        "Registering you, handing over the order at the chosen point (checking your ID card and the QR code), contacting you if you do not collect it and keeping track of cylinders",
+        "To perform the service contract"
+      ],
+      [
+        "Payer",
+        "Name, email, phone, country",
+        "Charging you, sending the invoice and notifying you about the order",
+        "To perform the purchase and meet tax obligations"
+      ],
+      [
+        "Someone who writes to us",
+        "Name, email or phone, message",
+        "Replying to you",
+        "Your consent, or the contract if it is a complaint"
+      ],
+      [
+        "User with an account",
+        "Email, password (encrypted), profile details",
+        "Giving you access to your history",
+        "To perform the contract"
+      ]
+    ],
+    "sections": [
+      {
+        "title": "Who processes your data",
+        "text": [
+          "The controller is ENERGY & COMGAS SRL (details in the legal notice). COMGAS SURL receives the data needed to deliver in Cuba and reconcile sales, and may only use it for that. We apply Dominican Republic Law 172-13 on the protection of personal data. For any privacy matter: [[privacy email]]."
+        ]
+      },
+      {
+        "title": "What data we process and why",
+        "after": [
+          "We do not process your card details: you enter them on the payment gateway’s page, which only tells us the result. We do not use your data for advertising or automated decisions."
+        ]
+      },
+      {
+        "title": "How long we keep it",
+        "text": [
+          "While your contract or account is active. After that, invoices and order data are kept for the period required by law ([[legal period]]); everything else is anonymised. Contact messages, [[period]] after the reply."
+        ]
+      },
+      {
+        "title": "Who we share it with",
+        "text": [
+          "Only with those who help us provide the service: the website host (Dinahosting, Spain), the payment gateway ([[payment gateway]]), the email provider ([[email provider]]), the e-invoicing provider ([[e-invoicing provider]]) and the Dominican tax authority (DGII) for invoices, and COMGAS SURL for delivery in Cuba. We do not sell your data."
+        ]
+      },
+      {
+        "title": "Where it is stored",
+        "text": [
+          "On servers in Spain. If you hold a contract in Cuba, your data is stored outside Cuba; by accepting this policy in the contract form you consent to this transfer. You also consent to it being shared with COMGAS SURL, in Cuba, for delivery. [[requirements of Cuban Law 149/2022, to be reviewed]]"
+        ]
+      },
+      {
+        "title": "Your rights",
+        "text": [
+          "You can ask to see, correct or delete your data, object to its use or restrict it, by writing to [[privacy email]] from the contract or order email address. We will reply within [[response period]]. If you delete your data, we will only keep what the law requires (for example, invoices). [[complaint channel under Law 172-13]]"
+        ]
+      },
+      {
+        "title": "Cookies",
+        "text": [
+          "We only use technical cookies that the website needs to work: the session cookie (if you sign in) and the security cookie against forged form submissions. We do not use analytics or advertising cookies. Your language preference is stored in your browser."
+        ]
+      },
+      {
+        "title": "Technical logs",
+        "text": [
+          "To detect and fix errors, the server keeps technical logs for 30 days. They contain no card details, passwords or identity documents, and emails and phone numbers are masked."
+        ]
+      },
+      {
+        "title": "Security",
+        "text": [
+          "The whole website is encrypted (HTTPS), passwords are stored encrypted, staff access requires two-factor authentication and only management staff can see your full details."
+        ]
+      },
+      {
+        "title": "Changes",
+        "text": [
+          "If we change this policy, we will publish the new version with its date and, if the change is significant, let you know by email."
+        ]
+      }
+    ]
+  },
+  "termsPage": {
+    "title": "Terms of service and sale",
+    "partsTitle": ["Service contract terms", "Terms of sale"],
+    "service": [
+      {
+        "title": "Parties",
+        "text": [
+          "This contract is entered into between ENERGY & COMGAS SRL and the person or business that requests it on the website (\"the holder\"). ENERGY & COMGAS SRL sells and invoices; delivery in Cuba is provided by COMGAS SURL on its behalf."
+        ]
+      },
+      {
+        "title": "Purpose",
+        "text": [
+          "The supply of LPG in 10 kg cylinders, which the holder collects at the pickup points published on the website, and gas service installation kits ([[how the kit is delivered or installed]])."
+        ]
+      },
+      {
+        "title": "Sign-up",
+        "text": [
+          "The contract becomes active when the form is submitted with true information and these terms are accepted. The holder receives a contract number that identifies their service. Anyone may pay for orders under that contract, but the order is always handed over to the holder, at the point chosen when buying, against the order’s QR code and their ID card."
+        ]
+      },
+      {
+        "title": "Holder’s obligations",
+        "items": [
+          "Provide true information and report any change of address or phone number.",
+          "Collect the order at the chosen point from 24 hours after payment, showing the QR code and their ID card, and keep the QR code private; the order is only handed over to the holder [[or to someone they authorise, according to the rule set by the client]].",
+          "Use and store the cylinders according to the safety instructions published on the website: in a ventilated place, away from heat sources, upright and without tampering with the valve.",
+          "For each refill, hand in their empty cylinder in good condition at the point, which is exchanged for a full one.",
+          "Not resell or transfer the service to third parties."
+        ]
+      },
+      {
+        "title": "The cylinders",
+        "text": [
+          "The cylinder bought with the first order (USD 105) becomes the holder’s property when handed over. For each refill (USD 39, gas only), the holder hands in their empty cylinder and receives a full one of the same type, which becomes theirs; the empty one handed in becomes the company’s. Each cylinder has a number recorded on the contract."
+        ]
+      },
+      {
+        "title": "Obligations of ENERGY & COMGAS SRL, fulfilled through COMGAS SURL",
+        "text": [
+          "Have the order available at the chosen point from 24 hours after payment, with checked cylinders of the stated weight; contact the holder if it has not been collected 72 hours after becoming available; deliver the kits ordered; replace free of charge any cylinder delivered with a leak, defect or missing weight; handle complaints and incidents."
+        ]
+      },
+      {
+        "title": "Suspension and cancellation",
+        "text": [
+          "ENERGY & COMGAS SRL may suspend the contract, also at COMGAS SURL’s request, if the information is false, if cylinders are used dangerously or if the holder repeatedly breaches the terms. The holder may cancel the contract at any time by writing to [[email]]; cancellation does not affect orders already paid."
+        ]
+      },
+      {
+        "title": "Governing law",
+        "text": [
+          "[[governing law, to be defined with the lawyer: Dominican for the contract and sale, Cuban for delivery in Cuba]]"
+        ]
+      }
+    ],
+    "sale": [
+      {
+        "title": "Seller",
+        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."]
+      },
+      {
+        "title": "Products and prices",
+        "text": [
+          "New cylinder with 10 kg of LPG: USD 105. 10 kg refill: USD 39. Gas service installation kit: USD 20 per kit. Prices [[include taxes or not, according to the accountant]] and availability at the pickup point. The USD 105 cylinder belongs to the customer; the refill charges only for the gas. The applicable price is the one shown at payment."
+        ]
+      },
+      {
+        "title": "Who can buy",
+        "text": [
+          "Any adult with a valid contract number and a card issued outside Cuba. The order is handed over to the contract holder at the pickup point chosen when buying. Each contract can buy new cylinders up to its type’s limit (2 for families and 10 for businesses, provisional) and as many refills as cylinders it has."
+        ]
+      },
+      {
+        "title": "Payment",
+        "text": [
+          "Payment is made online, on the payment gateway’s secure page. The order is confirmed when the gateway confirms the charge; if it is not paid within [[payment period]], it is cancelled automatically."
+        ]
+      },
+      {
+        "title": "Invoice",
+        "text": [
+          "Once payment is confirmed, ENERGY & COMGAS SRL issues the electronic invoice (e-CF) in accordance with Dominican regulations. The pickup QR code is sent when payment is confirmed; the invoice reaches the payer’s email as soon as the DGII accepts it and can be downloaded from the tracking link. Each full or partial refund is documented with an electronic credit note."
+        ]
+      },
+      {
+        "title": "Delivery",
+        "text": [
+          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The holder shows the order’s QR code (on a phone or printed) and their ID card; the point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The holder watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the holder using the contract details. The number of the cylinder delivered appears on the delivery receipt. [[how long an uncollected order is kept and what happens next]]"
+        ]
+      },
+      {
+        "title": "Cancellations and refunds",
+        "text": ["[[cancellation and refund policy, to be defined with the client]]"]
+      },
+      {
+        "title": "Complaints",
+        "text": [
+          "Through the contact form, with the contract number, or at [[email]]. They are answered within [[period]]."
+        ]
+      },
+      {
+        "title": "Governing law",
+        "text": [
+          "The law of the Dominican Republic, without prejudice to consumer rights in the country of residence."
+        ]
+      }
+    ]
   }
 }

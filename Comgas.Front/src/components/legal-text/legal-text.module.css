@@ -1,0 +1,8 @@
+.pending {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  border-bottom: 2px dashed var(--color-warning);
+  background-color: var(--color-warning-bg);
+  color: var(--color-text);
+  font-style: italic;
+}

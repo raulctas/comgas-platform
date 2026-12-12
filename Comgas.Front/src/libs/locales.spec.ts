@@ -20,8 +20,8 @@ const flatten = (translations: Translations, prefix = ''): Record<string, string
   }, {});
 
 const LOCALES: Record<string, Record<string, string>> = {
-  es: flatten(es),
-  en: flatten(en),
+  es: flatten(es as unknown as Translations),
+  en: flatten(en as unknown as Translations),
 };
 
 describe('ficheros de traducción', () => {
