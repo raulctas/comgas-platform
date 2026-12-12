@@ -37,3 +37,17 @@ Web de Comgas en React 18, Vite y TypeScript estricto, a partir de los estándar
 | `src/test`               | Utilidades de test (`renderWithProviders`)                |
 
 Cada carpeta tiene un alias de importación (`components/…`, `pages/…`, etc.). ESLint comprueba que un componente no use queries ni contextos, que las queries no usen componentes y que nadie importe de una página ajena.
+
+## Accesibilidad y rendimiento
+
+- **Accesibilidad**: `src/test/routes.a11y.spec.tsx` pasa vitest-axe por todas las páginas con su layout, y `src/styles/design-tokens.spec.ts` comprueba el contraste AA de los colores sobre cada fondo que se usa.
+- **Imágenes**: solo SVG o WebP, y cada `<img>` con `width` y `height`. Lo comprueba `src/test/assets.spec.ts`.
+- **Carga**: la portada, la 404 y la cabecera de la compra van en el paquete principal; el resto de páginas se descarga al entrar en ellas (`src/routes.tsx`). El español, que es el idioma de reserva, se precarga desde el `index.html`.
+- **Lighthouse en móvil** (objetivo: 90 o más en Inicio, productos y compra), sobre la compilación:
+
+  ```bash
+  yarn build && yarn preview --port 4173
+  npx lighthouse http://localhost:4173/buy --form-factor=mobile --chrome-flags="--headless=new --lang=es-ES" --view
+  ```
+
+  El SEO sale bajo a propósito mientras la web sea de demostración (`noindex`).

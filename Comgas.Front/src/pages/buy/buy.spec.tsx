@@ -5,17 +5,21 @@ import { Route, Routes } from 'react-router-dom';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
-import { Buy } from './buy';
+import { Buy } from './buy-page';
 
 type User = ReturnType<typeof userEvent.setup>;
 
-const renderBuy = (route = '/buy', language = 'es') =>
-  renderWithProviders(
+/** Monta la compra y espera a que llegue el flujo, que se carga bajo demanda. */
+const renderBuy = async (route = '/buy', language = 'es') => {
+  const result = renderWithProviders(
     <Routes>
       <Route path="/buy" element={<Buy />} />
     </Routes>,
     { route, language },
   );
+  await screen.findByRole('region', { name: language === 'es' ? /Contrato/ : /Contract/ });
+  return result;
+};
 
 const step = (name: RegExp | string) => screen.getByRole('region', { name });
 
@@ -25,8 +29,8 @@ const useContract = async (user: User, contractNumber: string) => {
 };
 
 describe('Buy', () => {
-  it('muestra los cuatro pasos, con el primero abierto, y la caja de resumen', () => {
-    renderBuy();
+  it('muestra los cuatro pasos, con el primero abierto, y la caja de resumen', async () => {
+    await renderBuy();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Comprar gas' })).toBeInTheDocument();
     expect(step(/Contrato/)).toHaveAttribute('aria-current', 'step');
@@ -38,7 +42,7 @@ describe('Buy', () => {
 
   it('valida el formato del número y avisa de contratos inexistentes y suspendidos', async () => {
     const user = userEvent.setup();
-    renderBuy();
+    await renderBuy();
 
     await user.type(screen.getByRole('textbox', { name: /Número de contrato/ }), '123');
     await user.click(screen.getByRole('button', { name: 'Buscar' }));
@@ -56,7 +60,7 @@ describe('Buy', () => {
 
   it('el contrato se busca escribiendo el número, también en minúsculas', async () => {
     const user = userEvent.setup();
-    renderBuy();
+    await renderBuy();
 
     await user.type(
       screen.getByRole('textbox', { name: /Número de contrato/ }),
@@ -70,7 +74,7 @@ describe('Buy', () => {
 
   it('sin cilindros: no deja recargar y limita los cilindros nuevos a dos', async () => {
     const user = userEvent.setup();
-    renderBuy();
+    await renderBuy();
     await useContract(user, 'CG-2027-000101-4');
 
     const services = within(step(/Qué necesitas/));
@@ -89,7 +93,7 @@ describe('Buy', () => {
 
   it('con 2 cilindros: no deja comprar cilindros nuevos y avisa de llevar el vacío en la recarga', async () => {
     const user = userEvent.setup();
-    renderBuy();
+    await renderBuy();
     await useContract(user, 'CG-2027-000102-2');
 
     const services = within(step(/Qué necesitas/));
@@ -107,7 +111,7 @@ describe('Buy', () => {
 
   it('pide al menos un servicio para continuar', async () => {
     const user = userEvent.setup();
-    renderBuy();
+    await renderBuy();
     await useContract(user, 'CG-2027-000103-0');
 
     await user.click(within(step(/Qué necesitas/)).getByRole('button', { name: 'Continuar' }));
@@ -119,7 +123,7 @@ describe('Buy', () => {
 
   it('solo deja elegir los puntos que ofrecen todo lo elegido y llega al pago desactivado', async () => {
     const user = userEvent.setup();
-    renderBuy();
+    await renderBuy();
     await useContract(user, 'CG-2027-000101-4');
 
     const services = within(step(/Qué necesitas/));
@@ -149,7 +153,7 @@ describe('Buy', () => {
 
   it('sin el módulo, los dos puntos de Cruces se pueden elegir y se puede ver toda la provincia', async () => {
     const user = userEvent.setup();
-    renderBuy();
+    await renderBuy();
     await useContract(user, 'CG-2027-000101-4');
     await user.click(screen.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }));
     await user.click(within(step(/Qué necesitas/)).getByRole('button', { name: 'Continuar' }));
@@ -164,7 +168,7 @@ describe('Buy', () => {
 
   it('el pagador se valida al salir de cada campo', async () => {
     const user = userEvent.setup();
-    renderBuy();
+    await renderBuy();
     await useContract(user, 'CG-2027-000102-2');
     await user.click(screen.getByRole('button', { name: 'Añadir uno de Recarga de 10 kg' }));
     await user.click(within(step(/Qué necesitas/)).getByRole('button', { name: 'Continuar' }));
@@ -184,7 +188,7 @@ describe('Buy', () => {
 
   it('desde la ficha de un servicio llega marcado, si el contrato puede comprarlo', async () => {
     const user = userEvent.setup();
-    renderBuy('/buy?product=recarga-10kg');
+    await renderBuy('/buy?product=recarga-10kg');
     await useContract(user, 'CG-2027-000102-2');
 
     expect(await screen.findByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1');
@@ -192,7 +196,7 @@ describe('Buy', () => {
 
   it('la compra en curso sobrevive a una recarga, sin datos del pagador', async () => {
     const user = userEvent.setup();
-    const { unmount } = renderBuy();
+    const { unmount } = await renderBuy();
     await useContract(user, 'CG-2027-000103-0');
     await user.click(screen.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }));
 
@@ -200,7 +204,7 @@ describe('Buy', () => {
     expect(stored).toMatchObject({ contractNumber: 'CG-2027-000103-0' });
     unmount();
 
-    renderBuy();
+    await renderBuy();
     expect(await screen.findByRole('group', { name: 'Módulo de instalación' })).toHaveTextContent(
       '1',
     );
@@ -209,7 +213,7 @@ describe('Buy', () => {
 
   it('se traduce al inglés', async () => {
     const user = userEvent.setup();
-    renderBuy('/buy', 'en');
+    await renderBuy('/buy', 'en');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Buy gas' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /CG-2027-000104-9/ }));
@@ -218,7 +222,7 @@ describe('Buy', () => {
 
   it('no tiene problemas de accesibilidad en el paso de servicios', async () => {
     const user = userEvent.setup();
-    const { container } = renderBuy();
+    const { container } = await renderBuy();
     await useContract(user, 'CG-2027-000102-2');
 
     expect(await axe(container)).toHaveNoViolations();

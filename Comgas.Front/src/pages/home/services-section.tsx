@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from 'components/alert';
 import { Button, ButtonLink } from 'components/button';
 import { ProductCard } from 'components/product-card';
-import { Spinner } from 'components/spinner';
+import { ProductCardSkeleton } from 'components/product-card-skeleton';
 import { routes } from 'constants/routes';
 import { useProducts } from 'queries/catalog';
 
@@ -23,9 +23,17 @@ export const ServicesSection = () => {
         </header>
 
         {isPending && (
-          <div className={styles.loading}>
-            <Spinner label={t('home.services.loading')} />
-          </div>
+          <ul
+            className={styles.productGrid}
+            aria-busy="true"
+            aria-label={t('home.services.loading')}
+          >
+            {[0, 1, 2].map((index) => (
+              <li key={index}>
+                <ProductCardSkeleton />
+              </li>
+            ))}
+          </ul>
         )}
         {isError && (
           <Alert

@@ -1,30 +1,76 @@
-import { lazy } from 'react';
-import { Route } from 'react-router-dom';
+import { ComponentType, lazy } from 'react';
+import { matchPath, Route } from 'react-router-dom';
 
 import { routes as routePaths } from 'constants/routes';
 import { PublicLayout } from 'layouts/public-layout';
-import { AboutUs } from 'pages/about-us';
 import { Buy } from 'pages/buy';
-import { Contact } from 'pages/contact';
-import { Contract } from 'pages/contract';
-import { ContractCreated } from 'pages/contract-created';
-import { Faq } from 'pages/faq';
 import { Home } from 'pages/home';
-import { HowItWorks } from 'pages/how-it-works';
-import { LegalNotice, PrivacyPolicy, Terms } from 'pages/legal-document';
 import { NotFound } from 'pages/not-found';
-import { PickupPoints } from 'pages/pickup-points';
-import { ProductDetail } from 'pages/product-detail';
-import { Products } from 'pages/products';
-import { Rights } from 'pages/rights';
-import { Safety } from 'pages/safety';
+
+/**
+ * Página cargada bajo demanda (F1-15): la portada, la 404 y la cabecera de la compra
+ * van en el paquete principal; el resto se descarga al entrar en ella, así Inicio no
+ * carga el código de formularios, compra ni textos legales.
+ */
+const lazyPage = <Module extends Record<string, unknown>>(
+  load: () => Promise<Module>,
+  name: keyof Module,
+) => {
+  const Page = lazy(() => load().then((module) => ({ default: module[name] as ComponentType })));
+  return Object.assign(Page, { preload: load });
+};
+
+const Products = lazyPage(() => import('pages/products'), 'Products');
+const ProductDetail = lazyPage(() => import('pages/product-detail'), 'ProductDetail');
+const PickupPoints = lazyPage(() => import('pages/pickup-points'), 'PickupPoints');
+const HowItWorks = lazyPage(() => import('pages/how-it-works'), 'HowItWorks');
+const Safety = lazyPage(() => import('pages/safety'), 'Safety');
+const AboutUs = lazyPage(() => import('pages/about-us'), 'AboutUs');
+const Rights = lazyPage(() => import('pages/rights'), 'Rights');
+const Faq = lazyPage(() => import('pages/faq'), 'Faq');
+const Contact = lazyPage(() => import('pages/contact'), 'Contact');
+const Contract = lazyPage(() => import('pages/contract'), 'Contract');
+const ContractCreated = lazyPage(() => import('pages/contract-created'), 'ContractCreated');
+const LegalNotice = lazyPage(() => import('pages/legal-document'), 'LegalNotice');
+const PrivacyPolicy = lazyPage(() => import('pages/legal-document'), 'PrivacyPolicy');
+const Terms = lazyPage(() => import('pages/legal-document'), 'Terms');
 
 /** Muestra del sistema de diseño: solo en desarrollo, y fuera de la compilación de producción. */
 const DesignSystem = import.meta.env.DEV
-  ? lazy(() => import('pages/design-system').then((module) => ({ default: module.DesignSystem })))
+  ? lazyPage(() => import('pages/design-system'), 'DesignSystem')
   : null;
 
-/** Rutas de la web. El resto de páginas públicas llegan con sus tareas. */
+/**
+ * Páginas bajo demanda por ruta, para pedirlas antes de tiempo. La compra no está:
+ * su cabecera va en el paquete principal y el flujo puede esperar a que se pinte.
+ */
+const LAZY_PAGES: [string, { preload: () => Promise<unknown> }][] = [
+  [routePaths.products, Products],
+  [routePaths.productDetail(':slug'), ProductDetail],
+  [routePaths.pickupPoints, PickupPoints],
+  [routePaths.howItWorks, HowItWorks],
+  [routePaths.safety, Safety],
+  [routePaths.aboutUs, AboutUs],
+  [routePaths.rights, Rights],
+  [routePaths.faq, Faq],
+  [routePaths.contact, Contact],
+  [routePaths.contract, Contract],
+  [routePaths.contractCreated, ContractCreated],
+  [routePaths.legal, LegalNotice],
+  [routePaths.privacy, PrivacyPolicy],
+  [routePaths.terms, Terms],
+];
+
+/**
+ * Pide el código de la página de entrada al arrancar, a la vez que los textos, en
+ * lugar de esperar a que estos lleguen para empezar a descargarlo.
+ */
+export const preloadPage = (pathname: string) => {
+  const entry = LAZY_PAGES.find(([path]) => matchPath(path, pathname));
+  void entry?.[1].preload();
+};
+
+/** Rutas de la web. */
 export const routes = (
   <>
     <Route element={<PublicLayout />}>

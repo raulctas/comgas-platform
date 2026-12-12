@@ -372,3 +372,12 @@
     box-shadow: var(--shadow-md);
   }
 }
+
+/* Mientras llegan los pasos: el mismo alto aproximado, para que el pie no salte. */
+.flowLoading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100vh;
+  padding-top: var(--space-10);
+}

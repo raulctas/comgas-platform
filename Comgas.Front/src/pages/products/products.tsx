@@ -5,7 +5,7 @@ import { Alert } from 'components/alert';
 import { Breadcrumbs } from 'components/breadcrumbs';
 import { Button } from 'components/button';
 import { ProductCard } from 'components/product-card';
-import { Spinner } from 'components/spinner';
+import { ProductCardSkeleton } from 'components/product-card-skeleton';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { useProducts } from 'queries/catalog';
@@ -36,9 +36,13 @@ export const Products = () => {
       </header>
 
       {isPending && (
-        <div className={styles.loading}>
-          <Spinner label={t('home.services.loading')} />
-        </div>
+        <ul className={styles.grid} aria-busy="true" aria-label={t('home.services.loading')}>
+          {[0, 1, 2].map((index) => (
+            <li key={index}>
+              <ProductCardSkeleton showImage />
+            </li>
+          ))}
+        </ul>
       )}
       {isError && (
         <Alert
