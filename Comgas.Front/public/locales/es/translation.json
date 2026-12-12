@@ -7,7 +7,8 @@
     "brandName": "COMGAS",
     "loading": "Cargando",
     "homeLink": "Ir al inicio",
-    "languageSelector": "Idioma de la web"
+    "languageSelector": "Idioma de la web",
+    "skipToContent": "Saltar al contenido"
   },
   "home": {
     "title": "Gas licuado para tu hogar o tu negocio en Cuba",
@@ -15,6 +16,88 @@
   },
   "notFound": {
     "title": "Página no encontrada",
-    "text": "La página que buscas no existe o ha cambiado de dirección."
+    "text": "La página que buscas no existe o ha cambiado de dirección. Vuelve al inicio o prueba con alguno de estos enlaces.",
+    "code": "Error 404",
+    "suggestions": "Quizá te interese"
+  },
+  "nav": {
+    "menu": "Menú",
+    "mainNavigation": "Menú principal",
+    "contract": "Contratar",
+    "buy": "Comprar",
+    "sections": {
+      "products": "Productos y servicios",
+      "purchase": "Contratación y compras",
+      "locations": "Localización y contactos",
+      "rights": "Derechos y deberes",
+      "complaints": "Quejas y sugerencias",
+      "education": "Contenido educativo",
+      "faq": "Preguntas frecuentes",
+      "legal": "Información legal"
+    },
+    "items": {
+      "allProducts": "Todos los servicios",
+      "newCylinder": "Cilindro nuevo con gas",
+      "refill": "Recarga de cilindro",
+      "installationModule": "Módulo de instalación",
+      "contract": "Contratar el servicio",
+      "buy": "Comprar con mi número de contrato",
+      "trackOrder": "Seguir mi pedido",
+      "howItWorks": "Cómo funciona",
+      "pickupPoints": "Puntos de entrega",
+      "aboutUs": "Quiénes somos",
+      "contact": "Contacto",
+      "rights": "Derechos y deberes",
+      "complaints": "Enviar una queja o sugerencia",
+      "safety": "Seguridad con los cilindros",
+      "faq": "Preguntas frecuentes",
+      "legal": "Aviso legal",
+      "privacy": "Política de privacidad",
+      "terms": "Condiciones del servicio y de venta"
+    }
+  },
+  "search": {
+    "open": "Buscar en la web",
+    "label": "¿Qué buscas?",
+    "placeholder": "Por ejemplo: recarga, horario, factura",
+    "suggestions": "Lo más buscado",
+    "resultsCount_one": "{{count}} resultado",
+    "resultsCount_other": "{{count}} resultados",
+    "noResults": "No hemos encontrado nada. Prueba con otra palabra o mira las preguntas frecuentes.",
+    "keywords": {
+      "allProducts": "precios productos gas glp cilindro balon",
+      "newCylinder": "comprar cilindro balon nuevo 10 kg precio",
+      "refill": "recargar llenar balon vacio cambio 10 kg",
+      "installationModule": "regulador manguera instalacion cocina",
+      "contract": "alta registro contrato carne familia negocio mipyme",
+      "buy": "pagar pago compra familiar extranjero tarjeta",
+      "trackOrder": "pedido estado qr recoger codigo reserva",
+      "howItWorks": "pasos como comprar recoger envase vacio",
+      "pickupPoints": "donde recoger direccion horario municipio provincia",
+      "aboutUs": "empresa mision vision comgas",
+      "contact": "telefono correo escribir ayuda",
+      "rights": "derechos deberes cliente empresa",
+      "complaints": "queja reclamacion sugerencia problema",
+      "safety": "seguridad fuga olor manipulacion peligro",
+      "faq": "dudas preguntas ayuda plazos factura",
+      "legal": "aviso legal empresa",
+      "privacy": "datos personales privacidad",
+      "terms": "condiciones contrato venta devolucion"
+    }
+  },
+  "footer": {
+    "tagline": "Gas licuado para familias y negocios en Cuba, con compra en línea y recogida en puntos de entrega.",
+    "whoIsWho": "Quién es quién",
+    "sellerRole": "Vende y factura",
+    "sellerCountry": "República Dominicana",
+    "providerRole": "Entrega en Cuba",
+    "providerCountry": "En sus puntos de entrega",
+    "links": "Enlaces",
+    "copyright": "© {{year}} COMGAS",
+    "prices": "Precios en dólares estadounidenses (USD)."
+  },
+  "demo": {
+    "label": "Versión de demostración",
+    "text": "Aún no se aceptan contratos, pedidos ni pagos, y los datos que ves son de prueba."
   }
 }

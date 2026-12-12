@@ -1,0 +1,35 @@
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Outlet, useLocation } from 'react-router-dom';
+
+import { DemoBanner } from './demo-banner';
+import styles from './public-layout.module.css';
+import { SiteFooter } from './site-footer';
+import { SiteHeader } from './site-header';
+
+export const MAIN_CONTENT_ID = 'main-content';
+
+/** Estructura de la zona pública: aviso de demostración, cabecera, contenido y pie. */
+export const PublicLayout = () => {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+
+  // Cada página nueva empieza arriba.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return (
+    <>
+      <a href={`#${MAIN_CONTENT_ID}`} className={styles.skipLink}>
+        {t('common.skipToContent')}
+      </a>
+      <DemoBanner />
+      <SiteHeader />
+      <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>
+        <Outlet />
+      </main>
+      <SiteFooter />
+    </>
+  );
+};

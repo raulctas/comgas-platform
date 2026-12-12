@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 
 import { routes as routePaths } from 'constants/routes';
+import { PublicLayout } from 'layouts/public-layout';
 import { Home } from 'pages/home';
 import { NotFound } from 'pages/not-found';
 
@@ -10,11 +11,13 @@ const DesignSystem = import.meta.env.DEV
   ? lazy(() => import('pages/design-system').then((module) => ({ default: module.DesignSystem })))
   : null;
 
-/** Rutas de la web. La cabecera, el pie y el resto de páginas llegan con sus tareas. */
+/** Rutas de la web. El resto de páginas públicas llegan con sus tareas. */
 export const routes = (
   <>
-    <Route path={routePaths.home} element={<Home />} />
+    <Route element={<PublicLayout />}>
+      <Route path={routePaths.home} element={<Home />} />
+      <Route path="*" element={<NotFound />} />
+    </Route>
     {DesignSystem && <Route path={routePaths.designSystem} element={<DesignSystem />} />}
-    <Route path="*" element={<NotFound />} />
   </>
 );

@@ -8,3 +8,12 @@ expect.extend(axeMatchers);
 afterEach(() => {
   cleanup();
 });
+
+// jsdom no implementa el desplazamiento; el layout sube al principio al navegar.
+Object.defineProperty(window, 'scrollTo', { value: () => undefined, writable: true });
+
+// Ni canvas: axe lo intenta usar para los iconos y jsdom deja un error en la consola.
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: () => null,
+  writable: true,
+});
