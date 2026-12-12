@@ -14,6 +14,10 @@ export const queryKeys = {
     municipalities: (provinceId: string) =>
       [...queryKeys.coverage.all, 'provinces', provinceId, 'municipalities'] as const,
   },
+  statistics: {
+    all: ['statistics'] as const,
+    deliveries: () => [...queryKeys.statistics.all, 'deliveries'] as const,
+  },
   pickupPoints: {
     all: ['pickup-points'] as const,
     list: (filters: { provinceId?: string; municipalityId?: string; productId?: string }) =>

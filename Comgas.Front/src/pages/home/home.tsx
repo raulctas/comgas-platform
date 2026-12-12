@@ -1,18 +1,26 @@
-import { useTranslation } from 'react-i18next';
-
 import { usePageTitle } from 'hooks/use-page-title';
 
-import styles from './home.module.css';
+import { ClosingSection } from './closing-section';
+import { DeliveryCounter } from './delivery-counter';
+import { HeroSection } from './hero-section';
+import { HowItWorksSection } from './how-it-works-section';
+import { PickupFinderSection } from './pickup-finder-section';
+import { ServicesSection } from './services-section';
+import { WhoIsWhoSection } from './who-is-who-section';
 
-/** Portada provisional: la portada real es la tarea F1-07. */
+/** Portada (Definición general, Portada): lleva a contratar o a comprar. */
 export const Home = () => {
-  const { t } = useTranslation();
   usePageTitle();
 
   return (
-    <div className={styles.home}>
-      <h1>{t('home.title')}</h1>
-      <p>{t('home.text')}</p>
-    </div>
+    <>
+      <HeroSection />
+      <DeliveryCounter />
+      <ServicesSection />
+      <HowItWorksSection />
+      <PickupFinderSection />
+      <WhoIsWhoSection />
+      <ClosingSection />
+    </>
   );
 };

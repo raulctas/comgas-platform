@@ -1,11 +1,280 @@
-.home {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-4);
+.container {
   width: 100%;
   max-width: var(--container-max-width);
   margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+.eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Portada */
+.hero {
+  padding: var(--space-10) 0 var(--space-12);
+  background: linear-gradient(180deg, var(--color-secondary) 0%, var(--color-surface) 100%);
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.lead {
+  max-width: 56ch;
+  font-size: var(--font-size-lg);
+  color: var(--color-text);
+}
+
+.heroNote {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.heroArt {
+  justify-self: center;
+  width: 100%;
+  max-width: 240px;
+}
+
+/* Secciones */
+.section {
+  padding: var(--space-12) 0;
+}
+
+.tinted {
+  background-color: var(--color-surface-alt);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 64ch;
+  margin-bottom: var(--space-8);
+}
+
+.sectionLead {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+}
+
+.sectionFooter {
+  display: flex;
+  margin-top: var(--space-8);
+  font-weight: var(--font-weight-semibold);
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8) 0;
+}
+
+.productGrid,
+.pointGrid,
+.steps,
+.companies {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+/* Cómo funciona */
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.stepNumber {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.stepIcon {
+  color: var(--color-primary);
+}
+
+.stepTitle {
+  font-size: var(--font-size-xl);
+}
+
+/* Buscador de puntos */
+.finderFields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  max-width: 720px;
+}
+
+.finderResults {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.finderHint,
+.finderCount {
+  color: var(--color-text-muted);
+}
+
+/* Quién es quién */
+.company {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border-left: var(--space-1) solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.companyIcon {
+  color: var(--color-primary);
+}
+
+.companyRole {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+}
+
+.companyName {
+  font-size: var(--font-size-xl);
+}
+
+.companyCountry {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Contador (solo con entregas reales) */
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
   padding: var(--space-8) var(--container-padding);
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+  text-align: center;
+}
+
+.counterValue {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-5xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-accent);
+}
+
+.counterNote {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-on-primary-muted);
+}
+
+/* Cierre */
+.closing {
+  padding: var(--space-12) 0;
+  background-color: var(--color-secondary);
+}
+
+.closingInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.closingIcon {
+  color: var(--color-accent-text);
+}
+
+.closingText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 60ch;
+  font-size: var(--font-size-lg);
+}
+
+@media (width >= 768px) {
+  .hero {
+    padding: var(--space-16) 0 var(--space-20);
+  }
+
+  .heroInner {
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--space-12);
+  }
+
+  .heroArt {
+    max-width: 360px;
+  }
+
+  .section {
+    padding: var(--space-20) 0;
+  }
+
+  .productGrid,
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .pointGrid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  .companies,
+  .finderFields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .closingInner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-8);
+  }
 }

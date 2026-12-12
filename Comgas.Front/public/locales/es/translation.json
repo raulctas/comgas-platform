@@ -8,11 +8,92 @@
     "loading": "Cargando",
     "homeLink": "Ir al inicio",
     "languageSelector": "Idioma de la web",
-    "skipToContent": "Saltar al contenido"
+    "skipToContent": "Saltar al contenido",
+    "retry": "Reintentar",
+    "cubaTime": "(hora de Cuba)"
   },
   "home": {
     "title": "Gas licuado para tu hogar o tu negocio en Cuba",
-    "text": "Estamos preparando la nueva web de COMGAS. Muy pronto podrás contratarte, elegir tu punto de entrega y comprar en línea."
+    "hero": {
+      "eyebrow": "Gas licuado en Cuba",
+      "lead": "Contrátate en línea y recibe al momento tu número de contrato. Con él, tú o un familiar desde cualquier país compráis el gas, elegís el punto de entrega y pagáis con tarjeta.",
+      "contractCta": "Contratarme",
+      "buyCta": "Comprar con mi número de contrato",
+      "note": "Recoges en tu punto a partir de las 24 horas del pago, con tu código QR y tu carné."
+    },
+    "services": {
+      "eyebrow": "Servicios",
+      "title": "Tres servicios, precios claros",
+      "lead": "Para familias y para negocios: mipymes, trabajadores por cuenta propia, hostales, restaurantes y más. Precios en dólares estadounidenses.",
+      "loading": "Cargando los servicios",
+      "error": "No hemos podido cargar los servicios.",
+      "allCta": "Ver todos los servicios"
+    },
+    "howItWorks": {
+      "eyebrow": "Cómo funciona",
+      "title": "Tu gas en tres pasos",
+      "more": "Ver cómo funciona con detalle",
+      "steps": {
+        "contract": {
+          "title": "Contrátate",
+          "text": "Rellena el contrato con tus datos y tu carné. Recibes tu número de contrato al momento y por correo."
+        },
+        "buy": {
+          "title": "Compra y elige tu punto",
+          "text": "Con el número de contrato, tú o un familiar elegís los servicios y el punto de entrega, y pagáis con tarjeta."
+        },
+        "pickup": {
+          "title": "Recoge con tu QR",
+          "text": "A partir de las 24 horas del pago, presenta el QR del correo y tu carné en el punto. Allí ves el pesaje y la revisión del cilindro."
+        }
+      }
+    },
+    "pickupFinder": {
+      "eyebrow": "Puntos de entrega",
+      "title": "¿Dónde puedo recoger?",
+      "lead": "Busca los puntos de entrega de tu provincia y tu municipio, con su dirección y su horario.",
+      "province": "Provincia",
+      "provincePlaceholder": "Elige una provincia",
+      "municipality": "Municipio",
+      "allMunicipalities": "Todos los municipios",
+      "withoutCoverage": "{{name}} (próximamente)",
+      "municipalityOption_one": "{{name}} ({{count}} punto)",
+      "municipalityOption_other": "{{name}} ({{count}} puntos)",
+      "hint": "Elige una provincia para ver sus puntos de entrega.",
+      "noCoverageTitle": "Todavía no entregamos en {{name}}",
+      "noCoverageText": "Estamos ampliando la red de puntos de entrega. Mientras tanto, puedes elegir un punto de otra provincia.",
+      "loading": "Buscando puntos de entrega",
+      "count_one": "{{count}} punto de entrega",
+      "count_other": "{{count}} puntos de entrega",
+      "error": "No hemos podido cargar las provincias.",
+      "allCta": "Ver todos los puntos de entrega"
+    },
+    "whoIsWho": {
+      "eyebrow": "Quién es quién",
+      "title": "Dos empresas, cada una con su parte",
+      "lead": "Sabes en todo momento a quién pagas y quién te entrega el gas.",
+      "seller": {
+        "role": "Vende y factura",
+        "country": "República Dominicana",
+        "text": "Es la titular de esta web: cobra el pago con tarjeta y te envía la factura electrónica por correo."
+      },
+      "provider": {
+        "role": "Entrega en Cuba",
+        "country": "Cuba",
+        "text": "Gestiona los puntos de entrega: comprueba tu QR y tu carné, te entrega el gas y te contacta si pasan 72 horas sin recogerlo."
+      }
+    },
+    "counter": {
+      "label": "Cilindros entregados",
+      "total_one": "cilindro entregado",
+      "total_other": "cilindros entregados",
+      "lastWeek_one": "{{value}} en la última semana",
+      "lastWeek_other": "{{value}} en la última semana"
+    },
+    "closing": {
+      "title": "¿Tienes familia en Cuba?",
+      "text": "Si ya tienen contrato, puedes comprarles el gas desde cualquier país y pagar con tu tarjeta. Ellos lo recogen en su punto de entrega."
+    }
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -99,5 +180,35 @@
   "demo": {
     "label": "Versión de demostración",
     "text": "Aún no se aceptan contratos, pedidos ni pagos, y los datos que ves son de prueba."
+  },
+  "products": {
+    "seeDetails": "Ver detalles",
+    "items": {
+      "cilindro-nuevo": {
+        "name": "Cilindro nuevo con gas",
+        "description": "Un cilindro nuevo con 10 kg de gas licuado. El cilindro pasa a ser tuyo.",
+        "audience": "Para familias y negocios, hasta el límite de cilindros de tu contrato.",
+        "priceUnit": "cilindro con 10 kg"
+      },
+      "recarga": {
+        "name": "Recarga de 10 kg",
+        "description": "Entregas tu cilindro vacío y te llevas uno lleno. Solo pagas el gas.",
+        "audience": "Para contratos que ya tienen cilindro propio.",
+        "priceUnit": "por recarga"
+      },
+      "modulo-instalacion": {
+        "name": "Módulo de instalación",
+        "description": "El módulo para conectar el cilindro a tu cocina con seguridad.",
+        "audience": "Para cualquier contrato, solo o junto con el gas.",
+        "priceUnit": "por módulo"
+      }
+    }
+  },
+  "pickupPoints": {
+    "address": "Dirección",
+    "openingHours": "Horario",
+    "phone": "Teléfono",
+    "closed": "Sin horario publicado",
+    "hoursLine": "{{days}}, de {{opensAt}} a {{closesAt}}"
   }
 }

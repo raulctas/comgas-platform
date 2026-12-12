@@ -1,0 +1,56 @@
+import { ArrowRight, Cylinder, RefreshCw, Wrench } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+
+import type { Product, ProductType } from 'interfaces/catalog';
+import { formatMoney } from 'libs/format';
+
+import styles from './product-card.module.css';
+
+const ICONS: Record<ProductType, typeof Cylinder> = {
+  newCylinder: Cylinder,
+  refill: RefreshCw,
+  installationModule: Wrench,
+};
+
+interface ProductCardProps {
+  product: Product;
+  /** Ficha del servicio. */
+  to: string;
+  /** Nivel del título según la página (por defecto h3). */
+  headingLevel?: 2 | 3;
+}
+
+/**
+ * Tarjeta de un servicio: nombre, para quién es, precio y enlace a su ficha. Los
+ * textos salen de `products.items.<slug>`; el precio, de la API.
+ */
+export const ProductCard = ({ product, to, headingLevel = 3 }: ProductCardProps) => {
+  const { t, i18n } = useTranslation();
+  const Icon = ICONS[product.type];
+  const Heading = `h${headingLevel}` as const;
+  const key = `products.items.${product.slug}`;
+
+  return (
+    <article className={styles.card}>
+      <span className={styles.icon} aria-hidden="true">
+        <Icon size={28} />
+      </span>
+      <Heading className={styles.name}>
+        <Link to={to} className={styles.link}>
+          {t(`${key}.name`)}
+        </Link>
+      </Heading>
+      <p className={styles.description}>{t(`${key}.description`)}</p>
+      <p className={styles.audience}>{t(`${key}.audience`)}</p>
+      <p className={styles.price}>
+        <span className={styles.amount}>{formatMoney(product.price, i18n.language)}</span>
+        <span className={styles.unit}>{t(`${key}.priceUnit`)}</span>
+      </p>
+      <span className={styles.more} aria-hidden="true">
+        {t('products.seeDetails')}
+        <ArrowRight size={18} />
+      </span>
+    </article>
+  );
+};
