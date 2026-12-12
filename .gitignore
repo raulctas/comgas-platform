@@ -1,0 +1,35 @@
+# Dependencias y compilaciones
+node_modules
+dist
+.vite
+coverage
+*.local
+
+# Yarn
+.yarn/*
+!.yarn/patches
+!.yarn/releases
+!.yarn/plugins
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# Logs
+*.log
+
+# Entorno (nunca secretos en el repositorio)
+.env
+.env.*
+!.env.example
+
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+.claude
+.DS_Store
+Thumbs.db
+
+# Playwright
+test-results
+playwright-report
