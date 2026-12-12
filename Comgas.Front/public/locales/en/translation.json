@@ -8,11 +8,92 @@
     "loading": "Loading",
     "homeLink": "Go to the home page",
     "languageSelector": "Website language",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "retry": "Try again",
+    "cubaTime": "(Cuba time)"
   },
   "home": {
     "title": "LPG for your home or business in Cuba",
-    "text": "We are preparing the new COMGAS website. Soon you will be able to sign up, choose your pickup point and buy online."
+    "hero": {
+      "eyebrow": "LPG in Cuba",
+      "lead": "Sign up online and get your contract number straight away. With it, you or a relative in any country can buy the gas, choose the pickup point and pay by card.",
+      "contractCta": "Sign me up",
+      "buyCta": "Buy with my contract number",
+      "note": "Pick up at your point from 24 hours after payment, with your QR code and ID card."
+    },
+    "services": {
+      "eyebrow": "Services",
+      "title": "Three services, clear prices",
+      "lead": "For families and businesses: small companies, self-employed workers, guesthouses, restaurants and more. Prices in US dollars.",
+      "loading": "Loading services",
+      "error": "We couldn't load the services.",
+      "allCta": "See all services"
+    },
+    "howItWorks": {
+      "eyebrow": "How it works",
+      "title": "Your gas in three steps",
+      "more": "See how it works in detail",
+      "steps": {
+        "contract": {
+          "title": "Sign up",
+          "text": "Fill in the contract with your details and ID card. You get your contract number straight away and by email."
+        },
+        "buy": {
+          "title": "Buy and choose your point",
+          "text": "With the contract number, you or a relative choose the services and the pickup point, and pay by card."
+        },
+        "pickup": {
+          "title": "Pick up with your QR",
+          "text": "From 24 hours after payment, show the QR from the email and your ID card at the point. You watch the cylinder being weighed and checked."
+        }
+      }
+    },
+    "pickupFinder": {
+      "eyebrow": "Pickup points",
+      "title": "Where can I pick up?",
+      "lead": "Find the pickup points in your province and municipality, with their address and opening hours.",
+      "province": "Province",
+      "provincePlaceholder": "Choose a province",
+      "municipality": "Municipality",
+      "allMunicipalities": "All municipalities",
+      "withoutCoverage": "{{name}} (coming soon)",
+      "municipalityOption_one": "{{name}} ({{count}} point)",
+      "municipalityOption_other": "{{name}} ({{count}} points)",
+      "hint": "Choose a province to see its pickup points.",
+      "noCoverageTitle": "We don't deliver in {{name}} yet",
+      "noCoverageText": "We are expanding our network of pickup points. In the meantime, you can choose a point in another province.",
+      "loading": "Finding pickup points",
+      "count_one": "{{count}} pickup point",
+      "count_other": "{{count}} pickup points",
+      "error": "We couldn't load the provinces.",
+      "allCta": "See all pickup points"
+    },
+    "whoIsWho": {
+      "eyebrow": "Who is who",
+      "title": "Two companies, each with its part",
+      "lead": "You always know who you pay and who delivers your gas.",
+      "seller": {
+        "role": "Sells and invoices",
+        "country": "Dominican Republic",
+        "text": "Owns this website: it takes the card payment and emails you the electronic invoice."
+      },
+      "provider": {
+        "role": "Delivers in Cuba",
+        "country": "Cuba",
+        "text": "Runs the pickup points: it checks your QR and ID card, hands over the gas and contacts you if 72 hours pass without pickup."
+      }
+    },
+    "counter": {
+      "label": "Cylinders delivered",
+      "total_one": "cylinder delivered",
+      "total_other": "cylinders delivered",
+      "lastWeek_one": "{{value}} in the last week",
+      "lastWeek_other": "{{value}} in the last week"
+    },
+    "closing": {
+      "title": "Do you have family in Cuba?",
+      "text": "If they already have a contract, you can buy their gas from any country and pay with your card. They pick it up at their pickup point."
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -99,5 +180,35 @@
   "demo": {
     "label": "Demo version",
     "text": "Sign-ups, orders and payments are not accepted yet, and the data shown is sample data."
+  },
+  "products": {
+    "seeDetails": "See details",
+    "items": {
+      "cilindro-nuevo": {
+        "name": "New cylinder with gas",
+        "description": "A new cylinder with 10 kg of LPG. The cylinder becomes yours.",
+        "audience": "For families and businesses, up to your contract’s cylinder limit.",
+        "priceUnit": "cylinder with 10 kg"
+      },
+      "recarga": {
+        "name": "10 kg refill",
+        "description": "Hand in your empty cylinder and take a full one. You only pay for the gas.",
+        "audience": "For contracts that already have their own cylinder.",
+        "priceUnit": "per refill"
+      },
+      "modulo-instalacion": {
+        "name": "Installation kit",
+        "description": "The kit to connect the cylinder to your stove safely.",
+        "audience": "For any contract, on its own or with gas.",
+        "priceUnit": "per kit"
+      }
+    }
+  },
+  "pickupPoints": {
+    "address": "Address",
+    "openingHours": "Opening hours",
+    "phone": "Phone",
+    "closed": "No opening hours published",
+    "hoursLine": "{{days}}, {{opensAt}} to {{closesAt}}"
   }
 }

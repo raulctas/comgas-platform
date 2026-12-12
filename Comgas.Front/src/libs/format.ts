@@ -1,0 +1,79 @@
+import type { Money, OpeningHour, WeekDay } from 'interfaces/catalog';
+
+const WEEK: WeekDay[] = [
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
+];
+
+/** Lunes 5 de enero de 2026, para sacar los nombres de los días con Intl. */
+const MONDAY = Date.UTC(2026, 0, 5, 12);
+
+/** Importe con el formato del idioma: "105 US$" en español, "$105" en inglés. */
+export const formatMoney = ({ amount, currency }: Money, language: string) =>
+  new Intl.NumberFormat(language, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  }).format(amount);
+
+/** Nombre del día en el idioma ("lunes", "Monday"). */
+export const formatWeekDay = (weekDay: WeekDay, language: string) =>
+  new Intl.DateTimeFormat(language, { weekday: 'long', timeZone: 'UTC' }).format(
+    MONDAY + WEEK.indexOf(weekDay) * 86_400_000,
+  );
+
+/**
+ * Días seguidos como intervalo ("lunes–sábado") y sueltos como lista
+ * ("lunes y jueves"), en el orden de la semana.
+ */
+export const formatWeekDays = (weekDays: WeekDay[], language: string) => {
+  const indexes = [...new Set(weekDays.map((day) => WEEK.indexOf(day)))].sort((a, b) => a - b);
+  const groups: number[][] = [];
+  indexes.forEach((index) => {
+    const last = groups[groups.length - 1];
+    if (last && index === last[last.length - 1] + 1) {
+      last.push(index);
+    } else {
+      groups.push([index]);
+    }
+  });
+  const parts = groups.flatMap((group) =>
+    group.length >= 3
+      ? [
+          `${formatWeekDay(WEEK[group[0]], language)}–${formatWeekDay(WEEK[group[group.length - 1]], language)}`,
+        ]
+      : group.map((index) => formatWeekDay(WEEK[index], language)),
+  );
+  return new Intl.ListFormat(language, { type: 'conjunction' }).format(parts);
+};
+
+export interface OpeningHoursLine {
+  days: string;
+  opensAt: string;
+  closesAt: string;
+}
+
+/** Agrupa los días con el mismo horario: [{ days: "lunes y jueves", opensAt: "08:00", closesAt: "16:00" }]. */
+export const formatOpeningHours = (
+  openingHours: OpeningHour[],
+  language: string,
+): OpeningHoursLine[] => {
+  const byHours = new Map<string, WeekDay[]>();
+  openingHours.forEach(({ weekDay, opensAt, closesAt }) => {
+    const key = `${opensAt}-${closesAt}`;
+    byHours.set(key, [...(byHours.get(key) ?? []), weekDay]);
+  });
+  return [...byHours.entries()].map(([key, days]) => {
+    const [opensAt, closesAt] = key.split('-');
+    return { days: formatWeekDays(days, language), opensAt, closesAt };
+  });
+};
+
+/** Primera letra en mayúscula, según el idioma. */
+export const capitalize = (text: string, language: string) =>
+  text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
