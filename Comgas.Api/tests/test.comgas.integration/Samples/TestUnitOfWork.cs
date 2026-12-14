@@ -88,6 +88,27 @@ public sealed class TestUnitOfWork : SampleTesterBase
     }
 
     [TestMethod]
+    public async Task ChangingADeletedEntityKeepsItsDeletionAudit()
+    {
+        var order = await SaveNewOrder();
+        await Change(order.Id, entity => entity.Delete());
+
+        await using (var context = NewContext())
+        {
+            var deleted = await context.SampleOrders.IgnoreQueryFilters().SingleAsync(entity => entity.Id == order.Id, CancellationToken);
+            deleted.Rename("Renamed after deletion");
+            await NewUnitOfWork(context).CommitAsync(CancellationToken);
+        }
+
+        await using var check = NewContext();
+        var saved = await check.SampleOrders.IgnoreQueryFilters().SingleAsync(entity => entity.Id == order.Id, CancellationToken);
+        Assert.IsTrue(saved.Deleted);
+        Assert.AreEqual(Now, saved.DeletedAt);
+        Assert.AreEqual("Renamed after deletion", saved.Title);
+        Assert.AreEqual(2, saved.RowVersion);
+    }
+
+    [TestMethod]
     public async Task PhysicalDeleteIsRejected()
     {
         var order = await SaveNewOrder();

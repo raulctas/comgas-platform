@@ -91,7 +91,9 @@ public sealed class UnitOfWork(
         else if (entry.State == EntityState.Modified)
         {
             auditable.MarkUpdated(now, userId);
-            if (entry.Property(nameof(IAuditableEntity.Deleted)).IsModified)
+
+            // Recién borrado con Delete(): aún sin fecha. No vale IsModified, porque Update() marca todas las columnas.
+            if (auditable.Deleted && auditable.DeletedAt is null)
             {
                 auditable.MarkDeleted(now, userId);
             }

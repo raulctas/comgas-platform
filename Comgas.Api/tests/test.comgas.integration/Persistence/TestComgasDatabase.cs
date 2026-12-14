@@ -55,7 +55,7 @@ public sealed partial class TestComgasDatabase : IntegrationTesterBase
     {
         using var context = NewContext("comgas_model");
 
-        var enumerationTypes = context.Model.GetEntityTypes()
+        var enumerationTypes = context.GetService<IDesignTimeModel>().Model.GetEntityTypes()
             .Where(type => type.ClrType.IsGenericType && type.ClrType.GetGenericTypeDefinition() == typeof(EnumerationRow<>))
             .ToList();
 
