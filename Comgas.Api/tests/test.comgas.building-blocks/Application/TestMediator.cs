@@ -43,9 +43,9 @@ public sealed class TestMediator
     public async Task SendReturnsTheResultOfTheQueryHandler()
     {
         using var provider = BuildProvider();
-        IQuerySender sender = new Mediator(provider, []);
+        var mediator = new Mediator(provider, []);
 
-        var result = await sender.Send(new EchoQuery("hi"), _cancellationToken);
+        var result = await mediator.Send(new EchoQuery("hi"), _cancellationToken);
 
         Assert.AreEqual("echo:hi", result);
     }

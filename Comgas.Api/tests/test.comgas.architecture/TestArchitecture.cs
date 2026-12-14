@@ -1,7 +1,6 @@
 using System.Reflection;
 using ArchUnitNET.Domain;
 using ArchUnitNET.Fluent;
-using ArchUnitNET.Loader;
 using ArchUnitNET.MSTestV2;
 using Comgas.Application;
 using Comgas.BuildingBlocks.Application.Messaging;
@@ -35,7 +34,7 @@ public sealed class TestArchitecture
         InfrastructureAssembly.Reference,
     ];
 
-    private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()
+    private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchUnitNET.Loader.ArchLoader()
         .LoadAssemblies([.. Modules, BuildingBlocksDomain, BuildingBlocksApplication, BuildingBlocksHost, Host])
         .Build();
 
