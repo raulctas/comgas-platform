@@ -21,6 +21,21 @@ public sealed class TestRepositories : SampleTesterBase
     }
 
     [TestMethod]
+    public async Task RepositoriesWithoutChildrenUseTheDefaultQuery()
+    {
+        var customer = new SampleCustomer($"Customer {UniqueCode()}");
+        await using (var context = NewContext())
+        {
+            new SampleCustomerRepository(context).Insert(customer);
+            await NewUnitOfWork(context).CommitAsync(CancellationToken);
+        }
+
+        await using var check = NewContext();
+
+        Assert.AreEqual(customer.Name, (await new SampleCustomerRepository(check).GetById(customer.Id, CancellationToken)).Name);
+    }
+
+    [TestMethod]
     public async Task GetByIdThrowsNotFoundWhenMissingOrDeleted()
     {
         var deleted = await Save(Order());

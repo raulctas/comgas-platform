@@ -34,6 +34,7 @@ internal sealed class SampleOrder : AggregateRoot, IHasRowVersion
         Title = title;
         Price = new SamplePrice(amount, "USD");
         Country = "CU";
+        DepositCurrency = "USD";
     }
 
     public SampleOrder(Guid id, string code, string title, decimal amount)
@@ -43,6 +44,7 @@ internal sealed class SampleOrder : AggregateRoot, IHasRowVersion
         Title = title;
         Price = new SamplePrice(amount, "USD");
         Country = "CU";
+        DepositCurrency = "USD";
     }
 
     /// <summary>Para EF Core.</summary>
@@ -52,6 +54,7 @@ internal sealed class SampleOrder : AggregateRoot, IHasRowVersion
         Title = string.Empty;
         Price = new SamplePrice(0, "USD");
         Country = string.Empty;
+        DepositCurrency = string.Empty;
     }
 
     public string Code { get; private set; }
@@ -61,6 +64,10 @@ internal sealed class SampleOrder : AggregateRoot, IHasRowVersion
     public SamplePrice Price { get; private set; }
 
     public string Country { get; private set; }
+
+    public decimal DepositAmount { get; private set; }
+
+    public string DepositCurrency { get; private set; }
 
     public decimal WeightKilograms { get; private set; }
 

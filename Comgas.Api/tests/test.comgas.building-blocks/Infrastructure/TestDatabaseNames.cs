@@ -34,6 +34,7 @@ public sealed class TestDatabaseNames
     [DataRow("Paid", "Paid")]
     [DataRow("WhatsApp", "Whats app")]
     [DataRow("SendNCFNow", "Send NCF now")]
+    [DataRow("PayAFee", "Pay a fee")]
     public void HumanizeWritesASentence(string name, string expected)
     {
         Assert.AreEqual(expected, DatabaseNames.Humanize(name));

@@ -10,6 +10,9 @@ internal sealed class SampleOrderRepository(SampleContext context) : EfRepositor
     protected override IQueryable<SampleOrder> Query => Set.Include(order => order.Lines);
 }
 
+/// <summary>Sin entidades internas: usa la consulta por defecto del repositorio base.</summary>
+internal sealed class SampleCustomerRepository(SampleContext context) : EfRepository<SampleCustomer>(context);
+
 internal sealed record SampleOrderFilters : PagingFilters
 {
     public string? CodePrefix { get; init; }

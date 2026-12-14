@@ -24,6 +24,8 @@ internal sealed class SampleContext(DbContextOptions<SampleContext> options) : C
             order.Property(entity => entity.Code).HasMaxLength(20);
             order.Property(entity => entity.Title).HasColumnName("Order_Title").HasMaxLength(100);
             order.Property(entity => entity.Country).IsCountry();
+            order.Property(entity => entity.DepositAmount).IsAmount();
+            order.Property(entity => entity.DepositCurrency).IsCurrency();
             order.Property(entity => entity.WeightKilograms).IsWeight();
             order.Property(entity => entity.TareWeightKilograms).IsWeight();
             order.ComplexProperty(entity => entity.Price, price =>

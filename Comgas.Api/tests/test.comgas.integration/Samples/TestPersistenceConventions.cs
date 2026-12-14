@@ -36,6 +36,8 @@ public sealed class TestPersistenceConventions : SampleTesterBase
                 "Code varchar(20)",
                 "Order_Title varchar(100)",
                 "Country char(2)",
+                "Deposit_Amount decimal(18,2)",
+                "Deposit_Currency char(3)",
                 "Weight_Kilograms decimal(8,3)",
                 "Tare_Weight_Kilograms decimal(8,3)",
                 "Shipped_At datetime(6)",
