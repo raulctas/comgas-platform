@@ -2,6 +2,8 @@
   <!-- Versiones de los paquetes en un solo sitio (gestión central de NuGet). -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Las versiones de aquí mandan también sobre las dependencias indirectas (para fijar las que corrigen vulnerabilidades). -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
   <ItemGroup Label="Persistencia">
@@ -10,6 +12,13 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.11" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.11" />
     <PackageVersion Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Dependencias indirectas con vulnerabilidades corregidas">
+    <!-- Pomelo trae la 2.4.0: GHSA-473q-m89c-ghf8, corregida en la 2.6.1. -->
+    <PackageVersion Include="MySqlConnector" Version="2.6.1" />
+    <!-- Testcontainers trae la 2024.1.0: GHSA-mggc-4xg6-vcxf y GHSA-q939-rpr3-3284, corregidas en la 2026.0.0. -->
+    <PackageVersion Include="SSH.NET" Version="2026.0.0" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">
