@@ -99,7 +99,29 @@ public sealed class TestApi
         using var withoutToken = await client.PostAsJsonAsync(new Uri("probe/echo", UriKind.Relative), new ProbeRequest("Cruces", 1, ProbeColor.Red));
 
         Assert.AreEqual(HttpStatusCode.BadRequest, withoutToken.StatusCode, await withoutToken.Content.ReadAsStringAsync());
-        Assert.AreEqual("BadRequest", (await Problem(withoutToken)).GetProperty("code").GetString());
+        Assert.AreEqual("AntiforgeryTokenInvalid", (await Problem(withoutToken)).GetProperty("code").GetString());
+    }
+
+    [TestMethod]
+    public async Task ServerToServerEndpointsCanSkipTheAntiforgeryToken()
+    {
+        using var client = Factory.CreateHttpsClient();
+
+        using var response = await client.PostAsync(new Uri("probe/notification", UriKind.Relative), null);
+
+        Assert.AreEqual(HttpStatusCode.NoContent, response.StatusCode, await response.Content.ReadAsStringAsync());
+    }
+
+    [TestMethod]
+    public async Task OptionsAndHeadDoNotNeedTheAntiforgeryToken()
+    {
+        using var client = Factory.CreateHttpsClient();
+
+        using var head = await client.SendAsync(new HttpRequestMessage(HttpMethod.Head, "probe/open"));
+        using var options = await client.SendAsync(new HttpRequestMessage(HttpMethod.Options, "probe/open"));
+
+        Assert.AreEqual(HttpStatusCode.NoContent, head.StatusCode);
+        Assert.AreEqual(HttpStatusCode.NoContent, options.StatusCode);
     }
 
     [TestMethod]

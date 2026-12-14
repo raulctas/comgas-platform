@@ -107,6 +107,7 @@ public sealed class TestSecurity
         Assert.ThrowsException<ArgumentNullException>(() => ((IServiceCollection)null!).AddComgasApi(configuration));
         Assert.ThrowsException<ArgumentNullException>(() => new ServiceCollection().AddComgasApi(null!));
         Assert.ThrowsException<ArgumentNullException>(() => ApiExtensions.UseComgasApi(null!));
+        Assert.ThrowsExceptionAsync<ArgumentNullException>(() => new AntiforgeryValidationFilter().OnAuthorizationAsync(null!)).GetAwaiter().GetResult();
     }
 
     private static async Task<CorsPolicy?> CorsPolicy(Dictionary<string, string?> settings)

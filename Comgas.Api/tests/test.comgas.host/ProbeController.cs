@@ -77,6 +77,13 @@ public sealed class ProbeController(IUserContextProvider user) : ControllerBase
     public IActionResult Limited() => NoContent();
 
     [HttpGet("open")]
+    [HttpHead("open")]
+    [HttpOptions("open")]
     [AllowAnonymous]
     public IActionResult Open() => NoContent();
+
+    [HttpPost("notification")]
+    [AllowAnonymous]
+    [IgnoreAntiforgeryToken]
+    public IActionResult Notification() => NoContent();
 }

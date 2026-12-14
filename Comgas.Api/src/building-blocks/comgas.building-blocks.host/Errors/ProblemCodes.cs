@@ -10,6 +10,7 @@ public static class ProblemCodes
 {
     public const string ValidationFailed = nameof(ValidationFailed);
     public const string BadRequest = nameof(BadRequest);
+    public const string AntiforgeryTokenInvalid = nameof(AntiforgeryTokenInvalid);
     public const string Unauthenticated = nameof(Unauthenticated);
     public const string Forbidden = nameof(Forbidden);
     public const string NotFound = nameof(NotFound);
