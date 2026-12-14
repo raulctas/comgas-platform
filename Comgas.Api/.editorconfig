@@ -50,3 +50,5 @@ dotnet_diagnostic.CA1861.severity = none
 dotnet_diagnostic.CA1515.severity = none
 # Las llamadas a ILogger de los tests son verificaciones de mocks, no registros reales.
 dotnet_diagnostic.CA1873.severity = none
+# Sugerencias de rendimiento sin efecto en los tests.
+dotnet_diagnostic.CA1859.severity = none
