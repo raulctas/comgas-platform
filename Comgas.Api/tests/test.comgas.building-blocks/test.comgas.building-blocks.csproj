@@ -13,5 +13,6 @@
     <ProjectReference Include="..\..\src\building-blocks\comgas.building-blocks.domain\comgas.building-blocks.domain.csproj" />
     <ProjectReference Include="..\..\src\building-blocks\comgas.building-blocks.application\comgas.building-blocks.application.csproj" />
     <ProjectReference Include="..\..\src\building-blocks\comgas.building-blocks.host\comgas.building-blocks.host.csproj" />
+    <ProjectReference Include="..\..\src\building-blocks\comgas.building-blocks.infrastructure\comgas.building-blocks.infrastructure.csproj" />
   </ItemGroup>
 </Project>

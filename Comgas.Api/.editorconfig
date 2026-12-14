@@ -52,3 +52,7 @@ dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.CA1873.severity = none
 # Sugerencias de rendimiento sin efecto en los tests.
 dotnet_diagnostic.CA1859.severity = none
+
+[src/modules/comgas.infrastructure/Persistence/Migrations/*.cs]
+# Las genera dotnet ef: no se les aplican las reglas de estilo.
+generated_code = true

@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="$(MSBuildThisFileDirectory)../src/building-blocks/comgas.building-blocks.testing/comgas.building-blocks.testing.csproj" />
-    <Compile Include="$(MSBuildThisFileDirectory)Parallelization.cs" Link="Parallelization.cs" />
+    <!-- Los tests de integración comparten una base de datos: van en serie (su proyecto lo declara). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Parallelization.cs" Link="Parallelization.cs" Condition="'$(MSBuildProjectName)' != 'test.comgas.integration'" />
   </ItemGroup>
 </Project>

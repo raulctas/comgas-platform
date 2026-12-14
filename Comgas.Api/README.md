@@ -11,6 +11,7 @@ Comgas.Api/
     building-blocks/   clases base: domain, application, infrastructure, host y testing
     modules/           comgas.common, comgas.domain, comgas.application, comgas.infrastructure
     microservices/     comgas.host (API) y comgas.worker (procesos en segundo plano)
+                       (las migraciones están en comgas.infrastructure/Persistence/Migrations)
   tests/               test.comgas.* (dominio, aplicación, infraestructura, integración, host, worker, arquitectura y clases base)
   build/               scripts de la CI
 ```
@@ -18,7 +19,7 @@ Comgas.Api/
 ## Requisitos
 
 - SDK de .NET 10 (`global.json` fija la banda 10.0.100 y acepta las posteriores).
-- Para los tests de integración (desde F2-02): Docker, para MySQL en Testcontainers.
+- Docker, para los tests de integración (MySQL 8.4 en Testcontainers).
 
 ## Compilar y probar
 
@@ -32,6 +33,22 @@ python3 build/check-coverage.py TestResults   # 100 % de líneas y ramas
 ```
 
 La CI (`.github/workflows/api-ci.yml`) hace lo mismo en cada pull request que toca `Comgas.Api/`.
+
+## Base de datos
+
+- MySQL 8.4 con EF Core 9 y Pomelo 9. Pomelo no tiene versión para EF Core 10, y EF Core 9 funciona en .NET 10.
+- Las convenciones del modelo de datos se aplican solas (`ComgasDbContextBase`): tablas en plural, columnas Pascal_Snake, `ID_<Entidad>`, restricciones `PK_`, `FK_`, `UK_` e `IDX_`, sin cascada, borrado lógico y `Row_Version`. Qué hay que configurar a mano está en `src/modules/comgas.infrastructure/Persistence/Configurations/README.md`.
+- Los Guid v7 se guardan en `BINARY(16)` en el orden de su texto, que conserva el orden de creación.
+- Las migraciones están en `src/modules/comgas.infrastructure/Persistence/Migrations`:
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <VerboYQueCambia> --project src/modules/comgas.infrastructure --output-dir Persistence/Migrations
+```
+
+Un test de integración falla si el modelo cambia sin su migración, y otro aplica todas las migraciones desde cero, las revierte y las vuelve a aplicar.
+
+- Cadena de conexión: `ConnectionStrings:Comgas`. Sin ella, la API y el worker no arrancan. En desarrollo está en `appsettings.Development.json` y apunta al MySQL local (F2-04).
 
 ## Convenciones
 

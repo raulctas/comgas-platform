@@ -103,9 +103,11 @@ public sealed class TestArchitecture
         CheckWhenAny(handlers, Classes().That().Are(handlers).Should().BeSealed());
     }
 
+    /// <summary>El registro de servicios (namespaces DependencyInjection) es código de composición y puede usar el contenedor.</summary>
     [TestMethod]
     public void NoServiceLocatorOutsideHost() =>
         Types().That().ResideInAssembly(DomainAssembly.Reference, ApplicationAssembly.Reference, InfrastructureAssembly.Reference)
+            .And().DoNotResideInNamespace(@"^Comgas\.\w+\.DependencyInjection$", useRegularExpressions: true)
             .Should().NotDependOnAny("System.IServiceProvider")
             .Check(Architecture);
 
