@@ -1,0 +1,39 @@
+name: Temporal - generar migración
+
+# Temporal (F2-02): genera la migración inicial con dotnet ef, porque el entorno de desarrollo no tiene NuGet.
+# Se borra en cuanto la migración esté en el repositorio.
+on:
+  pull_request:
+    branches: [main]
+    paths: ['Comgas.Api/**', '.github/workflows/tmp-generate-migration.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  migration:
+    name: Temporal - migración inicial
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Comgas.Api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: Comgas.Api/global.json
+
+      - name: Generar
+        run: |
+          dotnet tool restore
+          rm -rf src/modules/comgas.infrastructure/Persistence/Migrations
+          dotnet ef migrations add AddEnumerationTables \
+            --project src/modules/comgas.infrastructure \
+            --output-dir Persistence/Migrations
+          ls -la src/modules/comgas.infrastructure/Persistence/Migrations
+          echo "MIGRATION-TGZ-BEGIN"
+          tar czf - -C src/modules/comgas.infrastructure/Persistence Migrations | base64 -w0
+          echo
+          echo "MIGRATION-TGZ-END"

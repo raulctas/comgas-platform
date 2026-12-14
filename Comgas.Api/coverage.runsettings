@@ -8,6 +8,8 @@
           <Format>cobertura</Format>
           <Include>[Comgas.*]*</Include>
           <Exclude>[Comgas.BuildingBlocks.Testing]*</Exclude>
+          <!-- Las migraciones las genera dotnet ef; se prueban aplicándolas y revirtiéndolas, no por líneas. -->
+          <ExcludeByFile>**/Persistence/Migrations/*.cs</ExcludeByFile>
           <ExcludeByAttribute>Obsolete,GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
           <SkipAutoProps>true</SkipAutoProps>
         </Configuration>

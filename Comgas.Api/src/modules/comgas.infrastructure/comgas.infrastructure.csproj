@@ -1,9 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Adaptadores: EF Core y MySQL, identidad, correo, pasarela y facturación electrónica. -->
+  <!-- Adaptadores: EF Core y MySQL, identidad, correo, pasarela y facturación electrónica. Aquí viven también las migraciones. -->
   <PropertyGroup>
     <AssemblyName>Comgas.Infrastructure</AssemblyName>
     <RootNamespace>Comgas.Infrastructure</RootNamespace>
   </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\building-blocks\comgas.building-blocks.infrastructure\comgas.building-blocks.infrastructure.csproj" />

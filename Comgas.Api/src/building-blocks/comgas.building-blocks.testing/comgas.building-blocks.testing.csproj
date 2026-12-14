@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Bases de los tests: AutoFixture con Moq, reloj fijo y verificación de la unidad de trabajo. -->
+  <!-- Bases de los tests: AutoFixture con Moq, reloj fijo, verificación de la unidad de trabajo y MySQL en Testcontainers. -->
   <PropertyGroup>
     <AssemblyName>Comgas.BuildingBlocks.Testing</AssemblyName>
     <RootNamespace>Comgas.BuildingBlocks.Testing</RootNamespace>
@@ -11,6 +11,7 @@
     <PackageReference Include="Moq" />
     <PackageReference Include="AutoFixture" />
     <PackageReference Include="AutoFixture.AutoMoq" />
+    <PackageReference Include="Testcontainers.MySql" />
   </ItemGroup>
 
   <ItemGroup>
