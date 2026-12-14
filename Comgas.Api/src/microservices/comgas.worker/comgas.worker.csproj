@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Procesos en segundo plano (correos, facturas, caducidades): raíz de composición. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Comgas.Worker</AssemblyName>
+    <RootNamespace>Comgas.Worker</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\building-blocks\comgas.building-blocks.host\comgas.building-blocks.host.csproj" />
+    <ProjectReference Include="..\..\modules\comgas.infrastructure\comgas.infrastructure.csproj" />
+    <ProjectReference Include="..\..\modules\comgas.application\comgas.application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

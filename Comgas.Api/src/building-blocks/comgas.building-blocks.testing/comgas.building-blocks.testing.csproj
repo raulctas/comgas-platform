@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Bases de los tests: AutoFixture con Moq, reloj fijo y verificación de la unidad de trabajo. -->
+  <PropertyGroup>
+    <AssemblyName>Comgas.BuildingBlocks.Testing</AssemblyName>
+    <RootNamespace>Comgas.BuildingBlocks.Testing</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="Moq" />
+    <PackageReference Include="AutoFixture" />
+    <PackageReference Include="AutoFixture.AutoMoq" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\comgas.building-blocks.domain\comgas.building-blocks.domain.csproj" />
+    <ProjectReference Include="..\comgas.building-blocks.application\comgas.building-blocks.application.csproj" />
+  </ItemGroup>
+</Project>

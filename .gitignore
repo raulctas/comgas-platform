@@ -43,3 +43,10 @@ blob-report
 
 # Pruebas de Nginx (deploy/test/test-nginx.sh con KEEP_RUNNING=1)
 deploy/test/.nginx-prefix
+
+# API (.NET)
+Comgas.Api/**/bin/
+Comgas.Api/**/obj/
+Comgas.Api/TestResults/
+*.user
+.vs/

@@ -1,0 +1,17 @@
+<Project>
+  <!-- Común a los proyectos de test: hereda la configuración de la API y añade MSTest, cobertura y las bases de tests. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="coverlet.collector" />
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/building-blocks/comgas.building-blocks.testing/comgas.building-blocks.testing.csproj" />
+    <Compile Include="$(MSBuildThisFileDirectory)Parallelization.cs" Link="Parallelization.cs" />
+  </ItemGroup>
+</Project>

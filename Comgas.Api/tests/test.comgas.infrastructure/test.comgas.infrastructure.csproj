@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests unitarios de los adaptadores que no necesitan base de datos. -->
+  <PropertyGroup>
+    <AssemblyName>Test.Comgas.Infrastructure</AssemblyName>
+    <RootNamespace>Comgas.Infrastructure.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\modules\comgas.infrastructure\comgas.infrastructure.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests de los procesos en segundo plano. -->
+  <PropertyGroup>
+    <AssemblyName>Test.Comgas.Worker</AssemblyName>
+    <RootNamespace>Comgas.Worker.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\microservices\comgas.worker\comgas.worker.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- API web: raíz de composición. -->
+  <PropertyGroup>
+    <AssemblyName>Comgas.Host</AssemblyName>
+    <RootNamespace>Comgas.Host</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\building-blocks\comgas.building-blocks.host\comgas.building-blocks.host.csproj" />
+    <ProjectReference Include="..\..\modules\comgas.infrastructure\comgas.infrastructure.csproj" />
+    <ProjectReference Include="..\..\modules\comgas.application\comgas.application.csproj" />
+  </ItemGroup>
+</Project>

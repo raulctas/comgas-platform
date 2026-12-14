@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests de arquitectura (MS-13 a MS-18). -->
+  <PropertyGroup>
+    <AssemblyName>Test.Comgas.Architecture</AssemblyName>
+    <RootNamespace>Comgas.Architecture.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TngTech.ArchUnitNET.MSTestV2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\modules\comgas.common\comgas.common.csproj" />
+    <ProjectReference Include="..\..\src\modules\comgas.domain\comgas.domain.csproj" />
+    <ProjectReference Include="..\..\src\modules\comgas.application\comgas.application.csproj" />
+    <ProjectReference Include="..\..\src\modules\comgas.infrastructure\comgas.infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\microservices\comgas.host\comgas.host.csproj" />
+    <ProjectReference Include="..\..\src\building-blocks\comgas.building-blocks.host\comgas.building-blocks.host.csproj" />
+  </ItemGroup>
+</Project>

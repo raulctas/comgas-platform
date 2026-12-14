@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Clases base del dominio: sin EF Core ni ASP.NET Core (MS-13). -->
+  <PropertyGroup>
+    <AssemblyName>Comgas.BuildingBlocks.Domain</AssemblyName>
+    <RootNamespace>Comgas.BuildingBlocks.Domain</RootNamespace>
+  </PropertyGroup>
+</Project>

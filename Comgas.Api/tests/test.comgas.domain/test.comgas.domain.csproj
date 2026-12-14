@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests unitarios del dominio. -->
+  <PropertyGroup>
+    <AssemblyName>Test.Comgas.Domain</AssemblyName>
+    <RootNamespace>Comgas.Domain.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\modules\comgas.domain\comgas.domain.csproj" />
+  </ItemGroup>
+</Project>

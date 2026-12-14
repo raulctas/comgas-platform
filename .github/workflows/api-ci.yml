@@ -1,0 +1,61 @@
+name: API (CI)
+
+# Comprueba la API en cada pull request a main y en cada cambio que entra en main.
+on:
+  pull_request:
+    branches: [main]
+    paths: ['Comgas.Api/**', '.github/workflows/api-ci.yml']
+  push:
+    branches: [main]
+    paths: ['Comgas.Api/**', '.github/workflows/api-ci.yml']
+
+concurrency:
+  group: api-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API - formato, compilación y tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Comgas.Api
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: Comgas.Api/global.json
+
+      - name: Restaurar paquetes
+        run: dotnet restore Comgas.Api.sln
+
+      - name: Formato (dotnet format)
+        run: dotnet format Comgas.Api.sln --verify-no-changes --no-restore
+
+      - name: Compilación sin avisos
+        run: dotnet build Comgas.Api.sln --no-restore --configuration Release
+
+      - name: Tests (dominio, aplicación, arquitectura, integración y host)
+        run: >-
+          dotnet test Comgas.Api.sln --no-build --configuration Release
+          --settings coverage.runsettings --results-directory TestResults
+          --logger "trx" --logger "console;verbosity=normal"
+
+      - name: Cobertura (100 % de líneas y ramas)
+        run: python3 build/check-coverage.py TestResults
+
+      - name: Resultados de los tests
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-results
+          path: Comgas.Api/TestResults/
+          retention-days: 14
