@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests unitarios de las clases base. -->
+  <PropertyGroup>
+    <AssemblyName>Test.Comgas.BuildingBlocks</AssemblyName>
+    <RootNamespace>Comgas.BuildingBlocks.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\building-blocks\comgas.building-blocks.domain\comgas.building-blocks.domain.csproj" />
+    <ProjectReference Include="..\..\src\building-blocks\comgas.building-blocks.application\comgas.building-blocks.application.csproj" />
+    <ProjectReference Include="..\..\src\building-blocks\comgas.building-blocks.host\comgas.building-blocks.host.csproj" />
+  </ItemGroup>
+</Project>

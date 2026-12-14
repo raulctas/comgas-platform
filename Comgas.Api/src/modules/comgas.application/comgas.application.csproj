@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Casos de uso: commands, queries, handlers, DTOs y mappers. -->
+  <PropertyGroup>
+    <AssemblyName>Comgas.Application</AssemblyName>
+    <RootNamespace>Comgas.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\building-blocks\comgas.building-blocks.application\comgas.building-blocks.application.csproj" />
+    <ProjectReference Include="..\comgas.domain\comgas.domain.csproj" />
+    <ProjectReference Include="..\comgas.common\comgas.common.csproj" />
+  </ItemGroup>
+</Project>

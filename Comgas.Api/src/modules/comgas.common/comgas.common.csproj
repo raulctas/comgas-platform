@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Código compartido por todas las capas: constantes y tipos sin lógica de negocio. -->
+  <PropertyGroup>
+    <AssemblyName>Comgas.Common</AssemblyName>
+    <RootNamespace>Comgas.Common</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\building-blocks\comgas.building-blocks.domain\comgas.building-blocks.domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Dominio: agregados, value objects, servicios y eventos de dominio. Sin EF Core ni ASP.NET Core. -->
+  <PropertyGroup>
+    <AssemblyName>Comgas.Domain</AssemblyName>
+    <RootNamespace>Comgas.Domain</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\building-blocks\comgas.building-blocks.domain\comgas.building-blocks.domain.csproj" />
+    <ProjectReference Include="..\comgas.common\comgas.common.csproj" />
+  </ItemGroup>
+</Project>

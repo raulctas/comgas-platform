@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests de integración contra MySQL 8.4 en Testcontainers (F2-02). -->
+  <PropertyGroup>
+    <AssemblyName>Test.Comgas.Integration</AssemblyName>
+    <RootNamespace>Comgas.Integration.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\modules\comgas.infrastructure\comgas.infrastructure.csproj" />
+  </ItemGroup>
+</Project>

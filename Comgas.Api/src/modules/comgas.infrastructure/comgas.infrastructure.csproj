@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adaptadores: EF Core y MySQL, identidad, correo, pasarela y facturación electrónica. -->
+  <PropertyGroup>
+    <AssemblyName>Comgas.Infrastructure</AssemblyName>
+    <RootNamespace>Comgas.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\building-blocks\comgas.building-blocks.infrastructure\comgas.building-blocks.infrastructure.csproj" />
+    <ProjectReference Include="..\comgas.domain\comgas.domain.csproj" />
+    <ProjectReference Include="..\comgas.application\comgas.application.csproj" />
+    <ProjectReference Include="..\comgas.common\comgas.common.csproj" />
+  </ItemGroup>
+</Project>
