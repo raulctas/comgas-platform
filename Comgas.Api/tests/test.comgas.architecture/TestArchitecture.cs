@@ -11,6 +11,7 @@ using Comgas.Common;
 using Comgas.Domain;
 using Comgas.Infrastructure;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
+using Assembly = System.Reflection.Assembly;
 
 namespace Comgas.Architecture.Tests;
 
