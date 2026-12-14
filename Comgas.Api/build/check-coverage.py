@@ -7,6 +7,7 @@ ensamblado, da una línea por cubierta si algún test la ejecuta, y una rama por
 Uso: python3 build/check-coverage.py <carpeta con los coverage.cobertura.xml>
 """
 
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -16,6 +17,17 @@ from pathlib import Path
 # Raíces de composición: se prueban con los tests del host, no por líneas.
 EXCLUDED_PACKAGES = {"Comgas.Host", "Comgas.Worker"}
 REQUIRED = 100.0
+
+
+def resolve(filename: str, sources: list[str]) -> str:
+    """Cada informe da las rutas relativas a sus propias carpetas de fuentes: se pasan a absolutas para juntarlos."""
+    if os.path.isabs(filename):
+        return os.path.normpath(filename)
+    for source in sources:
+        candidate = os.path.normpath(os.path.join(source, filename))
+        if os.path.exists(candidate):
+            return candidate
+    return os.path.normpath(os.path.join(sources[0], filename)) if sources else filename
 
 
 def main(results_dir: str) -> int:
@@ -28,12 +40,14 @@ def main(results_dir: str) -> int:
     hits: dict[tuple[str, str, int], int] = defaultdict(int)
     branches: dict[tuple[str, str, int], tuple[int, int]] = {}
     for report in reports:
-        for package in ET.parse(report).getroot().iter("package"):
+        root = ET.parse(report).getroot()
+        sources = [source.text or "" for source in root.iter("source")]
+        for package in root.iter("package"):
             name = package.get("name", "")
             if name in EXCLUDED_PACKAGES:
                 continue
             for cls in package.iter("class"):
-                filename = cls.get("filename", "")
+                filename = resolve(cls.get("filename", ""), sources)
                 for line in cls.iter("line"):
                     key = (name, filename, int(line.get("number", "0")))
                     hits[key] = max(hits[key], int(line.get("hits", "0")))
@@ -50,12 +64,12 @@ def main(results_dir: str) -> int:
         if count > 0:
             summary[package][0] += 1
         else:
-            uncovered[package].append(f"{filename}:{number}")
+            uncovered[package].append(f"{os.path.relpath(filename)}:{number}")
     for (package, filename, number), (covered, total) in branches.items():
         summary[package][2] += covered
         summary[package][3] += total
         if covered < total:
-            uncovered[package].append(f"{filename}:{number} ({covered}/{total} ramas)")
+            uncovered[package].append(f"{os.path.relpath(filename)}:{number} ({covered}/{total} ramas)")
 
     failed = False
     print(f"{'Ensamblado':45} {'Líneas':>10} {'Ramas':>10}")
