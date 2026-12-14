@@ -11,6 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\building-blocks\comgas.building-blocks.host\comgas.building-blocks.host.csproj" />
     <ProjectReference Include="..\..\modules\comgas.infrastructure\comgas.infrastructure.csproj" />
     <ProjectReference Include="..\..\modules\comgas.application\comgas.application.csproj" />

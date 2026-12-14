@@ -9,12 +9,17 @@ using Comgas.Domain.Payments;
 using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Products;
 using Microsoft.EntityFrameworkCore;
+using MySqlConnector;
 
 namespace Comgas.Infrastructure.Persistence;
 
 /// <summary>La base de datos de Comgas. Cada agregado añade su configuración en Persistence/Configurations.</summary>
 public sealed class ComgasDbContext(DbContextOptions<ComgasDbContext> options) : ComgasDbContextBase(options)
 {
+    /// <summary>MySQL: error 1062 (Duplicate entry).</summary>
+    public override bool IsDuplicateKey(DbUpdateException exception) =>
+        exception.InnerException is MySqlException { ErrorCode: MySqlErrorCode.DuplicateKeyEntry };
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder

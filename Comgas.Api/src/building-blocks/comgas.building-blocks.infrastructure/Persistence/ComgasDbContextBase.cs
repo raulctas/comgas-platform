@@ -12,6 +12,12 @@ public abstract class ComgasDbContextBase(DbContextOptions options) : DbContext(
     /// <summary>Tipo por defecto de los textos sin longitud configurada, para que nunca acaben en LONGTEXT.</summary>
     public const int DefaultStringLength = 255;
 
+    /// <summary>
+    /// Si el error es un índice único violado. Lo implementa el contexto de cada proveedor (MySQL: error 1062); la unidad
+    /// de trabajo lo convierte en DuplicateEntryException (409 Duplicated).
+    /// </summary>
+    public virtual bool IsDuplicateKey(DbUpdateException exception) => false;
+
     protected sealed override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);

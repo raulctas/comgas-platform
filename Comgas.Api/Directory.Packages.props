@@ -14,6 +14,11 @@
     <PackageVersion Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Registro de logs">
+    <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Dependencias indirectas con vulnerabilidades corregidas">
     <!-- Pomelo trae la 2.4.0: GHSA-473q-m89c-ghf8, corregida en la 2.6.1. -->
     <PackageVersion Include="MySqlConnector" Version="2.6.1" />
