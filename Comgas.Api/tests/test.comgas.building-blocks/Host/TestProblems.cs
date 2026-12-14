@@ -3,6 +3,7 @@ using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Host.Errors;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Comgas.BuildingBlocks.Tests.Host;
@@ -120,6 +121,18 @@ public sealed class TestProblems
 
         Assert.AreEqual(401, context.ProblemDetails.Status);
         Assert.AreEqual("Tienes que iniciar sesión.", context.ProblemDetails.Title);
+    }
+
+    [TestMethod]
+    public void CustomizeUsesTheRequestCultureWhenThereIsOne()
+    {
+        var context = ProblemContext(new ProblemDetails { Status = 404 });
+        context.HttpContext.Features.Set<IRequestCultureFeature>(
+            new RequestCultureFeature(new RequestCulture("en"), provider: null));
+
+        WithCulture("es", () => ProblemDetailsExtensions.Customize(context));
+
+        Assert.AreEqual("It was not found.", context.ProblemDetails.Title);
     }
 
     [TestMethod]

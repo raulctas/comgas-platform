@@ -25,7 +25,8 @@ public static class ProblemDetailsExtensions
         var status = problem.Status ?? context.HttpContext.Response.StatusCode;
         problem.Status = status;
         // La cultura de la petición se pierde al salir la excepción del middleware de localización: se lee de su feature.
-        var culture = context.HttpContext.Features.Get<IRequestCultureFeature>()?.RequestCulture.UICulture ?? CultureInfo.CurrentUICulture;
+        var requestCulture = context.HttpContext.Features.Get<IRequestCultureFeature>();
+        var culture = requestCulture is null ? CultureInfo.CurrentUICulture : requestCulture.RequestCulture.UICulture;
         problem.Title = ProblemTitles.For(status, culture);
         problem.Type = null;
         problem.Extensions[TraceId] = context.HttpContext.TraceIdentifier;
