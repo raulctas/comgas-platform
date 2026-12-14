@@ -22,6 +22,12 @@ public sealed partial class CorrelationMiddleware(RequestDelegate next, ILogger<
 
         context.TraceIdentifier = correlationId;
         context.Response.Headers[HeaderName] = correlationId;
+        // Response.Clear() del manejo de errores borra las cabeceras: se vuelve a poner justo antes de enviarlas.
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers[HeaderName] = correlationId;
+            return Task.CompletedTask;
+        });
         using (logger.BeginScope(new Dictionary<string, object> { [LogProperty] = correlationId }))
         {
             await next(context);

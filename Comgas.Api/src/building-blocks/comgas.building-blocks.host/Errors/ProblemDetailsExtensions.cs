@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Comgas.BuildingBlocks.Host.Errors;
@@ -23,7 +24,9 @@ public static class ProblemDetailsExtensions
         var problem = context.ProblemDetails;
         var status = problem.Status ?? context.HttpContext.Response.StatusCode;
         problem.Status = status;
-        problem.Title = ProblemTitles.For(status, CultureInfo.CurrentUICulture);
+        // La cultura de la petición se pierde al salir la excepción del middleware de localización: se lee de su feature.
+        var culture = context.HttpContext.Features.Get<IRequestCultureFeature>()?.RequestCulture.UICulture ?? CultureInfo.CurrentUICulture;
+        problem.Title = ProblemTitles.For(status, culture);
         problem.Type = null;
         problem.Extensions[TraceId] = context.HttpContext.TraceIdentifier;
         problem.Extensions.TryAdd(Code, problem is HttpValidationProblemDetails ? ProblemCodes.ValidationFailed : ProblemCodes.ForStatus(status));
