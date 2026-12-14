@@ -16,7 +16,8 @@ public static class SecurityServiceCollectionExtensions
 
     /// <summary>
     /// Sesión con cookie HttpOnly, Secure y SameSite=Strict (las sesiones de servidor llegan con F2-18). La API nunca
-    /// redirige a una página de inicio de sesión: responde 401 o 403. Lo que no declara política exige sesión.
+    /// redirige a una página de inicio de sesión: responde 401 o 403. Los controllers exigen sesión salvo [AllowAnonymous]
+    /// (UseComgasApi); una ruta que no existe responde 404, no 401.
     /// </summary>
     public static IServiceCollection AddComgasSecurity(this IServiceCollection services)
     {
@@ -38,7 +39,6 @@ public static class SecurityServiceCollectionExtensions
             });
 
         services.AddAuthorizationBuilder()
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
             .AddPolicy(AuthorizationPolicies.Customer, policy => policy.RequireRole(nameof(UserRole.Customer)))
             .AddPolicy(AuthorizationPolicies.Management, policy => policy.RequireRole(nameof(UserRole.Manager), nameof(UserRole.Administrator)))
             .AddPolicy(AuthorizationPolicies.Administration, policy => policy.RequireRole(nameof(UserRole.Administrator)));

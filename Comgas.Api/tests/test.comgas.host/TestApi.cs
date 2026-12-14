@@ -19,9 +19,9 @@ public sealed class TestApi
         using var client = Factory.CreateHttpsClient();
 
         using var response = await client.GetAsync(new Uri("probe/errors/business", UriKind.Relative));
-        var problem = await Problem(response);
 
-        Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode, await response.Content.ReadAsStringAsync());
+        var problem = await Problem(response);
         Assert.AreEqual("application/problem+json", response.Content.Headers.ContentType!.MediaType);
         Assert.AreEqual("CylinderLimitExceeded", problem.GetProperty("code").GetString());
         Assert.AreEqual(2, problem.GetProperty("details").GetProperty("max").GetInt32());
@@ -43,7 +43,7 @@ public sealed class TestApi
         using var response = await client.GetAsync(new Uri($"probe/errors/{kind}", UriKind.Relative));
         var body = await response.Content.ReadAsStringAsync();
 
-        Assert.AreEqual(status, response.StatusCode);
+        Assert.AreEqual(status, response.StatusCode, body);
         Assert.AreEqual(code, JsonDocument.Parse(body).RootElement.GetProperty("code").GetString());
         Assert.IsFalse(body.Contains("Password", StringComparison.Ordinal), "Unexpected errors must not leak details.");
     }
@@ -98,7 +98,7 @@ public sealed class TestApi
 
         using var withoutToken = await client.PostAsJsonAsync(new Uri("probe/echo", UriKind.Relative), new ProbeRequest("Cruces", 1, ProbeColor.Red));
 
-        Assert.AreEqual(HttpStatusCode.BadRequest, withoutToken.StatusCode);
+        Assert.AreEqual(HttpStatusCode.BadRequest, withoutToken.StatusCode, await withoutToken.Content.ReadAsStringAsync());
         Assert.AreEqual("BadRequest", (await Problem(withoutToken)).GetProperty("code").GetString());
     }
 
@@ -126,7 +126,7 @@ public sealed class TestApi
             new Uri("probe/echo", UriKind.Relative),
             new StringContent("""{"name":"Cruces","quantity":2,"color":"LightBlue"}""", System.Text.Encoding.UTF8, "application/json"));
 
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
         Assert.AreEqual("""{"name":"Cruces","color":"LightBlue","receivedAt":"2026-12-15T09:00:00Z"}""", await response.Content.ReadAsStringAsync());
     }
 

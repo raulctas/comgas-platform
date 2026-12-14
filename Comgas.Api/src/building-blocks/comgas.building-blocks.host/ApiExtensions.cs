@@ -65,7 +65,7 @@ public static class ApiExtensions
         app.UseAuthorization();
         app.UseRateLimiter();
 
-        app.MapControllers();
+        app.MapControllers().RequireAuthorization();
         app.MapHealthChecks(HealthPath, new HealthCheckOptions { ResponseWriter = WriteHealth }).AllowAnonymous();
         app.MapGet(AntiforgeryTokenPath, (IAntiforgery antiforgery, HttpContext context) =>
             Results.Ok(new AntiforgeryTokenResponse(antiforgery.GetAndStoreTokens(context).RequestToken!))).AllowAnonymous();
