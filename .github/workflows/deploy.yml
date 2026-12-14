@@ -1,0 +1,179 @@
+name: Despliegue
+
+# Pone la web en el VPS (F1-19). Apagado hasta que exista el VPS: sin la variable
+# DEPLOY_HOST no hace nada. Configuración en docs/runbook.md.
+#   - Cada cambio en main que pasa la CI va al entorno de pruebas (test.<dominio>).
+#   - Una etiqueta vX.Y.Z sobre un commit de main va a producción, con aprobación
+#     manual (entorno "production" de GitHub).
+#   - A mano (Actions > Despliegue > Run workflow): desplegar o volver atrás.
+on:
+  workflow_run:
+    workflows: ["Web (CI)"]
+    types: [completed]
+    branches: [main]
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Entorno
+        type: choice
+        options: [test, production]
+        default: test
+      action:
+        description: Acción
+        type: choice
+        options: [desplegar, volver-atras]
+        default: desplegar
+
+concurrency:
+  group: deploy-${{ inputs.environment || (github.event_name == 'push' && 'production') || 'test' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Despliegue - qué hacer
+    runs-on: ubuntu-24.04
+    outputs:
+      enabled: ${{ steps.plan.outputs.enabled }}
+      environment: ${{ steps.plan.outputs.environment }}
+      action: ${{ steps.plan.outputs.action }}
+      sha: ${{ steps.plan.outputs.sha }}
+    steps:
+      - id: plan
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          EVENT: ${{ github.event_name }}
+          CI_RESULT: ${{ github.event.workflow_run.conclusion }}
+          CI_EVENT: ${{ github.event.workflow_run.event }}
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_ENV: ${{ inputs.environment }}
+          INPUT_ACTION: ${{ inputs.action }}
+        run: |
+          enabled=true
+          if [[ -z "$HOST" ]]; then
+            enabled=false
+            echo "::notice::Sin VPS todavía (variable DEPLOY_HOST vacía): no se despliega. Ver docs/runbook.md."
+          fi
+          case "$EVENT" in
+            workflow_run)
+              environment="test"; action="desplegar"; sha="$CI_SHA"
+              if [[ "$CI_RESULT" != "success" || "$CI_EVENT" != "push" ]]; then enabled=false; fi ;;
+            push) environment="production"; action="desplegar"; sha="$GITHUB_SHA" ;;
+            *) environment="$INPUT_ENV"; action="$INPUT_ACTION"; sha="$GITHUB_SHA" ;;
+          esac
+          { echo "enabled=$enabled"; echo "environment=$environment"; echo "action=$action"; echo "sha=$sha"; } >>"$GITHUB_OUTPUT"
+          echo "Entorno: $environment, acción: $action, commit: $sha, activo: $enabled"
+
+  build:
+    name: Despliegue - build
+    needs: plan
+    if: needs.plan.outputs.enabled == 'true' && needs.plan.outputs.action == 'desplegar'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      release: ${{ steps.release.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Solo commits de main
+        run: |
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "::error::El commit no está en main: no se despliega."; exit 1; }
+
+      - id: release
+        run: echo "release=$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short=7 HEAD)" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: Comgas.Front/yarn.lock
+
+      - name: Tests y build
+        working-directory: Comgas.Front
+        run: |
+          yarn install --frozen-lockfile --non-interactive
+          yarn test
+          yarn build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-${{ steps.release.outputs.release }}
+          path: Comgas.Front/dist/
+          retention-days: 30
+
+  deploy:
+    name: Despliegue - ${{ needs.plan.outputs.environment }}
+    needs: [plan, build]
+    if: always() && needs.plan.outputs.enabled == 'true' && (needs.build.result == 'success' || needs.plan.outputs.action == 'volver-atras')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: ${{ needs.plan.outputs.environment }}
+      url: ${{ needs.plan.outputs.environment == 'production' && format('https://www.{0}', vars.DEPLOY_DOMAIN) || format('https://test.{0}', vars.DEPLOY_DOMAIN) }}
+    env:
+      ENVIRONMENT: ${{ needs.plan.outputs.environment }}
+      ACTION: ${{ needs.plan.outputs.action }}
+      RELEASE: ${{ needs.build.outputs.release }}
+      HOST: ${{ vars.DEPLOY_HOST }}
+      PORT: ${{ vars.DEPLOY_PORT || '22' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - name: Clave SSH de despliegue
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [[ -n "$KEY" && -n "$KNOWN_HOSTS" ]] \
+            || { echo "::error::Faltan el secreto DEPLOY_SSH_KEY o la variable DEPLOY_KNOWN_HOSTS (docs/runbook.md)."; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" >~/.ssh/comgas_deploy && chmod 600 ~/.ssh/comgas_deploy
+          printf '%s\n' "$KNOWN_HOSTS" >~/.ssh/comgas_known_hosts
+
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.action == 'desplegar'
+        with:
+          name: web-${{ needs.build.outputs.release }}
+          path: dist
+
+      - name: Subir y activar
+        if: needs.plan.outputs.action == 'desplegar'
+        run: |
+          deploy/ci/upload-release.sh --host "$HOST" --port "$PORT" --environment "$ENVIRONMENT" --dist dist \
+            --release "$RELEASE" --key ~/.ssh/comgas_deploy --known-hosts ~/.ssh/comgas_known_hosts
+
+      - name: Volver a la versión anterior
+        if: needs.plan.outputs.action == 'volver-atras'
+        run: |
+          ssh -p "$PORT" -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/comgas_deploy \
+            -o UserKnownHostsFile="$HOME/.ssh/comgas_known_hosts" -o StrictHostKeyChecking=yes \
+            "deploy@${HOST}" comgas-release rollback "$ENVIRONMENT"
+
+      - name: Comprobar la web
+        env:
+          DOMAIN: ${{ vars.DEPLOY_DOMAIN }}
+          DEMO_USER: ${{ vars.DEMO_USER }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: |
+          [[ -n "$DOMAIN" ]] || { echo "::warning::Sin DEPLOY_DOMAIN: no se comprueba la web."; exit 0; }
+          url="https://test.${DOMAIN}/"
+          [[ "$ENVIRONMENT" == "production" ]] && url="https://www.${DOMAIN}/"
+          auth=()
+          [[ -n "$DEMO_USER" && -n "$DEMO_PASSWORD" ]] && auth=(-u "${DEMO_USER}:${DEMO_PASSWORD}")
+          for i in 1 2 3; do
+            code="$(curl -s -o /tmp/page.html -w '%{http_code}' "${auth[@]}" "$url" || true)"
+            if [[ "$code" == "200" ]] && grep -q 'id="root"' /tmp/page.html; then echo "OK: $url"; exit 0; fi
+            if [[ "$code" == "401" && ${#auth[@]} -eq 0 ]]; then echo "OK (pide contraseña): $url"; exit 0; fi
+            echo "Intento $i: HTTP $code"; sleep 5
+          done
+          echo "::error::La web no responde bien en $url"; exit 1

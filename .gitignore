@@ -40,3 +40,6 @@ blob-report
 
 # TypeScript
 *.tsbuildinfo
+
+# Pruebas de Nginx (deploy/test/test-nginx.sh con KEEP_RUNNING=1)
+deploy/test/.nginx-prefix

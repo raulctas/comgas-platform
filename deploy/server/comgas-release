@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Versiones de la web en el servidor: una carpeta por versión y el enlace "current".
+#
+#   comgas-release activate <entorno> <versión>   Pone en marcha una versión ya subida
+#   comgas-release rollback <entorno>             Vuelve a la versión anterior
+#   comgas-release list <entorno>                 Lista las versiones (* = activa)
+#   comgas-release current <entorno>              Dice la versión activa
+#
+# <entorno>: test o production. <versión>: AAAAMMDDhhmmss-<commit>, así el orden
+# alfabético es el cronológico. El cambio de enlace es atómico (mv -T): nadie ve
+# una web a medias. Se guardan las 5 últimas versiones y siempre la activa.
+#
+# Raíz: /var/www/comgas, o COMGAS_WEB_ROOT para las pruebas.
+set -euo pipefail
+
+root="${COMGAS_WEB_ROOT:-/var/www/comgas}"
+keep="${COMGAS_KEEP_RELEASES:-5}"
+
+fail() {
+  echo "comgas-release: $*" >&2
+  exit 1
+}
+
+env_dir() {
+  case "${1:-}" in
+    test | production) echo "${root}/$1" ;;
+    *) fail "el entorno debe ser test o production" ;;
+  esac
+}
+
+releases() {
+  local dir="$1/releases"
+  [[ -d "$dir" ]] || return 0
+  find "$dir" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' -printf '%f\n' | sort
+}
+
+current_release() {
+  local link="$1/current"
+  [[ -L "$link" ]] || return 0
+  basename "$(readlink "$link")"
+}
+
+activate() {
+  local dir release="$2"
+  dir="$(env_dir "$1")"
+  [[ "$release" =~ ^[0-9]{14}-[0-9a-f]{7,40}$ ]] || fail "nombre de versión no válido: '${release}'"
+  [[ -f "${dir}/releases/${release}/index.html" ]] || fail "la versión ${release} no existe o no tiene index.html"
+  ln -sfn "releases/${release}" "${dir}/current.tmp"
+  mv -Tf "${dir}/current.tmp" "${dir}/current"
+  echo "$1: activa ${release}"
+  prune "$dir"
+}
+
+rollback() {
+  local dir current previous=""
+  dir="$(env_dir "$1")"
+  current="$(current_release "$dir")"
+  [[ -n "$current" ]] || fail "$1 no tiene ninguna versión activa"
+  while read -r release; do
+    [[ "$release" == "$current" ]] && break
+    previous="$release"
+  done < <(releases "$dir")
+  [[ -n "$previous" ]] || fail "$1 no tiene una versión anterior a ${current}"
+  activate "$1" "$previous"
+  # La versión de la que se vuelve atrás se aparta, para que un segundo rollback
+  # vaya a la anterior y no vuelva a ella.
+  mv "${dir}/releases/${current}" "${dir}/releases/.retirada-${current}"
+  echo "$1: retirada ${current} (en releases/.retirada-${current})"
+}
+
+prune() {
+  local dir="$1" current count=0
+  current="$(current_release "$dir")"
+  while read -r release; do
+    count=$((count + 1))
+    if ((count > keep)) && [[ "$release" != "$current" ]]; then
+      rm -rf "${dir}/releases/${release}"
+    fi
+  done < <(releases "$dir" | sort -r)
+  # De las retiradas por un rollback se guardan las dos últimas, por si hay que mirarlas.
+  find "${dir}/releases" -mindepth 1 -maxdepth 1 -type d -name '.retirada-*' -printf '%f\n' |
+    sort -r | tail -n +3 | while read -r retired; do rm -rf "${dir}/releases/${retired}"; done
+}
+
+list() {
+  local dir current
+  dir="$(env_dir "$1")"
+  current="$(current_release "$dir")"
+  while read -r release; do
+    if [[ "$release" == "$current" ]]; then echo "* ${release}"; else echo "  ${release}"; fi
+  done < <(releases "$dir")
+}
+
+case "${1:-}" in
+  activate) [[ $# -eq 3 ]] || fail "uso: comgas-release activate <entorno> <versión>"; activate "$2" "$3" ;;
+  rollback) [[ $# -eq 2 ]] || fail "uso: comgas-release rollback <entorno>"; rollback "$2" ;;
+  list) [[ $# -eq 2 ]] || fail "uso: comgas-release list <entorno>"; list "$2" ;;
+  current) [[ $# -eq 2 ]] || fail "uso: comgas-release current <entorno>"; current_release "$(env_dir "$2")" ;;
+  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
