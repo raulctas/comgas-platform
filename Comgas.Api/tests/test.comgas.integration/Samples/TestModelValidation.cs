@@ -50,6 +50,8 @@ public sealed class TestModelValidation
         Assert.ThrowsException<ArgumentNullException>(() => ((PropertyBuilder<decimal?>)null!).IsWeight());
         Assert.ThrowsException<ArgumentNullException>(() => ((PropertyBuilder<string>)null!).IsCurrency());
         Assert.ThrowsException<ArgumentNullException>(() => ((PropertyBuilder<string>)null!).IsCountry());
+        Assert.ThrowsException<ArgumentNullException>(() => ((ComplexTypePropertyBuilder<decimal>)null!).IsAmount());
+        Assert.ThrowsException<ArgumentNullException>(() => ((ComplexTypePropertyBuilder<string>)null!).IsCurrency());
         Assert.ThrowsException<ArgumentNullException>(() => ((DbContextOptionsBuilder)null!).UseComgasMySql("Server=localhost"));
     }
 

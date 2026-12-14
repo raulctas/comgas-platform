@@ -39,6 +39,20 @@ public static class ModelBuilderExtensions
         return builder.HasPrecision(18, 2);
     }
 
+    /// <summary>Importe dentro de un tipo complejo (por ejemplo, Money): DECIMAL(18,2).</summary>
+    public static ComplexTypePropertyBuilder<decimal> IsAmount(this ComplexTypePropertyBuilder<decimal> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        return builder.HasPrecision(18, 2);
+    }
+
+    /// <summary>Divisa dentro de un tipo complejo (por ejemplo, Money): CHAR(3).</summary>
+    public static ComplexTypePropertyBuilder<string> IsCurrency(this ComplexTypePropertyBuilder<string> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        return builder.HasMaxLength(3).IsFixedLength();
+    }
+
     /// <summary>Peso en kilogramos: DECIMAL(8,3).</summary>
     public static PropertyBuilder<decimal> IsWeight(this PropertyBuilder<decimal> builder)
     {
