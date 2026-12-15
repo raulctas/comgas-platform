@@ -8,4 +8,4 @@ subject: Nuevo contrato {contractNumber}: {holderOrBusiness}, {municipality}
 - Correo: {email}
 - Municipio: {municipality}
 
-Se adjunta el contrato en PDF.
+?contractPdf Se adjunta el contrato en PDF.

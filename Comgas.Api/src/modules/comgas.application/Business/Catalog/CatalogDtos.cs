@@ -29,3 +29,5 @@ public sealed record PickupPointDto(
     IReadOnlyList<Guid> AvailableProductIds,
     decimal? Latitude,
     decimal? Longitude);
+
+public sealed record MunicipalityLocationDto(Guid MunicipalityId, string MunicipalityName, Guid ProvinceId, string ProvinceName);

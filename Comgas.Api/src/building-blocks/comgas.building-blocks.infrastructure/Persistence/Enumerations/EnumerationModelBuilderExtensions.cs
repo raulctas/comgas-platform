@@ -56,4 +56,16 @@ public static class EnumerationModelBuilderExtensions
         builder.HasOne<EnumerationRow<TEnum>>().WithMany().HasForeignKey(foreignKey);
         return builder.Property(property).HasColumnName($"ID_{DatabaseNames.PascalSnake(typeof(TEnum).Name)}");
     }
+
+    /// <summary>Igual que el anterior, para un enum opcional (columna que admite NULL).</summary>
+    public static PropertyBuilder<TEnum?> HasEnumeration<TEntity, TEnum>(this EntityTypeBuilder<TEntity> builder, Expression<Func<TEntity, TEnum?>> property)
+        where TEntity : class
+        where TEnum : struct, Enum
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(property);
+        var foreignKey = Expression.Lambda<Func<TEntity, object?>>(Expression.Convert(property.Body, typeof(object)), property.Parameters);
+        builder.HasOne<EnumerationRow<TEnum>>().WithMany().HasForeignKey(foreignKey).IsRequired(false);
+        return builder.Property(property).HasColumnName($"ID_{DatabaseNames.PascalSnake(typeof(TEnum).Name)}");
+    }
 }

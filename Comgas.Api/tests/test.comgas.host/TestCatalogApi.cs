@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text.Json;
 using Comgas.Infrastructure.Persistence.Seed;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Comgas.Host.Tests;
 
@@ -12,13 +11,6 @@ namespace Comgas.Host.Tests;
 public sealed class TestCatalogApi
 {
     private static readonly ComgasApiFactory Factory = new();
-
-    [ClassInitialize]
-    public static async Task LoadReferenceData(TestContext context)
-    {
-        await using var scope = Factory.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().LoadAsync(CancellationToken.None);
-    }
 
     [ClassCleanup]
     public static void DisposeFactory() => Factory.Dispose();

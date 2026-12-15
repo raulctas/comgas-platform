@@ -55,6 +55,8 @@ dotnet_diagnostic.CA1812.severity = none
 dotnet_diagnostic.CA1822.severity = none
 dotnet_diagnostic.CA1861.severity = none
 dotnet_diagnostic.CA1515.severity = none
+# Las clases de test se llaman como lo que prueban (Test...DomainEventHandler).
+dotnet_diagnostic.CA1711.severity = none
 # Las llamadas a ILogger de los tests son verificaciones de mocks, no registros reales.
 dotnet_diagnostic.CA1873.severity = none
 # Sugerencias de rendimiento sin efecto en los tests.
@@ -63,3 +65,7 @@ dotnet_diagnostic.CA1859.severity = none
 [src/modules/comgas.infrastructure/Persistence/Migrations/*.cs]
 # Las genera dotnet ef: no se les aplican las reglas de estilo.
 generated_code = true
+
+# Handlers de eventos de dominio: el nombre del diseño acaba en DomainEventHandler.
+[src/modules/comgas.application/Business/**/Events/*.cs]
+dotnet_diagnostic.CA1711.severity = none

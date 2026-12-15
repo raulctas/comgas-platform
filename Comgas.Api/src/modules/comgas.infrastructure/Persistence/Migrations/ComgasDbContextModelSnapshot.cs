@@ -923,6 +923,180 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Contracts.Contract", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Contract");
+
+                    b.Property<sbyte?>("ActiveUniqueMarker")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tinyint")
+                        .HasColumnName("Active_Unique_Marker")
+                        .HasComputedColumnSql("IF(`Deleted` = 0, 1, NULL)", true);
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("Address");
+
+                    b.Property<string>("BusinessName")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)")
+                        .HasColumnName("Business_Name");
+
+                    b.Property<byte?>("BusinessType")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Business_Type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)")
+                        .HasColumnName("Email");
+
+                    b.Property<string>("HolderFullName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("Holder_Full_Name");
+
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Idempotency_Key");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("char(2)")
+                        .HasColumnName("Language_Code")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("MunicipalityId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Municipality");
+
+                    b.Property<string>("NationalId")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("char(11)")
+                        .HasColumnName("National_ID")
+                        .IsFixedLength();
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("char(16)")
+                        .HasColumnName("Contract_Number")
+                        .IsFixedLength();
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("Phone");
+
+                    b.Property<Guid?>("PreferredPickupPointId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Pickup_Point_Preferred");
+
+                    b.Property<int>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("Row_Version");
+
+                    b.Property<byte>("Segment")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Customer_Segment");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Contract_Status");
+
+                    b.Property<string>("TaxId")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("Tax_ID");
+
+                    b.Property<DateTime>("TermsAcceptedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Terms_Accepted_At");
+
+                    b.Property<string>("TermsLanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("char(2)")
+                        .HasColumnName("Terms_Language_Code")
+                        .IsFixedLength();
+
+                    b.Property<string>("TermsVersion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("Terms_Version");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Contracts");
+
+                    b.HasIndex("BusinessType")
+                        .HasDatabaseName("IDX_Contracts_ID_Business_Type");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("UK_Contracts_Idempotency_Key");
+
+                    b.HasIndex("NationalId")
+                        .HasDatabaseName("IDX_Contracts_National_ID");
+
+                    b.HasIndex("PreferredPickupPointId")
+                        .HasDatabaseName("IDX_Contracts_ID_Pickup_Point_Preferred");
+
+                    b.HasIndex("Segment")
+                        .HasDatabaseName("IDX_Contracts_ID_Customer_Segment");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IDX_Contracts_ID_Contract_Status");
+
+                    b.HasIndex("MunicipalityId", "Status")
+                        .HasDatabaseName("IDX_Contracts_ID_Municipality_ID_Contract_Status");
+
+                    b.HasIndex("Number", "ActiveUniqueMarker")
+                        .IsUnique()
+                        .HasDatabaseName("UK_Contracts_Contract_Number_Active_Unique_Marker");
+
+                    b.ToTable("Contracts");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Emails.OutboxEmail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3138,6 +3312,58 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UK_Products_Slug_Active_Unique_Marker");
 
                     b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("Comgas.Infrastructure.Persistence.Configurations.Contracts.ContractNumberSequenceRow", b =>
+                {
+                    b.Property<int>("SequenceYear")
+                        .HasColumnType("int")
+                        .HasColumnName("Sequence_Year");
+
+                    b.Property<int>("LastValue")
+                        .HasColumnType("int")
+                        .HasColumnName("Last_Value");
+
+                    b.HasKey("SequenceYear")
+                        .HasName("PK_ContractNumberSequences");
+
+                    b.ToTable("ContractNumberSequences", (string)null);
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Contracts.Contract", b =>
+                {
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.BusinessType>", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessType")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Contracts_BusinessTypes");
+
+                    b.HasOne("Comgas.Domain.Locations.Municipality", null)
+                        .WithMany()
+                        .HasForeignKey("MunicipalityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Contracts_Municipalities");
+
+                    b.HasOne("Comgas.Domain.PickupPoints.PickupPoint", null)
+                        .WithMany()
+                        .HasForeignKey("PreferredPickupPointId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Contracts_PickupPoints");
+
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.CustomerSegment>", null)
+                        .WithMany()
+                        .HasForeignKey("Segment")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Contracts_CustomerSegments");
+
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.ContractStatus>", null)
+                        .WithMany()
+                        .HasForeignKey("Status")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Contracts_ContractStatuses");
                 });
 
             modelBuilder.Entity("Comgas.Domain.Emails.OutboxEmail", b =>

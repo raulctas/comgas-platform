@@ -8,4 +8,4 @@ subject: New contract {contractNumber}: {holderOrBusiness}, {municipality}
 - Email: {email}
 - Municipality: {municipality}
 
-The contract is attached as a PDF.
+?contractPdf The contract is attached as a PDF.

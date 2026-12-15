@@ -20,12 +20,17 @@ public static class ExceptionProblemMapping
     public static ProblemMapping? For(Exception exception) =>
         exception switch
         {
+            ConflictException conflict => new ProblemMapping(
+                StatusCodes.Status409Conflict,
+                conflict.ErrorType.Code,
+                conflict.Message,
+                conflict.Details.Count > 0 ? conflict.Details : null),
             ComgasException business => new ProblemMapping(
                 StatusCodes.Status400BadRequest,
                 business.ErrorType.Code,
                 business.Message,
                 business.Details.Count > 0 ? business.Details : null),
-            NotFoundException => new ProblemMapping(StatusCodes.Status404NotFound, ProblemCodes.NotFound),
+            NotFoundException notFound => new ProblemMapping(StatusCodes.Status404NotFound, notFound.ErrorType?.Code ?? ProblemCodes.NotFound),
             ForbiddenException => new ProblemMapping(StatusCodes.Status403Forbidden, ProblemCodes.Forbidden),
             UnauthenticatedException => new ProblemMapping(StatusCodes.Status401Unauthorized, ProblemCodes.Unauthenticated),
             ConcurrentUpdateException => new ProblemMapping(StatusCodes.Status409Conflict, ProblemCodes.ConcurrentUpdate),
