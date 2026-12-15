@@ -91,8 +91,14 @@ public sealed partial class TestEmailTemplateRenderer
     {
         var data = JsonSerializer.Serialize(new Dictionary<string, string>
         {
-            ["reservationCode"] = "R1", ["contractNumber"] = "C1", ["holderName"] = "Ana", ["services"] = "2 x 10 kg",
-            ["pickupPointName"] = "Punto 1", ["pickupFrom"] = "16/12", ["amount"] = "20.00", ["gatewayReference"] = "G1",
+            ["reservationCode"] = "R1",
+            ["contractNumber"] = "C1",
+            ["holderName"] = "Ana",
+            ["services"] = "2 x 10 kg",
+            ["pickupPointName"] = "Punto 1",
+            ["pickupFrom"] = "16/12",
+            ["amount"] = "20.00",
+            ["gatewayReference"] = "G1",
         });
 
         var email = _renderer.Render(EmailTemplateCode.CommercialOrderPaid, "es", data);
