@@ -51,3 +51,7 @@ Comgas.Api/TestResults/
 *.user
 .vs/
 logs/
+
+# Claves de Data Protection en local
+.keys/
+keys/

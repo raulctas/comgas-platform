@@ -62,6 +62,9 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     public string AccessTokenHash { get; private set; }
 
+    /// <summary>El token cifrado, para poner el enlace de seguimiento en los correos posteriores.</summary>
+    public string? AccessTokenProtected { get; private set; }
+
     public OrderStatus Status { get; private set; }
 
     /// <summary>Cilindros vacíos que el titular tiene que entregar (uno por recarga).</summary>
@@ -76,6 +79,12 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     public string TermsVersion { get; private set; }
 
     public Guid IdempotencyKey { get; private set; }
+
+    /// <summary>Contenido del QR cifrado (Data Protection); null hasta el pago.</summary>
+    public string? PickupCodeProtected { get; private set; }
+
+    /// <summary>Código de verificación de 6 caracteres que va debajo del QR.</summary>
+    public string? PickupVerificationCode { get; private set; }
 
     public DateTime? PaidAt { get; private set; }
 
@@ -165,6 +174,43 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     }
 
     public bool AcceptsAccessToken(string? token) => OrderAccessToken.Matches(token, AccessTokenHash);
+
+    /// <summary>Guarda el token ya cifrado (Data Protection) para los enlaces de los correos.</summary>
+    public void KeepProtectedAccessToken(string protectedToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(protectedToken);
+        AccessTokenProtected = protectedToken;
+    }
+
+    /// <summary>
+    /// Pagado: guarda el código de recogida (ya cifrado), fija desde cuándo se puede recoger y cuándo hacer el
+    /// seguimiento, y publica PaidOrderDomainEvent. Solo desde Placed.
+    /// </summary>
+    public void MarkAsPaid(DateTime paidAt, string pickupCodeProtected, string verificationCode, DateTime pickupAvailableFrom, DateTime pickupFollowUpAt)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(pickupCodeProtected);
+        ArgumentException.ThrowIfNullOrWhiteSpace(verificationCode);
+        EnsureStatus(OrderStatus.Placed, OrderStatus.Paid);
+        Status = OrderStatus.Paid;
+        PaidAt = paidAt;
+        PickupCodeProtected = pickupCodeProtected;
+        PickupVerificationCode = verificationCode;
+        PickupAvailableFrom = pickupAvailableFrom;
+        PickupFollowUpAt = pickupFollowUpAt;
+        _events.Add(OrderEvent.StatusChanged(Id, OrderStatus.Placed, OrderStatus.Paid, isVisibleToPayer: true));
+        AddDomainEvent(new PaidOrderDomainEvent(Id, paidAt));
+    }
+
+    private void EnsureStatus(OrderStatus expected, OrderStatus target)
+    {
+        if (Status != expected)
+        {
+            throw new ConflictException(
+                ComgasErrors.OrderInvalidStatusTransition,
+                $"The order cannot go from {Status} to {target}.",
+                new Dictionary<string, object?> { ["from"] = Status.ToString(), ["to"] = target.ToString() });
+        }
+    }
 
     public override void Delete() =>
         throw new ComgasException(ComgasErrorType.EntityCannotBeDeleted, "Orders are never deleted.");
@@ -256,3 +302,6 @@ public static class OrderPricingCalculator
         return (subtotal, subtotal);
     }
 }
+
+/// <summary>Pedido pagado: correos order.paid (con el QR) y commercial.order_paid; en F2-16, la factura.</summary>
+public sealed record PaidOrderDomainEvent(Guid OrderId, DateTime OccurredAt) : BuildingBlocks.Domain.Events.DomainEvent(OccurredAt);

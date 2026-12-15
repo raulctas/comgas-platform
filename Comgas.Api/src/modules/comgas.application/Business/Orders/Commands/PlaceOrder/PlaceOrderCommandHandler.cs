@@ -27,6 +27,7 @@ public sealed class PlaceOrderCommandHandler(
     ICylinderRepository cylinders,
     IUserContextProvider users,
     OrderDetailMapper mapper,
+    Payments.ISecretProtector protector,
     IOptions<ContractOptions> options) : CommandHandler<PlaceOrderCommand, PlacedOrderDto>(unitOfWork)
 {
     public override async Task<PlacedOrderDto> Handle(PlaceOrderCommand command, CancellationToken cancellationToken)
@@ -69,6 +70,7 @@ public sealed class PlaceOrderCommandHandler(
             options.Value.TermsVersion,
             command.IdempotencyKey,
             users.UserId);
+        order.KeepProtectedAccessToken(protector.Protect(accessToken.Value));
         orders.Insert(order);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await Placed(order, contract, accessToken.Value, cancellationToken);
