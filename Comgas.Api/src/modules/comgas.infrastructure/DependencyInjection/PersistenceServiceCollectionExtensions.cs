@@ -2,7 +2,9 @@ using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Infrastructure.Time;
+using Comgas.Domain.Emails;
 using Comgas.Infrastructure.Persistence;
+using Comgas.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -30,6 +32,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddDbContext<ComgasDbContext>(options => options.UseComgasMySql(connectionString));
         services.AddScoped<ComgasDbContextBase>(provider => provider.GetRequiredService<ComgasDbContext>());
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IOutboxEmailRepository, OutboxEmailRepository>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
 
         services.AddOptions<BusinessTimeOptions>()

@@ -1,0 +1,10 @@
+subject: Necesitamos tu ayuda con el pedido {reservationCode}
+action: Ver mi pedido | {orderUrl}
+---
+Hola:
+
+Hay un problema con el pedido **{reservationCode}**: {reason}.
+
+?action Para resolverlo, {action}.
+
+Puedes responder a este correo.

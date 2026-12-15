@@ -1,0 +1,12 @@
+subject: Tu pedido {reservationCode} ya está en {pickupPointName}
+action: Ver mi pedido | {orderUrl}
+---
+Hola {payerName}:
+
+El pedido **{reservationCode}** ya está en {pickupPointName} ({pickupPointAddress}, {municipality}). Puedes recogerlo desde el {pickupFrom}, en horario {openingHours}.
+
+Lleva el QR (en el móvil o impreso) y el carné del titular.
+
+?emptyCylinders Lleva también {emptyCylinders} cilindro(s) vacío(s).
+
+[image:qr]

@@ -1,0 +1,8 @@
+subject: Pedidos por entregar hoy ({date})
+action: Abrir el panel | {panelUrl}
+---
+Hola {fullName}:
+
+Resumen del {date}:
+
+{summary}

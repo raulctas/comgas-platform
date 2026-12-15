@@ -1,0 +1,6 @@
+subject: We could not charge your order {reservationCode}
+action: Try the payment again | {orderUrl}
+---
+Hello {payerName},
+
+The payment for order **{reservationCode}** was not completed. You can try again with the button below.

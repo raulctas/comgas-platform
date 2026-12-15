@@ -1,0 +1,10 @@
+subject: Pedido {reservationCode} entregado
+action: Ver mi pedido | {orderUrl}
+---
+Hola {payerName}:
+
+Entregamos el pedido **{reservationCode}** el {deliveredOn} en {pickupPointName} a {collectedBy}, con pesaje, retirada del sello y revisión de la válvula presenciados.
+
+?cylinders Cilindro(s) entregado(s): n.º {cylinders}; peso comprobado: {weights} kg.
+
+Gracias por confiar en COMGAS.

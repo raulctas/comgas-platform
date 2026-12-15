@@ -1,0 +1,6 @@
+subject: We are preparing your order {reservationCode}
+action: View my order | {orderUrl}
+---
+Hello {payerName},
+
+Order **{reservationCode}** is being prepared. We will let you know when it is at the pickup point.

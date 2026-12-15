@@ -1,0 +1,6 @@
+subject: Factura del pedido {reservationCode} sin aceptar
+action: Ver el pedido | {orderUrl}
+---
+La factura del pedido **{reservationCode}** ({amount} USD) no se ha aceptado: {error}.
+
+El cliente ya tiene su QR desde el pago; solo la factura espera a que se acepte.

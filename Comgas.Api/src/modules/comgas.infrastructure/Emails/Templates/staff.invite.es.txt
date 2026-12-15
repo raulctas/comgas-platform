@@ -1,0 +1,8 @@
+subject: Tu acceso al panel de COMGAS
+action: Crear mi contraseña | {inviteUrl}
+---
+Hola {fullName}:
+
+Te han dado de alta en el panel de gestión de COMGAS como {role}. Con el botón de abajo creas tu contraseña y activas el doble factor.
+
+El enlace es de un solo uso y vale 48 horas.

@@ -51,6 +51,7 @@ services:
       # bin y obj en un volumen propio de cada contenedor (ver Directory.Build.props).
       COMGAS_ARTIFACTS_PATH: /artifacts
       ConnectionStrings__Comgas: Server=mysql;Port=3306;Database=comgas;User=comgas;Password=comgas
+      Smtp__Host: mailpit
       DOTNET_USE_POLLING_FILE_WATCHER: "true"
       DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"

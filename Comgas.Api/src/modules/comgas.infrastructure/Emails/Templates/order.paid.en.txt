@@ -1,0 +1,16 @@
+subject: Order {reservationCode} paid: your pickup QR
+action: View my order | {orderUrl}
+---
+Hello {payerName},
+
+We have received your payment of {amount} USD for order **{reservationCode}** of contract {contractNumber}. The ENERGY & COMGAS SRL invoice will reach you in another email as soon as the DGII accepts it.
+
+The contract holder can collect {services} at {pickupPointName} ({pickupPointAddress}, {municipality}) from {pickupFrom}, during opening hours {openingHours}. They must show this QR code and their ID card.
+
+[image:qr]
+
+Verification code: **{verificationCode}**. Do not forward this email: the order is only handed over to the contract holder.
+
+?emptyCylinders Bring {emptyCylinders} empty cylinder(s) to exchange them for full ones.
+
+If it has not been collected 72 hours later, we will get in touch. You can follow the order with the button below.

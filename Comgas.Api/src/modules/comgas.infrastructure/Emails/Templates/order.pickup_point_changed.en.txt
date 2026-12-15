@@ -1,0 +1,6 @@
+subject: New pickup point for your order {reservationCode}
+action: View my order | {orderUrl}
+---
+Hello {holderName},
+
+Order **{reservationCode}** will now be collected at {pickupPointName} ({pickupPointAddress}, opening hours {openingHours}), from {pickupFrom}. The QR code you already have is still valid.

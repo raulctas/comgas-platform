@@ -1,0 +1,8 @@
+subject: Reembolso del pedido {reservationCode}
+action: Ver mi pedido | {orderUrl}
+---
+Hola {payerName}:
+
+Te devolvemos {refundAmount} USD del pedido **{reservationCode}** al mismo medio de pago; puede tardar unos días en aparecer según tu banco.
+
+?reason Motivo: {reason}.

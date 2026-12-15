@@ -1,4 +1,6 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations;
 
@@ -38,5 +40,20 @@ public static class EnumerationModelBuilderExtensions
             row.HasData(Enum.GetValues<TEnum>().Select(value => new EnumerationRow<TEnum>(value)));
         });
         return modelBuilder;
+    }
+
+    /// <summary>
+    /// Propiedad enum guardada como clave foránea a la tabla de su enumerado: Status de tipo OutboxEmailStatus va en
+    /// ID_Outbox_Email_Status, con FK a OutboxEmailStatuses. La tabla se crea con <see cref="HasEnumerationTable{TEnum}"/>.
+    /// </summary>
+    public static PropertyBuilder<TEnum> HasEnumeration<TEntity, TEnum>(this EntityTypeBuilder<TEntity> builder, Expression<Func<TEntity, TEnum>> property)
+        where TEntity : class
+        where TEnum : struct, Enum
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(property);
+        var foreignKey = Expression.Lambda<Func<TEntity, object?>>(Expression.Convert(property.Body, typeof(object)), property.Parameters);
+        builder.HasOne<EnumerationRow<TEnum>>().WithMany().HasForeignKey(foreignKey);
+        return builder.Property(property).HasColumnName($"ID_{DatabaseNames.PascalSnake(typeof(TEnum).Name)}");
     }
 }

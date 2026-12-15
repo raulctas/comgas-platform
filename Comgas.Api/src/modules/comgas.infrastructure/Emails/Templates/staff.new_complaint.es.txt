@@ -1,0 +1,9 @@
+subject: Nueva queja ({trackingCode})
+action: Ver la queja | {complaintUrl}
+---
+- Tipo: {type}
+- Remitente: {sender}
+- Contrato: {contractNumber}
+- Pedido: {reservationCode}
+
+{message}

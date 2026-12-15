@@ -1,0 +1,6 @@
+subject: Link to follow your order {reservationCode}
+action: View my order | {orderUrl}
+---
+Hello {payerName},
+
+This is the new link to follow order **{reservationCode}**. The previous one no longer works.

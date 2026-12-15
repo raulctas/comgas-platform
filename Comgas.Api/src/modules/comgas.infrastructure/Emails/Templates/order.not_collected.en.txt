@@ -1,0 +1,10 @@
+subject: Your order {reservationCode} is waiting for you at {pickupPointName}
+action: View my order | {orderUrl}
+---
+Hello {holderName},
+
+Your order **{reservationCode}** has been ready since {pickupFrom} at {pickupPointName} ({pickupPointAddress}) and has not been collected yet. You can come during opening hours {openingHours} with the QR code and your ID card.
+
+[image:qr]
+
+If you cannot go or prefer another point, reply to this email or call {pickupPointPhone}.

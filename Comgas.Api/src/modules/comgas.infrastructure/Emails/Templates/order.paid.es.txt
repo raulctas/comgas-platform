@@ -1,0 +1,16 @@
+subject: Pedido {reservationCode} pagado: tu QR de recogida
+action: Ver mi pedido | {orderUrl}
+---
+Hola {payerName}:
+
+Hemos recibido tu pago de {amount} USD por el pedido **{reservationCode}** del contrato {contractNumber}. La factura de ENERGY & COMGAS SRL te llegará en otro correo en cuanto la acepte la DGII.
+
+El titular puede recoger {services} en {pickupPointName} ({pickupPointAddress}, {municipality}) a partir del {pickupFrom}, en horario {openingHours}. Debe presentar este código QR y su carné.
+
+[image:qr]
+
+Código de verificación: **{verificationCode}**. No reenvíes este correo: el pedido solo se entrega al titular.
+
+?emptyCylinders Trae {emptyCylinders} cilindro(s) vacío(s) para cambiarlos por llenos.
+
+Si 72 horas después no lo ha recogido, le contactaremos. Puedes seguir el pedido con el botón de abajo.

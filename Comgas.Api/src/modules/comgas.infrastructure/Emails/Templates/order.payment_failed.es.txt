@@ -1,0 +1,6 @@
+subject: No hemos podido cobrar tu pedido {reservationCode}
+action: Intentar el pago de nuevo | {orderUrl}
+---
+Hola {payerName}:
+
+El pago del pedido **{reservationCode}** no se ha completado. Puedes intentarlo de nuevo desde el botón de abajo.

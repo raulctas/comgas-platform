@@ -1,0 +1,6 @@
+subject: Enlace para seguir tu pedido {reservationCode}
+action: Ver mi pedido | {orderUrl}
+---
+Hola {payerName}:
+
+Este es el enlace nuevo para seguir el pedido **{reservationCode}**. El anterior deja de valer.

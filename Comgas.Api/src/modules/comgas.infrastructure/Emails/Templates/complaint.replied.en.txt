@@ -1,0 +1,9 @@
+subject: Reply to your message ({trackingCode})
+---
+Hello {senderName},
+
+This is our reply to your message **{trackingCode}**:
+
+{reply}
+
+You can reply to this email if you need anything else.

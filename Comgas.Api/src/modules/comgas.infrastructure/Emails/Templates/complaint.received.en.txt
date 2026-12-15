@@ -1,0 +1,8 @@
+subject: We have received your message ({trackingCode})
+---
+Hello {senderName},
+
+We have received your message with number **{trackingCode}**. We will reply as soon as possible.
+
+Your message:
+{message}

@@ -1,0 +1,9 @@
+subject: Invoice {invoiceNumber} for your order {reservationCode}
+subject?creditNoteNumber: Credit note {creditNoteNumber} for your order {reservationCode}
+action: View my order | {orderUrl}
+---
+Hello {payerName},
+
+?invoiceNumber Please find attached invoice {invoiceNumber} from ENERGY & COMGAS SRL for your order **{reservationCode}**.
+
+?creditNoteNumber Please find attached credit note {creditNoteNumber}, which cancels {refundAmount} USD of invoice {originalInvoiceNumber}.

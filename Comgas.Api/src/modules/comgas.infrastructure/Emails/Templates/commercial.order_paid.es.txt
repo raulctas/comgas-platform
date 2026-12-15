@@ -1,0 +1,13 @@
+subject: Compra {reservationCode} · {pickupPointName} · {amount} USD
+---
+- Código de reserva: {reservationCode}
+- Contrato y titular: {contractNumber}, {holderName}
+- Servicios: {services}
+- Punto de entrega: {pickupPointName}
+- Se puede recoger desde: {pickupFrom}
+- Importe cobrado: {amount} USD
+- Referencia de la pasarela: {gatewayReference}
+
+QR del pedido, para confrontarlo en la entrega:
+
+[image:qr]

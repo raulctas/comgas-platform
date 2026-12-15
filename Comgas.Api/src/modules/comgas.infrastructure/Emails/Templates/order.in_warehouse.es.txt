@@ -1,0 +1,6 @@
+subject: Estamos preparando tu pedido {reservationCode}
+action: Ver mi pedido | {orderUrl}
+---
+Hola {payerName}:
+
+El pedido **{reservationCode}** está en preparación. Te avisaremos cuando esté en el punto de entrega.

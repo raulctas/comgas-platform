@@ -1,0 +1,9 @@
+subject: Respuesta a tu mensaje ({trackingCode})
+---
+Hola {senderName}:
+
+Esta es nuestra respuesta a tu mensaje **{trackingCode}**:
+
+{reply}
+
+Puedes responder a este correo si necesitas algo más.

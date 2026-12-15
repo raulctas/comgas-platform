@@ -15,6 +15,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Plantillas de los correos: EmailTemplates.<clave>.<idioma>.txt -->
+    <EmbeddedResource Include="Emails\Templates\*.txt" LogicalName="EmailTemplates.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\building-blocks\comgas.building-blocks.infrastructure\comgas.building-blocks.infrastructure.csproj" />
     <ProjectReference Include="..\comgas.domain\comgas.domain.csproj" />
     <ProjectReference Include="..\comgas.application\comgas.application.csproj" />

@@ -1,0 +1,11 @@
+subject: New contract {contractNumber}: {holderOrBusiness}, {municipality}
+---
+- Contract number: {contractNumber}
+- Segment: {segment}
+- Holder or business: {holderOrBusiness}
+- ID card or tax ID: {nationalIdOrTaxId}
+- Phone: {phone}
+- Email: {email}
+- Municipality: {municipality}
+
+The contract is attached as a PDF.

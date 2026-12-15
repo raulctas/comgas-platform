@@ -1,0 +1,10 @@
+subject: Conciliación de compras y cobros del {date}
+---
+- Cobros: {chargedAmount} USD
+- Reembolsos: {refundedAmount} USD
+- Neto: {netAmount} USD
+
+?mismatches Descuadres:
+{mismatches}
+
+Se adjunta el Excel de conciliación.
