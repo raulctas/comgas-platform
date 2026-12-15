@@ -38,7 +38,7 @@ internal sealed class PickupPointOpeningHourConfiguration : IEntityTypeConfigura
         builder.HasEnumeration(hours => hours.WeekDay);
         builder.Property(hours => hours.OpensAt).HasColumnType("time");
         builder.Property(hours => hours.ClosesAt).HasColumnType("time");
-        builder.HasActiveUniqueIndex(hours => hours.PickupPointId, hours => hours.WeekDay);
+        builder.HasActiveUniqueIndex(hours => hours.PickupPointId, hours => hours.WeekDay).HasDatabaseName("UK_PickupPointOpeningHours_ID_Pickup_Point_ID_Week_Day");
     }
 }
 
@@ -48,6 +48,6 @@ internal sealed class PickupPointProductConfiguration : IEntityTypeConfiguration
     {
         builder.Property(product => product.Id).ValueGeneratedNever();
         builder.HasOne<Product>().WithMany().HasForeignKey(product => product.ProductId);
-        builder.HasActiveUniqueIndex(product => product.PickupPointId, product => product.ProductId);
+        builder.HasActiveUniqueIndex(product => product.PickupPointId, product => product.ProductId).HasDatabaseName("UK_PickupPointProducts_ID_Pickup_Point_ID_Product");
     }
 }

@@ -35,7 +35,7 @@ internal sealed class MunicipalityConfiguration : IEntityTypeConfiguration<Munic
     {
         builder.Property(municipality => municipality.Name).HasColumnName("Municipality_Name").HasMaxLength(Municipality.NameMaxLength);
         builder.HasOne<Province>().WithMany().HasForeignKey(municipality => municipality.ProvinceId);
-        builder.HasActiveUniqueIndex(municipality => municipality.ProvinceId, municipality => municipality.Name);
+        builder.HasActiveUniqueIndex(municipality => municipality.ProvinceId, municipality => municipality.Name).HasDatabaseName("UK_Municipalities_ID_Province_Municipality_Name");
         builder.HasData(CubaDivision.Rows.Select(row => new
         {
             Id = row.MunicipalityId,
