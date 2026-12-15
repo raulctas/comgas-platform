@@ -47,9 +47,9 @@ public sealed partial class EmailTemplateRenderer : IEmailRenderer
 
         var subject = template.Subjects.First(candidate => candidate.Condition is null || HasValue(data, candidate.Condition)).Text;
         var paragraphs = template.Paragraphs
-            .Select(paragraph => Conditional().Match(paragraph))
-            .Where(match => !match.Success || HasValue(data, match.Groups["key"].Value))
-            .Select(match => match.Success ? match.Groups["text"].Value : match.Value)
+            .Select(paragraph => (Text: paragraph, Condition: Conditional().Match(paragraph)))
+            .Where(paragraph => !paragraph.Condition.Success || HasValue(data, paragraph.Condition.Groups["key"].Value))
+            .Select(paragraph => paragraph.Condition.Success ? paragraph.Condition.Groups["text"].Value : paragraph.Text)
             .ToList();
         var footer = Footer(language);
 
