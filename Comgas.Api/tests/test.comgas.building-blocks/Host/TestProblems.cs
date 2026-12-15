@@ -59,6 +59,8 @@ public sealed class TestProblems
         Assert.IsNull(withoutDetails.Details);
         var conflict = ExceptionProblemMapping.For(new ConflictException(new ComgasErrorType("ContractNotActive"), "Suspended.", details))!;
         Assert.AreEqual(new ProblemMapping(409, "ContractNotActive", "Suspended.", details), conflict);
+        var plainConflict = ExceptionProblemMapping.For(new ConflictException(new ComgasErrorType("ContractNotActive"), "Suspended."))!;
+        Assert.AreEqual(new ProblemMapping(409, "ContractNotActive", "Suspended."), plainConflict);
     }
 
     public static IEnumerable<object[]> KnownErrors =>
