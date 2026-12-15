@@ -175,6 +175,19 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     public bool AcceptsAccessToken(string? token) => OrderAccessToken.Matches(token, AccessTokenHash);
 
+    /// <summary>
+    /// Enlace nuevo (ResendOrderAccessLinkCommand): el token anterior deja de valer. Devuelve el nuevo; hay que guardarlo
+    /// cifrado con <see cref="KeepProtectedAccessToken"/>.
+    /// </summary>
+    public OrderAccessToken RotateAccessToken()
+    {
+        var token = OrderAccessToken.Generate();
+        AccessTokenHash = token.Hash;
+        AccessTokenProtected = null;
+        _events.Add(OrderEvent.Create(Id, OrderEventType.AccessLinkResent, isVisibleToPayer: false));
+        return token;
+    }
+
     /// <summary>Guarda el token ya cifrado (Data Protection) para los enlaces de los correos.</summary>
     public void KeepProtectedAccessToken(string protectedToken)
     {
@@ -296,6 +309,9 @@ public sealed class OrderEvent : Entity
     public string? EventData { get; private set; }
 
     public bool IsVisibleToPayer { get; private set; }
+
+    internal static OrderEvent Create(Guid orderId, OrderEventType type, bool isVisibleToPayer, string? note = null) =>
+        new(orderId, type, null, null, note, isVisibleToPayer);
 
     internal static OrderEvent StatusChanged(Guid orderId, OrderStatus? from, OrderStatus to, bool isVisibleToPayer, string? note = null) =>
         new(orderId, OrderEventType.StatusChanged, from, to, note, isVisibleToPayer);

@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
@@ -85,3 +85,37 @@ export const loadOrderAccess = (reservationCode: string) => {
     return null;
   }
 };
+
+/** GET ~/orders/{código}: detalle para el pagador. */
+export const useOrder = (reservationCode: string, accessToken: string) =>
+  useQuery({
+    queryKey: ['orders', reservationCode],
+    queryFn: async () =>
+      (
+        await apiClient.get<Schemas['OrderDetailDto']>(`/orders/${encodeURIComponent(reservationCode)}`, {
+          headers: { [ORDER_ACCESS_TOKEN_HEADER]: accessToken },
+        })
+      ).data,
+    enabled: Boolean(reservationCode && accessToken),
+  });
+
+/** GET ~/orders/{código}/pickup-code: QR en SVG; solo si el pedido tiene código de recogida. */
+export const usePickupCode = (reservationCode: string, accessToken: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ['orders', reservationCode, 'pickup-code'],
+    queryFn: async () =>
+      (
+        await apiClient.get<Schemas['PickupCodeDto']>(
+          `/orders/${encodeURIComponent(reservationCode)}/pickup-code`,
+          { headers: { [ORDER_ACCESS_TOKEN_HEADER]: accessToken } },
+        )
+      ).data,
+    enabled,
+  });
+
+/** POST ~/orders/access-links: 204 siempre. */
+export const useResendAccessLink = () =>
+  useMutation({
+    mutationFn: (input: Schemas['ResendOrderAccessLinkCommand']) =>
+      apiClient.post('/orders/access-links', input),
+  });

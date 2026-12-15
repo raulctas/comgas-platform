@@ -38,6 +38,7 @@ public static class PaymentServiceCollectionExtensions
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<PaidOrderEmailData>();
         services.AddScoped<IEmailAttachmentProvider, PickupQrAttachmentProvider>();
+        services.AddSingleton<Application.Business.Orders.Queries.IQrCodeRenderer, QrCodeRenderer>();
         return services;
     }
 }

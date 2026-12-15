@@ -171,6 +171,17 @@ const placeMockOrder = (body: unknown): MockResponse => {
 export const MOCK_ROUTES: MockRoute[] = [
   {
     method: 'POST',
+    pattern: /^\/orders\/access-links$/,
+    handle: () => ({ status: 204, data: null }),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/orders\/(?<reservationCode>[\w-]+)$/,
+    // Sin pedidos guardados en el modo simulado.
+    handle: () => problem(404, 'OrderAccessDenied'),
+  },
+  {
+    method: 'POST',
     pattern: /^\/orders$/,
     handle: ({ body }) => placeMockOrder(body),
   },
