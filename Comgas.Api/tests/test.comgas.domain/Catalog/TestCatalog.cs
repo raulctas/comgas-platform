@@ -145,9 +145,9 @@ public sealed class TestCatalog
         var reversed = Assert.ThrowsException<ComgasException>(() => point.SetOpeningHours([new OpeningHours(WeekDay.Friday, new TimeOnly(16, 0), new TimeOnly(8, 0))]));
         var repeated = Assert.ThrowsException<ComgasException>(() => point.SetOpeningHours([MondayMorning, MondayMorning]));
 
-        Assert.AreEqual(ComgasErrors.PickupPointWithoutOpeningHours, none.ErrorType);
-        Assert.AreEqual(ComgasErrors.PickupPointInvalidOpeningHours, reversed.ErrorType);
-        Assert.AreEqual(ComgasErrors.PickupPointInvalidOpeningHours, repeated.ErrorType);
+        Assert.AreEqual(ComgasErrors.InvalidOpeningHours, none.ErrorType);
+        Assert.AreEqual(ComgasErrors.InvalidOpeningHours, reversed.ErrorType);
+        Assert.AreEqual(ComgasErrors.InvalidOpeningHours, repeated.ErrorType);
         Assert.ThrowsException<ArgumentNullException>(() => point.SetOpeningHours(null!));
     }
 

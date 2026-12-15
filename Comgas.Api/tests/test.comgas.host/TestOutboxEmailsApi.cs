@@ -43,7 +43,7 @@ public sealed class TestOutboxEmailsApi
         using var second = await client.PostAsync(new Uri($"management/outbox-emails/{email.Id}/retries", UriKind.Relative), null);
 
         Assert.AreEqual(HttpStatusCode.BadRequest, second.StatusCode);
-        StringAssert.Contains(await second.Content.ReadAsStringAsync(), "\"code\":\"OutboxEmailNotFailed\"");
+        StringAssert.Contains(await second.Content.ReadAsStringAsync(), "\"code\":\"EmailNotFailed\"");
     }
 
     [TestMethod]

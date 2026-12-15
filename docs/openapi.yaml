@@ -1664,6 +1664,8 @@ components:
         - CylinderNotInOrder
         - CreditNoteExceedsInvoice
         - ContractHasPendingOrders
+        - MunicipalityNotActive
+        - ProductInvalidPrice
     ProblemDetails:
       type: object
       required: [type, title, status, code, traceId]

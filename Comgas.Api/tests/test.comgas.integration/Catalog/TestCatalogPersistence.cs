@@ -56,12 +56,29 @@ public sealed class TestCatalogPersistence : IntegrationTesterBase
 
         Assert.AreEqual(3, await context.Set<Product>().CountAsync(CancellationToken));
         Assert.AreEqual(45, (await context.Set<Product>().AsNoTracking().SingleAsync(product => product.Slug == "recarga-10kg", CancellationToken)).Price.Amount);
-        Assert.AreEqual(10, await context.Set<PickupPoint>().CountAsync(CancellationToken));
+        Assert.AreEqual(11, await context.Set<PickupPoint>().CountAsync(CancellationToken));
         Assert.AreEqual(10, await context.Set<Municipality>().CountAsync(municipality => municipality.IsActive, CancellationToken));
-        var point = await new PickupPointRepository(context).FindByCode("CFG-06", CancellationToken);
+        var point = await new PickupPointRepository(context).FindByCode("CFG-ABR", CancellationToken);
         CollectionAssert.AreEqual(new[] { WeekDay.Wednesday, WeekDay.Friday }, point!.OpeningHours.Select(day => day.WeekDay).ToArray());
         Assert.AreEqual(3, point.AvailableProductIds.Count);
-        Assert.AreEqual("Punto de entrega de Abreus", point.Name);
+        Assert.AreEqual("COMGAS Abreus", point.Name);
+        Assert.AreEqual("Dirección pendiente de confirmar, Abreus", point.Address);
+        Assert.AreEqual(Guid.Parse("0193e2c0-0003-7000-8000-000000000007"), point.Id);
+        Assert.AreEqual(Guid.Parse("0193e2c0-0002-7000-8000-000000000002"), refill.Id);
+        var malTiempo = await new PickupPointRepository(context).FindByCode("CFG-CRU-MT", CancellationToken);
+        Assert.AreEqual("COMGAS Mal Tiempo", malTiempo!.Name);
+        Assert.AreEqual(2, malTiempo.AvailableProductIds.Count);
+    }
+
+    [TestMethod]
+    public async Task TheSeedCommandLeavesOutTheDevelopmentExamples()
+    {
+        await using var context = await NewDatabase("comgas_catalog_seed_command");
+
+        await Seeder(context).LoadAsync(includeDevelopmentOnly: false, CancellationToken);
+
+        Assert.AreEqual(10, await context.Set<PickupPoint>().CountAsync(CancellationToken));
+        Assert.IsNull(await new PickupPointRepository(context).FindByCode("CFG-CRU-MT", CancellationToken));
     }
 
     [TestMethod]
@@ -70,7 +87,7 @@ public sealed class TestCatalogPersistence : IntegrationTesterBase
         await using var context = await NewDatabase("comgas_catalog_hours");
         await Seeder(context).LoadAsync(CancellationToken);
         var repository = new PickupPointRepository(context);
-        var point = await repository.FindByCode("CFG-04", CancellationToken);
+        var point = await repository.FindByCode("CFG-CRU", CancellationToken);
         var refill = (await new ProductRepository(context).FindBySlug("recarga-10kg", CancellationToken))!;
 
         point!.SetOpeningHours([new OpeningHours(WeekDay.Tuesday, new TimeOnly(9, 0), new TimeOnly(13, 0)), new OpeningHours(WeekDay.Thursday, new TimeOnly(9, 0), new TimeOnly(13, 0))]);
@@ -93,7 +110,7 @@ public sealed class TestCatalogPersistence : IntegrationTesterBase
         await Seeder(context).LoadAsync(CancellationToken);
         var module = (await new ProductRepository(context).FindBySlug("modulo-instalacion", CancellationToken))!;
         module.Deactivate();
-        var trinidad = (await new PickupPointRepository(context).FindByCode("SSP-01", CancellationToken))!;
+        var trinidad = (await new PickupPointRepository(context).FindByCode("SSP-TRI", CancellationToken))!;
         trinidad.Deactivate();
         await UnitOfWork(context).CommitAsync(CancellationToken);
         var catalog = new CatalogReadRepository(context);
@@ -118,18 +135,21 @@ public sealed class TestCatalogPersistence : IntegrationTesterBase
         Assert.IsTrue(await catalog.ProvinceExists(Cienfuegos, CancellationToken));
         Assert.IsFalse(await catalog.ProvinceExists(Guid.CreateVersion7(), CancellationToken));
         Assert.AreEqual(8, municipalities.Count);
-        Assert.IsTrue(municipalities.All(municipality => municipality.HasCoverage && municipality.PickupPointsQuantity == 1));
-        Assert.AreEqual(9, all.Count);
-        Assert.AreEqual(8, inCienfuegos.Count);
-        var cruces = inCruces.Single();
-        Assert.AreEqual("CFG-04", cruces.Code);
+        Assert.IsTrue(municipalities.All(municipality => municipality.HasCoverage));
+        Assert.AreEqual(2, municipalities.Single(municipality => municipality.Name == "Cruces").PickupPointsQuantity);
+        Assert.AreEqual(9, municipalities.Sum(municipality => municipality.PickupPointsQuantity));
+        Assert.AreEqual(10, all.Count);
+        Assert.AreEqual(9, inCienfuegos.Count);
+        CollectionAssert.AreEqual(new[] { "CFG-CRU", "CFG-CRU-MT" }, inCruces.Select(point => point.Code).ToArray());
+        var cruces = inCruces[0];
+        Assert.AreEqual("CFG-CRU", cruces.Code);
         Assert.AreEqual("Cruces", cruces.MunicipalityName);
         Assert.AreEqual("Cienfuegos", cruces.ProvinceName);
         Assert.IsTrue(cruces.IsProvisional);
-        Assert.AreEqual("Pendiente de confirmar", cruces.Address);
+        Assert.AreEqual("Dirección pendiente de confirmar, Cruces", cruces.Address);
         Assert.AreEqual(new OpeningHourDtoCheck(WeekDay.Tuesday, "08:00", "16:00"), new OpeningHourDtoCheck(cruces.OpeningHours.Single().WeekDay, cruces.OpeningHours.Single().OpensAt, cruces.OpeningHours.Single().ClosesAt));
         Assert.AreEqual(2, cruces.AvailableProductIds.Count);
-        Assert.AreEqual(9, withRefill.Count);
+        Assert.AreEqual(10, withRefill.Count);
         Assert.AreEqual(0, withModule.Count);
     }
 
@@ -138,7 +158,7 @@ public sealed class TestCatalogPersistence : IntegrationTesterBase
     {
         await using var context = await NewDatabase("comgas_catalog_coverage");
         await Seeder(context).LoadAsync(CancellationToken);
-        var trinidad = (await new PickupPointRepository(context).FindByCode("SSP-01", CancellationToken))!;
+        var trinidad = (await new PickupPointRepository(context).FindByCode("SSP-TRI", CancellationToken))!;
         trinidad.Deactivate();
         var cruces = (await new MunicipalityRepository(context).FindByName("Cienfuegos", "Cruces", CancellationToken))!;
         cruces.Deactivate();

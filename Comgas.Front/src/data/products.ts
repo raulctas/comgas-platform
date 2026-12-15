@@ -6,21 +6,21 @@ import type { Schemas } from 'libs/api/schemas';
  */
 export const PRODUCTS: Schemas['ProductDto'][] = [
   {
-    productId: 'e0f33f5b-dc92-52ec-9585-b19ff5b5a6c1',
+    productId: '0193e2c0-0002-7000-8000-000000000001',
     slug: 'cilindro-nuevo-10kg',
     type: 'NewCylinderWithGas',
     weightKilograms: 10,
     price: { amount: 105, currencyId: 'USD' },
   },
   {
-    productId: '8bf74349-28a5-5fbe-b4f0-88fbde5fd54d',
+    productId: '0193e2c0-0002-7000-8000-000000000002',
     slug: 'recarga-10kg',
     type: 'Refill',
     weightKilograms: 10,
     price: { amount: 39, currencyId: 'USD' },
   },
   {
-    productId: '682f7140-414d-5561-880e-c7ad5276122f',
+    productId: '0193e2c0-0002-7000-8000-000000000003',
     slug: 'modulo-instalacion',
     type: 'InstallationModule',
     weightKilograms: null,

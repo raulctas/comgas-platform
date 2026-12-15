@@ -115,7 +115,7 @@ public sealed class TestOutboxEmail
     {
         var exception = Assert.ThrowsException<ComgasException>(() => Pending().Retry());
 
-        Assert.AreEqual(ComgasErrors.OutboxEmailNotFailed, exception.ErrorType);
+        Assert.AreEqual(ComgasErrors.EmailNotFailed, exception.ErrorType);
     }
 
     [TestMethod]

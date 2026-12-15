@@ -108,7 +108,7 @@ public sealed class TestProblems
         ProblemDetailsExtensions.Customize(validation);
 
         Assert.AreEqual("CylinderLimitExceeded", business.ProblemDetails.Extensions["code"]);
-        Assert.AreEqual("ValidationFailed", validation.ProblemDetails.Extensions["code"]);
+        Assert.AreEqual("Validation", validation.ProblemDetails.Extensions["code"]);
     }
 
     [TestMethod]

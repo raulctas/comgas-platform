@@ -2,11 +2,14 @@ import axios, { AxiosInstance } from 'axios';
 import i18n from 'i18next';
 
 import { ApiError } from './api-error';
-import { mockAdapter } from './mock/mock-adapter';
+import { createHybridAdapter, mockAdapter } from './mock/mock-adapter';
 
 export type ApiMode = 'mock' | 'api';
 
-/** Modo de la capa de datos: en la fase 1, siempre `mock` salvo que se diga otra cosa. */
+/**
+ * Modo de la capa de datos: `mock` (por defecto) o `api`. En modo `api`, durante la fase 2,
+ * solo van a la red las rutas que la API ya sirve (LIVE_ROUTES); el resto sigue simulado.
+ */
 export const API_MODE: ApiMode = import.meta.env.VITE_API_MODE === 'api' ? 'api' : 'mock';
 
 interface CreateApiClientOptions {
@@ -31,7 +34,7 @@ export const createApiClient = ({
     withCredentials: true,
     timeout: 20_000,
     headers: { Accept: 'application/json' },
-    adapter: mode === 'mock' ? mockAdapter : undefined,
+    adapter: mode === 'mock' ? mockAdapter : createHybridAdapter(),
   });
 
   client.interceptors.request.use((config) => {

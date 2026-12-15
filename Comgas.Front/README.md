@@ -22,7 +22,7 @@ Web de Comgas en React 18, Vite y TypeScript estricto, a partir de los estándar
 
 ## Datos simulados o API
 
-`VITE_API_MODE` (ver `.env.example`) elige de dónde salen los datos: `mock` usa los datos simulados de `src/data` y `api` usa la API real. En desarrollo, Vite pasa `/api` a la API local (`http://localhost:5080`, o la dirección de `COMGAS_API_PROXY`). Cómo arrancar la API está en "Entorno local", en el README principal.
+`VITE_API_MODE` (ver `.env.example`) elige de dónde salen los datos: `mock` usa los datos simulados de `src/data` y `api` usa la API real. Durante la fase 2, en modo `api` solo van a la red las rutas que la API ya sirve (`LIVE_ROUTES` en `src/libs/api/mock/mock-adapter.ts`; hoy, el catálogo y los puntos de entrega) y el resto sigue simulado. Los datos simulados usan los mismos identificadores que los datos de arranque de la API. En desarrollo, Vite pasa `/api` a la API local (`http://localhost:5080`, o la dirección de `COMGAS_API_PROXY`). Cómo arrancar la API está en "Entorno local", en el README principal.
 
 ## Carpetas
 
