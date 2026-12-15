@@ -42,6 +42,13 @@ const preloadDefaultLocale = (): Plugin => ({
   ],
 });
 
+/**
+ * En desarrollo, /api va a la API local (F2-04): http://localhost:5080, o la de
+ * COMGAS_API_PROXY en el docker compose. Así la web y la API comparten origen y no
+ * hace falta CORS. En el servidor la API está en su propio subdominio.
+ */
+const API_PROXY_TARGET = process.env.COMGAS_API_PROXY ?? 'http://localhost:5080';
+
 const fromRoot = (folder: string) => new URL(`./src/${folder}`, import.meta.url).pathname;
 
 // https://vitejs.dev/config/
@@ -51,6 +58,15 @@ export default defineConfig({
     // Versión de los textos: cambia en cada build y va en la dirección de los
     // `translation.json`, para que tras publicar nadie use textos antiguos.
     __LOCALES_VERSION__: JSON.stringify(LOCALES_VERSION),
+  },
+  server: {
+    proxy: {
+      '/api': {
+        target: API_PROXY_TARGET,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+    },
   },
   resolve: {
     // Garantiza una única copia de React (evita "Invalid hook call").

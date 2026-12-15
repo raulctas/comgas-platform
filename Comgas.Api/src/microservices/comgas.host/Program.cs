@@ -12,6 +12,11 @@ builder.Services.AddSerilog((services, logger) => logger.ReadFrom.Configuration(
 builder.Services.AddComgasApi(builder.Configuration);
 builder.Services.AddComgasMediator(ApplicationAssembly.Reference);
 builder.Services.AddComgasPersistence(builder.Configuration);
+if (builder.Environment.IsDevelopment())
+{
+    // En local: migraciones y datos de desarrollo al arrancar (sección DevelopmentDatabase).
+    builder.Services.AddComgasDevelopmentDatabase(builder.Configuration);
+}
 
 var app = builder.Build();
 

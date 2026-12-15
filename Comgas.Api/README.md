@@ -32,7 +32,7 @@ dotnet test --settings coverage.runsettings --results-directory TestResults
 python3 build/check-coverage.py TestResults   # 100 % de líneas y ramas
 ```
 
-La CI (`.github/workflows/api-ci.yml`) hace lo mismo en cada pull request que toca `Comgas.Api/`.
+La CI (`.github/workflows/api-ci.yml`) hace lo mismo en cada pull request que toca `Comgas.Api/`. Además, `.github/workflows/local-ci.yml` arranca el `docker compose` y comprueba que la API, el worker, la web y Mailpit responden.
 
 ## Base de datos
 
@@ -48,7 +48,8 @@ dotnet ef migrations add <VerboYQueCambia> --project src/modules/comgas.infrastr
 
 Un test de integración falla si el modelo cambia sin su migración, y otro aplica todas las migraciones desde cero, las revierte y las vuelve a aplicar.
 
-- Cadena de conexión: `ConnectionStrings:Comgas`. Sin ella, la API y el worker no arrancan. En desarrollo está en `appsettings.Development.json` y apunta al MySQL local (F2-04).
+- Cadena de conexión: `ConnectionStrings:Comgas`. Sin ella, la API y el worker no arrancan. En desarrollo está en `appsettings.Development.json` y apunta al MySQL del `docker-compose.yml` de la raíz (ver "Entorno local" en el README principal).
+- En el entorno Development, la API aplica las migraciones y carga los datos de desarrollo al arrancar (sección `DevelopmentDatabase`). Cada parte del modelo añade sus datos con una clase `IDevelopmentData`, que se registra con `AddDevelopmentData<T>()` en `AddComgasDevelopmentDatabase`. Los datos salen de la pestaña Datos iniciales de la definición. Se cargan en cada arranque, así que cada clase solo añade lo que falta. En pruebas y producción las migraciones se aplican en el despliegue (F2-06).
 
 ## Convenciones
 
