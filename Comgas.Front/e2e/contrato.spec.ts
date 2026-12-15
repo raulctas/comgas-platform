@@ -34,7 +34,7 @@ test.describe('contratar', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Tu contrato está listo' }),
     ).toBeVisible();
-    await expect(page.getByText('Versión de demostración', { exact: true }).last()).toBeVisible();
+    await expect(page.getByText(/^CG-\d{4}-\d{6}-\d$/)).toBeVisible();
     await expect(page.getByText('M. Pérez G.')).toBeVisible();
   });
 

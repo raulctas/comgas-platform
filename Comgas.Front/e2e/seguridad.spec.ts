@@ -52,7 +52,7 @@ test('ninguna página incumple la política de seguridad de contenido', async ({
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
   await page.goto('/buy');
-  await page.getByRole('button', { name: /CG-2027-000101-4/ }).click();
+  await page.getByRole('button', { name: /CG-2027-000101-7/ }).click();
   await page.getByRole('button', { name: 'Sí, continuar' }).click();
   await expect(page.getByRole('region', { name: /Qué necesitas/ })).toBeVisible();
 
