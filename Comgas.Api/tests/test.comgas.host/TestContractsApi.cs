@@ -41,7 +41,8 @@ public sealed class TestContractsApi
         var raw = options.GetRawText();
         Assert.IsFalse(raw.Contains("85010112345", StringComparison.Ordinal) || raw.Contains("maria@", StringComparison.Ordinal) || raw.Contains("Calle", StringComparison.Ordinal));
         await using var database = Database();
-        Assert.AreEqual(2, await database.Set<Comgas.Domain.Emails.OutboxEmail>().CountAsync(email => email.TemplateData.Contains(number)));
+        var emails = await database.Set<Comgas.Domain.Emails.OutboxEmail>().AsNoTracking().ToListAsync();
+        Assert.AreEqual(2, emails.Count(email => email.TemplateData.Contains(number, StringComparison.Ordinal)));
     }
 
     [TestMethod]
