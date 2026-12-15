@@ -2,6 +2,7 @@ using Comgas.Application.Business.Emails.Commands.RetryOutboxEmail;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain.Emails;
+using Moq;
 
 namespace Comgas.Application.Tests.Business.Emails;
 

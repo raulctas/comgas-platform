@@ -1,3 +1,4 @@
+using AutoFixture;
 using Comgas.Application.Business.Emails;
 using Comgas.Application.Business.Emails.Commands.SendPendingOutboxEmails;
 using Comgas.BuildingBlocks.Testing;
