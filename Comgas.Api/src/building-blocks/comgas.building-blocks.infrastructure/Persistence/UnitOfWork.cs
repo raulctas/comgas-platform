@@ -15,7 +15,8 @@ namespace Comgas.BuildingBlocks.Infrastructure.Persistence;
 /// 1. despacha los eventos eager (antes de guardar);
 /// 2. rellena la auditoría, impide los borrados físicos e incrementa Row_Version;
 /// 3. guarda, despacha los eventos no eager (sus handlers dejan, por ejemplo, correos en la cola) y guarda otra vez;
-/// 4. confirma. Si otro usuario cambió lo mismo, lanza ConcurrentUpdateException (409).
+/// 4. confirma. Si otro usuario cambió lo mismo, lanza ConcurrentUpdateException (409); si choca con un índice único,
+///    DuplicateEntryException (409).
 /// </summary>
 public sealed class UnitOfWork(
     ComgasDbContextBase context,
@@ -48,6 +49,10 @@ public sealed class UnitOfWork(
         {
             var entry = exception.Entries[0];
             throw new ConcurrentUpdateException(entry.Metadata.ClrType.Name, KeyOf(entry));
+        }
+        catch (DbUpdateException exception) when (context.IsDuplicateKey(exception))
+        {
+            throw new DuplicateEntryException(exception.Entries[0].Metadata.ClrType.Name);
         }
     }
 

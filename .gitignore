@@ -50,3 +50,4 @@ Comgas.Api/**/obj/
 Comgas.Api/TestResults/
 *.user
 .vs/
+logs/

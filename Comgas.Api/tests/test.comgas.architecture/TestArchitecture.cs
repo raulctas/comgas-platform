@@ -9,6 +9,8 @@ using Comgas.BuildingBlocks.Host.Controllers;
 using Comgas.Common;
 using Comgas.Domain;
 using Comgas.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using Assembly = System.Reflection.Assembly;
 
@@ -111,6 +113,20 @@ public sealed class TestArchitecture
             .Should().NotDependOnAny("System.IServiceProvider")
             .Check(Architecture);
 
+    /// <summary>Cada acción de la API declara su política o que es anónima; lo que no declara nada exigiría sesión sin decirlo.</summary>
+    [TestMethod]
+    public void EndpointsDeclareTheirPolicy()
+    {
+        var undeclared = Host.GetTypes()
+            .Where(type => typeof(ControllerBase).IsAssignableFrom(type) && !type.IsAbstract)
+            .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .Where(action => !DeclaresAccess(type) && !DeclaresAccess(action))
+                .Select(action => $"{type.Name}.{action.Name}"))
+            .ToArray();
+
+        Assert.AreEqual(0, undeclared.Length, $"Actions without [Authorize(Policy)] or [AllowAnonymous]: {string.Join(", ", undeclared)}");
+    }
+
     [TestMethod]
     public void EntitiesHaveNoPublicSetters()
     {
@@ -134,6 +150,9 @@ public sealed class TestArchitecture
 
         Assert.AreEqual(0, notAuditable.Length, $"Entities without auditing: {string.Join(", ", notAuditable)}");
     }
+
+    private static bool DeclaresAccess(MemberInfo member) =>
+        member.IsDefined(typeof(AllowAnonymousAttribute), inherit: true) || member.IsDefined(typeof(AuthorizeAttribute), inherit: true);
 
     private static IEnumerable<Type> EntityTypes() =>
         DomainAssembly.Reference.GetTypes().Where(type => typeof(IAuditableEntity).IsAssignableFrom(type));

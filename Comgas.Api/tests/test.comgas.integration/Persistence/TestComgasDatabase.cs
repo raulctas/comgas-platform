@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Application.Users;
+using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
@@ -41,6 +42,28 @@ public sealed partial class TestComgasDatabase : IntegrationTesterBase
         CollectionAssert.AreEqual(Enum.GetNames<OrderStatus>(), statuses);
         CollectionAssert.AreEqual(new[] { "__EFMigrationsHistory" }, tablesAfterRevert);
         Assert.AreEqual(19, (await Tables(context, "comgas_migrations")).Count);
+    }
+
+    [TestMethod]
+    public async Task DuplicateKeysBecomeDuplicateEntryErrors()
+    {
+        await using var context = NewContext("comgas_duplicates");
+        await context.Database.EnsureDeletedAsync(CancellationToken);
+        await context.Database.MigrateAsync(CancellationToken);
+        context.Add(new EnumerationRow<OrderStatus>(OrderStatus.Placed));
+        var unitOfWork = new UnitOfWork(context, Mock.Of<IDateTimeProvider>(), Mock.Of<IUserContextProvider>(), Mock.Of<IDomainEventDispatcher>());
+
+        var exception = await Assert.ThrowsExceptionAsync<DuplicateEntryException>(() => unitOfWork.CommitAsync(CancellationToken));
+
+        Assert.AreEqual("EnumerationRow`1", exception.EntityName);
+    }
+
+    [TestMethod]
+    public void OtherDatabaseErrorsAreNotDuplicates()
+    {
+        using var context = NewContext("comgas_model");
+
+        Assert.IsFalse(context.IsDuplicateKey(new DbUpdateException("Data too long for column.")));
     }
 
     [TestMethod]

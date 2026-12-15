@@ -1,19 +1,21 @@
 using Comgas.Application;
-using Comgas.BuildingBlocks.Application.Users;
+using Comgas.BuildingBlocks.Host;
 using Comgas.BuildingBlocks.Host.DependencyInjection;
-using Comgas.BuildingBlocks.Host.Users;
 using Comgas.Infrastructure.DependencyInjection;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+// Logs según la sección Serilog de appsettings: consola y un fichero por día, con CorrelationId y UserId.
+builder.Services.AddSerilog((services, logger) => logger.ReadFrom.Configuration(builder.Configuration).ReadFrom.Services(services));
+
+builder.Services.AddComgasApi(builder.Configuration);
 builder.Services.AddComgasMediator(ApplicationAssembly.Reference);
 builder.Services.AddComgasPersistence(builder.Configuration);
-builder.Services.AddScoped<IUserContextProvider, SystemUserContextProvider>();
 
 var app = builder.Build();
 
-app.MapControllers();
+app.UseComgasApi(requestLogging: pipeline => pipeline.UseSerilogRequestLogging());
 
 await app.RunAsync();
 
