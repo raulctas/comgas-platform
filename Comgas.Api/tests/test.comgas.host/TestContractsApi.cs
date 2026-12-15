@@ -5,7 +5,6 @@ using Comgas.Domain.Contracts;
 using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Comgas.Host.Tests;
 
@@ -14,13 +13,6 @@ namespace Comgas.Host.Tests;
 public sealed class TestContractsApi
 {
     private static readonly ComgasApiFactory Factory = new();
-
-    [ClassInitialize]
-    public static async Task LoadReferenceData(TestContext context)
-    {
-        await using var scope = Factory.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().LoadAsync(CancellationToken.None);
-    }
 
     [ClassCleanup]
     public static void DisposeFactory() => Factory.Dispose();

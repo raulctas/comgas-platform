@@ -36,8 +36,8 @@ public sealed class ContractNumberSequence(ComgasDbContext context) : IContractN
             await using var command = connection.CreateCommand();
             command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
             command.CommandText = """
-                INSERT IGNORE INTO ContractNumberSequences (Sequence_Year, Last_Value) VALUES (@year, 0);
-                UPDATE ContractNumberSequences SET Last_Value = LAST_INSERT_ID(Last_Value + 1) WHERE Sequence_Year = @year;
+                INSERT IGNORE INTO `ContractNumberSequences` (`Sequence_Year`, `Last_Value`) VALUES (@year, 0);
+                UPDATE `ContractNumberSequences` SET `Last_Value` = LAST_INSERT_ID(`Last_Value` + 1) WHERE `Sequence_Year` = @year;
                 SELECT LAST_INSERT_ID();
                 """;
             var parameter = command.CreateParameter();

@@ -132,7 +132,9 @@ public sealed class TestQueueContractCreatedEmailWhenCreatedContractDomainEventH
         Assert.AreEqual("maria@example.com", queued!.RecipientEmail);
         Assert.AreEqual(EmailTemplateCode.ContractCreated, queued.TemplateCode);
         Assert.AreEqual("en", queued.LanguageCode);
-        Assert.AreEqual("""{"holderName":"María Pérez García","contractNumber":"CG-2027-000101-7"}""", queued.TemplateData);
+        var data = JsonSerializer.Deserialize<Dictionary<string, string>>(queued.TemplateData)!;
+        Assert.AreEqual("María Pérez García", data["holderName"]);
+        Assert.AreEqual("CG-2027-000101-7", data["contractNumber"]);
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
     }
 }

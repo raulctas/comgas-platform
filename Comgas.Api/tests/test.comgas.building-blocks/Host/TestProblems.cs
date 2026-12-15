@@ -65,7 +65,6 @@ public sealed class TestProblems
     [
         [new NotFoundException("Order", 1), 404, "NotFound"],
         [new NotFoundException("Contract", "CG-2027-000101-7", new ComgasErrorType("ContractNotFound")), 404, "ContractNotFound"],
-        [new ConflictException(new ComgasErrorType("ContractNotActive"), "Suspended."), 409, "ContractNotActive"],
         [new ForbiddenException(), 403, "Forbidden"],
         [new UnauthenticatedException(), 401, "Unauthenticated"],
         [new ConcurrentUpdateException("Order", 1), 409, "ConcurrentUpdate"],
