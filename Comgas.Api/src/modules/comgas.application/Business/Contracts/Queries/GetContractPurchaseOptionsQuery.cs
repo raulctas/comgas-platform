@@ -3,6 +3,7 @@ using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.Domain;
 using Comgas.Domain.Contracts;
+using Comgas.Domain.Cylinders;
 
 namespace Comgas.Application.Business.Contracts.Queries;
 
@@ -13,12 +14,9 @@ public sealed record GetContractPurchaseOptionsQuery(string ContractNumber) : Qu
 /// 404 ContractNotFound si el número no existe o su dígito de control no cuadra; 409 ContractNotActive si el contrato no
 /// puede comprar. La respuesta no lleva carné, teléfono, correo ni dirección.
 /// </summary>
-public sealed class GetContractPurchaseOptionsQueryHandler(IContractRepository contracts, ICatalogReadRepository catalog)
+public sealed class GetContractPurchaseOptionsQueryHandler(IContractRepository contracts, ICylinderRepository cylinders, ICatalogReadRepository catalog)
     : QueryHandler<GetContractPurchaseOptionsQuery, ContractPurchaseOptionsDto>
 {
-    /// <summary>Hasta que existan los cilindros (F2-11), ningún contrato tiene cilindros.</summary>
-    private const int HeldCylinders = 0;
-
     public override async Task<ContractPurchaseOptionsDto> Handle(GetContractPurchaseOptionsQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
@@ -35,8 +33,9 @@ public sealed class GetContractPurchaseOptionsQueryHandler(IContractRepository c
             ?? throw new NotFoundException("Municipality", contract.MunicipalityId);
         var suggested = await catalog.SuggestPickupPoint(contract.MunicipalityId, contract.PreferredPickupPointId, cancellationToken);
         var products = await catalog.GetActiveProducts(cancellationToken);
+        var held = await cylinders.CountHeldBy(contract.Id, cancellationToken);
         var options = products
-            .Select(product => new PurchaseOptionDto(product.ProductId, product.Slug, product.Type, product.Price, ContractPurchaseRules.MaxItems(contract, product.Type, HeldCylinders)))
+            .Select(product => new PurchaseOptionDto(product.ProductId, product.Slug, product.Type, product.Price, ContractPurchaseRules.MaxItems(contract, product.Type, held)))
             .ToList();
 
         return new ContractPurchaseOptionsDto(
@@ -48,7 +47,7 @@ public sealed class GetContractPurchaseOptionsQueryHandler(IContractRepository c
             location.ProvinceId,
             location.ProvinceName,
             suggested,
-            HeldCylinders,
+            held,
             options);
     }
 }
