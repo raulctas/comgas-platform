@@ -10,6 +10,17 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <Deterministic>true</Deterministic>
     <SatelliteResourceLanguages>es;en</SatelliteResourceLanguages>
+    <!-- Los logs de la API y el worker en local no son parte del proyecto (y dotnet watch no recarga por ellos). -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);logs/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!--
+    En el docker compose del entorno local, bin y obj van a un volumen de Docker (COMGAS_ARTIFACTS_PATH) y no a la
+    carpeta del proyecto, para no mezclarse con lo que compila Visual Studio en tu equipo.
+  -->
+  <PropertyGroup Condition="'$(COMGAS_ARTIFACTS_PATH)' != ''">
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(COMGAS_ARTIFACTS_PATH)</ArtifactsPath>
   </PropertyGroup>
 
   <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('test.'))">

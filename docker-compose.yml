@@ -1,0 +1,123 @@
+# Entorno local de Comgas (F2-04). Desde la raíz del repositorio:
+#
+#   docker compose up            MySQL, Mailpit, API, worker y web
+#   docker compose up mysql mailpit   solo los servicios, para lanzar la API y la web desde el IDE
+#
+# Web http://localhost:5173 · API http://localhost:5080 · Correos http://localhost:8025 · MySQL localhost:3306
+# Detalles en el README.
+
+name: comgas
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: comgas-root
+      MYSQL_DATABASE: comgas
+      MYSQL_USER: comgas
+      MYSQL_PASSWORD: comgas
+      TZ: UTC
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ucomgas", "-pcomgas"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  mailpit:
+    image: axllent/mailpit:v1.21.8
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # bandeja de entrada web
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /src/Comgas.Api
+    command: >
+      dotnet watch run --non-interactive --project src/microservices/comgas.host --no-launch-profile
+    environment: &dotnet
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5080
+      # bin y obj en un volumen propio de cada contenedor (ver Directory.Build.props).
+      COMGAS_ARTIFACTS_PATH: /artifacts
+      ConnectionStrings__Comgas: Server=mysql;Port=3306;Database=comgas;User=comgas;Password=comgas
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+      DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "true"
+    ports:
+      - "5080:5080"
+    volumes:
+      - ./Comgas.Api:/src/Comgas.Api
+      - api-artifacts:/artifacts
+      - nuget-packages:/root/.nuget/packages
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 120s
+
+  worker:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /src/Comgas.Api
+    # Sin dotnet watch: tras cambiar el worker, docker compose restart worker.
+    command: >
+      dotnet run --project src/microservices/comgas.worker --no-launch-profile
+    environment:
+      <<: *dotnet
+      ASPNETCORE_URLS: ""
+    volumes:
+      - ./Comgas.Api:/src/Comgas.Api
+      - worker-artifacts:/artifacts
+      - nuget-packages:/root/.nuget/packages
+    depends_on:
+      # La API aplica las migraciones al arrancar; el worker espera a que termine.
+      api:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
+  web:
+    image: node:22
+    working_dir: /src/Comgas.Front
+    command: sh -c "yarn install --frozen-lockfile --non-interactive && yarn dev --host 0.0.0.0"
+    environment:
+      # mock: datos simulados de la fase 1 (por defecto). api: la API del contenedor api, por /api.
+      VITE_API_MODE: ${COMGAS_WEB_API_MODE:-mock}
+      COMGAS_API_PROXY: http://api:5080
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./Comgas.Front:/src/Comgas.Front
+      - web-node-modules:/src/Comgas.Front/node_modules
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5173/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+
+volumes:
+  mysql-data:
+  api-artifacts:
+  worker-artifacts:
+  nuget-packages:
+  web-node-modules:

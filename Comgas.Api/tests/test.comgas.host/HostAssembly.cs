@@ -22,8 +22,10 @@ public sealed class HostAssembly
     public static Task StopDatabase() => IntegrationTesterBase.StopDatabaseAsync();
 }
 
-/// <summary>La base de datos comgas_host del servidor de tests.</summary>
+/// <summary>Bases de datos del servidor de tests: comgas_host, ya migrada, u otra con el nombre que se pida.</summary>
 internal sealed class HostDatabase : IntegrationTesterBase
 {
     public static string Value => ConnectionString("comgas_host");
+
+    public static string For(string database) => ConnectionString(database);
 }

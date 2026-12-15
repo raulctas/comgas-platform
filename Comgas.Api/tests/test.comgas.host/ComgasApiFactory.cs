@@ -22,6 +22,8 @@ public sealed class ComgasApiFactory(string? connectionString = null) : WebAppli
         builder.UseSetting("ConnectionStrings:Comgas", connectionString ?? HostDatabase.Value);
         builder.UseSetting("Cors:AllowedOrigins:0", AllowedOrigin);
         builder.UseSetting("RateLimiting:SessionsPermitLimit", "2");
+        // La base de datos de los tests ya está migrada (HostAssembly) y no lleva datos de desarrollo.
+        builder.UseSetting("DevelopmentDatabase:MigrateOnStartup", "false");
         builder.ConfigureTestServices(services => services.AddControllers().AddApplicationPart(typeof(ProbeController).Assembly));
     }
 }
