@@ -7,12 +7,7 @@ public sealed class Province : AggregateRoot
 {
     public const int NameMaxLength = 60;
 
-    /// <summary>Para EF Core.</summary>
-    private Province()
-    {
-        Name = string.Empty;
-    }
-
+    /// <summary>EF Core también lo usa para leerla.</summary>
     public Province(Guid id, string name)
         : base(id)
     {
