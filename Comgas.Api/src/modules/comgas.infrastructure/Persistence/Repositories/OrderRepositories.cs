@@ -21,6 +21,13 @@ public sealed class OrderRepository(ComgasDbContext context) : EfRepository<Orde
             .Take(maxCount)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Order>> GetNotCollectedDue(DateTime now, int maxCount, CancellationToken cancellationToken) =>
+        await Query.Where(order => order.NotCollectedAt == null && order.PickupFollowUpAt <= now &&
+                (order.Status == OrderStatus.Paid || order.Status == OrderStatus.InWarehouse || order.Status == OrderStatus.ReadyForPickup))
+            .OrderBy(order => order.PickupFollowUpAt)
+            .Take(maxCount)
+            .ToListAsync(cancellationToken);
+
     public Task<bool> ReservationCodeExists(ReservationCode reservationCode, CancellationToken cancellationToken) =>
         Set.IgnoreQueryFilters().AnyAsync(order => order.ReservationCode == reservationCode, cancellationToken);
 }

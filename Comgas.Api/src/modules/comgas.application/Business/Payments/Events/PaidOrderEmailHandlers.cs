@@ -38,6 +38,7 @@ public sealed class PaidOrderEmailData(ICatalogReadRepository catalog, IContract
             ["services"] = string.Join(", ", order.Lines.Select(line => $"{line.ItemsQuantity} x {line.ProductName}")),
             ["pickupPointName"] = point?.Name ?? string.Empty,
             ["pickupPointAddress"] = point?.Address ?? string.Empty,
+            ["pickupPointPhone"] = point?.Phone ?? string.Empty,
             ["municipality"] = point?.MunicipalityName ?? string.Empty,
             ["pickupFrom"] = from,
             ["openingHours"] = hours,

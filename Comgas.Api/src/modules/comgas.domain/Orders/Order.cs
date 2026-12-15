@@ -218,9 +218,76 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     public void ExpireUnpaid(DateTime at)
     {
         EnsureStatus(OrderStatus.Placed, OrderStatus.Cancelled);
-        Status = OrderStatus.Cancelled;
         CancelledAt = at;
-        _events.Add(OrderEvent.StatusChanged(Id, OrderStatus.Placed, OrderStatus.Cancelled, isVisibleToPayer: true, note: "Payment not completed in time."));
+        ChangeStatus(OrderStatus.Cancelled, "Payment not completed in time.", at);
+    }
+
+    /// <summary>Paid → InWarehouse: COMGAS SURL lo prepara.</summary>
+    public void MoveToWarehouse(DateTime at)
+    {
+        EnsureStatus(OrderStatus.Paid, OrderStatus.InWarehouse);
+        ChangeStatus(OrderStatus.InWarehouse, null, at);
+    }
+
+    /// <summary>InWarehouse → ReadyForPickup: ya está en el punto.</summary>
+    public void MarkReadyForPickup(DateTime at)
+    {
+        EnsureStatus(OrderStatus.InWarehouse, OrderStatus.ReadyForPickup);
+        ChangeStatus(OrderStatus.ReadyForPickup, null, at);
+    }
+
+    /// <summary>Un problema que necesita al cliente (motivo obligatorio), desde Paid, InWarehouse o ReadyForPickup.</summary>
+    public void ReportIncident(string reason, DateTime at)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        EnsureStatusIn(OrderStatus.Incident, OrderStatus.Paid, OrderStatus.InWarehouse, OrderStatus.ReadyForPickup);
+        ChangeStatus(OrderStatus.Incident, reason.Trim(), at);
+    }
+
+    /// <summary>Cancelado por COMGAS (motivo obligatorio), antes de entregarlo. El reembolso va aparte (RefundOrderCommand).</summary>
+    public void Cancel(string reason, DateTime at)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        EnsureStatusIn(OrderStatus.Cancelled, OrderStatus.Placed, OrderStatus.Paid, OrderStatus.InWarehouse, OrderStatus.ReadyForPickup, OrderStatus.Incident);
+        CancelledAt = at;
+        ChangeStatus(OrderStatus.Cancelled, reason.Trim(), at);
+    }
+
+    /// <summary>
+    /// "Sin recoger": pasaron 72 h desde que se puede recoger y no se ha entregado. Se marca una sola vez y publica
+    /// NotCollectedOrderDomainEvent (correo order.not_collected al titular). Devuelve false si no toca.
+    /// </summary>
+    public bool MarkAsNotCollected(DateTime at)
+    {
+        if (NotCollectedAt is not null || PickupFollowUpAt is null || PickupFollowUpAt > at ||
+            Status is not (OrderStatus.Paid or OrderStatus.InWarehouse or OrderStatus.ReadyForPickup))
+        {
+            return false;
+        }
+
+        NotCollectedAt = at;
+        _events.Add(OrderEvent.Create(Id, OrderEventType.NotCollected, isVisibleToPayer: true));
+        AddDomainEvent(new NotCollectedOrderDomainEvent(Id, at));
+        return true;
+    }
+
+    private void ChangeStatus(OrderStatus to, string? note, DateTime at)
+    {
+        var from = Status;
+        Status = to;
+        _events.Add(OrderEvent.StatusChanged(Id, from, to, isVisibleToPayer: true, note: note));
+        AddDomainEvent(new ChangedOrderStatusDomainEvent(Id, from, to, note, at));
+    }
+
+    private void EnsureStatusIn(OrderStatus target, params OrderStatus[] allowed)
+    {
+        if (!allowed.Contains(Status))
+        {
+            throw new ConflictException(
+                ComgasErrors.OrderInvalidStatusTransition,
+                $"The order cannot go from {Status} to {target}.",
+                new Dictionary<string, object?> { ["from"] = Status.ToString(), ["to"] = target.ToString() });
+        }
     }
 
     private void EnsureStatus(OrderStatus expected, OrderStatus target)
@@ -330,3 +397,10 @@ public static class OrderPricingCalculator
 
 /// <summary>Pedido pagado: correos order.paid (con el QR) y commercial.order_paid; en F2-16, la factura.</summary>
 public sealed record PaidOrderDomainEvent(Guid OrderId, DateTime OccurredAt) : BuildingBlocks.Domain.Events.DomainEvent(OccurredAt);
+
+/// <summary>Cambio de estado: correo de estado al pagador (con copia al titular).</summary>
+public sealed record ChangedOrderStatusDomainEvent(Guid OrderId, OrderStatus From, OrderStatus To, string? Note, DateTime OccurredAt)
+    : BuildingBlocks.Domain.Events.DomainEvent(OccurredAt);
+
+/// <summary>Pedido sin recoger a las 72 h: correo order.not_collected al titular (copia al pagador).</summary>
+public sealed record NotCollectedOrderDomainEvent(Guid OrderId, DateTime OccurredAt) : BuildingBlocks.Domain.Events.DomainEvent(OccurredAt);
