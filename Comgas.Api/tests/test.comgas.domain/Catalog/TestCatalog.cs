@@ -84,6 +84,20 @@ public sealed class TestCatalog
     }
 
     [TestMethod]
+    public void ReferenceDataKeepsItsFixedIds()
+    {
+        var productId = Guid.CreateVersion7();
+        var pointId = Guid.CreateVersion7();
+
+        var product = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2, productId);
+        var point = PickupPoint.Create("CFG-01", ActiveMunicipality(), Data([MondayMorning], [productId]), pointId);
+
+        Assert.AreEqual(productId, product.Id);
+        Assert.AreEqual(pointId, point.Id);
+        Assert.AreEqual(pointId, point.OpeningHours.Single().PickupPointId);
+    }
+
+    [TestMethod]
     public void ProvincesStartActive()
     {
         var id = Guid.CreateVersion7();

@@ -84,6 +84,8 @@ jobs:
       - name: Dependencias de la web
         working-directory: Comgas.Front
         run: |
+          # El contenedor web deja node_modules a nombre de root.
+          sudo chown -R "$(id -u):$(id -g)" .
           yarn install --frozen-lockfile --non-interactive
           yarn playwright install --with-deps chromium
 
