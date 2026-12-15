@@ -13,6 +13,7 @@ import {
   goToGateway,
   loadOrderAccess,
   saveOrderAccess,
+  useDownloadInvoice,
   useOrder,
   usePickupCode,
   useRetryPayment,
@@ -34,6 +35,7 @@ export const Order = () => {
   const failed = searchParams.get('payment') === 'failed';
   const retry = useRetryPayment();
   const order = useOrder(reservationCode, accessToken);
+  const invoice = useDownloadInvoice();
   const pickup = usePickupCode(reservationCode, accessToken, Boolean(order.data?.hasPickupCode));
 
   // El token sale de la barra de direcciones (no queda en el historial ni en capturas); se guarda en este navegador.
@@ -79,6 +81,18 @@ export const Order = () => {
         {t('orderPage.detail.total')}:{' '}
         {formatMoney({ amount: detail.total.amount, currency: detail.total.currencyId }, i18n.language)}
       </p>
+      {detail.status !== 'Placed' && (
+        <>
+          <Button
+            variant="outline"
+            isLoading={invoice.isPending}
+            onClick={() => invoice.mutate({ reservationCode, accessToken })}
+          >
+            {t('orderPage.detail.invoice')}
+          </Button>
+          {invoice.isError && <p role="alert">{t('orderPage.detail.invoiceNotReady')}</p>}
+        </>
+      )}
       <ol className={styles.timeline}>
         {detail.timeline.map((item) => (
           <li key={`${item.occurredAt}-${item.type}`}>

@@ -404,3 +404,6 @@ public sealed record ChangedOrderStatusDomainEvent(Guid OrderId, OrderStatus Fro
 
 /// <summary>Pedido sin recoger a las 72 h: correo order.not_collected al titular (copia al pagador).</summary>
 public sealed record NotCollectedOrderDomainEvent(Guid OrderId, DateTime OccurredAt) : BuildingBlocks.Domain.Events.DomainEvent(OccurredAt);
+
+/// <summary>Reembolso registrado en la pasarela (RefundOrderCommand): emite la nota de crédito por ese importe.</summary>
+public sealed record RefundedOrderDomainEvent(Guid OrderId, Money Amount, DateTime OccurredAt) : BuildingBlocks.Domain.Events.DomainEvent(OccurredAt);

@@ -36,6 +36,17 @@ public sealed class OrdersController(ICommandSender commandSender, IQuerySender 
     public Task<PickupCodeDto> GetPickupCode(string reservationCode, [FromHeader(Name = PaymentsController.AccessTokenHeader)] string? accessToken, CancellationToken cancellationToken) =>
         QuerySender.Send(new GetOrderPickupCodeQuery(reservationCode, accessToken), cancellationToken);
 
+    /// <summary>Factura en PDF; 404 hasta que la DGII la acepta.</summary>
+    [HttpGet("~/orders/{reservationCode}/invoice")]
+    [AllowAnonymous]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [Produces(Application.Business.Invoices.InvoiceFileDto.ContentType)]
+    public async Task<IActionResult> GetInvoice(string reservationCode, [FromHeader(Name = PaymentsController.AccessTokenHeader)] string? accessToken, CancellationToken cancellationToken)
+    {
+        var file = await QuerySender.Send(new Application.Business.Invoices.GetOrderInvoiceQuery(reservationCode, accessToken), cancellationToken);
+        return File(file.Content, Application.Business.Invoices.InvoiceFileDto.ContentType, file.FileName);
+    }
+
     /// <summary>Enlace nuevo por correo; 204 siempre, cuadren o no los datos.</summary>
     [HttpPost("~/orders/access-links")]
     [AllowAnonymous]

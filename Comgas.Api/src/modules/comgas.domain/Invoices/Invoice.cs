@@ -132,6 +132,46 @@ public sealed class Invoice : AggregateRoot
         return invoice;
     }
 
+    /// <summary>
+    /// Nota de crédito electrónica (e-CF tipo 34) por un reembolso: serie NC, referencia la factura y nunca supera lo que
+    /// queda sin abonar de ella (CreditNoteExceedsInvoice).
+    /// </summary>
+    public static Invoice IssueCreditNoteFor(Invoice invoice, Money refundAmount, decimal alreadyCreditedAmount, InvoiceNumber number, InvoiceIssuer issuer, DateTime issuedAt, string? correlationId = null)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        ArgumentNullException.ThrowIfNull(refundAmount);
+        ArgumentNullException.ThrowIfNull(number);
+        ArgumentNullException.ThrowIfNull(issuer);
+        if (invoice.Kind != InvoiceKind.Invoice)
+        {
+            throw new ArgumentException("A credit note references an invoice.", nameof(invoice));
+        }
+
+        if (refundAmount.Amount <= 0 || refundAmount.CurrencyId != invoice.Total.CurrencyId ||
+            refundAmount.Amount > invoice.Total.Amount - alreadyCreditedAmount)
+        {
+            throw new ComgasException(
+                ComgasErrors.CreditNoteExceedsInvoice,
+                "The credit note cannot exceed what is left of the invoice.",
+                new Dictionary<string, object?> { ["available"] = invoice.Total.Amount - alreadyCreditedAmount });
+        }
+
+        var note = Create(InvoiceKind.CreditNote, invoice.Id, invoice.OrderId, number, issuer, issuedAt, correlationId);
+        note.CustomerName = invoice.CustomerName;
+        note.CustomerEmail = invoice.CustomerEmail;
+        note.ContractNumber = invoice.ContractNumber;
+        note.CustomerTaxId = invoice.CustomerTaxId;
+        note.ElectronicType = "34";
+        note._lines.Add(new InvoiceLine(note.Id, $"Refund {invoice.InvoiceNumberValue}", 1, refundAmount.Amount, refundAmount.Amount));
+        note.Subtotal = refundAmount;
+        note.Tax = new Money(0, refundAmount.CurrencyId);
+        note.Total = refundAmount;
+        return note;
+    }
+
+    /// <summary>Aceptada por la DGII: ya se puede descargar y enviar.</summary>
+    public bool IsAccepted => ElectronicStatus is ElectronicInvoiceStatus.Accepted or ElectronicInvoiceStatus.AcceptedWithConditions;
+
     internal static Invoice Create(InvoiceKind kind, Guid? referencedInvoiceId, Guid orderId, InvoiceNumber number, InvoiceIssuer issuer, DateTime issuedAt, string? correlationId) =>
         new()
         {
@@ -324,6 +364,11 @@ public sealed record RejectedInvoiceDomainEvent(Guid InvoiceId, string? Error, D
 public interface IInvoiceRepository : BuildingBlocks.Domain.Persistence.IRepository<Invoice>
 {
     Task<Invoice?> FindInvoiceOfOrder(Guid orderId, CancellationToken cancellationToken);
+
+    Task<Invoice?> FindByNumber(string invoiceNumber, CancellationToken cancellationToken);
+
+    /// <summary>Suma de las notas de crédito de una factura.</summary>
+    Task<decimal> GetCreditedAmount(Guid invoiceId, CancellationToken cancellationToken);
 
     /// <summary>Pending con el siguiente intento vencido, las más antiguas primero.</summary>
     Task<IReadOnlyList<Invoice>> GetPendingDue(DateTime now, int maxCount, CancellationToken cancellationToken);

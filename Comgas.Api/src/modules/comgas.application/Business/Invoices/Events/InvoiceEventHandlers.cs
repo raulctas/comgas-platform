@@ -60,6 +60,7 @@ public sealed class QueueInvoiceIssuedEmailWhenAcceptedInvoiceDomainEventHandler
         var order = await orders.GetById(invoice.OrderId, cancellationToken);
         var data = JsonSerializer.Serialize(new Dictionary<string, string>
         {
+            ["invoiceId"] = invoice.Id.ToString(),
             ["payerName"] = invoice.CustomerName,
             ["reservationCode"] = order.ReservationCode.Value,
             ["invoiceNumber"] = invoice.InvoiceNumberValue,
@@ -68,7 +69,28 @@ public sealed class QueueInvoiceIssuedEmailWhenAcceptedInvoiceDomainEventHandler
             ["isCreditNote"] = invoice.Kind == InvoiceKind.CreditNote ? "1" : string.Empty,
             ["orderUrl"] = links.TrackingUrl(order),
         });
-        outboxEmails.Insert(OutboxEmail.Queue(invoice.CustomerEmail, EmailTemplateCode.OrderInvoiceIssued, order.LanguageCode, data));
+        outboxEmails.Insert(OutboxEmail.Queue(invoice.CustomerEmail, EmailTemplateCode.OrderInvoiceIssued, order.LanguageCode, data, attachmentKind: InvoicePdf.AttachmentKind));
+    }
+}
+
+/// <summary>Reembolso: nota de crédito en Pending por el importe, que el mismo worker envía a la DGII.</summary>
+public sealed class IssueCreditNoteWhenRefundedOrderDomainEventHandler(
+    IInvoiceRepository invoices,
+    IInvoiceIssuerRepository issuers,
+    IInvoiceNumberSequence sequence,
+    IDateTimeProvider clock) : DomainEventHandler<RefundedOrderDomainEvent>
+{
+    public override async Task Handle(RefundedOrderDomainEvent domainEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(domainEvent);
+        var invoice = await invoices.FindInvoiceOfOrder(domainEvent.OrderId, cancellationToken)
+            ?? throw new InvalidOperationException($"Order {domainEvent.OrderId} has no invoice.");
+        var issuer = await issuers.FindCurrent(cancellationToken)
+            ?? throw new ComgasException(ComgasErrors.InvoiceIssuerNotConfigured, "The invoice issuer is not configured.");
+        var credited = await invoices.GetCreditedAmount(invoice.Id, cancellationToken);
+        var year = clock.UtcNow.Year;
+        var number = new InvoiceNumber(issuer.CreditNoteSeries, year, await sequence.Next(issuer.CreditNoteSeries, year, cancellationToken));
+        invoices.Insert(Invoice.IssueCreditNoteFor(invoice, domainEvent.Amount, credited, number, issuer, clock.UtcNow));
     }
 }
 

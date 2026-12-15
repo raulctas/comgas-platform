@@ -13,6 +13,12 @@ public sealed class InvoiceRepository(ComgasDbContext context) : EfRepository<In
     public Task<Invoice?> FindInvoiceOfOrder(Guid orderId, CancellationToken cancellationToken) =>
         Set.FirstOrDefaultAsync(invoice => invoice.OrderId == orderId && invoice.Kind == InvoiceKind.Invoice, cancellationToken);
 
+    public Task<Invoice?> FindByNumber(string invoiceNumber, CancellationToken cancellationToken) =>
+        Set.FirstOrDefaultAsync(invoice => invoice.InvoiceNumberValue == invoiceNumber, cancellationToken);
+
+    public async Task<decimal> GetCreditedAmount(Guid invoiceId, CancellationToken cancellationToken) =>
+        await Set.Where(invoice => invoice.ReferencedInvoiceId == invoiceId).SumAsync(invoice => (decimal?)invoice.Total.Amount, cancellationToken) ?? 0;
+
     public async Task<IReadOnlyList<Invoice>> GetPendingDue(DateTime now, int maxCount, CancellationToken cancellationToken) =>
         await Set.Where(invoice => invoice.ElectronicStatus == ElectronicInvoiceStatus.Pending && invoice.ElectronicNextAttemptAt <= now)
             .OrderBy(invoice => invoice.ElectronicNextAttemptAt)

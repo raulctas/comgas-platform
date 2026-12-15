@@ -30,6 +30,8 @@ public static class ComgasErrors
     public static readonly ComgasErrorType PaymentAlreadyCompleted = new(nameof(PaymentAlreadyCompleted));
     public static readonly ComgasErrorType PaymentGatewayError = new(nameof(PaymentGatewayError));
     public static readonly ComgasErrorType InvalidSignature = new(nameof(InvalidSignature));
+    public static readonly ComgasErrorType CreditNoteExceedsInvoice = new(nameof(CreditNoteExceedsInvoice));
+    public static readonly ComgasErrorType InvoiceNotAvailable = new(nameof(InvoiceNotAvailable));
     public static readonly ComgasErrorType InvoiceAlreadyIssued = new(nameof(InvoiceAlreadyIssued));
     public static readonly ComgasErrorType InvoiceIssuerNotConfigured = new(nameof(InvoiceIssuerNotConfigured));
     public static readonly ComgasErrorType ElectronicInvoiceRejected = new(nameof(ElectronicInvoiceRejected));
