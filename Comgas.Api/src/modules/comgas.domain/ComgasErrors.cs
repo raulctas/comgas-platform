@@ -16,4 +16,12 @@ public static class ComgasErrors
     public static readonly ComgasErrorType TermsNotAccepted = new(nameof(TermsNotAccepted));
     public static readonly ComgasErrorType InvalidNationalId = new(nameof(InvalidNationalId));
     public static readonly ComgasErrorType InvalidPhoneNumber = new(nameof(InvalidPhoneNumber));
+    public static readonly ComgasErrorType OrderWithoutLines = new(nameof(OrderWithoutLines));
+    public static readonly ComgasErrorType OrderCurrencyMismatch = new(nameof(OrderCurrencyMismatch));
+    public static readonly ComgasErrorType PickupPointNotActive = new(nameof(PickupPointNotActive));
+    public static readonly ComgasErrorType PickupPointNotFound = new(nameof(PickupPointNotFound));
+    public static readonly ComgasErrorType ProductNotAvailableAtPickupPoint = new(nameof(ProductNotAvailableAtPickupPoint));
+    public static readonly ComgasErrorType CylinderLimitExceeded = new(nameof(CylinderLimitExceeded));
+    public static readonly ComgasErrorType RefillExceedsHeldCylinders = new(nameof(RefillExceedsHeldCylinders));
+    public static readonly ComgasErrorType CylinderHeldByAnotherContract = new(nameof(CylinderHeldByAnotherContract));
 }
