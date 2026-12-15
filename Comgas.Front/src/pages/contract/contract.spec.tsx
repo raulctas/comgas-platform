@@ -119,13 +119,15 @@ describe('Contract', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Tu contrato está listo' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Versión de demostración')).toBeInTheDocument();
-    expect(screen.getByText('CG-AAAA-NNNNNN-D')).toBeInTheDocument();
+    expect(screen.getByText(/^CG-\d{4}-\d{6}-\d$/)).toBeInTheDocument();
     expect(screen.getByText('M. Pérez G.')).toBeInTheDocument();
     expect(screen.getByText('Abreus')).toBeInTheDocument();
     expect(screen.getByText(/maria@example.com/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Comprar ahora' })).toHaveAttribute('href', '/buy');
-    expect(post).not.toHaveBeenCalled();
+    expect(post).toHaveBeenCalledWith(
+      '/contracts',
+      expect.objectContaining({ languageCode: 'es', acceptsTerms: true }),
+    );
   });
 
   it('se traduce al inglés', async () => {
