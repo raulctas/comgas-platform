@@ -12,7 +12,7 @@ const optionsOf = async (contractNumber: string) => {
 
 describe('usePurchaseOptions', () => {
   it('familia sin cilindros: dos cilindros nuevos, ninguna recarga', async () => {
-    const { data } = await optionsOf('CG-2027-000101-4');
+    const { data } = await optionsOf('CG-2027-000101-7');
 
     expect(data).toMatchObject({ segment: 'family', heldCylinders: 0, municipalityName: 'Cruces' });
     expect(data?.options.map(({ type, maxQuantity }) => [type, maxQuantity])).toEqual([
@@ -23,25 +23,25 @@ describe('usePurchaseOptions', () => {
   });
 
   it('familia con 2 cilindros: sin cilindros nuevos, 2 recargas y el último punto sugerido', async () => {
-    const { data } = await optionsOf('CG-2027-000102-2');
+    const { data } = await optionsOf('CG-2027-000102-5');
 
     expect(data?.options.map(({ maxQuantity }) => maxQuantity)).toEqual([0, 2, 10]);
     expect(data?.suggestedPickupPointId).toBeTruthy();
   });
 
   it('negocio con 3 cilindros: hasta 7 nuevos', async () => {
-    const { data } = await optionsOf('CG-2027-000103-0');
+    const { data } = await optionsOf('CG-2027-000103-3');
 
     expect(data?.segment).toBe('business');
     expect(data?.options[0].maxQuantity).toBe(7);
   });
 
   it('contrato inexistente: 404 ContractNotFound; suspendido: 409 ContractNotActive', async () => {
-    expect((await optionsOf('CG-2027-999999-1')).error).toMatchObject({
+    expect((await optionsOf('CG-2027-999999-7')).error).toMatchObject({
       status: 404,
       code: 'ContractNotFound',
     });
-    expect((await optionsOf('CG-2027-000104-9')).error).toMatchObject({
+    expect((await optionsOf('CG-2027-000104-1')).error).toMatchObject({
       status: 409,
       code: 'ContractNotActive',
     });

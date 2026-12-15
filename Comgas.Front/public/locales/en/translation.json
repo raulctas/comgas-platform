@@ -816,14 +816,22 @@
       "step3": "You pick up from 24 hours after payment with your QR code and ID card.",
       "already": "Already have a contract?",
       "buyLink": "Buy now"
+    },
+    "error": {
+      "title": "We could not create the contract",
+      "generic": "Something went wrong while sending the form. Please try again in a few minutes.",
+      "MunicipalityNotActive": "We do not deliver in that municipality yet. Choose another one or come back later.",
+      "ContractBusinessDataRequired": "A business needs its name and type.",
+      "InvalidNationalId": "The ID card number has 11 digits.",
+      "InvalidPhoneNumber": "Write the phone number with the country code, for example +53 5 123 4567.",
+      "Validation": "Please check the form details.",
+      "TooManyRequests": "You have sent too many forms in a row. Wait a few minutes and try again."
     }
   },
   "contractCreatedPage": {
     "title": "Your contract is ready",
-    "demoTitle": "Demo version",
-    "demoText": "No contract has been created and your details have not been stored. This is how you will see it once the website is live.",
     "number": "Contract number",
-    "numberNote": "Your real number will appear here. Keep it: you will need it for every purchase.",
+    "numberNote": "Keep it: you will need it for every purchase.",
     "holder": "Holder",
     "municipality": "Municipality",
     "mail": "It will also be emailed to {{email}}, with a link to buy.",

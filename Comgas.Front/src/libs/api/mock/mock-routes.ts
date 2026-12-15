@@ -14,6 +14,7 @@ export interface MockResponse {
 interface MockRequest {
   params: Record<string, string>;
   query: URLSearchParams;
+  body?: unknown;
 }
 
 interface MockRoute {
@@ -88,7 +89,59 @@ const purchaseOptions = (contractNumber: string) => {
   return ok(options);
 };
 
+/** Dígito de control Luhn sobre año y correlativo, como ContractNumber en la API. */
+export const contractCheckDigit = (digits: string) => {
+  const sum = [...digits].reverse().reduce((total, char, position) => {
+    const digit = Number(char) * (position % 2 === 0 ? 2 : 1);
+    return total + (digit > 9 ? digit - 9 : digit);
+  }, 0);
+  return (10 - (sum % 10)) % 10;
+};
+
+let mockContractSequence = 500;
+
+/** POST ~/contracts simulado: devuelve un número nuevo con su dígito de control. */
+const createMockContract = (body: unknown): MockResponse => {
+  const command = body as Partial<{ holderFullName: string; municipalityId: string }>;
+  const municipality = MUNICIPALITIES.find(
+    ({ municipalityId }) => municipalityId === command.municipalityId,
+  );
+  if (!municipality) {
+    return problem(404, 'NotFound');
+  }
+  if (!municipality.hasCoverage) {
+    return problem(400, 'MunicipalityNotActive');
+  }
+  mockContractSequence += 1;
+  const year = new Date().getFullYear();
+  const sequence = String(mockContractSequence).padStart(6, '0');
+  const words = (command.holderFullName ?? '').trim().split(/\s+/).filter(Boolean);
+  const initial = (word: string) => `${word[0]?.toUpperCase() ?? ''}.`;
+  const masked =
+    words.length <= 1
+      ? words.map(initial).join('')
+      : words.length === 2
+        ? `${initial(words[0])} ${words[1]}`
+        : [
+            ...words.slice(0, -2).map(initial),
+            words[words.length - 2],
+            initial(words[words.length - 1]),
+          ].join(' ');
+  const created: Schemas['ContractCreatedDto'] = {
+    contractNumber: `CG-${year}-${sequence}-${contractCheckDigit(`${year}${sequence}`)}`,
+    holderMaskedName: masked,
+    municipalityName: municipality.name,
+    createdAt: new Date().toISOString(),
+  };
+  return { status: 201, data: created };
+};
+
 export const MOCK_ROUTES: MockRoute[] = [
+  {
+    method: 'POST',
+    pattern: /^\/contracts$/,
+    handle: ({ body }) => createMockContract(body),
+  },
   {
     method: 'GET',
     pattern: /^\/contracts\/(?<contractNumber>[\w-]+)\/purchase-options$/,
