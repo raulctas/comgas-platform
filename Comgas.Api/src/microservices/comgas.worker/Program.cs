@@ -15,6 +15,7 @@ builder.Services.AddSerilog((services, logger) => logger.ReadFrom.Configuration(
 builder.Services.AddComgasMediator(ApplicationAssembly.Reference);
 builder.Services.AddComgasPersistence(builder.Configuration);
 builder.Services.AddComgasEmails(builder.Configuration);
+builder.Services.AddComgasPayments(builder.Configuration);
 builder.Services.AddHostedService<OutboxEmailsWorker>();
 builder.Services.AddScoped<IUserContextProvider, SystemUserContextProvider>();
 

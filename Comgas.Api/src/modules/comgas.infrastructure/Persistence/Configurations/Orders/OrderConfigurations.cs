@@ -39,6 +39,9 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         });
         builder.Property(order => order.CustomerUserId).HasColumnName("ID_User_Customer");
         builder.Property(order => order.AccessTokenHash).HasMaxLength(64).IsFixedLength();
+        builder.Property(order => order.AccessTokenProtected).HasMaxLength(1000);
+        builder.Property(order => order.PickupCodeProtected).HasMaxLength(1000);
+        builder.Property(order => order.PickupVerificationCode).HasMaxLength(6).IsFixedLength();
         builder.HasEnumeration(order => order.Status);
         builder.ComplexProperty(order => order.Subtotal, money =>
         {

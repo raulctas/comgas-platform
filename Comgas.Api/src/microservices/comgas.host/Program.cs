@@ -16,6 +16,7 @@ builder.Services.AddComgasApi(builder.Configuration);
 builder.Services.AddComgasMediator(ApplicationAssembly.Reference);
 builder.Services.AddComgasPersistence(builder.Configuration);
 builder.Services.AddComgasEmails(builder.Configuration);
+builder.Services.AddComgasPayments(builder.Configuration);
 if (builder.Environment.IsDevelopment())
 {
     // En local: migraciones y datos de desarrollo al arrancar (sección DevelopmentDatabase).

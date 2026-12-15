@@ -52,6 +52,8 @@ services:
       COMGAS_ARTIFACTS_PATH: /artifacts
       ConnectionStrings__Comgas: Server=mysql;Port=3306;Database=comgas;User=comgas;Password=comgas
       Smtp__Host: mailpit
+      # Claves de Data Protection compartidas por la API y el worker (QR y enlaces de los correos).
+      DataProtection__KeysPath: /keys
       DOTNET_USE_POLLING_FILE_WATCHER: "true"
       DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
@@ -61,6 +63,7 @@ services:
     volumes:
       - ./Comgas.Api:/src/Comgas.Api
       - api-artifacts:/artifacts
+      - data-protection-keys:/keys
       - nuget-packages:/root/.nuget/packages
     depends_on:
       mysql:
@@ -84,6 +87,7 @@ services:
     volumes:
       - ./Comgas.Api:/src/Comgas.Api
       - worker-artifacts:/artifacts
+      - data-protection-keys:/keys
       - nuget-packages:/root/.nuget/packages
     depends_on:
       # La API aplica las migraciones al arrancar; el worker espera a que termine.
@@ -122,3 +126,4 @@ volumes:
   worker-artifacts:
   nuget-packages:
   web-node-modules:
+  data-protection-keys:
