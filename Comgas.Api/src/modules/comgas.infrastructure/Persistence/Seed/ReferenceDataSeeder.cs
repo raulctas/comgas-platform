@@ -9,6 +9,8 @@ using Comgas.Domain.Products;
 using Comgas.Infrastructure.Persistence.Development;
 using Microsoft.Extensions.Logging;
 
+using Comgas.Domain.Emails;
+
 namespace Comgas.Infrastructure.Persistence.Seed;
 
 /// <summary>
@@ -22,6 +24,11 @@ public sealed class ReferenceDataSeeder(
     IMunicipalityRepository municipalities,
     IPickupPointRepository pickupPoints,
     Domain.Invoices.IInvoiceIssuerRepository invoiceIssuers,
+    Domain.Users.IUserRepository users,
+    IOutboxEmailRepository outboxEmails,
+    Application.Business.Accounts.IAccountLinks accountLinks,
+    BuildingBlocks.Domain.Time.IDateTimeProvider clock,
+    Microsoft.Extensions.Options.IOptions<SeedOptions> seedOptions,
     ILogger<ReferenceDataSeeder> logger) : IDevelopmentData
 {
     private static readonly Action<ILogger, string, string, Exception?> Inserted = LoggerMessage.Define<string, string>(
@@ -35,6 +42,15 @@ public sealed class ReferenceDataSeeder(
     public async Task LoadAsync(bool includeDevelopmentOnly, CancellationToken cancellationToken)
     {
         var data = Read();
+        // Primer administrador (Seed:AdministratorEmail): se le invita como a cualquier gestor.
+        if (seedOptions.Value.AdministratorEmail is { Length: > 0 } adminEmail && !await users.AnyAdministrator(cancellationToken))
+        {
+            var admin = Domain.Users.User.InviteStaff(adminEmail, seedOptions.Value.AdministratorName, Domain.Users.AccountRole.Administrator, "es");
+            users.Insert(admin);
+            Application.Business.Accounts.StaffInvitation.Queue(admin, outboxEmails, accountLinks, clock);
+            Inserted(logger, "Administrator", adminEmail, null);
+        }
+
         if (await invoiceIssuers.FindCurrent(cancellationToken) is null)
         {
             // Emisor provisional (Datos iniciales): sin RNC solo se factura en desarrollo y pruebas.
@@ -115,3 +131,13 @@ internal sealed record ReferencePickupPoint(
     bool DevelopmentOnly = false);
 
 internal sealed record ReferencePickupPointDefaults(string OpensAt, string ClosesAt);
+
+/// <summary>Sección Seed: el primer administrador.</summary>
+public sealed class SeedOptions
+{
+    public const string SectionName = "Seed";
+
+    public string? AdministratorEmail { get; init; }
+
+    public string AdministratorName { get; init; } = "Administrador";
+}

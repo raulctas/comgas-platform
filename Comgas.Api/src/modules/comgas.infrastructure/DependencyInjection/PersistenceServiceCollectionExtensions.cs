@@ -48,6 +48,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IPickupPointRepository, PickupPointRepository>();
         services.AddScoped<ICatalogReadRepository, CatalogReadRepository>();
         services.AddScoped<ReferenceDataSeeder>();
+        services.AddOptions<Persistence.Seed.SeedOptions>().Bind(configuration.GetSection(Persistence.Seed.SeedOptions.SectionName));
         services.AddScoped<IContractRepository, ContractRepository>();
         services.AddScoped<IContractNumberSequence, ContractNumberSequence>();
         services.AddScoped<ContractNumberGenerator>();

@@ -35,6 +35,11 @@ public static class PaymentServiceCollectionExtensions
         services.AddSingleton<IPaymentGateway>(provider => provider.GetRequiredService<FakePaymentGateway>());
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
         services.AddScoped<IOrderLinks, OrderLinks>();
+        services.AddSingleton<Application.Business.Accounts.IPasswordHasher, Accounts.Pbkdf2PasswordHasher>();
+        services.AddSingleton<Application.Business.Accounts.ITwoFactorAuthenticator, Accounts.TotpAuthenticator>();
+        services.AddScoped<Application.Business.Accounts.IAccountLinks, Accounts.AccountLinks>();
+        services.AddScoped<Domain.Users.IUserRepository, Persistence.Repositories.UserRepository>();
+        services.AddScoped<Domain.Users.IUserSessionRepository, Persistence.Repositories.UserSessionRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<PaidOrderEmailData>();
         services.AddScoped<IEmailAttachmentProvider, PickupQrAttachmentProvider>();

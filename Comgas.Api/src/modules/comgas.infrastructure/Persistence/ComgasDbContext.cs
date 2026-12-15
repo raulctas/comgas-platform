@@ -40,7 +40,8 @@ public sealed class ComgasDbContext(DbContextOptions<ComgasDbContext> options) :
             .HasEnumerationTable<ContactChannel>()
             .HasEnumerationTable<ContactResult>()
             .HasEnumerationTable<ElectronicInvoiceStatus>()
-            .HasEnumerationTable<InvoiceKind>();
+            .HasEnumerationTable<InvoiceKind>()
+            .HasEnumerationTable<Domain.Users.AccountRole>();
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ComgasDbContext).Assembly);
     }

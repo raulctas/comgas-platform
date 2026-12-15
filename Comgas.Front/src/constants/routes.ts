@@ -25,6 +25,10 @@ export const routes = {
   legal: '/legal',
   privacy: '/privacy',
   terms: '/terms',
+  login: '/login',
+  resetPassword: '/reset-password',
+  /** Panel de gestión (gestores y administradores). */
+  admin: '/admin',
   /** Muestra del sistema de diseño; solo existe en desarrollo. */
   designSystem: '/design-system',
 } as const;

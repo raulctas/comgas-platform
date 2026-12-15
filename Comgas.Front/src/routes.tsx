@@ -33,6 +33,9 @@ const Contract = lazyPage(() => import('pages/contract'), 'Contract');
 const ContractCreated = lazyPage(() => import('pages/contract-created'), 'ContractCreated');
 const Order = lazyPage(() => import('pages/order'), 'Order');
 const OrderFind = lazyPage(() => import('pages/order-find'), 'OrderFind');
+const Login = lazyPage(() => import('pages/login'), 'Login');
+const ResetPassword = lazyPage(() => import('pages/reset-password'), 'ResetPassword');
+const Admin = lazyPage(() => import('pages/admin'), 'Admin');
 const LegalNotice = lazyPage(() => import('pages/legal-document'), 'LegalNotice');
 const PrivacyPolicy = lazyPage(() => import('pages/legal-document'), 'PrivacyPolicy');
 const Terms = lazyPage(() => import('pages/legal-document'), 'Terms');
@@ -91,6 +94,9 @@ export const routes = (
       <Route path={routePaths.contractCreated} element={<ContractCreated />} />
       <Route path={routePaths.buy} element={<Buy />} />
       <Route path={routePaths.orderFind} element={<OrderFind />} />
+      <Route path={routePaths.login} element={<Login />} />
+      <Route path={routePaths.resetPassword} element={<ResetPassword />} />
+      <Route path={routePaths.admin} element={<Admin />} />
       <Route path={routePaths.order(':reservationCode')} element={<Order />} />
       <Route path={routePaths.legal} element={<LegalNotice />} />
       <Route path={routePaths.privacy} element={<PrivacyPolicy />} />

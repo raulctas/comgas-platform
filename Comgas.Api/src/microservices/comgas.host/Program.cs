@@ -1,3 +1,4 @@
+using Comgas.Host.Security;
 using Comgas.Application;
 using Comgas.BuildingBlocks.Host;
 using Comgas.BuildingBlocks.Host.DependencyInjection;
@@ -17,6 +18,7 @@ builder.Services.AddComgasMediator(ApplicationAssembly.Reference);
 builder.Services.AddComgasPersistence(builder.Configuration);
 builder.Services.AddComgasEmails(builder.Configuration);
 builder.Services.AddComgasPayments(builder.Configuration);
+builder.Services.AddComgasSessions();
 if (builder.Environment.IsDevelopment())
 {
     // En local: migraciones y datos de desarrollo al arrancar (sección DevelopmentDatabase).
