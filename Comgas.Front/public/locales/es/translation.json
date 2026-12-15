@@ -640,7 +640,9 @@
         "questions": [
           {
             "q": "¿Cuándo puedo recoger mi pedido?",
-            "a": ["A partir de las 24 horas del pago, en el horario del punto de entrega elegido."]
+            "a": [
+              "A partir de las 24 horas del pago, en el horario del punto de entrega elegido."
+            ]
           },
           {
             "q": "¿Qué tengo que llevar al punto?",
@@ -656,7 +658,9 @@
           },
           {
             "q": "¿Puede recogerlo otra persona?",
-            "a": ["Por ahora, el pedido se entrega solo al titular del contrato."]
+            "a": [
+              "Por ahora, el pedido se entrega solo al titular del contrato."
+            ]
           },
           {
             "q": "¿Y si no lo recojo a tiempo?",
@@ -997,7 +1001,12 @@
   },
   "privacyPage": {
     "title": "Política de privacidad",
-    "tableHeaders": ["Si eres…", "Datos", "Para qué", "Por qué podemos"],
+    "tableHeaders": [
+      "Si eres…",
+      "Datos",
+      "Para qué",
+      "Por qué podemos"
+    ],
     "table": [
       [
         "Titular del contrato",
@@ -1089,7 +1098,10 @@
   },
   "termsPage": {
     "title": "Condiciones del servicio y de venta",
-    "partsTitle": ["Condiciones del contrato de servicio", "Condiciones de venta"],
+    "partsTitle": [
+      "Condiciones del contrato de servicio",
+      "Condiciones de venta"
+    ],
     "service": [
       {
         "title": "Partes",
@@ -1147,7 +1159,9 @@
     "sale": [
       {
         "title": "Vendedor",
-        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."]
+        "text": [
+          "ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."
+        ]
       },
       {
         "title": "Productos y precios",
@@ -1181,7 +1195,9 @@
       },
       {
         "title": "Cancelaciones y reembolsos",
-        "text": ["[[política de cancelaciones y reembolsos, por definir con el cliente]]"]
+        "text": [
+          "[[política de cancelaciones y reembolsos, por definir con el cliente]]"
+        ]
       },
       {
         "title": "Reclamaciones",
@@ -1211,6 +1227,46 @@
       "retryError": "No se puede reintentar",
       "alreadyPaid": "Este pedido ya no está pendiente de pago.",
       "tryLater": "Inténtalo de nuevo en unos minutos."
-    }
+    },
+    "detail": {
+      "title": "Detalle del pedido",
+      "status": "Estado",
+      "verificationCode": "Código de verificación",
+      "from": "Puedes recogerlo desde el {{date}}",
+      "total": "Total"
+    },
+    "status": {
+      "Placed": "Pendiente de pago",
+      "Paid": "Pagado",
+      "InWarehouse": "En preparación",
+      "ReadyForPickup": "Listo para recoger",
+      "Delivered": "Entregado",
+      "Incident": "Incidencia",
+      "Cancelled": "Cancelado",
+      "Refunded": "Reembolsado"
+    },
+    "notFound": {
+      "title": "No encontramos el pedido",
+      "text": "El enlace no es válido o ha caducado. Pide uno nuevo."
+    },
+    "find": "Pedir un enlace nuevo"
+  },
+  "orderFindPage": {
+    "title": "Buscar mi pedido",
+    "lead": "Escribe el código de reserva y el correo con el que pagaste. Te enviaremos un enlace nuevo para seguir el pedido.",
+    "code": "Código de reserva",
+    "email": "Correo del pagador",
+    "submit": "Enviarme el enlace",
+    "sentTitle": "Revisa tu correo",
+    "sent": "Si los datos coinciden con un pedido, te hemos enviado un enlace nuevo. El anterior deja de valer."
+  },
+  "weekDays": {
+    "Monday": "Lunes",
+    "Tuesday": "Martes",
+    "Wednesday": "Miércoles",
+    "Thursday": "Jueves",
+    "Friday": "Viernes",
+    "Saturday": "Sábado",
+    "Sunday": "Domingo"
   }
 }
