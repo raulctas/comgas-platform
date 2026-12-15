@@ -1,3 +1,4 @@
+using AutoFixture;
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Contracts;
 using Comgas.Application.Business.Contracts.Commands.CreateContract;
