@@ -1,0 +1,29 @@
+using Comgas.BuildingBlocks.Infrastructure.Persistence;
+using Comgas.Domain.Locations;
+using Comgas.Domain.PickupPoints;
+using Comgas.Domain.Products;
+using Microsoft.EntityFrameworkCore;
+
+namespace Comgas.Infrastructure.Persistence.Repositories;
+
+public sealed class ProductRepository(ComgasDbContext context) : EfRepository<Product>(context), IProductRepository
+{
+    public Task<Product?> FindBySlug(string slug, CancellationToken cancellationToken) =>
+        Set.FirstOrDefaultAsync(product => product.Slug == slug, cancellationToken);
+}
+
+public sealed class MunicipalityRepository(ComgasDbContext context) : EfRepository<Municipality>(context), IMunicipalityRepository
+{
+    public Task<Municipality?> FindByName(string provinceName, string municipalityName, CancellationToken cancellationToken) =>
+        context.Set<Municipality>()
+            .Join(context.Set<Province>().Where(province => province.Name == provinceName), municipality => municipality.ProvinceId, province => province.Id, (municipality, _) => municipality)
+            .FirstOrDefaultAsync(municipality => municipality.Name == municipalityName, cancellationToken);
+}
+
+public sealed class PickupPointRepository(ComgasDbContext context) : EfRepository<PickupPoint>(context), IPickupPointRepository
+{
+    protected override IQueryable<PickupPoint> Query => Set.Include(point => point.OpeningHours).Include("_availableProducts").AsSplitQuery();
+
+    public Task<PickupPoint?> FindByCode(string code, CancellationToken cancellationToken) =>
+        Query.FirstOrDefaultAsync(point => point.Code == code, cancellationToken);
+}

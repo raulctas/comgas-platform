@@ -1,0 +1,169 @@
+ProvinceNumber;Province;MunicipalityNumber;Municipality
+1;Pinar del Río;1;Consolación del Sur
+1;Pinar del Río;2;Guane
+1;Pinar del Río;3;La Palma
+1;Pinar del Río;4;Los Palacios
+1;Pinar del Río;5;Mantua
+1;Pinar del Río;6;Minas de Matahambre
+1;Pinar del Río;7;Pinar del Río
+1;Pinar del Río;8;San Juan y Martínez
+1;Pinar del Río;9;San Luis
+1;Pinar del Río;10;Sandino
+1;Pinar del Río;11;Viñales
+2;Artemisa;1;Alquízar
+2;Artemisa;2;Artemisa
+2;Artemisa;3;Bahía Honda
+2;Artemisa;4;Bauta
+2;Artemisa;5;Caimito
+2;Artemisa;6;Candelaria
+2;Artemisa;7;Guanajay
+2;Artemisa;8;Güira de Melena
+2;Artemisa;9;Mariel
+2;Artemisa;10;San Antonio de los Baños
+2;Artemisa;11;San Cristóbal
+3;La Habana;1;Arroyo Naranjo
+3;La Habana;2;Boyeros
+3;La Habana;3;Centro Habana
+3;La Habana;4;Cerro
+3;La Habana;5;Cotorro
+3;La Habana;6;Diez de Octubre
+3;La Habana;7;Guanabacoa
+3;La Habana;8;La Habana del Este
+3;La Habana;9;La Habana Vieja
+3;La Habana;10;La Lisa
+3;La Habana;11;Marianao
+3;La Habana;12;Playa
+3;La Habana;13;Plaza de la Revolución
+3;La Habana;14;Regla
+3;La Habana;15;San Miguel del Padrón
+4;Mayabeque;1;Batabanó
+4;Mayabeque;2;Bejucal
+4;Mayabeque;3;Güines
+4;Mayabeque;4;Jaruco
+4;Mayabeque;5;Madruga
+4;Mayabeque;6;Melena del Sur
+4;Mayabeque;7;Nueva Paz
+4;Mayabeque;8;Quivicán
+4;Mayabeque;9;San José de las Lajas
+4;Mayabeque;10;San Nicolás
+4;Mayabeque;11;Santa Cruz del Norte
+5;Matanzas;1;Calimete
+5;Matanzas;2;Cárdenas
+5;Matanzas;3;Ciénaga de Zapata
+5;Matanzas;4;Colón
+5;Matanzas;5;Jagüey Grande
+5;Matanzas;6;Jovellanos
+5;Matanzas;7;Limonar
+5;Matanzas;8;Los Arabos
+5;Matanzas;9;Martí
+5;Matanzas;10;Matanzas
+5;Matanzas;11;Pedro Betancourt
+5;Matanzas;12;Perico
+5;Matanzas;13;Unión de Reyes
+6;Cienfuegos;1;Abreus
+6;Cienfuegos;2;Aguada de Pasajeros
+6;Cienfuegos;3;Cienfuegos
+6;Cienfuegos;4;Cruces
+6;Cienfuegos;5;Cumanayagua
+6;Cienfuegos;6;Lajas
+6;Cienfuegos;7;Palmira
+6;Cienfuegos;8;Rodas
+7;Villa Clara;1;Caibarién
+7;Villa Clara;2;Camajuaní
+7;Villa Clara;3;Cifuentes
+7;Villa Clara;4;Corralillo
+7;Villa Clara;5;Encrucijada
+7;Villa Clara;6;Manicaragua
+7;Villa Clara;7;Placetas
+7;Villa Clara;8;Quemado de Güines
+7;Villa Clara;9;Ranchuelo
+7;Villa Clara;10;Remedios
+7;Villa Clara;11;Sagua la Grande
+7;Villa Clara;12;Santa Clara
+7;Villa Clara;13;Santo Domingo
+8;Sancti Spíritus;1;Cabaiguán
+8;Sancti Spíritus;2;Fomento
+8;Sancti Spíritus;3;Jatibonico
+8;Sancti Spíritus;4;La Sierpe
+8;Sancti Spíritus;5;Sancti Spíritus
+8;Sancti Spíritus;6;Taguasco
+8;Sancti Spíritus;7;Trinidad
+8;Sancti Spíritus;8;Yaguajay
+9;Ciego de Ávila;1;Baraguá
+9;Ciego de Ávila;2;Bolivia
+9;Ciego de Ávila;3;Chambas
+9;Ciego de Ávila;4;Ciego de Ávila
+9;Ciego de Ávila;5;Ciro Redondo
+9;Ciego de Ávila;6;Florencia
+9;Ciego de Ávila;7;Majagua
+9;Ciego de Ávila;8;Morón
+9;Ciego de Ávila;9;Primero de Enero
+9;Ciego de Ávila;10;Venezuela
+10;Camagüey;1;Camagüey
+10;Camagüey;2;Carlos Manuel de Céspedes
+10;Camagüey;3;Esmeralda
+10;Camagüey;4;Florida
+10;Camagüey;5;Guáimaro
+10;Camagüey;6;Jimaguayú
+10;Camagüey;7;Minas
+10;Camagüey;8;Najasa
+10;Camagüey;9;Nuevitas
+10;Camagüey;10;Santa Cruz del Sur
+10;Camagüey;11;Sibanicú
+10;Camagüey;12;Sierra de Cubitas
+10;Camagüey;13;Vertientes
+11;Las Tunas;1;Amancio
+11;Las Tunas;2;Colombia
+11;Las Tunas;3;Jesús Menéndez
+11;Las Tunas;4;Jobabo
+11;Las Tunas;5;Las Tunas
+11;Las Tunas;6;Majibacoa
+11;Las Tunas;7;Manatí
+11;Las Tunas;8;Puerto Padre
+12;Holguín;1;Antilla
+12;Holguín;2;Báguanos
+12;Holguín;3;Banes
+12;Holguín;4;Cacocum
+12;Holguín;5;Calixto García
+12;Holguín;6;Cueto
+12;Holguín;7;Frank País
+12;Holguín;8;Gibara
+12;Holguín;9;Holguín
+12;Holguín;10;Mayarí
+12;Holguín;11;Moa
+12;Holguín;12;Rafael Freyre
+12;Holguín;13;Sagua de Tánamo
+12;Holguín;14;Urbano Noris
+13;Granma;1;Bartolomé Masó
+13;Granma;2;Bayamo
+13;Granma;3;Buey Arriba
+13;Granma;4;Campechuela
+13;Granma;5;Cauto Cristo
+13;Granma;6;Guisa
+13;Granma;7;Jiguaní
+13;Granma;8;Manzanillo
+13;Granma;9;Media Luna
+13;Granma;10;Niquero
+13;Granma;11;Pilón
+13;Granma;12;Río Cauto
+13;Granma;13;Yara
+14;Santiago de Cuba;1;Contramaestre
+14;Santiago de Cuba;2;Guamá
+14;Santiago de Cuba;3;Mella
+14;Santiago de Cuba;4;Palma Soriano
+14;Santiago de Cuba;5;San Luis
+14;Santiago de Cuba;6;Santiago de Cuba
+14;Santiago de Cuba;7;Segundo Frente
+14;Santiago de Cuba;8;Songo-La Maya
+14;Santiago de Cuba;9;Tercer Frente
+15;Guantánamo;1;Baracoa
+15;Guantánamo;2;Caimanera
+15;Guantánamo;3;El Salvador
+15;Guantánamo;4;Guantánamo
+15;Guantánamo;5;Imías
+15;Guantánamo;6;Maisí
+15;Guantánamo;7;Manuel Tames
+15;Guantánamo;8;Niceto Pérez
+15;Guantánamo;9;San Antonio del Sur
+15;Guantánamo;10;Yateras
+16;Isla de la Juventud;1;Isla de la Juventud

@@ -51,7 +51,7 @@ jobs:
           tables=$(docker compose exec -T mysql mysql -ucomgas -pcomgas -N -e \
             "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'comgas'" 2>/dev/null)
           echo "Tablas: $tables"
-          test "$tables" -ge 20
+          test "$tables" -ge 26
 
       - name: La web responde y llega a la API por /api
         run: |
