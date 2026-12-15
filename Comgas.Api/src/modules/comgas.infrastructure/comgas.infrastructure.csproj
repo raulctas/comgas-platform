@@ -15,8 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Plantillas de los correos: EmailTemplates.<clave>.<idioma>.txt -->
-    <EmbeddedResource Include="Emails\Templates\*.txt" LogicalName="EmailTemplates.%(Filename)%(Extension)" />
+    <!-- Plantillas de los correos: EmailTemplates.<clave>.<idioma>.txt. WithCulture="false": el idioma del nombre no las convierte en recursos satélite. -->
+    <EmbeddedResource Include="Emails\Templates\*.txt" LogicalName="EmailTemplates.%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 
   <ItemGroup>

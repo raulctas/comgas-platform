@@ -24,7 +24,7 @@ public sealed class TestOutboxEmailsApi
     public async Task AnAdministratorRetriesAFailedEmail()
     {
         var email = await SaveFailedEmail();
-        using var client = await SignedIn("Admin");
+        using var client = await SignedIn("Administrator");
 
         using var response = await client.PostAsync(new Uri($"management/outbox-emails/{email.Id}/retries", UriKind.Relative), null);
 
@@ -37,7 +37,7 @@ public sealed class TestOutboxEmailsApi
     public async Task RetryingAPendingEmailIsABusinessError()
     {
         var email = await SaveFailedEmail();
-        using var client = await SignedIn("Admin");
+        using var client = await SignedIn("Administrator");
         using var first = await client.PostAsync(new Uri($"management/outbox-emails/{email.Id}/retries", UriKind.Relative), null);
 
         using var second = await client.PostAsync(new Uri($"management/outbox-emails/{email.Id}/retries", UriKind.Relative), null);
@@ -49,7 +49,7 @@ public sealed class TestOutboxEmailsApi
     [TestMethod]
     public async Task UnknownEmailsAreNotFoundAndManagersCannotRetry()
     {
-        using var admin = await SignedIn("Admin");
+        using var admin = await SignedIn("Administrator");
         using var manager = await SignedIn("Manager");
 
         using var unknown = await admin.PostAsync(new Uri($"management/outbox-emails/{Guid.CreateVersion7()}/retries", UriKind.Relative), null);

@@ -16,6 +16,8 @@ public sealed class TestSendPendingOutboxEmailsCommandHandler : CommandHandlerTe
 
     public TestSendPendingOutboxEmailsCommandHandler()
     {
+        GetMock<IEmailSender>();
+        GetMock<IOutboxEmailRepository>();
         _invoices.SetupGet(provider => provider.Kind).Returns("invoice");
         Fixture.Inject<IEnumerable<IEmailAttachmentProvider>>([_invoices.Object]);
         GetMock<IEmailRenderer>().Setup(renderer => renderer.Render(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Rendered);
