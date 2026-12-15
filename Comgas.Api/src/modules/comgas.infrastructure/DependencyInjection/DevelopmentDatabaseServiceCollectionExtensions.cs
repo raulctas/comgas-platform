@@ -20,6 +20,7 @@ public static class DevelopmentDatabaseServiceCollectionExtensions
         services.AddHostedService<DevelopmentDatabaseInitializer>();
         services.AddDevelopmentData<ReferenceDataSeeder>();
         services.AddDevelopmentData<DevelopmentContracts>();
+        services.AddDevelopmentData<AdministratorInvitation>();
         return services;
     }
 

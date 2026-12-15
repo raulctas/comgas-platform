@@ -1204,6 +1204,7 @@ export interface components {
       | 'EmailNotFailed'
       | 'InvoiceAlreadyAccepted'
       | 'TwoFactorSetupRequired'
+      | 'TwoFactorAlreadyEnabled'
       | 'CylinderUnderweight'
       | 'CylinderNotInOrder'
       | 'CreditNoteExceedsInvoice'

@@ -923,6 +923,50 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Users.AccountRole>", b =>
+                {
+                    b.Property<byte>("Id")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Account_Role");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Account_Role_Code");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("Account_Role_Description");
+
+                    b.HasKey("Id")
+                        .HasName("PK_AccountRoles");
+
+                    b.ToTable("AccountRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (byte)1,
+                            Code = "Customer",
+                            Description = "Customer"
+                        },
+                        new
+                        {
+                            Id = (byte)2,
+                            Code = "Manager",
+                            Description = "Manager"
+                        },
+                        new
+                        {
+                            Id = (byte)3,
+                            Code = "Administrator",
+                            Description = "Administrator"
+                        });
+                });
+
             modelBuilder.Entity("Comgas.Domain.Contracts.Contract", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3805,6 +3849,212 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Users.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_User");
+
+                    b.Property<sbyte?>("ActiveUniqueMarker")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tinyint")
+                        .HasColumnName("Active_Unique_Marker")
+                        .HasComputedColumnSql("IF(`Deleted` = 0, 1, NULL)", true);
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)")
+                        .HasColumnName("Email");
+
+                    b.Property<int>("FailedLoginAttempts")
+                        .HasColumnType("int")
+                        .HasColumnName("Failed_Login_Attempts");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("Full_Name");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Is_Active");
+
+                    b.Property<bool>("IsEmailConfirmed")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Is_Email_Confirmed");
+
+                    b.Property<bool>("IsTwoFactorEnabled")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Is_Two_Factor_Enabled");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("char(2)")
+                        .HasColumnName("Language_Code")
+                        .IsFixedLength();
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Last_Login_At");
+
+                    b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Locked_Until");
+
+                    b.Property<string>("PasswordHash")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("Password_Hash");
+
+                    b.Property<DateTime?>("PasswordTokenExpiresAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Password_Token_Expires_At");
+
+                    b.Property<string>("PasswordTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("char(64)")
+                        .HasColumnName("Password_Token_Hash")
+                        .IsFixedLength();
+
+                    b.Property<byte>("Role")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Account_Role");
+
+                    b.Property<int>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("Row_Version");
+
+                    b.Property<long?>("TwoFactorLastStep")
+                        .HasColumnType("bigint")
+                        .HasColumnName("Two_Factor_Last_Step");
+
+                    b.Property<string>("TwoFactorSecretProtected")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("Two_Factor_Secret");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Users");
+
+                    b.HasIndex("Role")
+                        .HasDatabaseName("IDX_Users_ID_Account_Role");
+
+                    b.HasIndex("Email", "ActiveUniqueMarker")
+                        .IsUnique()
+                        .HasDatabaseName("UK_Users_Email_Active_Unique_Marker");
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Users.UserSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_User_Session");
+
+                    b.Property<DateTime>("AbsoluteExpiresAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Absolute_Expires_At");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Expires_At");
+
+                    b.Property<DateTime>("LastActivityAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Last_Activity_At");
+
+                    b.Property<string>("SessionKeyHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("char(64)")
+                        .HasColumnName("Session_Key_Hash")
+                        .IsFixedLength();
+
+                    b.Property<byte[]>("TicketData")
+                        .IsRequired()
+                        .HasColumnType("varbinary(8000)")
+                        .HasColumnName("Ticket_Data");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_User");
+
+                    b.HasKey("Id")
+                        .HasName("PK_UserSessions");
+
+                    b.HasIndex("SessionKeyHash")
+                        .IsUnique()
+                        .HasDatabaseName("UK_UserSessions_Session_Key_Hash");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IDX_UserSessions_ID_User");
+
+                    b.ToTable("UserSessions");
+                });
+
             modelBuilder.Entity("Comgas.Infrastructure.Persistence.Configurations.Contracts.ContractNumberSequenceRow", b =>
                 {
                     b.Property<int>("SequenceYear")
@@ -4021,6 +4271,26 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_Products_ProductTypes");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Users.User", b =>
+                {
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Users.AccountRole>", null)
+                        .WithMany()
+                        .HasForeignKey("Role")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Users_AccountRoles");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Users.UserSession", b =>
+                {
+                    b.HasOne("Comgas.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_UserSessions_Users");
                 });
 
             modelBuilder.Entity("Comgas.Domain.Orders.Order", b =>

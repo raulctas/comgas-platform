@@ -1,6 +1,7 @@
 using Comgas.Application;
 using Comgas.BuildingBlocks.Host;
 using Comgas.BuildingBlocks.Host.DependencyInjection;
+using Comgas.Host.Security;
 using Comgas.Infrastructure.DependencyInjection;
 using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Seed;
@@ -21,6 +22,8 @@ builder.Services.AddComgasApi(builder.Configuration);
 builder.Services.AddComgasMediator(ApplicationAssembly.Reference);
 builder.Services.AddComgasPersistence(builder.Configuration);
 builder.Services.AddComgasEmails(builder.Configuration);
+builder.Services.AddComgasAccounts(builder.Configuration);
+builder.Services.AddComgasSessions();
 if (builder.Environment.IsDevelopment())
 {
     // En local: migraciones y datos de desarrollo al arrancar (sección DevelopmentDatabase).
@@ -46,6 +49,7 @@ if (command == "seed")
 
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().LoadAsync(includeDevelopmentOnly: false, CancellationToken.None);
+    await scope.ServiceProvider.GetRequiredService<AdministratorInvitation>().LoadAsync(CancellationToken.None);
     return 0;
 }
 

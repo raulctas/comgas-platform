@@ -41,7 +41,7 @@ public sealed partial class TestComgasDatabase : IntegrationTesterBase
 
         CollectionAssert.AreEqual(Enum.GetNames<OrderStatus>(), statuses);
         CollectionAssert.AreEqual(new[] { "__EFMigrationsHistory" }, tablesAfterRevert);
-        Assert.AreEqual(32, (await Tables(context, "comgas_migrations")).Count);
+        Assert.AreEqual(35, (await Tables(context, "comgas_migrations")).Count);
     }
 
     [TestMethod]
@@ -83,7 +83,7 @@ public sealed partial class TestComgasDatabase : IntegrationTesterBase
             .Where(type => type.ClrType.IsGenericType && type.ClrType.GetGenericTypeDefinition() == typeof(EnumerationRow<>))
             .ToList();
 
-        Assert.AreEqual(18, enumerationTypes.Count);
+        Assert.AreEqual(19, enumerationTypes.Count);
         foreach (var type in enumerationTypes)
         {
             var values = Enum.GetValues(type.ClrType.GetGenericArguments()[0]);
