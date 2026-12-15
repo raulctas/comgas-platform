@@ -15,5 +15,11 @@ public interface ICatalogReadRepository : IReadOnlyRepository
 
     Task<IReadOnlyList<MunicipalityDto>> GetMunicipalities(Guid provinceId, CancellationToken cancellationToken);
 
+    /// <summary>Municipio y provincia por id; null si el municipio no existe.</summary>
+    Task<MunicipalityLocationDto?> FindMunicipalityLocation(Guid municipalityId, CancellationToken cancellationToken);
+
+    /// <summary>El punto preferido si sigue activo en el municipio; si no, el primero activo del municipio; o ninguno.</summary>
+    Task<Guid?> SuggestPickupPoint(Guid municipalityId, Guid? preferredPickupPointId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken);
 }

@@ -57,11 +57,15 @@ public sealed class TestProblems
 
         Assert.AreEqual(new ProblemMapping(400, "CylinderLimitExceeded", "Too many.", details), withDetails);
         Assert.IsNull(withoutDetails.Details);
+        var conflict = ExceptionProblemMapping.For(new ConflictException(new ComgasErrorType("ContractNotActive"), "Suspended.", details))!;
+        Assert.AreEqual(new ProblemMapping(409, "ContractNotActive", "Suspended.", details), conflict);
     }
 
     public static IEnumerable<object[]> KnownErrors =>
     [
         [new NotFoundException("Order", 1), 404, "NotFound"],
+        [new NotFoundException("Contract", "CG-2027-000101-7", new ComgasErrorType("ContractNotFound")), 404, "ContractNotFound"],
+        [new ConflictException(new ComgasErrorType("ContractNotActive"), "Suspended."), 409, "ContractNotActive"],
         [new ForbiddenException(), 403, "Forbidden"],
         [new UnauthenticatedException(), 401, "Unauthenticated"],
         [new ConcurrentUpdateException("Order", 1), 409, "ConcurrentUpdate"],

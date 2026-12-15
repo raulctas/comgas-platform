@@ -57,4 +57,16 @@ public sealed class TestExceptions
     {
         Assert.AreEqual("The current user is not allowed to perform this action.", new ForbiddenException().Message);
     }
+
+    [TestMethod]
+    public void NotFoundAndConflictKeepTheirBusinessCode()
+    {
+        var notFound = new NotFoundException("Contract", "CG-1", new ComgasErrorType("ContractNotFound"));
+        var conflict = new ConflictException(new ComgasErrorType("ContractNotActive"), "Suspended.");
+
+        Assert.AreEqual("ContractNotFound", notFound.ErrorType!.Value.Code);
+        Assert.IsNull(new NotFoundException("Order", 1).ErrorType);
+        Assert.AreEqual("ContractNotActive", conflict.ErrorType.Code);
+        Assert.AreEqual(0, conflict.Details.Count);
+    }
 }

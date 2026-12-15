@@ -46,6 +46,24 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
             .Select(municipality => new MunicipalityDto(municipality.Id, municipality.Name, municipality.IsActive && municipality.Points > 0, municipality.IsActive ? municipality.Points : 0))
             .ToListAsync(cancellationToken);
 
+    public Task<MunicipalityLocationDto?> FindMunicipalityLocation(Guid municipalityId, CancellationToken cancellationToken) =>
+        context.Set<Municipality>().AsNoTracking().Where(municipality => municipality.Id == municipalityId)
+            .Join(context.Set<Province>(), municipality => municipality.ProvinceId, province => province.Id, (municipality, province) =>
+                new MunicipalityLocationDto(municipality.Id, municipality.Name, province.Id, province.Name))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<Guid?> SuggestPickupPoint(Guid municipalityId, Guid? preferredPickupPointId, CancellationToken cancellationToken)
+    {
+        var points = await context.Set<PickupPoint>().AsNoTracking()
+            .Where(point => point.MunicipalityId == municipalityId && point.IsActive)
+            .OrderBy(point => point.SortOrder).ThenBy(point => point.Name)
+            .Select(point => point.Id)
+            .ToListAsync(cancellationToken);
+        return preferredPickupPointId is not null && points.Contains(preferredPickupPointId.Value)
+            ? preferredPickupPointId
+            : points.Cast<Guid?>().FirstOrDefault();
+    }
+
     public async Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken)
     {
         var points = context.Set<PickupPoint>().AsNoTracking().Where(point => point.IsActive)

@@ -1,8 +1,10 @@
 using Comgas.Application.Business.Catalog;
+using Comgas.Application.Business.Contracts;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Infrastructure.Time;
+using Comgas.Domain.Contracts;
 using Comgas.Domain.Emails;
 using Comgas.Domain.Locations;
 using Comgas.Domain.PickupPoints;
@@ -43,6 +45,11 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IPickupPointRepository, PickupPointRepository>();
         services.AddScoped<ICatalogReadRepository, CatalogReadRepository>();
         services.AddScoped<ReferenceDataSeeder>();
+        services.AddScoped<IContractRepository, ContractRepository>();
+        services.AddScoped<IContractNumberSequence, ContractNumberSequence>();
+        services.AddScoped<ContractNumberGenerator>();
+        services.AddOptions<ContractOptions>().Bind(configuration.GetSection(ContractOptions.SectionName));
+        services.AddOptions<CommercialNotificationOptions>().Bind(configuration.GetSection(CommercialNotificationOptions.SectionName));
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
 
         services.AddOptions<BusinessTimeOptions>()
