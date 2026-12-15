@@ -74,8 +74,9 @@ services:
   worker:
     image: mcr.microsoft.com/dotnet/sdk:10.0
     working_dir: /src/Comgas.Api
+    # Sin dotnet watch: tras cambiar el worker, docker compose restart worker.
     command: >
-      dotnet watch run --non-interactive --project src/microservices/comgas.worker --no-launch-profile
+      dotnet run --project src/microservices/comgas.worker --no-launch-profile
     environment:
       <<: *dotnet
       ASPNETCORE_URLS: ""

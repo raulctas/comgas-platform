@@ -10,6 +10,8 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <Deterministic>true</Deterministic>
     <SatelliteResourceLanguages>es;en</SatelliteResourceLanguages>
+    <!-- Los logs de la API y el worker en local no son parte del proyecto (y dotnet watch no recarga por ellos). -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);logs/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <!--

@@ -25,7 +25,7 @@ Arranca todo junto. La primera vez tarda unos minutos, porque descarga las imág
 | --- | --- | --- |
 | Web | http://localhost:5173 | Vite con recarga en caliente |
 | API | http://localhost:5080 (`/health` para ver si está sana) | `dotnet watch`: se recompila al guardar |
-| Worker | (sin dirección) | procesos en segundo plano y envío de correos |
+| Worker | (sin dirección) | procesos en segundo plano y envío de correos. Tras cambiar su código: `docker compose restart worker` |
 | Correos | http://localhost:8025 | Mailpit: aquí llegan todos los correos que se envían en local; no sale ninguno a internet |
 | MySQL | `localhost:3306`, base de datos `comgas`, usuario y contraseña `comgas` | MySQL 8.4 |
 
