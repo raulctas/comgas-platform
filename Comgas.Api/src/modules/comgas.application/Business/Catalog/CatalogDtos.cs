@@ -1,0 +1,31 @@
+using Comgas.Domain.PickupPoints;
+using Comgas.Domain.Products;
+
+namespace Comgas.Application.Business.Catalog;
+
+public sealed record MoneyDto(decimal Amount, string CurrencyId);
+
+public sealed record ProductDto(Guid ProductId, string Slug, ProductType Type, decimal? WeightKilograms, MoneyDto Price);
+
+public sealed record ProvinceDto(Guid ProvinceId, string Name, bool HasCoverage);
+
+/// <summary>HasCoverage: el municipio está activo y tiene al menos un punto de entrega activo.</summary>
+public sealed record MunicipalityDto(Guid MunicipalityId, string Name, bool HasCoverage, int PickupPointsQuantity);
+
+/// <summary>Horas en hora de Cuba, HH:mm.</summary>
+public sealed record OpeningHourDto(WeekDay WeekDay, string OpensAt, string ClosesAt);
+
+public sealed record PickupPointDto(
+    Guid PickupPointId,
+    string Code,
+    string Name,
+    bool IsProvisional,
+    string MunicipalityName,
+    string ProvinceName,
+    string Address,
+    string? Directions,
+    string? Phone,
+    IReadOnlyList<OpeningHourDto> OpeningHours,
+    IReadOnlyList<Guid> AvailableProductIds,
+    decimal? Latitude,
+    decimal? Longitude);

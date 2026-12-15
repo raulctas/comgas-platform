@@ -1,10 +1,15 @@
+using Comgas.Application.Business.Catalog;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Infrastructure.Time;
 using Comgas.Domain.Emails;
+using Comgas.Domain.Locations;
+using Comgas.Domain.PickupPoints;
+using Comgas.Domain.Products;
 using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Repositories;
+using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -33,6 +38,11 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ComgasDbContextBase>(provider => provider.GetRequiredService<ComgasDbContext>());
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IOutboxEmailRepository, OutboxEmailRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IMunicipalityRepository, MunicipalityRepository>();
+        services.AddScoped<IPickupPointRepository, PickupPointRepository>();
+        services.AddScoped<ICatalogReadRepository, CatalogReadRepository>();
+        services.AddScoped<ReferenceDataSeeder>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
 
         services.AddOptions<BusinessTimeOptions>()

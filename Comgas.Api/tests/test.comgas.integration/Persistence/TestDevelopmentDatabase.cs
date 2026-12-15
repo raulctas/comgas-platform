@@ -1,4 +1,7 @@
+using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Testing;
+using Comgas.Domain.PickupPoints;
 using Comgas.Infrastructure.DependencyInjection;
 using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Development;
@@ -6,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Moq;
 
 namespace Comgas.Integration.Tests.Persistence;
 
@@ -22,8 +26,9 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
         await Initializer(provider).StartAsync(CancellationToken);
         await Initializer(provider).StopAsync(CancellationToken);
 
-        Assert.AreEqual(20, await TableCount("comgas_development_all"));
+        Assert.AreEqual(26, await TableCount("comgas_development_all"));
         CollectionAssert.AreEqual(new[] { nameof(FirstData), nameof(SecondData) }, loaded);
+        Assert.AreEqual(10, await PickupPointCount("comgas_development_all"));
     }
 
     [TestMethod]
@@ -34,7 +39,7 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
 
         await Initializer(provider).StartAsync(CancellationToken);
 
-        Assert.AreEqual(20, await TableCount("comgas_development_schema"));
+        Assert.AreEqual(26, await TableCount("comgas_development_schema"));
         Assert.AreEqual(0, loaded.Count);
     }
 
@@ -77,6 +82,8 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
             .AddDevelopmentData<FirstData>()
             .AddDevelopmentData<SecondData>();
         services.AddSingleton(loaded);
+        services.AddSingleton(Mock.Of<IUserContextProvider>());
+        services.AddSingleton(Mock.Of<IDomainEventDispatcher>());
         var provider = services.BuildServiceProvider();
 
         await using var scope = provider.CreateAsyncScope();
@@ -95,6 +102,14 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
         return await schema.Database
             .SqlQuery<int>($"SELECT COUNT(*) AS Value FROM information_schema.TABLES WHERE TABLE_SCHEMA = {database}")
             .SingleAsync(CancellationToken);
+    }
+
+    private async Task<int> PickupPointCount(string database)
+    {
+        var options = new DbContextOptionsBuilder<ComgasDbContext>();
+        options.UseComgasMySql(ConnectionString(database));
+        await using var context = new ComgasDbContext(options.Options);
+        return await context.Set<PickupPoint>().CountAsync(CancellationToken);
     }
 
     private sealed class FirstData(List<string> loaded) : IDevelopmentData

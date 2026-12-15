@@ -1,0 +1,113 @@
+using System.Globalization;
+using Comgas.Application.Business.Catalog;
+using Comgas.Domain.Locations;
+using Comgas.Domain.PickupPoints;
+using Comgas.Domain.Products;
+using Microsoft.EntityFrameworkCore;
+
+namespace Comgas.Infrastructure.Persistence.Repositories;
+
+/// <summary>Lecturas del catálogo público con proyecciones y sin seguimiento de cambios.</summary>
+public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogReadRepository
+{
+    public async Task<IReadOnlyList<ProductDto>> GetActiveProducts(CancellationToken cancellationToken) =>
+        await ActiveProducts().OrderBy(product => product.SortOrder).ThenBy(product => product.Slug)
+            .Select(product => new ProductDto(product.Id, product.Slug, product.Type, product.WeightKilograms, new MoneyDto(product.Price.Amount, product.Price.CurrencyId)))
+            .ToListAsync(cancellationToken);
+
+    public Task<ProductDto?> FindActiveProductBySlug(string slug, CancellationToken cancellationToken) =>
+        ActiveProducts().Where(product => product.Slug == slug)
+            .Select(product => new ProductDto(product.Id, product.Slug, product.Type, product.WeightKilograms, new MoneyDto(product.Price.Amount, product.Price.CurrencyId)))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<ProvinceDto>> GetProvinces(CancellationToken cancellationToken)
+    {
+        var covered = await CoveredMunicipalities().Select(municipality => municipality.ProvinceId).Distinct().ToListAsync(cancellationToken);
+        var provinces = await context.Set<Province>().AsNoTracking().Where(province => province.IsActive)
+            .OrderBy(province => province.Name)
+            .Select(province => new { province.Id, province.Name })
+            .ToListAsync(cancellationToken);
+        return [.. provinces.Select(province => new ProvinceDto(province.Id, province.Name, covered.Contains(province.Id)))];
+    }
+
+    public Task<bool> ProvinceExists(Guid provinceId, CancellationToken cancellationToken) =>
+        context.Set<Province>().AnyAsync(province => province.Id == provinceId && province.IsActive, cancellationToken);
+
+    public async Task<IReadOnlyList<MunicipalityDto>> GetMunicipalities(Guid provinceId, CancellationToken cancellationToken) =>
+        await context.Set<Municipality>().AsNoTracking().Where(municipality => municipality.ProvinceId == provinceId)
+            .OrderBy(municipality => municipality.Name)
+            .Select(municipality => new
+            {
+                municipality.Id,
+                municipality.Name,
+                municipality.IsActive,
+                Points = context.Set<PickupPoint>().Count(point => point.MunicipalityId == municipality.Id && point.IsActive),
+            })
+            .Select(municipality => new MunicipalityDto(municipality.Id, municipality.Name, municipality.IsActive && municipality.Points > 0, municipality.IsActive ? municipality.Points : 0))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken)
+    {
+        var points = context.Set<PickupPoint>().AsNoTracking().Where(point => point.IsActive)
+            .Join(CoveredMunicipalities(), point => point.MunicipalityId, municipality => municipality.Id, (point, municipality) => new { Point = point, Municipality = municipality })
+            .Join(context.Set<Province>(), item => item.Municipality.ProvinceId, province => province.Id, (item, province) => new { item.Point, item.Municipality, Province = province });
+        if (provinceId is not null)
+        {
+            points = points.Where(item => item.Province.Id == provinceId);
+        }
+
+        if (municipalityId is not null)
+        {
+            points = points.Where(item => item.Municipality.Id == municipalityId);
+        }
+
+        var rows = await points.OrderBy(item => item.Point.SortOrder).ThenBy(item => item.Point.Name)
+            .Select(item => new
+            {
+                item.Point.Id,
+                item.Point.Code,
+                item.Point.Name,
+                item.Point.IsProvisional,
+                MunicipalityName = item.Municipality.Name,
+                ProvinceName = item.Province.Name,
+                item.Point.Address,
+                item.Point.Directions,
+                item.Point.Phone,
+                item.Point.Latitude,
+                item.Point.Longitude,
+            })
+            .ToListAsync(cancellationToken);
+        var ids = rows.Select(row => row.Id).ToList();
+        var hours = await context.Set<PickupPointOpeningHour>().AsNoTracking().Where(day => ids.Contains(day.PickupPointId))
+            .OrderBy(day => day.WeekDay).ToListAsync(cancellationToken);
+        var products = await context.Set<PickupPointProduct>().AsNoTracking().Where(product => ids.Contains(product.PickupPointId))
+            .Join(ActiveProducts(), offered => offered.ProductId, product => product.Id, (offered, product) => new { offered.PickupPointId, offered.ProductId, product.SortOrder })
+            .OrderBy(offered => offered.SortOrder)
+            .ToListAsync(cancellationToken);
+
+        return [.. rows
+            .Select(row => new PickupPointDto(
+                row.Id,
+                row.Code,
+                row.Name,
+                row.IsProvisional,
+                row.MunicipalityName,
+                row.ProvinceName,
+                row.Address,
+                row.Directions,
+                row.Phone,
+                [.. hours.Where(day => day.PickupPointId == row.Id).Select(day => new OpeningHourDto(day.WeekDay, Time(day.OpensAt), Time(day.ClosesAt)))],
+                [.. products.Where(product => product.PickupPointId == row.Id).Select(product => product.ProductId)],
+                row.Latitude,
+                row.Longitude))
+            .Where(point => productId is null || point.AvailableProductIds.Contains(productId.Value))];
+    }
+
+    private IQueryable<Product> ActiveProducts() => context.Set<Product>().AsNoTracking().Where(product => product.IsActive);
+
+    private IQueryable<Municipality> CoveredMunicipalities() =>
+        context.Set<Municipality>().AsNoTracking()
+            .Where(municipality => municipality.IsActive && context.Set<PickupPoint>().Any(point => point.MunicipalityId == municipality.Id && point.IsActive));
+
+    private static string Time(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
+}

@@ -6,4 +6,8 @@ namespace Comgas.Domain;
 public static class ComgasErrors
 {
     public static readonly ComgasErrorType OutboxEmailNotFailed = new(nameof(OutboxEmailNotFailed));
+    public static readonly ComgasErrorType ProductInvalidPrice = new(nameof(ProductInvalidPrice));
+    public static readonly ComgasErrorType MunicipalityNotActive = new(nameof(MunicipalityNotActive));
+    public static readonly ComgasErrorType PickupPointWithoutOpeningHours = new(nameof(PickupPointWithoutOpeningHours));
+    public static readonly ComgasErrorType PickupPointInvalidOpeningHours = new(nameof(PickupPointInvalidOpeningHours));
 }

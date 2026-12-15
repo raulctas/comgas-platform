@@ -1,4 +1,5 @@
 using Comgas.Infrastructure.Persistence.Development;
+using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +18,7 @@ public static class DevelopmentDatabaseServiceCollectionExtensions
 
         services.AddOptions<DevelopmentDatabaseOptions>().Bind(configuration.GetSection(DevelopmentDatabaseOptions.SectionName));
         services.AddHostedService<DevelopmentDatabaseInitializer>();
+        services.AddDevelopmentData<ReferenceDataSeeder>();
         return services;
     }
 
