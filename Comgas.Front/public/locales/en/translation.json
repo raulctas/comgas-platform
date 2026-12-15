@@ -640,7 +640,9 @@
         "questions": [
           {
             "q": "When can I pick up my order?",
-            "a": ["From 24 hours after payment, during the chosen pickup point’s opening hours."]
+            "a": [
+              "From 24 hours after payment, during the chosen pickup point’s opening hours."
+            ]
           },
           {
             "q": "What do I need to bring to the point?",
@@ -656,7 +658,9 @@
           },
           {
             "q": "Can someone else pick it up?",
-            "a": ["For now, the order is only handed over to the contract holder."]
+            "a": [
+              "For now, the order is only handed over to the contract holder."
+            ]
           },
           {
             "q": "What if I don’t pick it up in time?",
@@ -997,7 +1001,12 @@
   },
   "privacyPage": {
     "title": "Privacy policy",
-    "tableHeaders": ["If you are…", "Data", "What for", "Legal basis"],
+    "tableHeaders": [
+      "If you are…",
+      "Data",
+      "What for",
+      "Legal basis"
+    ],
     "table": [
       [
         "Contract holder",
@@ -1089,7 +1098,10 @@
   },
   "termsPage": {
     "title": "Terms of service and sale",
-    "partsTitle": ["Service contract terms", "Terms of sale"],
+    "partsTitle": [
+      "Service contract terms",
+      "Terms of sale"
+    ],
     "service": [
       {
         "title": "Parties",
@@ -1147,7 +1159,9 @@
     "sale": [
       {
         "title": "Seller",
-        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."]
+        "text": [
+          "ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."
+        ]
       },
       {
         "title": "Products and prices",
@@ -1181,7 +1195,9 @@
       },
       {
         "title": "Cancellations and refunds",
-        "text": ["[[cancellation and refund policy, to be defined with the client]]"]
+        "text": [
+          "[[cancellation and refund policy, to be defined with the client]]"
+        ]
       },
       {
         "title": "Complaints",
@@ -1211,6 +1227,46 @@
       "retryError": "It cannot be retried",
       "alreadyPaid": "This order is no longer awaiting payment.",
       "tryLater": "Please try again in a few minutes."
-    }
+    },
+    "detail": {
+      "title": "Order details",
+      "status": "Status",
+      "verificationCode": "Verification code",
+      "from": "You can collect it from {{date}}",
+      "total": "Total"
+    },
+    "status": {
+      "Placed": "Awaiting payment",
+      "Paid": "Paid",
+      "InWarehouse": "Being prepared",
+      "ReadyForPickup": "Ready for pickup",
+      "Delivered": "Delivered",
+      "Incident": "Incident",
+      "Cancelled": "Cancelled",
+      "Refunded": "Refunded"
+    },
+    "notFound": {
+      "title": "We could not find the order",
+      "text": "The link is not valid or has expired. Ask for a new one."
+    },
+    "find": "Ask for a new link"
+  },
+  "orderFindPage": {
+    "title": "Find my order",
+    "lead": "Enter the reservation code and the email you paid with. We will send you a new link to follow the order.",
+    "code": "Reservation code",
+    "email": "Payer email",
+    "submit": "Send me the link",
+    "sentTitle": "Check your email",
+    "sent": "If the details match an order, we have sent you a new link. The previous one no longer works."
+  },
+  "weekDays": {
+    "Monday": "Monday",
+    "Tuesday": "Tuesday",
+    "Wednesday": "Wednesday",
+    "Thursday": "Thursday",
+    "Friday": "Friday",
+    "Saturday": "Saturday",
+    "Sunday": "Sunday"
   }
 }
