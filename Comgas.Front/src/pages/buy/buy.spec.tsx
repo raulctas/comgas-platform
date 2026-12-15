@@ -143,8 +143,7 @@ describe('Buy', () => {
 
     const payer = within(step(/Quién paga/));
     const pay = payer.getByRole('button', { name: /Pagar 125\sUS\$/ });
-    expect(pay).toBeDisabled();
-    expect(pay).toHaveAccessibleDescription('El pago en línea estará disponible próximamente');
+    expect(pay).toBeEnabled();
     expect(screen.getByRole('complementary', { name: 'Resumen' })).toHaveTextContent(
       'Recoges en COMGAS Cruces',
     );

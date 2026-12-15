@@ -926,8 +926,17 @@
       "countryPlaceholder": "Choose the country",
       "acceptsTerms": "I accept the <terms>terms of sale</terms>, including no refund if the empty cylinder is not handed in for a refill.",
       "pay": "Pay {{total}}",
-      "paySoon": "Online payment will be available soon",
-      "seller": "Sold and invoiced by ENERGY & COMGAS SRL (Dominican Republic). Delivered by COMGAS SURL in Cuba."
+      "seller": "Sold and invoiced by ENERGY & COMGAS SRL (Dominican Republic). Delivered by COMGAS SURL in Cuba.",
+      "error": {
+        "title": "We could not create the order",
+        "generic": "Something went wrong. Please try again in a few minutes.",
+        "ContractNotActive": "The contract is not active.",
+        "PickupPointNotActive": "The pickup point is no longer available. Choose another one.",
+        "ProductNotAvailableAtPickupPoint": "The pickup point does not offer one of the chosen services. Choose another point.",
+        "CylinderLimitExceeded": "You exceed the number of cylinders the contract allows.",
+        "RefillExceedsHeldCylinders": "You ask for more refills than cylinders the contract holds.",
+        "TooManyRequests": "Too many attempts in a row. Wait a few minutes."
+      }
     }
   },
   "legalDocument": {
@@ -1187,5 +1196,21 @@
         ]
       }
     ]
+  },
+  "orderPage": {
+    "title": "Your order",
+    "paid": {
+      "title": "Payment received",
+      "text": "Your order {{code}} is paid.",
+      "mail": "We are emailing you the QR code to collect it and, as soon as the DGII accepts it, the invoice."
+    },
+    "failed": {
+      "title": "The payment was not completed",
+      "text": "Nothing has been charged for order {{code}}. You can try again.",
+      "retry": "Try the payment again",
+      "retryError": "It cannot be retried",
+      "alreadyPaid": "This order is no longer awaiting payment.",
+      "tryLater": "Please try again in a few minutes."
+    }
   }
 }

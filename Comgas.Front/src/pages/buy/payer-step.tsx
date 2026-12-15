@@ -4,12 +4,13 @@ import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
-import { PayerForm, payerSchema, translateError } from 'libs/validation';
+import { PayerForm, PayerInput, payerSchema, translateError } from 'libs/validation';
 
 import styles from './buy.module.css';
 import { countryOptions } from './countries';
@@ -17,18 +18,34 @@ import { countryOptions } from './countries';
 interface PayerStepProps {
   /** Total ya formateado, para el botón. */
   totalText: string;
+  /** Crea el pedido y va a la pasarela. */
+  onPay: (payer: PayerInput) => void;
+  isPaying: boolean;
+  /** Código del error de la API, si lo hubo. */
+  errorCode?: string | null;
 }
+
+/** Errores de la compra con texto propio; el resto, genérico. */
+const PAY_ERRORS = [
+  'ContractNotActive',
+  'PickupPointNotActive',
+  'ProductNotAvailableAtPickupPoint',
+  'CylinderLimitExceeded',
+  'RefillExceedsHeldCylinders',
+  'TooManyRequests',
+];
 
 const EMPTY: PayerForm = { fullName: '', email: '', phone: '', countryId: '', acceptsTerms: false };
 
 /**
  * Paso 4: quién paga (puede ser otra persona) y aceptación de las condiciones de
- * venta. En la fase 1 el botón Pagar se ve, desactivado: el pago llegará más adelante.
+ * venta. Pagar crea el pedido y lleva a la pasarela.
  */
-export const PayerStep = ({ totalText }: PayerStepProps) => {
+export const PayerStep = ({ totalText, onPay, isPaying, errorCode }: PayerStepProps) => {
   const { t, i18n } = useTranslation();
   const {
     register,
+    handleSubmit,
     formState: { errors },
   } = useForm<PayerForm>({
     resolver: zodResolver(payerSchema),
@@ -37,7 +54,11 @@ export const PayerStep = ({ totalText }: PayerStepProps) => {
   });
 
   return (
-    <form className={styles.payer} noValidate onSubmit={(event) => event.preventDefault()}>
+    <form
+      className={styles.payer}
+      noValidate
+      onSubmit={(event) => void handleSubmit((values) => onPay(payerSchema.parse(values)))(event)}
+    >
       <p className={styles.muted}>{t('buyPage.payer.lead')}</p>
       <TextField
         label={t('contactPage.fields.name')}
@@ -84,19 +105,20 @@ export const PayerStep = ({ totalText }: PayerStepProps) => {
       />
 
       <div className={styles.pay}>
+        {errorCode !== undefined && errorCode !== null && (
+          <Alert variant="error" title={t('buyPage.payer.error.title')}>
+            {t(`buyPage.payer.error.${PAY_ERRORS.includes(errorCode) ? errorCode : 'generic'}`)}
+          </Alert>
+        )}
         <Button
           type="submit"
           size="lg"
           fullWidth
-          disabled
-          aria-describedby="buy-pay-soon"
+          isLoading={isPaying}
           iconStart={<Lock aria-hidden="true" size={18} />}
         >
           {t('buyPage.payer.pay', { total: totalText })}
         </Button>
-        <p id="buy-pay-soon" className={styles.paySoon}>
-          {t('buyPage.payer.paySoon')}
-        </p>
         <p className={styles.seller}>{t('buyPage.payer.seller')}</p>
       </div>
     </form>

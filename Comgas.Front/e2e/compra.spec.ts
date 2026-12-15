@@ -39,16 +39,20 @@ test.describe('compra', () => {
     await expect(main.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
     await main.getByRole('button', { name: 'Continuar' }).click();
 
-    // 4. Pagador y Pagar, que en la fase 1 está desactivado.
+    // 4. Pagador y Pagar: crea el pedido y pasa por la pasarela (falsa con la API; directa en modo simulado).
     await main.getByRole('textbox', { name: /Nombre/ }).fill('Lucía Rodríguez');
     await main.getByRole('textbox', { name: /Correo/ }).fill('lucia@example.com');
     await main.getByRole('combobox', { name: /País/ }).selectOption('ES');
     await main.getByRole('checkbox', { name: /condiciones de venta/ }).check();
 
-    const pay = main.getByRole('button', { name: /Pagar 59/ });
-    await expect(pay).toBeVisible();
-    await expect(pay).toBeDisabled();
-    await expect(main.getByText('El pago en línea estará disponible próximamente')).toBeVisible();
+    await main.getByRole('button', { name: /Pagar 59/ }).click();
+    const approve = page.getByRole('button', { name: 'Aprobar el pago' });
+    const paid = page.getByRole('heading', { level: 1, name: 'Pago recibido' });
+    await expect(approve.or(paid)).toBeVisible();
+    if (await approve.isVisible()) {
+      await approve.click();
+    }
+    await expect(paid).toBeVisible();
   });
 
   test('un contrato suspendido no puede comprar', async ({ page }) => {

@@ -136,7 +136,56 @@ const createMockContract = (body: unknown): MockResponse => {
   return { status: 201, data: created };
 };
 
+/** Alfabeto del código de reserva (sin 0/O ni 1/I). */
+const RESERVATION_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+const randomFrom = (alphabet: string, length: number) =>
+  Array.from({ length }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+
+/** POST ~/orders simulado: comprueba el contrato y devuelve código y token. */
+const placeMockOrder = (body: unknown): MockResponse => {
+  const command = body as Schemas['PlaceOrderCommand'];
+  const contract = CONTRACTS.find((item) => item.contractNumber === command.contractNumber);
+  if (!contract) {
+    return problem(404, 'ContractNotFound');
+  }
+  if (contract.status !== 'Active') {
+    return problem(409, 'ContractNotActive');
+  }
+  const total = command.lines.reduce((sum, line) => {
+    const product = PRODUCTS.find(({ productId }) => productId === line.productId);
+    return sum + (product?.price.amount ?? 0) * line.itemsQuantity;
+  }, 0);
+  const reservationCode = randomFrom(RESERVATION_ALPHABET, 10);
+  return {
+    status: 201,
+    data: {
+      reservationCode,
+      accessToken: randomFrom('abcdefghijklmnopqrstuvwxyz0123456789', 43),
+      total: { amount: total, currencyId: 'USD' },
+      order: null,
+    },
+  };
+};
+
 export const MOCK_ROUTES: MockRoute[] = [
+  {
+    method: 'POST',
+    pattern: /^\/orders$/,
+    handle: ({ body }) => placeMockOrder(body),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/orders\/(?<reservationCode>[\w-]+)\/payments$/,
+    // Sin pasarela en el modo simulado: vuelve directamente a la página del pedido, pagado.
+    handle: ({ params }) =>
+      ok({
+        paymentId: crypto.randomUUID(),
+        method: 'GET',
+        url: `/orders/${params.reservationCode}?payment=ok`,
+        formFields: {},
+      }),
+  },
   {
     method: 'POST',
     pattern: /^\/contracts$/,

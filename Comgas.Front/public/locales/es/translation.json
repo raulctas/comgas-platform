@@ -926,8 +926,17 @@
       "countryPlaceholder": "Elige el país",
       "acceptsTerms": "Acepto las <terms>condiciones de venta</terms>, incluida la de no reembolso si no se entrega el cilindro vacío en una recarga.",
       "pay": "Pagar {{total}}",
-      "paySoon": "El pago en línea estará disponible próximamente",
-      "seller": "Vende y factura ENERGY & COMGAS SRL (República Dominicana). Entrega COMGAS SURL en Cuba."
+      "seller": "Vende y factura ENERGY & COMGAS SRL (República Dominicana). Entrega COMGAS SURL en Cuba.",
+      "error": {
+        "title": "No hemos podido crear el pedido",
+        "generic": "Ha fallado algo. Inténtalo de nuevo en unos minutos.",
+        "ContractNotActive": "El contrato no está activo.",
+        "PickupPointNotActive": "El punto de entrega ya no está disponible. Elige otro.",
+        "ProductNotAvailableAtPickupPoint": "El punto de entrega no ofrece alguno de los servicios elegidos. Elige otro punto.",
+        "CylinderLimitExceeded": "Superas el número de cilindros que permite el contrato.",
+        "RefillExceedsHeldCylinders": "Pides más recargas que cilindros tiene el contrato.",
+        "TooManyRequests": "Demasiados intentos seguidos. Espera unos minutos."
+      }
     }
   },
   "legalDocument": {
@@ -1187,5 +1196,21 @@
         ]
       }
     ]
+  },
+  "orderPage": {
+    "title": "Tu pedido",
+    "paid": {
+      "title": "Pago recibido",
+      "text": "Tu pedido {{code}} está pagado.",
+      "mail": "Te enviamos por correo el código QR para recogerlo y, en cuanto la acepte la DGII, la factura."
+    },
+    "failed": {
+      "title": "El pago no se completó",
+      "text": "No se ha cobrado nada por el pedido {{code}}. Puedes intentarlo de nuevo.",
+      "retry": "Intentar el pago de nuevo",
+      "retryError": "No se puede reintentar",
+      "alreadyPaid": "Este pedido ya no está pendiente de pago.",
+      "tryLater": "Inténtalo de nuevo en unos minutos."
+    }
   }
 }
