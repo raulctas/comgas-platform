@@ -31,6 +31,7 @@ const Faq = lazyPage(() => import('pages/faq'), 'Faq');
 const Contact = lazyPage(() => import('pages/contact'), 'Contact');
 const Contract = lazyPage(() => import('pages/contract'), 'Contract');
 const ContractCreated = lazyPage(() => import('pages/contract-created'), 'ContractCreated');
+const Order = lazyPage(() => import('pages/order'), 'Order');
 const LegalNotice = lazyPage(() => import('pages/legal-document'), 'LegalNotice');
 const PrivacyPolicy = lazyPage(() => import('pages/legal-document'), 'PrivacyPolicy');
 const Terms = lazyPage(() => import('pages/legal-document'), 'Terms');
@@ -56,6 +57,7 @@ const LAZY_PAGES: [string, { preload: () => Promise<unknown> }][] = [
   [routePaths.contact, Contact],
   [routePaths.contract, Contract],
   [routePaths.contractCreated, ContractCreated],
+  [routePaths.order(':reservationCode'), Order],
   [routePaths.legal, LegalNotice],
   [routePaths.privacy, PrivacyPolicy],
   [routePaths.terms, Terms],
@@ -87,6 +89,7 @@ export const routes = (
       <Route path={routePaths.contract} element={<Contract />} />
       <Route path={routePaths.contractCreated} element={<ContractCreated />} />
       <Route path={routePaths.buy} element={<Buy />} />
+      <Route path={routePaths.order(':reservationCode')} element={<Order />} />
       <Route path={routePaths.legal} element={<LegalNotice />} />
       <Route path={routePaths.privacy} element={<PrivacyPolicy />} />
       <Route path={routePaths.terms} element={<Terms />} />

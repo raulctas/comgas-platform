@@ -201,6 +201,15 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         AddDomainEvent(new PaidOrderDomainEvent(Id, paidAt));
     }
 
+    /// <summary>El pago no llegó a tiempo (ExpireUnpaidOrdersCommand): Placed pasa a Cancelled. Sin reembolso: no se cobró.</summary>
+    public void ExpireUnpaid(DateTime at)
+    {
+        EnsureStatus(OrderStatus.Placed, OrderStatus.Cancelled);
+        Status = OrderStatus.Cancelled;
+        CancelledAt = at;
+        _events.Add(OrderEvent.StatusChanged(Id, OrderStatus.Placed, OrderStatus.Cancelled, isVisibleToPayer: true, note: "Payment not completed in time."));
+    }
+
     private void EnsureStatus(OrderStatus expected, OrderStatus target)
     {
         if (Status != expected)

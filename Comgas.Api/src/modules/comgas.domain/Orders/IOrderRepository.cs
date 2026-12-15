@@ -8,5 +8,8 @@ public interface IOrderRepository : IRepository<Order>
 
     Task<Order?> FindByIdempotencyKey(Guid idempotencyKey, CancellationToken cancellationToken);
 
+    /// <summary>Pedidos en Placed creados antes de una fecha (sin pagar a tiempo).</summary>
+    Task<IReadOnlyList<Order>> GetPlacedBefore(DateTime createdBefore, int maxCount, CancellationToken cancellationToken);
+
     Task<bool> ReservationCodeExists(ReservationCode reservationCode, CancellationToken cancellationToken);
 }

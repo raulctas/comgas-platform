@@ -6,7 +6,9 @@ import { OrderSummary, OrderSummaryLine } from 'components/order-summary';
 import { PurchaseStep, PurchaseStepStatus } from 'components/purchase-step';
 import { formatMoney } from 'libs/format';
 import { loadPurchase, savePurchase } from 'libs/purchase-storage';
+import { ApiError } from 'libs/api/api-error';
 import { usePurchaseOptions } from 'queries/contracts';
+import { goToGateway, usePayOrder } from 'queries/orders';
 
 import styles from './buy.module.css';
 import { ContractStep } from './contract-step';
@@ -18,8 +20,8 @@ type Step = 1 | 2 | 3 | 4;
 
 /**
  * Los cuatro pasos de la compra y la caja de resumen. La compra en curso sobrevive a
- * una recarga (sessionStorage); los datos del pagador, no. En la fase 1 el pago no
- * está disponible. Se carga bajo demanda desde BuyPage.
+ * una recarga (sessionStorage); los datos del pagador, no. Pagar crea el pedido y
+ * lleva a la pasarela. Se carga bajo demanda desde BuyPage.
  */
 export const BuyFlow = () => {
   const { t, i18n } = useTranslation();
@@ -33,6 +35,9 @@ export const BuyFlow = () => {
     stored?.pickupPointId ? { id: stored.pickupPointId, name: '' } : undefined,
   );
   const options = usePurchaseOptions(contractNumber);
+  const pay = usePayOrder();
+  // Una clave por compra: si se pulsa Pagar dos veces, la API devuelve el mismo pedido.
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
   const preselected = useRef(false);
 
   // Si el contrato guardado ya no se puede usar (suspendido, por ejemplo), se vuelve al paso 1.
@@ -169,7 +174,33 @@ export const BuyFlow = () => {
           </PurchaseStep>
 
           <PurchaseStep number={4} title={t('buyPage.steps.payer')} status={statusOf(4)}>
-            <PayerStep totalText={totalText} />
+            <PayerStep
+              totalText={totalText}
+              isPaying={pay.isPending}
+              errorCode={pay.error ? ApiError.from(pay.error).code ?? 'generic' : null}
+              onPay={(payer) => {
+                if (!contractNumber || !pickupPoint) return;
+                pay.mutate(
+                  {
+                    contractNumber,
+                    pickupPointId: pickupPoint.id,
+                    lines: Object.entries(lines)
+                      .filter(([, quantity]) => quantity > 0)
+                      .map(([productId, itemsQuantity]) => ({ productId, itemsQuantity })),
+                    payer: {
+                      fullName: payer.fullName,
+                      email: payer.email,
+                      phone: payer.phone || null,
+                      countryId: payer.countryId,
+                    },
+                    languageCode: i18n.resolvedLanguage === 'en' ? 'en' : 'es',
+                    acceptsTerms: true,
+                    idempotencyKey,
+                  },
+                  { onSuccess: ({ redirect }) => goToGateway(redirect) },
+                );
+              }}
+            />
           </PurchaseStep>
         </div>
 

@@ -12,6 +12,8 @@ export const routes = {
   contractCreated: '/contract/created',
   buy: '/buy',
   orderFind: '/orders/find',
+  /** Seguimiento del pedido: /orders/{código}?t={token} (enlace de los correos y vuelta de la pasarela). */
+  order: (reservationCode: string) => `/orders/${reservationCode}`,
   howItWorks: '/how-it-works',
   safety: '/safety',
   aboutUs: '/about-us',

@@ -54,6 +54,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<ICylinderRepository, CylinderRepository>();
         services.AddScoped<OrderDetailMapper>();
+        services.AddOptions<Application.Business.Orders.Commands.OrderOptions>().Bind(configuration.GetSection(Application.Business.Orders.Commands.OrderOptions.SectionName));
         services.AddOptions<ContractOptions>().Bind(configuration.GetSection(ContractOptions.SectionName));
         services.AddOptions<CommercialNotificationOptions>().Bind(configuration.GetSection(CommercialNotificationOptions.SectionName));
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);

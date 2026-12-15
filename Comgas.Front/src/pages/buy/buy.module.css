@@ -323,12 +323,6 @@
   border-top: 1px solid var(--color-border);
 }
 
-.paySoon {
-  font-weight: var(--font-weight-semibold);
-  text-align: center;
-  color: var(--color-primary);
-}
-
 .seller {
   font-size: var(--font-size-xs);
   text-align: center;

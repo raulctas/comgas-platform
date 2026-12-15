@@ -96,6 +96,7 @@ export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
   { method: 'POST', pattern: /^\/contracts$/ },
   { method: 'GET', pattern: /^\/contracts\/[\w-]+\/purchase-options$/ },
   { method: 'POST', pattern: /^\/orders$/ },
+  { method: 'POST', pattern: /^\/orders\/[\w-]+\/payments$/ },
 ];
 
 export const isLiveRoute = (config: InternalAxiosRequestConfig) => {
