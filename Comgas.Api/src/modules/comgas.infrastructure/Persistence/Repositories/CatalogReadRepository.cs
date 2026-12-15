@@ -64,10 +64,28 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
             : points.Cast<Guid?>().FirstOrDefault();
     }
 
-    public async Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken)
+    public async Task<PickupPointDto?> FindPickupPoint(Guid pickupPointId, CancellationToken cancellationToken) =>
+        (await PickupPoints(
+            context.Set<PickupPoint>().AsNoTracking().Where(point => point.Id == pickupPointId),
+            context.Set<Municipality>().AsNoTracking(),
+            null,
+            null,
+            null,
+            cancellationToken)).FirstOrDefault();
+
+    public Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken) =>
+        PickupPoints(context.Set<PickupPoint>().AsNoTracking().Where(point => point.IsActive), CoveredMunicipalities(), provinceId, municipalityId, productId, cancellationToken);
+
+    private async Task<IReadOnlyList<PickupPointDto>> PickupPoints(
+        IQueryable<PickupPoint> source,
+        IQueryable<Municipality> municipalities,
+        Guid? provinceId,
+        Guid? municipalityId,
+        Guid? productId,
+        CancellationToken cancellationToken)
     {
-        var points = context.Set<PickupPoint>().AsNoTracking().Where(point => point.IsActive)
-            .Join(CoveredMunicipalities(), point => point.MunicipalityId, municipality => municipality.Id, (point, municipality) => new { Point = point, Municipality = municipality })
+        var points = source
+            .Join(municipalities, point => point.MunicipalityId, municipality => municipality.Id, (point, municipality) => new { Point = point, Municipality = municipality })
             .Join(context.Set<Province>(), item => item.Municipality.ProvinceId, province => province.Id, (item, province) => new { item.Point, item.Municipality, Province = province });
         if (provinceId is not null)
         {

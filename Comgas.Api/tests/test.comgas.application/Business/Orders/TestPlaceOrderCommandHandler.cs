@@ -1,0 +1,109 @@
+using AutoFixture;
+using Comgas.Application.Business.Catalog;
+using Comgas.Application.Business.Contracts;
+using Comgas.Application.Business.Orders;
+using Comgas.Application.Business.Orders.Commands.PlaceOrder;
+using Comgas.BuildingBlocks.Application.Users;
+using Comgas.BuildingBlocks.Domain.Exceptions;
+using Comgas.BuildingBlocks.Testing;
+using Comgas.Domain;
+using Comgas.Domain.Common;
+using Comgas.Domain.Contracts;
+using Comgas.Domain.Cylinders;
+using Comgas.Domain.Locations;
+using Comgas.Domain.Orders;
+using Comgas.Domain.PickupPoints;
+using Comgas.Domain.Products;
+using Microsoft.Extensions.Options;
+using Moq;
+
+namespace Comgas.Application.Tests.Business.Orders;
+
+[TestClass]
+public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<PlaceOrderCommandHandler>
+{
+    private readonly Product _cylinder = Product.Create("cilindro-nuevo-10kg", "Cilindro", ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
+    private readonly Contract _contract = Contract.Create(
+        ContractNumber.Create(2027, 101),
+        new ContractDetails(CustomerSegment.Family, null, null, null, "María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Guid.CreateVersion7(), "Calle 1", "es"),
+        true,
+        "2026-12",
+        DateTime.UtcNow,
+        Guid.CreateVersion7());
+
+    private readonly PickupPoint _point;
+
+    public TestPlaceOrderCommandHandler()
+    {
+        var municipality = new Municipality(Guid.CreateVersion7(), Guid.CreateVersion7(), "Cruces");
+        municipality.Activate();
+        _point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [_cylinder.Id], 1, true));
+        Fixture.Inject(Options.Create(new ContractOptions()));
+        Fixture.Inject(new OrderDetailMapper(GetMock<ICatalogReadRepository>().Object));
+        GetMock<IOrderRepository>();
+        GetMock<IUserContextProvider>();
+        GetMock<IContractRepository>().Setup(repository => repository.FindByNumber(_contract.Number, CancellationToken)).ReturnsAsync(_contract);
+        GetMock<IPickupPointRepository>().Setup(repository => repository.FindById(_point.Id, CancellationToken)).ReturnsAsync(_point);
+        GetMock<IProductRepository>().Setup(repository => repository.FindById(_cylinder.Id, CancellationToken)).ReturnsAsync(_cylinder);
+        GetMock<ICylinderRepository>().Setup(repository => repository.CountHeldBy(_contract.Id, CancellationToken)).ReturnsAsync(0);
+    }
+
+    [TestMethod]
+    public async Task HandleInsertsOrderAndCommits()
+    {
+        Order? inserted = null;
+        GetMock<IOrderRepository>().Setup(repository => repository.Insert(It.IsAny<Order>())).Callback<Order>(order => inserted = order);
+
+        var placed = await Sut.Handle(Command(), CancellationToken);
+
+        Assert.AreEqual(inserted!.ReservationCode.Value, placed.ReservationCode);
+        Assert.IsTrue(inserted.AcceptsAccessToken(placed.AccessToken));
+        Assert.AreEqual(210m, placed.Total.Amount);
+        Assert.AreEqual(_point.Id, _contract.PreferredPickupPointId);
+        VerifyCommitted();
+    }
+
+    [TestMethod]
+    public async Task HandleReturnsSameOrderWhenIdempotencyKeyRepeats()
+    {
+        var command = Command();
+        var (existing, _) = Order.Place(ReservationCode.Generate(), _contract, _point, [(_cylinder, 1)], 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", command.IdempotencyKey, null);
+        GetMock<IOrderRepository>().Setup(repository => repository.FindByIdempotencyKey(command.IdempotencyKey, CancellationToken)).ReturnsAsync(existing);
+
+        var placed = await Sut.Handle(command, CancellationToken);
+
+        Assert.AreEqual(existing.ReservationCode.Value, placed.ReservationCode);
+        Assert.AreEqual(string.Empty, placed.AccessToken);
+        VerifyNotCommitted();
+    }
+
+    [TestMethod]
+    public async Task HandleThrowsWhenContractOrPointNotFound()
+    {
+        var contract = await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command() with { ContractNumber = "CG-2027-000999-0" }, CancellationToken));
+        var point = await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command() with { PickupPointId = Guid.CreateVersion7() }, CancellationToken));
+
+        Assert.AreEqual(ComgasErrors.ContractNotFound, contract.ErrorType);
+        Assert.AreEqual(ComgasErrors.PickupPointNotFound, point.ErrorType);
+    }
+
+    [TestMethod]
+    public async Task HandleThrowsWhenLinesExceedLimits()
+    {
+        var exception = await Assert.ThrowsExceptionAsync<ComgasException>(() => Sut.Handle(Command() with { Lines = [new OrderLineInput { ProductId = _cylinder.Id, ItemsQuantity = 3 }] }, CancellationToken));
+
+        Assert.AreEqual(ComgasErrors.CylinderLimitExceeded, exception.ErrorType);
+        VerifyNotCommitted();
+    }
+
+    private PlaceOrderCommand Command() => new()
+    {
+        ContractNumber = _contract.Number.Value,
+        PickupPointId = _point.Id,
+        Lines = [new OrderLineInput { ProductId = _cylinder.Id, ItemsQuantity = 2 }],
+        Payer = new PayerInput { FullName = "Ana Payer", Email = "ana@example.com", CountryId = "ES" },
+        LanguageCode = "es",
+        AcceptsTerms = true,
+        IdempotencyKey = Guid.CreateVersion7(),
+    };
+}

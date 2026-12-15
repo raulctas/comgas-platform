@@ -21,5 +21,8 @@ public interface ICatalogReadRepository : IReadOnlyRepository
     /// <summary>El punto preferido si sigue activo en el municipio; si no, el primero activo del municipio; o ninguno.</summary>
     Task<Guid?> SuggestPickupPoint(Guid municipalityId, Guid? preferredPickupPointId, CancellationToken cancellationToken);
 
+    /// <summary>Un punto, activo o no (el de un pedido ya hecho); null si no existe.</summary>
+    Task<PickupPointDto?> FindPickupPoint(Guid pickupPointId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken);
 }
