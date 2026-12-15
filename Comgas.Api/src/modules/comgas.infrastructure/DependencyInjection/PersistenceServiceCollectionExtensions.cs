@@ -57,6 +57,8 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<Domain.Invoices.IInvoiceIssuerRepository, InvoiceIssuerRepository>();
         services.AddScoped<Domain.Invoices.IInvoiceNumberSequence, InvoiceNumberSequence>();
         services.AddScoped<Application.Business.Invoices.IElectronicInvoiceProvider, Invoices.FakeElectronicInvoiceProvider>();
+        services.AddSingleton<Application.Business.Invoices.IInvoiceReportGenerator, Invoices.InvoiceReportGenerator>();
+        services.AddScoped<Application.Business.Emails.IEmailAttachmentProvider, Invoices.InvoicePdfAttachmentProvider>();
         services.AddOptions<Application.Business.Invoices.InvoiceOptions>().Bind(configuration.GetSection(Application.Business.Invoices.InvoiceOptions.SectionName));
         services.AddScoped<OrderDetailMapper>();
         services.AddOptions<Application.Business.Orders.Commands.OrderOptions>().Bind(configuration.GetSection(Application.Business.Orders.Commands.OrderOptions.SectionName));

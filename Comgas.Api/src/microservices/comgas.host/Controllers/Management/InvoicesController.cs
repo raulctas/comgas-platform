@@ -20,6 +20,15 @@ public sealed class InvoicesController(ICommandSender commandSender, IQuerySende
         return NoContent();
     }
 
+    /// <summary>PDF de una factura o nota de crédito.</summary>
+    [HttpGet("~/management/invoices/{invoiceNumber}")]
+    [Produces(Application.Business.Invoices.InvoiceFileDto.ContentType)]
+    public async Task<IActionResult> GetPdf(string invoiceNumber, CancellationToken cancellationToken)
+    {
+        var file = await QuerySender.Send(new Application.Business.Invoices.GetInvoicePdfQuery(invoiceNumber), cancellationToken);
+        return File(file.Content, Application.Business.Invoices.InvoiceFileDto.ContentType, file.FileName);
+    }
+
     /// <summary>Reenvía a la DGII una factura pendiente con error o rechazada; nunca cambia importes.</summary>
     [HttpPost("~/management/invoices/{invoiceId:guid}/electronic-retries")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

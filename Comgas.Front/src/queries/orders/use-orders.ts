@@ -119,3 +119,20 @@ export const useResendAccessLink = () =>
     mutationFn: (input: Schemas['ResendOrderAccessLinkCommand']) =>
       apiClient.post('/orders/access-links', input),
   });
+
+/** GET ~/orders/{código}/invoice: descarga el PDF de la factura (404 hasta que la DGII la acepta). */
+export const useDownloadInvoice = () =>
+  useMutation({
+    mutationFn: async ({ reservationCode, accessToken }: { reservationCode: string; accessToken: string }) => {
+      const response = await apiClient.get<Blob>(`/orders/${encodeURIComponent(reservationCode)}/invoice`, {
+        headers: { [ORDER_ACCESS_TOKEN_HEADER]: accessToken },
+        responseType: 'blob',
+      });
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${reservationCode}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+  });

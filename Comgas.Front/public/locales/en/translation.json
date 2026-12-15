@@ -1233,7 +1233,9 @@
       "status": "Status",
       "verificationCode": "Verification code",
       "from": "You can collect it from {{date}}",
-      "total": "Total"
+      "total": "Total",
+      "invoice": "Download invoice",
+      "invoiceNotReady": "The invoice is not available yet: it will arrive by email as soon as it is issued."
     },
     "status": {
       "Placed": "Awaiting payment",
