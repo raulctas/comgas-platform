@@ -7,7 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 
-var builder = Host.CreateApplicationBuilder(args);
+// La configuración se lee junto al ejecutable y no de la carpeta desde la que se lanza (dotnet run --project, servicio).
+var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { Args = args, ContentRootPath = AppContext.BaseDirectory });
 
 builder.Services.AddSerilog((services, logger) => logger.ReadFrom.Configuration(builder.Configuration).ReadFrom.Services(services));
 builder.Services.AddComgasMediator(ApplicationAssembly.Reference);
