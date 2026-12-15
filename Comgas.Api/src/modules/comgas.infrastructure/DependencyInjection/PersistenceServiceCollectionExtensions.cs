@@ -53,6 +53,11 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ContractNumberGenerator>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<ICylinderRepository, CylinderRepository>();
+        services.AddScoped<Domain.Invoices.IInvoiceRepository, InvoiceRepository>();
+        services.AddScoped<Domain.Invoices.IInvoiceIssuerRepository, InvoiceIssuerRepository>();
+        services.AddScoped<Domain.Invoices.IInvoiceNumberSequence, InvoiceNumberSequence>();
+        services.AddScoped<Application.Business.Invoices.IElectronicInvoiceProvider, Invoices.FakeElectronicInvoiceProvider>();
+        services.AddOptions<Application.Business.Invoices.InvoiceOptions>().Bind(configuration.GetSection(Application.Business.Invoices.InvoiceOptions.SectionName));
         services.AddScoped<OrderDetailMapper>();
         services.AddOptions<Application.Business.Orders.Commands.OrderOptions>().Bind(configuration.GetSection(Application.Business.Orders.Commands.OrderOptions.SectionName));
         services.AddOptions<ContractOptions>().Bind(configuration.GetSection(ContractOptions.SectionName));
