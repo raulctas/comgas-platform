@@ -21,6 +21,7 @@ public sealed class ReferenceDataSeeder(
     IProductRepository products,
     IMunicipalityRepository municipalities,
     IPickupPointRepository pickupPoints,
+    Domain.Invoices.IInvoiceIssuerRepository invoiceIssuers,
     ILogger<ReferenceDataSeeder> logger) : IDevelopmentData
 {
     private static readonly Action<ILogger, string, string, Exception?> Inserted = LoggerMessage.Define<string, string>(
@@ -34,6 +35,16 @@ public sealed class ReferenceDataSeeder(
     public async Task LoadAsync(bool includeDevelopmentOnly, CancellationToken cancellationToken)
     {
         var data = Read();
+        if (await invoiceIssuers.FindCurrent(cancellationToken) is null)
+        {
+            // Emisor provisional (Datos iniciales): sin RNC solo se factura en desarrollo y pruebas.
+            invoiceIssuers.Insert(Domain.Invoices.InvoiceIssuer.Create(
+                new Domain.Invoices.InvoiceIssuerData("ENERGY & COMGAS SRL", null, null, "COMGAS SURL", "Zona Franca, República Dominicana", "DO",
+                    "facturacion@comgas.example", "+18090000000", "F", "NC", null),
+                isProvisional: true));
+            Inserted(logger, "InvoiceIssuer", "provisional", null);
+        }
+
         var productIds = new Dictionary<string, Guid>(StringComparer.Ordinal);
         foreach (var item in data.Products)
         {
