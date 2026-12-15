@@ -7,6 +7,12 @@ namespace Comgas.BuildingBlocks.Testing;
 public abstract class CommandHandlerTesterBase<THandler> : ComgasTesterBase<THandler>
     where THandler : class
 {
+    /// <summary>La unidad de trabajo se congela antes de crear el handler, para que VerifyCommitted vea la misma.</summary>
+    protected CommandHandlerTesterBase()
+    {
+        GetMock<IUnitOfWork>();
+    }
+
     protected void VerifyCommitted(Times? times = null) =>
         GetMock<IUnitOfWork>().Verify(unitOfWork => unitOfWork.CommitAsync(CancellationToken), times ?? Times.Once());
 

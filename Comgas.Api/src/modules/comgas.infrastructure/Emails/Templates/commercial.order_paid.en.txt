@@ -1,0 +1,13 @@
+subject: Purchase {reservationCode} · {pickupPointName} · {amount} USD
+---
+- Reservation code: {reservationCode}
+- Contract and holder: {contractNumber}, {holderName}
+- Services: {services}
+- Pickup point: {pickupPointName}
+- Can be collected from: {pickupFrom}
+- Amount charged: {amount} USD
+- Gateway reference: {gatewayReference}
+
+Order QR code, to check it at delivery:
+
+[image:qr]

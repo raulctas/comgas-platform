@@ -1,0 +1,8 @@
+subject: Orders to deliver today ({date})
+action: Open the panel | {panelUrl}
+---
+Hello {fullName},
+
+Summary for {date}:
+
+{summary}

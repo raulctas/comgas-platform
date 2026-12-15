@@ -1,0 +1,10 @@
+subject: Your COMGAS contract number: {contractNumber}
+action: Buy now | {webUrl}/buy
+---
+Hello {holderName},
+
+Your gas supply contract is active. ENERGY & COMGAS SRL sells and invoices; COMGAS SURL delivers at its pickup points.
+
+Your contract number is **{contractNumber}**. With it, you or anyone else (for example, a relative outside Cuba) can buy at {webUrl}/buy and pay online.
+
+The pickup point is chosen when buying, and the order can be collected there from 24 hours after payment with the QR code sent by email. Keep this email.

@@ -1,0 +1,12 @@
+subject: Your order {reservationCode} is now at {pickupPointName}
+action: View my order | {orderUrl}
+---
+Hello {payerName},
+
+Order **{reservationCode}** is now at {pickupPointName} ({pickupPointAddress}, {municipality}). It can be collected from {pickupFrom}, during opening hours {openingHours}.
+
+Bring the QR code (on your phone or printed) and the contract holder's ID card.
+
+?emptyCylinders Also bring {emptyCylinders} empty cylinder(s).
+
+[image:qr]

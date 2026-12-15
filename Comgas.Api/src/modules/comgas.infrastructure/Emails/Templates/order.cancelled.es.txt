@@ -1,0 +1,10 @@
+subject: Pedido {reservationCode} cancelado
+action: Ver mi pedido | {orderUrl}
+---
+Hola {payerName}:
+
+El pedido **{reservationCode}** se ha cancelado: {reason}.
+
+?refundAmount Te devolvemos {refundAmount} USD al mismo medio de pago; puede tardar unos días en aparecer según tu banco.
+
+?noRefund Según las condiciones de venta, este caso no tiene reembolso.

@@ -1,0 +1,10 @@
+subject: Purchases and payments reconciliation for {date}
+---
+- Payments: {chargedAmount} USD
+- Refunds: {refundedAmount} USD
+- Net: {netAmount} USD
+
+?mismatches Mismatches:
+{mismatches}
+
+The reconciliation spreadsheet is attached.

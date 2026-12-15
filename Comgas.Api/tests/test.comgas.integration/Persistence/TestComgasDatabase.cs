@@ -26,7 +26,7 @@ namespace Comgas.Integration.Tests.Persistence;
 public sealed partial class TestComgasDatabase : IntegrationTesterBase
 {
     [TestMethod]
-    public async Task MigrationsCreateTheEnumerationTablesAndCanBeReverted()
+    public async Task MigrationsCreateTheTablesAndCanBeReverted()
     {
         await using var context = NewContext("comgas_migrations");
         await context.Database.EnsureDeletedAsync(CancellationToken);
@@ -41,7 +41,7 @@ public sealed partial class TestComgasDatabase : IntegrationTesterBase
 
         CollectionAssert.AreEqual(Enum.GetNames<OrderStatus>(), statuses);
         CollectionAssert.AreEqual(new[] { "__EFMigrationsHistory" }, tablesAfterRevert);
-        Assert.AreEqual(19, (await Tables(context, "comgas_migrations")).Count);
+        Assert.AreEqual(20, (await Tables(context, "comgas_migrations")).Count);
     }
 
     [TestMethod]

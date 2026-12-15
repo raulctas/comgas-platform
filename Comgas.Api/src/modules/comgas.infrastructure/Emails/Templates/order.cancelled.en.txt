@@ -1,0 +1,10 @@
+subject: Order {reservationCode} cancelled
+action: View my order | {orderUrl}
+---
+Hello {payerName},
+
+Order **{reservationCode}** has been cancelled: {reason}.
+
+?refundAmount We are refunding {refundAmount} USD to the same payment method; it may take a few days to show depending on your bank.
+
+?noRefund Under the terms of sale, this case has no refund.

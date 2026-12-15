@@ -1,0 +1,8 @@
+subject: Your access to the COMGAS panel
+action: Create my password | {inviteUrl}
+---
+Hello {fullName},
+
+You have been added to the COMGAS management panel as {role}. Use the button below to create your password and set up two-factor authentication.
+
+The link can be used once and is valid for 48 hours.

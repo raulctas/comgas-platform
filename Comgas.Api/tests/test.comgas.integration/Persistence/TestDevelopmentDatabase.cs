@@ -22,7 +22,7 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
         await Initializer(provider).StartAsync(CancellationToken);
         await Initializer(provider).StopAsync(CancellationToken);
 
-        Assert.AreEqual(19, await TableCount("comgas_development_all"));
+        Assert.AreEqual(20, await TableCount("comgas_development_all"));
         CollectionAssert.AreEqual(new[] { nameof(FirstData), nameof(SecondData) }, loaded);
     }
 
@@ -34,7 +34,7 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
 
         await Initializer(provider).StartAsync(CancellationToken);
 
-        Assert.AreEqual(19, await TableCount("comgas_development_schema"));
+        Assert.AreEqual(20, await TableCount("comgas_development_schema"));
         Assert.AreEqual(0, loaded.Count);
     }
 

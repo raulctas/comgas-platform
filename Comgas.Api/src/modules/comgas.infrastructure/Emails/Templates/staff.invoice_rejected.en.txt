@@ -1,0 +1,6 @@
+subject: Invoice for order {reservationCode} not accepted
+action: View the order | {orderUrl}
+---
+The invoice for order **{reservationCode}** ({amount} USD) has not been accepted: {error}.
+
+The customer has had their QR code since payment; only the invoice is waiting to be accepted.

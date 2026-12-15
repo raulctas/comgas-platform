@@ -1,0 +1,6 @@
+subject: Nuevo punto de recogida para tu pedido {reservationCode}
+action: Ver mi pedido | {orderUrl}
+---
+Hola {holderName}:
+
+El pedido **{reservationCode}** se recogerá ahora en {pickupPointName} ({pickupPointAddress}, horario {openingHours}), a partir del {pickupFrom}. El código QR que ya tienes sigue valiendo.

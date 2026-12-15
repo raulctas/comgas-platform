@@ -1,0 +1,9 @@
+subject: New complaint ({trackingCode})
+action: View the complaint | {complaintUrl}
+---
+- Type: {type}
+- Sender: {sender}
+- Contract: {contractNumber}
+- Order: {reservationCode}
+
+{message}

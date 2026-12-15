@@ -1,0 +1,10 @@
+subject: We need your help with order {reservationCode}
+action: View my order | {orderUrl}
+---
+Hello,
+
+There is a problem with order **{reservationCode}**: {reason}.
+
+?action To solve it, {action}.
+
+You can reply to this email.

@@ -1,0 +1,10 @@
+subject: Order {reservationCode} delivered
+action: View my order | {orderUrl}
+---
+Hello {payerName},
+
+We delivered order **{reservationCode}** on {deliveredOn} at {pickupPointName} to {collectedBy}, who witnessed the weighing, the seal removal and the valve check.
+
+?cylinders Cylinder(s) delivered: no. {cylinders}; checked weight: {weights} kg.
+
+Thank you for trusting COMGAS.

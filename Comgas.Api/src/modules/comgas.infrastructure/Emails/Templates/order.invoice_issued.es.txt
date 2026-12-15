@@ -1,0 +1,9 @@
+subject: Factura {invoiceNumber} de tu pedido {reservationCode}
+subject?creditNoteNumber: Nota de crédito {creditNoteNumber} de tu pedido {reservationCode}
+action: Ver mi pedido | {orderUrl}
+---
+Hola {payerName}:
+
+?invoiceNumber Adjuntamos la factura {invoiceNumber} de ENERGY & COMGAS SRL por tu pedido **{reservationCode}**.
+
+?creditNoteNumber Adjuntamos la nota de crédito {creditNoteNumber}, que anula {refundAmount} USD de la factura {originalInvoiceNumber}.
