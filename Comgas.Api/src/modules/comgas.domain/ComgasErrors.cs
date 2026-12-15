@@ -30,6 +30,14 @@ public static class ComgasErrors
     public static readonly ComgasErrorType PaymentAlreadyCompleted = new(nameof(PaymentAlreadyCompleted));
     public static readonly ComgasErrorType PaymentGatewayError = new(nameof(PaymentGatewayError));
     public static readonly ComgasErrorType InvalidSignature = new(nameof(InvalidSignature));
+    public static readonly ComgasErrorType InvalidCredentials = new(nameof(InvalidCredentials));
+    public static readonly ComgasErrorType AccountLocked = new(nameof(AccountLocked));
+    public static readonly ComgasErrorType TwoFactorCodeRequired = new(nameof(TwoFactorCodeRequired));
+    public static readonly ComgasErrorType InvalidTwoFactorCode = new(nameof(InvalidTwoFactorCode));
+    public static readonly ComgasErrorType TwoFactorSetupRequired = new(nameof(TwoFactorSetupRequired));
+    public static readonly ComgasErrorType TwoFactorAlreadyEnabled = new(nameof(TwoFactorAlreadyEnabled));
+    public static readonly ComgasErrorType InvalidPasswordToken = new(nameof(InvalidPasswordToken));
+    public static readonly ComgasErrorType UserAlreadyExists = new(nameof(UserAlreadyExists));
     public static readonly ComgasErrorType CreditNoteExceedsInvoice = new(nameof(CreditNoteExceedsInvoice));
     public static readonly ComgasErrorType InvoiceNotAvailable = new(nameof(InvoiceNotAvailable));
     public static readonly ComgasErrorType InvoiceAlreadyIssued = new(nameof(InvoiceAlreadyIssued));
