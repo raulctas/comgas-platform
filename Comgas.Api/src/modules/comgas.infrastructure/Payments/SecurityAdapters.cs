@@ -50,3 +50,14 @@ public sealed class PickupQrAttachmentProvider(IOrderRepository orders, ISecretP
         return [new EmailAttachment("qr.png", "image/png", png, "qr")];
     }
 }
+
+/// <summary>QR en SVG para la página de seguimiento.</summary>
+public sealed class QrCodeRenderer : Application.Business.Orders.Queries.IQrCodeRenderer
+{
+    public string Svg(string content)
+    {
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(content, QRCodeGenerator.ECCLevel.M);
+        return new SvgQRCode(data).GetGraphic(8);
+    }
+}

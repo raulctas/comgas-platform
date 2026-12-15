@@ -1,5 +1,7 @@
 using Comgas.Application.Business.Orders;
+using Comgas.Application.Business.Orders.Commands;
 using Comgas.Application.Business.Orders.Commands.PlaceOrder;
+using Comgas.Application.Business.Orders.Queries;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Host.Controllers;
 using Comgas.BuildingBlocks.Host.RateLimiting;
@@ -20,5 +22,27 @@ public sealed class OrdersController(ICommandSender commandSender, IQuerySender 
     {
         var placed = await CommandSender.Send(command, cancellationToken);
         return Created(new Uri($"/orders/{placed.ReservationCode}", UriKind.Relative), placed);
+    }
+
+    /// <summary>Seguimiento (HU-10): con el token del enlace o la cuenta que compró.</summary>
+    [HttpGet("~/orders/{reservationCode}")]
+    [AllowAnonymous]
+    public Task<OrderDetailDto> Get(string reservationCode, [FromHeader(Name = PaymentsController.AccessTokenHeader)] string? accessToken, CancellationToken cancellationToken) =>
+        QuerySender.Send(new GetOrderByReservationCodeQuery(reservationCode, accessToken), cancellationToken);
+
+    [HttpGet("~/orders/{reservationCode}/pickup-code")]
+    [AllowAnonymous]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public Task<PickupCodeDto> GetPickupCode(string reservationCode, [FromHeader(Name = PaymentsController.AccessTokenHeader)] string? accessToken, CancellationToken cancellationToken) =>
+        QuerySender.Send(new GetOrderPickupCodeQuery(reservationCode, accessToken), cancellationToken);
+
+    /// <summary>Enlace nuevo por correo; 204 siempre, cuadren o no los datos.</summary>
+    [HttpPost("~/orders/access-links")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.PublicForms)]
+    public async Task<IActionResult> ResendAccessLink(ResendOrderAccessLinkCommand command, CancellationToken cancellationToken)
+    {
+        await CommandSender.Send(command, cancellationToken);
+        return NoContent();
     }
 }
