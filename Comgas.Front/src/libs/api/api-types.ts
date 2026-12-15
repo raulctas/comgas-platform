@@ -1207,7 +1207,9 @@ export interface components {
       | 'CylinderUnderweight'
       | 'CylinderNotInOrder'
       | 'CreditNoteExceedsInvoice'
-      | 'ContractHasPendingOrders';
+      | 'ContractHasPendingOrders'
+      | 'MunicipalityNotActive'
+      | 'ProductInvalidPrice';
     ProblemDetails: {
       type: string;
       title: string;

@@ -27,7 +27,8 @@ public sealed class PickupPoint : AggregateRoot, IHasRowVersion
         Address = string.Empty;
     }
 
-    private PickupPoint(string code, Guid municipalityId)
+    private PickupPoint(Guid id, string code, Guid municipalityId)
+        : base(id)
     {
         Code = code;
         MunicipalityId = municipalityId;
@@ -67,7 +68,7 @@ public sealed class PickupPoint : AggregateRoot, IHasRowVersion
     public IReadOnlyList<Guid> AvailableProductIds => [.. _availableProducts.Where(product => !product.Deleted).Select(product => product.ProductId)];
 
     /// <summary>Código único (lo comprueba la base de datos); el municipio tiene que estar activo.</summary>
-    public static PickupPoint Create(string code, Municipality municipality, PickupPointData data)
+    public static PickupPoint Create(string code, Municipality municipality, PickupPointData data, Guid? id = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
         ArgumentNullException.ThrowIfNull(municipality);
@@ -76,7 +77,7 @@ public sealed class PickupPoint : AggregateRoot, IHasRowVersion
             throw new ComgasException(ComgasErrors.MunicipalityNotActive, $"The municipality {municipality.Name} has no service.");
         }
 
-        var point = new PickupPoint(code.Trim().ToUpperInvariant(), municipality.Id);
+        var point = new PickupPoint(id ?? Guid.CreateVersion7(), code.Trim().ToUpperInvariant(), municipality.Id);
         point.Update(data);
         return point;
     }
@@ -105,12 +106,12 @@ public sealed class PickupPoint : AggregateRoot, IHasRowVersion
         ArgumentNullException.ThrowIfNull(hours);
         if (hours.Count == 0)
         {
-            throw new ComgasException(ComgasErrors.PickupPointWithoutOpeningHours, "A pickup point opens at least one day a week.");
+            throw new ComgasException(ComgasErrors.InvalidOpeningHours, "A pickup point opens at least one day a week.");
         }
 
         if (hours.Any(day => day.OpensAt >= day.ClosesAt) || hours.DistinctBy(day => day.WeekDay).Count() != hours.Count)
         {
-            throw new ComgasException(ComgasErrors.PickupPointInvalidOpeningHours, "Each day has one opening time before its closing time.");
+            throw new ComgasException(ComgasErrors.InvalidOpeningHours, "Each day has one opening time before its closing time.");
         }
 
         foreach (var current in _openingHours.Where(day => !day.Deleted))

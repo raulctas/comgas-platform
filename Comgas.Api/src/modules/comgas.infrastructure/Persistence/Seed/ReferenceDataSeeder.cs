@@ -28,27 +28,30 @@ public sealed class ReferenceDataSeeder(
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
-    public async Task LoadAsync(CancellationToken cancellationToken)
+    /// <summary>En desarrollo: también los puntos de ejemplo (developmentOnly).</summary>
+    public Task LoadAsync(CancellationToken cancellationToken) => LoadAsync(includeDevelopmentOnly: true, cancellationToken);
+
+    public async Task LoadAsync(bool includeDevelopmentOnly, CancellationToken cancellationToken)
     {
         var data = Read();
-        var productIds = new List<Guid>();
+        var productIds = new Dictionary<string, Guid>(StringComparer.Ordinal);
         foreach (var item in data.Products)
         {
             var product = await products.FindBySlug(item.Slug, cancellationToken);
             if (product is null)
             {
-                product = Product.Create(item.Slug, item.Name, item.Type, item.WeightKilograms, Money.Dollars(item.Price), item.SortOrder);
+                product = Product.Create(item.Slug, item.Name, item.Type, item.WeightKilograms, Money.Dollars(item.Price), item.SortOrder, item.ProductId);
                 products.Insert(product);
                 Inserted(logger, nameof(Product), item.Slug, null);
             }
 
-            productIds.Add(product.Id);
+            productIds[item.Slug] = product.Id;
         }
 
         var defaults = data.PickupPointDefaults;
         foreach (var (item, index) in data.PickupPoints.Select((item, index) => (item, index)))
         {
-            if (await pickupPoints.FindByCode(item.Code, cancellationToken) is not null)
+            if ((item.DevelopmentOnly && !includeDevelopmentOnly) || await pickupPoints.FindByCode(item.Code, cancellationToken) is not null)
             {
                 continue;
             }
@@ -57,8 +60,17 @@ public sealed class ReferenceDataSeeder(
                 ?? throw new InvalidOperationException($"Municipality {item.Municipality} ({item.Province}) does not exist.");
             municipality.Activate();
             var hours = item.Days.Select(day => new OpeningHours(day, Time(defaults.OpensAt), Time(defaults.ClosesAt))).ToList();
-            var name = string.Create(CultureInfo.InvariantCulture, $"Punto de entrega de {item.Municipality}");
-            pickupPoints.Insert(PickupPoint.Create(item.Code, municipality, new PickupPointData(name, defaults.Address, null, null, hours, productIds, index + 1, IsProvisional: true)));
+            var offered = item.ProductSlugs?.Select(slug => productIds[slug]).ToList() ?? [.. productIds.Values];
+            var pointData = new PickupPointData(
+                item.Name ?? $"COMGAS {item.Municipality}",
+                $"Dirección pendiente de confirmar, {item.Municipality}",
+                null,
+                null,
+                hours,
+                offered,
+                index + 1,
+                IsProvisional: true);
+            pickupPoints.Insert(PickupPoint.Create(item.Code, municipality, pointData, item.PickupPointId));
             Inserted(logger, nameof(PickupPoint), item.Code, null);
         }
 
@@ -79,8 +91,16 @@ internal sealed record ReferenceData(
     IReadOnlyList<ReferencePickupPoint> PickupPoints,
     ReferencePickupPointDefaults PickupPointDefaults);
 
-internal sealed record ReferenceProduct(string Slug, string Name, ProductType Type, decimal? WeightKilograms, decimal Price, int SortOrder);
+internal sealed record ReferenceProduct(Guid ProductId, string Slug, string Name, ProductType Type, decimal? WeightKilograms, decimal Price, int SortOrder);
 
-internal sealed record ReferencePickupPoint(string Code, string Province, string Municipality, IReadOnlyList<WeekDay> Days);
+internal sealed record ReferencePickupPoint(
+    Guid PickupPointId,
+    string Code,
+    string Province,
+    string Municipality,
+    IReadOnlyList<WeekDay> Days,
+    string? Name = null,
+    IReadOnlyList<string>? ProductSlugs = null,
+    bool DevelopmentOnly = false);
 
-internal sealed record ReferencePickupPointDefaults(string OpensAt, string ClosesAt, string Address);
+internal sealed record ReferencePickupPointDefaults(string OpensAt, string ClosesAt);

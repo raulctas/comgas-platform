@@ -162,7 +162,7 @@ public sealed class TestApi
         var problem = await Problem(response);
 
         Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.AreEqual("ValidationFailed", problem.GetProperty("code").GetString());
+        Assert.AreEqual("Validation", problem.GetProperty("code").GetString());
         Assert.IsTrue(problem.GetProperty("errors").TryGetProperty("Name", out _));
         Assert.IsTrue(problem.GetProperty("errors").TryGetProperty("Quantity", out _));
         Assert.IsFalse(string.IsNullOrEmpty(problem.GetProperty("traceId").GetString()));

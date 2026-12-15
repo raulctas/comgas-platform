@@ -1,4 +1,4 @@
-import { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 import { MOCK_ROUTES, MockResponse } from './mock-routes';
 
@@ -79,3 +79,28 @@ export const mockAdapter: AxiosAdapter = async (config) => {
   });
   throw new AxiosError('Mock 404', 'ERR_BAD_REQUEST', config, undefined, notFound);
 };
+
+/**
+ * Rutas que ya sirve la API real (fase 2). En modo `api` van a la red; el resto sigue
+ * simulado hasta que su tarea las lleve a la API. Al terminar la fase 2, se quitan.
+ */
+export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
+  { method: 'GET', pattern: /^\/products(\/[\w-]+)?$/ },
+  { method: 'GET', pattern: /^\/provinces(\/[\w-]+\/municipalities)?$/ },
+  { method: 'GET', pattern: /^\/pickup-points$/ },
+];
+
+export const isLiveRoute = (config: InternalAxiosRequestConfig) => {
+  const { path } = pathOf(config);
+  const method = (config.method ?? 'get').toUpperCase();
+  return LIVE_ROUTES.some((route) => route.method === method && route.pattern.test(path));
+};
+
+/**
+ * Adaptador del modo `api` mientras dura la fase 2: las rutas de LIVE_ROUTES van a la
+ * API real con el adaptador normal de axios; las demás, al simulado.
+ */
+export const createHybridAdapter =
+  (networkAdapter: AxiosAdapter = axios.getAdapter(axios.defaults.adapter)): AxiosAdapter =>
+  (config) =>
+    isLiveRoute(config) ? networkAdapter(config) : mockAdapter(config);

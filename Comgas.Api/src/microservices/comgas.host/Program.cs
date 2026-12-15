@@ -33,7 +33,7 @@ if (seeding)
     }
 
     await using var scope = app.Services.CreateAsyncScope();
-    await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().LoadAsync(CancellationToken.None);
+    await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().LoadAsync(includeDevelopmentOnly: false, CancellationToken.None);
     return 0;
 }
 

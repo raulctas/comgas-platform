@@ -42,25 +42,25 @@ const PROVISIONAL_POINTS: {
   productIds?: string[];
 }[] = [
   {
-    pickupPointId: '6b11e32d-5f10-57b3-a855-d67e465b5c0b',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000001',
     municipality: 'Aguada de Pasajeros',
     code: 'CFG-AGU',
     weekDays: ['Monday', 'Thursday'],
   },
   {
-    pickupPointId: '5f502a55-3703-5b9f-9c56-2fee804c6fa6',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000002',
     municipality: 'Rodas',
     code: 'CFG-ROD',
     weekDays: ['Monday', 'Thursday'],
   },
   {
-    pickupPointId: '110aa8ea-b66d-5985-be85-6b564f99c823',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000003',
     municipality: 'Lajas',
     code: 'CFG-LAJ',
     weekDays: ['Tuesday'],
   },
   {
-    pickupPointId: '9dae5230-867e-5738-aea8-8b3e54fc853a',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000004',
     municipality: 'Cruces',
     code: 'CFG-CRU',
     weekDays: ['Tuesday'],
@@ -68,7 +68,7 @@ const PROVISIONAL_POINTS: {
   // Segundo punto de ejemplo en Cruces, sin módulos de instalación, para probar que
   // la compra solo deja elegir los puntos que ofrecen todo lo seleccionado.
   {
-    pickupPointId: 'f3ca61ec-58a5-5eb1-880f-8ded2ea8f309',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000005',
     municipality: 'Cruces',
     code: 'CFG-CRU-MT',
     name: 'COMGAS Mal Tiempo',
@@ -78,37 +78,37 @@ const PROVISIONAL_POINTS: {
     ),
   },
   {
-    pickupPointId: 'c148eec6-ad6b-508c-b2ee-0e1b4122dfb8',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000006',
     municipality: 'Palmira',
     code: 'CFG-PAL',
     weekDays: ['Tuesday'],
   },
   {
-    pickupPointId: '3b7f72fe-9756-5bc1-8915-898bd1d4387b',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000007',
     municipality: 'Abreus',
     code: 'CFG-ABR',
     weekDays: ['Wednesday', 'Friday'],
   },
   {
-    pickupPointId: '67335a80-65d4-5d72-8556-ced5fdeceb78',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000008',
     municipality: 'Cumanayagua',
     code: 'CFG-CUM',
     weekDays: ['Saturday'],
   },
   {
-    pickupPointId: 'eefd66d4-0002-58ef-8d60-a85dacb7f558',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000009',
     municipality: 'Cienfuegos',
     code: 'CFG-CFG',
     weekDays: MONDAY_TO_SATURDAY,
   },
   {
-    pickupPointId: 'e1773daf-0fe2-5c95-aef4-59cb33bbd493',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000010',
     municipality: 'Trinidad',
     code: 'SSP-TRI',
     weekDays: MONDAY_TO_SATURDAY,
   },
   {
-    pickupPointId: 'f35d212f-a77e-59a7-978b-c3a4a5b48de9',
+    pickupPointId: '0193e2c0-0003-7000-8000-000000000011',
     municipality: 'Boyeros',
     code: 'HAB-BOY',
     weekDays: MONDAY_TO_SATURDAY,

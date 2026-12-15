@@ -18,7 +18,8 @@ public sealed class Product : AggregateRoot
         Price = Money.Dollars(0);
     }
 
-    private Product(string slug, string name, ProductType type, decimal? weightKilograms, Money price, int sortOrder)
+    private Product(Guid id, string slug, string name, ProductType type, decimal? weightKilograms, Money price, int sortOrder)
+        : base(id)
     {
         Slug = slug;
         Name = name;
@@ -50,12 +51,13 @@ public sealed class Product : AggregateRoot
     /// <summary>El titular tiene que entregar un cilindro vacío a cambio.</summary>
     public bool RequiresReturnedCylinder => Type == ProductType.Refill;
 
-    public static Product Create(string slug, string name, ProductType type, decimal? weightKilograms, Money price, int sortOrder)
+    /// <summary>Sin id, uno nuevo; los datos de arranque llevan el suyo fijo.</summary>
+    public static Product Create(string slug, string name, ProductType type, decimal? weightKilograms, Money price, int sortOrder, Guid? id = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(slug);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         CheckPrice(price);
-        return new Product(slug, name, type, weightKilograms, price, sortOrder);
+        return new Product(id ?? Guid.CreateVersion7(), slug, name, type, weightKilograms, price, sortOrder);
     }
 
     public void UpdatePrice(Money price)

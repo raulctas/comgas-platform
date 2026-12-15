@@ -28,7 +28,7 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
 
         Assert.AreEqual(26, await TableCount("comgas_development_all"));
         CollectionAssert.AreEqual(new[] { nameof(FirstData), nameof(SecondData) }, loaded);
-        Assert.AreEqual(10, await PickupPointCount("comgas_development_all"));
+        Assert.AreEqual(11, await PickupPointCount("comgas_development_all"));
     }
 
     [TestMethod]

@@ -28,6 +28,6 @@ public sealed class CatalogController(ICommandSender commandSender, IQuerySender
         QuerySender.Send(new GetMunicipalitiesByProvinceIdQuery(provinceId), cancellationToken);
 
     [HttpGet("~/pickup-points")]
-    public Task<IReadOnlyList<PickupPointDto>> GetPickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken) =>
-        QuerySender.Send(new GetPickupPointsQuery(provinceId, municipalityId, productId), cancellationToken);
+    public Task<IReadOnlyList<PickupPointDto>> GetPickupPoints([FromQuery] GetPickupPointsQuery query, CancellationToken cancellationToken) =>
+        QuerySender.Send(query, cancellationToken);
 }

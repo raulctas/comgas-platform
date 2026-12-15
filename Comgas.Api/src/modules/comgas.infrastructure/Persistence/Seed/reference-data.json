@@ -1,21 +1,163 @@
 {
-  "_comment": "Datos de arranque (pestaña Datos iniciales). ReferenceDataSeeder inserta lo que falta y nunca cambia lo que ya existe. Puntos provisionales hasta que el cliente dé la lista real.",
+  "_comment": "Datos de arranque (pestaña Datos iniciales, versión B del 11/12/2026). ReferenceDataSeeder inserta lo que falta y nunca cambia lo que ya existe. Identificadores fijos, los mismos que los datos simulados de la web (Comgas.Front/src/data). \"A demanda\" = de lunes a sábado. Los puntos con developmentOnly solo se cargan en desarrollo.",
   "products": [
-    { "slug": "cilindro-nuevo-10kg", "name": "Cilindro nuevo con 10 kg de GLP", "type": "NewCylinderWithGas", "weightKilograms": 10, "price": 105, "sortOrder": 1 },
-    { "slug": "recarga-10kg", "name": "Recarga de 10 kg de GLP", "type": "Refill", "weightKilograms": 10, "price": 39, "sortOrder": 2 },
-    { "slug": "modulo-instalacion", "name": "Módulo de instalación del servicio de gas", "type": "InstallationModule", "weightKilograms": null, "price": 20, "sortOrder": 3 }
+    {
+      "productId": "0193e2c0-0002-7000-8000-000000000001",
+      "slug": "cilindro-nuevo-10kg",
+      "name": "Cilindro nuevo con 10 kg de GLP",
+      "type": "NewCylinderWithGas",
+      "weightKilograms": 10,
+      "price": 105,
+      "sortOrder": 1
+    },
+    {
+      "productId": "0193e2c0-0002-7000-8000-000000000002",
+      "slug": "recarga-10kg",
+      "name": "Recarga de 10 kg de GLP",
+      "type": "Refill",
+      "weightKilograms": 10,
+      "price": 39,
+      "sortOrder": 2
+    },
+    {
+      "productId": "0193e2c0-0002-7000-8000-000000000003",
+      "slug": "modulo-instalacion",
+      "name": "Módulo de instalación del servicio de gas",
+      "type": "InstallationModule",
+      "weightKilograms": null,
+      "price": 20,
+      "sortOrder": 3
+    }
   ],
   "pickupPoints": [
-    { "code": "CFG-01", "province": "Cienfuegos", "municipality": "Aguada de Pasajeros", "days": ["Monday", "Thursday"] },
-    { "code": "CFG-02", "province": "Cienfuegos", "municipality": "Rodas", "days": ["Monday", "Thursday"] },
-    { "code": "CFG-03", "province": "Cienfuegos", "municipality": "Lajas", "days": ["Tuesday"] },
-    { "code": "CFG-04", "province": "Cienfuegos", "municipality": "Cruces", "days": ["Tuesday"] },
-    { "code": "CFG-05", "province": "Cienfuegos", "municipality": "Palmira", "days": ["Tuesday"] },
-    { "code": "CFG-06", "province": "Cienfuegos", "municipality": "Abreus", "days": ["Wednesday", "Friday"] },
-    { "code": "CFG-07", "province": "Cienfuegos", "municipality": "Cumanayagua", "days": ["Saturday"] },
-    { "code": "CFG-08", "province": "Cienfuegos", "municipality": "Cienfuegos", "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] },
-    { "code": "SSP-01", "province": "Sancti Spíritus", "municipality": "Trinidad", "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] },
-    { "code": "LHA-01", "province": "La Habana", "municipality": "Boyeros", "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] }
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000001",
+      "code": "CFG-AGU",
+      "province": "Cienfuegos",
+      "municipality": "Aguada de Pasajeros",
+      "days": [
+        "Monday",
+        "Thursday"
+      ]
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000002",
+      "code": "CFG-ROD",
+      "province": "Cienfuegos",
+      "municipality": "Rodas",
+      "days": [
+        "Monday",
+        "Thursday"
+      ]
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000003",
+      "code": "CFG-LAJ",
+      "province": "Cienfuegos",
+      "municipality": "Lajas",
+      "days": [
+        "Tuesday"
+      ]
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000004",
+      "code": "CFG-CRU",
+      "province": "Cienfuegos",
+      "municipality": "Cruces",
+      "days": [
+        "Tuesday"
+      ]
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000005",
+      "code": "CFG-CRU-MT",
+      "province": "Cienfuegos",
+      "municipality": "Cruces",
+      "days": [
+        "Tuesday",
+        "Friday"
+      ],
+      "name": "COMGAS Mal Tiempo",
+      "productSlugs": [
+        "cilindro-nuevo-10kg",
+        "recarga-10kg"
+      ],
+      "developmentOnly": true,
+      "_comment": "Ejemplo para probar que la compra solo deja elegir puntos que ofrecen todo lo seleccionado."
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000006",
+      "code": "CFG-PAL",
+      "province": "Cienfuegos",
+      "municipality": "Palmira",
+      "days": [
+        "Tuesday"
+      ]
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000007",
+      "code": "CFG-ABR",
+      "province": "Cienfuegos",
+      "municipality": "Abreus",
+      "days": [
+        "Wednesday",
+        "Friday"
+      ]
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000008",
+      "code": "CFG-CUM",
+      "province": "Cienfuegos",
+      "municipality": "Cumanayagua",
+      "days": [
+        "Saturday"
+      ]
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000009",
+      "code": "CFG-CFG",
+      "province": "Cienfuegos",
+      "municipality": "Cienfuegos",
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ]
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000010",
+      "code": "SSP-TRI",
+      "province": "Sancti Spíritus",
+      "municipality": "Trinidad",
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ]
+    },
+    {
+      "pickupPointId": "0193e2c0-0003-7000-8000-000000000011",
+      "code": "HAB-BOY",
+      "province": "La Habana",
+      "municipality": "Boyeros",
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ]
+    }
   ],
-  "pickupPointDefaults": { "opensAt": "08:00", "closesAt": "16:00", "address": "Pendiente de confirmar" }
+  "pickupPointDefaults": {
+    "opensAt": "08:00",
+    "closesAt": "16:00"
+  }
 }

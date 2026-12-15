@@ -30,6 +30,6 @@ public static class ProblemDetailsExtensions
         problem.Title = ProblemTitles.For(status, culture);
         problem.Type = null;
         problem.Extensions[TraceId] = context.HttpContext.TraceIdentifier;
-        problem.Extensions.TryAdd(Code, problem is HttpValidationProblemDetails ? ProblemCodes.ValidationFailed : ProblemCodes.ForStatus(status));
+        problem.Extensions.TryAdd(Code, problem is HttpValidationProblemDetails ? ProblemCodes.Validation : ProblemCodes.ForStatus(status));
     }
 }

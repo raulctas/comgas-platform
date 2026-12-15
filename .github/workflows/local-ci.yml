@@ -12,6 +12,9 @@ on:
       - 'Comgas.Front/package.json'
       - 'Comgas.Front/yarn.lock'
       - 'Comgas.Front/vite.config.ts'
+      - 'Comgas.Front/src/libs/api/**'
+      - 'Comgas.Front/src/data/**'
+      - 'Comgas.Front/e2e/**'
   push:
     branches: [main]
     paths:
@@ -21,6 +24,9 @@ on:
       - 'Comgas.Front/package.json'
       - 'Comgas.Front/yarn.lock'
       - 'Comgas.Front/vite.config.ts'
+      - 'Comgas.Front/src/libs/api/**'
+      - 'Comgas.Front/src/data/**'
+      - 'Comgas.Front/e2e/**'
 
 concurrency:
   group: local-ci-${{ github.ref }}
@@ -68,6 +74,37 @@ jobs:
 
       - name: Mailpit responde
         run: curl -fsS http://localhost:8025/api/v1/info | grep -q '"Version"'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: Comgas.Front/yarn.lock
+
+      - name: Dependencias de la web
+        working-directory: Comgas.Front
+        run: |
+          # El contenedor web deja node_modules a nombre de root.
+          sudo chown -R "$(id -u):$(id -g)" .
+          yarn install --frozen-lockfile --non-interactive
+          yarn playwright install --with-deps chromium
+
+      # F2-08: la web compilada en modo api, con /api hacia la API del compose y los datos de
+      # desarrollo. Las rutas que la API todavía no sirve siguen simuladas.
+      - name: Pruebas de extremo a extremo contra la API
+        working-directory: Comgas.Front
+        env:
+          VITE_API_MODE: api
+          COMGAS_API_PROXY: http://localhost:5080
+        run: yarn e2e --project=escritorio
+
+      - name: Informe de Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-api
+          path: Comgas.Front/playwright-report/
+          retention-days: 14
 
       - name: Logs del entorno
         if: always()

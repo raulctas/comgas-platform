@@ -116,7 +116,7 @@ public sealed class OutboxEmail : AggregateRoot
     {
         if (Status != OutboxEmailStatus.Failed)
         {
-            throw new ComgasException(ComgasErrors.OutboxEmailNotFailed, "Only failed emails can be retried.");
+            throw new ComgasException(ComgasErrors.EmailNotFailed, "Only failed emails can be retried.");
         }
 
         Status = OutboxEmailStatus.Pending;
