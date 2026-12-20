@@ -4,10 +4,12 @@ using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Host;
 using Comgas.BuildingBlocks.Host.RateLimiting;
 using Comgas.BuildingBlocks.Host.Security;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace Comgas.BuildingBlocks.Tests.Host;
@@ -92,6 +94,21 @@ public sealed class TestSecurity
 
         Assert.IsNotNull(new ServiceCollection().AddComgasRateLimiting(configured));
         Assert.IsNotNull(new ServiceCollection().AddComgasRateLimiting(new ConfigurationBuilder().Build()));
+    }
+
+    [TestMethod]
+    public void CookiesAreSecureUnlessTheLocalEnvironmentAllowsHttp()
+    {
+        static IConfiguration Settings(string? allowInsecure) => new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Security:AllowInsecureCookies"] = allowInsecure }).Build();
+
+        Assert.AreEqual(CookieSecurePolicy.Always, SecurityServiceCollectionExtensions.CookieSecurePolicyFrom(null));
+        Assert.AreEqual(CookieSecurePolicy.Always, SecurityServiceCollectionExtensions.CookieSecurePolicyFrom(Settings(null)));
+        Assert.AreEqual(CookieSecurePolicy.Always, SecurityServiceCollectionExtensions.CookieSecurePolicyFrom(Settings("false")));
+        Assert.AreEqual(CookieSecurePolicy.SameAsRequest, SecurityServiceCollectionExtensions.CookieSecurePolicyFrom(Settings("true")));
+
+        var provider = new ServiceCollection().AddLogging().AddComgasSecurity(Settings("true")).BuildServiceProvider();
+        Assert.AreEqual(CookieSecurePolicy.SameAsRequest, provider.GetRequiredService<IOptions<AntiforgeryOptions>>().Value.Cookie.SecurePolicy);
     }
 
     [TestMethod]
