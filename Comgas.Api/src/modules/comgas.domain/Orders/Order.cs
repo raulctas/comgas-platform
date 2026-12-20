@@ -168,8 +168,6 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     public override void Delete() =>
         throw new ComgasException(ComgasErrorType.EntityCannotBeDeleted, "Orders are never deleted.");
-
-    protected override IEnumerable<IEntity> GetChildEntities() => [.. _lines, .. _events];
 }
 
 /// <summary>Línea del pedido, con el nombre, el tipo y el precio del producto copiados al comprar.</summary>

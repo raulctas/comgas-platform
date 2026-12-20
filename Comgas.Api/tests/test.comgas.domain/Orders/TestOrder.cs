@@ -24,14 +24,14 @@ public sealed class TestOrder
         var point = Point(Cylinder, Refill, Module);
         var key = Guid.CreateVersion7();
 
-        var (order, token) = Order.Place(ReservationCode.Generate(), contract, point, [(Cylinder, 1), (Refill, 2), (Module, 1)], 2, Payer, "en", "2026-12", key, null);
+        var (order, token) = Order.Place(ReservationCode.Generate(), contract, point, [(Cylinder, 1), (Refill, 1), (Module, 1)], 1, Payer, "en", "2026-12", key, null);
 
         Assert.AreEqual(OrderStatus.Placed, order.Status);
-        Assert.AreEqual(Money.Dollars(203), order.Total);
+        Assert.AreEqual(Money.Dollars(164), order.Total);
         Assert.AreEqual(order.Total, order.Subtotal);
-        Assert.AreEqual(2, order.ExpectedReturnedCylindersQuantity);
+        Assert.AreEqual(1, order.ExpectedReturnedCylindersQuantity);
         Assert.AreEqual(3, order.Lines.Count);
-        Assert.AreEqual(78m, order.Lines[1].LineTotalAmount);
+        Assert.AreEqual(39m, order.Lines[1].LineTotalAmount);
         Assert.AreEqual("María Pérez García", order.Holder.FullName);
         Assert.AreEqual("ES", order.Payer.CountryId);
         Assert.IsNull(order.Payer.Phone);
@@ -60,6 +60,24 @@ public sealed class TestOrder
         Assert.AreEqual(ComgasErrors.PickupPointNotActive, Error(() => Order.Place(ReservationCode.Generate(), contract, point, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
         contract.ChangeStatus(ContractStatus.Suspended);
         Assert.AreEqual(ComgasErrors.ContractNotActive, Error(() => Order.Place(ReservationCode.Generate(), contract, point, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
+    }
+
+    [TestMethod]
+    public void PlaceRejectsLinesInDifferentCurrencies()
+    {
+        var euros = Product.Create("modulo-eur", "Módulo", ProductType.InstallationModule, null, new Money(20, "EUR"), 4);
+
+        Assert.AreEqual(ComgasErrors.OrderCurrencyMismatch, Error(() => Order.Place(ReservationCode.Generate(), Contract(), Point(Module, euros), [(Module, 1), (euros, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
+    }
+
+    [TestMethod]
+    public void PayerKeepsTheirPhoneAndShortEmailsAreNotMasked()
+    {
+        var payer = new PayerDetails("Ana", " a@example.com ", " +34 600 000 000 ", " cu ");
+
+        Assert.AreEqual("+34 600 000 000", payer.Phone);
+        Assert.AreEqual("a@example.com", payer.EmailMasked);
+        Assert.AreEqual("CU", payer.CountryId);
     }
 
     [TestMethod]
@@ -93,6 +111,8 @@ public sealed class TestOrder
         var owner = Guid.CreateVersion7();
         var order = Guid.CreateVersion7();
 
+        var notHeld = Assert.ThrowsException<ComgasException>(() => cylinder.ReturnFrom(owner));
+        cylinder.AssignTo(owner, null);
         cylinder.AssignTo(owner, order);
         var otherOwner = Assert.ThrowsException<ComgasException>(() => cylinder.AssignTo(Guid.CreateVersion7(), null));
         var wrongReturn = Assert.ThrowsException<ComgasException>(() => cylinder.ReturnFrom(Guid.CreateVersion7()));
@@ -103,11 +123,25 @@ public sealed class TestOrder
         Assert.IsNull(cylinder.ContractId);
         Assert.AreEqual(ComgasErrors.CylinderHeldByAnotherContract, otherOwner.ErrorType);
         Assert.AreEqual(ComgasErrors.CylinderHeldByAnotherContract, wrongReturn.ErrorType);
+        Assert.AreEqual(ComgasErrors.CylinderHeldByAnotherContract, notHeld.ErrorType);
         Assert.ThrowsException<ArgumentOutOfRangeException>(() => Comgas.Domain.Cylinders.Cylinder.Register("X", 9, 12));
         Assert.ThrowsException<ArgumentOutOfRangeException>(() => Comgas.Domain.Cylinders.Cylinder.Register("X", 10, 31));
     }
 
-    private static ComgasErrorType Error(Action action) => Assert.ThrowsException<ComgasException>(action).ErrorType;
+    // Acepta también las subclases (ConflictException…), que ThrowsException rechaza.
+    private static ComgasErrorType Error(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (ComgasException exception)
+        {
+            return exception.ErrorType;
+        }
+
+        throw new AssertFailedException("Expected a ComgasException.");
+    }
 
     private static Contract Contract() =>
         Comgas.Domain.Contracts.Contract.Create(

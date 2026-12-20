@@ -86,8 +86,8 @@ internal sealed class OrderEventConfiguration : IEntityTypeConfiguration<OrderEv
     {
         builder.Property(item => item.Id).ValueGeneratedNever();
         builder.HasEnumeration(item => item.Type).HasColumnName("ID_Order_Event_Type");
-        builder.HasEnumeration(item => item.StatusFrom, "FK_OrderEvents_OrderStatuses_From").HasColumnName("ID_Order_Status_From");
-        builder.HasEnumeration(item => item.StatusTo, "FK_OrderEvents_OrderStatuses_To").HasColumnName("ID_Order_Status_To");
+        builder.HasEnumeration(item => item.StatusFrom).HasColumnName("ID_Order_Status_From");
+        builder.HasEnumeration(item => item.StatusTo).HasColumnName("ID_Order_Status_To");
         builder.Property(item => item.Note).HasMaxLength(1000);
         builder.Property(item => item.EventData).HasColumnType("json");
         builder.HasIndex(item => new { item.OrderId, item.CreatedAt });

@@ -46,37 +46,26 @@ public static class EnumerationModelBuilderExtensions
     /// Propiedad enum guardada como clave foránea a la tabla de su enumerado: Status de tipo OutboxEmailStatus va en
     /// ID_Outbox_Email_Status, con FK a OutboxEmailStatuses. La tabla se crea con <see cref="HasEnumerationTable{TEnum}"/>.
     /// </summary>
-    public static PropertyBuilder<TEnum> HasEnumeration<TEntity, TEnum>(this EntityTypeBuilder<TEntity> builder, Expression<Func<TEntity, TEnum>> property, string? constraintName = null)
+    public static PropertyBuilder<TEnum> HasEnumeration<TEntity, TEnum>(this EntityTypeBuilder<TEntity> builder, Expression<Func<TEntity, TEnum>> property)
         where TEntity : class
         where TEnum : struct, Enum
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(property);
         var foreignKey = Expression.Lambda<Func<TEntity, object?>>(Expression.Convert(property.Body, typeof(object)), property.Parameters);
-        var relationship = builder.HasOne<EnumerationRow<TEnum>>().WithMany().HasForeignKey(foreignKey);
-        if (constraintName is not null)
-        {
-            relationship.HasConstraintName(constraintName);
-        }
-
+        builder.HasOne<EnumerationRow<TEnum>>().WithMany().HasForeignKey(foreignKey);
         return builder.Property(property).HasColumnName($"ID_{DatabaseNames.PascalSnake(typeof(TEnum).Name)}");
     }
 
     /// <summary>Igual que el anterior, para un enum opcional (columna que admite NULL).</summary>
-    /// <remarks>constraintName: cuando una tabla tiene dos columnas del mismo enumerado (estado anterior y nuevo).</remarks>
-    public static PropertyBuilder<TEnum?> HasEnumeration<TEntity, TEnum>(this EntityTypeBuilder<TEntity> builder, Expression<Func<TEntity, TEnum?>> property, string? constraintName = null)
+    public static PropertyBuilder<TEnum?> HasEnumeration<TEntity, TEnum>(this EntityTypeBuilder<TEntity> builder, Expression<Func<TEntity, TEnum?>> property)
         where TEntity : class
         where TEnum : struct, Enum
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(property);
         var foreignKey = Expression.Lambda<Func<TEntity, object?>>(Expression.Convert(property.Body, typeof(object)), property.Parameters);
-        var relationship = builder.HasOne<EnumerationRow<TEnum>>().WithMany().HasForeignKey(foreignKey).IsRequired(false);
-        if (constraintName is not null)
-        {
-            relationship.HasConstraintName(constraintName);
-        }
-
+        builder.HasOne<EnumerationRow<TEnum>>().WithMany().HasForeignKey(foreignKey).IsRequired(false);
         return builder.Property(property).HasColumnName($"ID_{DatabaseNames.PascalSnake(typeof(TEnum).Name)}");
     }
 }

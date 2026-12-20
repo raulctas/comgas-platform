@@ -11,7 +11,7 @@ namespace Comgas.Domain.Cylinders;
 public sealed class Cylinder : AggregateRoot
 {
     public const int SerialNumberMaxLength = 30;
-    public const decimal NominalWeightKilograms = 10;
+    public const int NominalWeightKilograms = 10;
 
     /// <summary>Para EF Core.</summary>
     private Cylinder()
@@ -58,7 +58,7 @@ public sealed class Cylinder : AggregateRoot
     /// <summary>Entregado lleno a un contrato en un pedido (sin pedido en los datos de ejemplo y las altas manuales).</summary>
     public void AssignTo(Guid contractId, Guid? orderId)
     {
-        if (ContractId is not null && ContractId != contractId)
+        if (ContractId is { } holder && holder != contractId)
         {
             throw new ComgasException(ComgasErrors.CylinderHeldByAnotherContract, "The cylinder belongs to another contract.");
         }

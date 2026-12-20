@@ -71,7 +71,7 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
             null,
             null,
             null,
-            cancellationToken)).FirstOrDefault();
+            cancellationToken)) is [var point, ..] ? point : null;
 
     public Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken) =>
         PickupPoints(context.Set<PickupPoint>().AsNoTracking().Where(point => point.IsActive), CoveredMunicipalities(), provinceId, municipalityId, productId, cancellationToken);

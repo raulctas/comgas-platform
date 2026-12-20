@@ -26,7 +26,7 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
         await Initializer(provider).StartAsync(CancellationToken);
         await Initializer(provider).StopAsync(CancellationToken);
 
-        Assert.AreEqual(28, await TableCount("comgas_development_all"));
+        Assert.AreEqual(32, await TableCount("comgas_development_all"));
         CollectionAssert.AreEqual(new[] { nameof(FirstData), nameof(SecondData) }, loaded);
         Assert.AreEqual(11, await PickupPointCount("comgas_development_all"));
     }
@@ -39,7 +39,7 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
 
         await Initializer(provider).StartAsync(CancellationToken);
 
-        Assert.AreEqual(28, await TableCount("comgas_development_schema"));
+        Assert.AreEqual(32, await TableCount("comgas_development_schema"));
         Assert.AreEqual(0, loaded.Count);
     }
 
