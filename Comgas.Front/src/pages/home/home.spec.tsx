@@ -80,16 +80,20 @@ describe('Home', () => {
       expect(within(point).getByText('(hora de Cuba)')).toBeInTheDocument();
     });
 
-    it('avisa cuando la provincia aún no tiene puntos', async () => {
+    it('solo ofrece las provincias y los municipios con puntos de entrega', async () => {
       const user = userEvent.setup();
       renderWithProviders(<Home />);
       const province = await screen.findByRole('combobox', { name: 'Provincia' });
       await waitFor(() => expect(province).toBeEnabled());
 
-      await user.selectOptions(province, 'Holguín (próximamente)');
+      expect(within(province).queryByRole('option', { name: /Holguín/ })).not.toBeInTheDocument();
 
-      expect(screen.getByText('Todavía no entregamos en Holguín')).toBeInTheDocument();
-      expect(screen.getByRole('combobox', { name: 'Municipio' })).toBeDisabled();
+      await user.selectOptions(province, 'La Habana');
+      const municipality = screen.getByRole('combobox', { name: 'Municipio' });
+      await waitFor(() => expect(municipality).toBeEnabled());
+
+      expect(within(municipality).getByRole('option', { name: /Boyeros/ })).toBeInTheDocument();
+      expect(within(municipality).queryByRole('option', { name: /Playa/ })).not.toBeInTheDocument();
     });
   });
 

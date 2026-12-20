@@ -18,8 +18,8 @@ export const routes = {
   rights: '/rights',
   faq: '/faq',
   contact: '/contact',
-  /** Formulario de quejas y sugerencias, dentro de Contacto. */
-  complaints: '/contact#complaints',
+  /** Quejas y sugerencias, con número de contrato. */
+  complaints: '/complaints',
   legal: '/legal',
   privacy: '/privacy',
   terms: '/terms',

@@ -23,14 +23,13 @@ const menuButton = () => screen.getByRole('button', { name: 'Menú' });
 const searchButton = () => screen.getByRole('button', { name: 'Buscar en la web' });
 
 describe('PublicLayout', () => {
-  it('tiene enlace para saltar al contenido, aviso de demostración, cabecera, contenido y pie', () => {
+  it('tiene enlace para saltar al contenido, cabecera, contenido y pie', () => {
     renderLayout();
 
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute(
       'href',
       '#main-content',
     );
-    expect(screen.getByRole('note', { name: 'Versión de demostración' })).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
     expect(screen.getByRole('heading', { level: 1, name: 'Portada' })).toBeInTheDocument();

@@ -10,7 +10,7 @@ import { routes } from 'src/routes';
 import { axe } from './axe';
 import { createTestI18n, createTestQueryClient } from './test-utils';
 
-/** Todas las páginas públicas, con su layout (cabecera, aviso y pie), como las ve el usuario. */
+/** Todas las páginas públicas, con su layout (cabecera y pie), como las ve el usuario. */
 const PAGES: [string, string][] = [
   [paths.home, 'Gas licuado para tu hogar o tu negocio en Cuba'],
   [paths.products, 'Productos y servicios'],
@@ -22,6 +22,7 @@ const PAGES: [string, string][] = [
   [paths.rights, 'Derechos y deberes'],
   [paths.faq, 'Preguntas frecuentes'],
   [paths.contact, 'Contacto'],
+  [paths.complaints, 'Quejas y sugerencias'],
   [paths.contract, 'Contrata el gas en tu casa o tu negocio'],
   [paths.buy, 'Comprar gas'],
   [paths.legal, 'Aviso legal'],
