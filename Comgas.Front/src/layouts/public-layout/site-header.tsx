@@ -99,7 +99,11 @@ export const SiteHeader = () => {
           <span className={styles.searchText} aria-hidden="true">
             {t('search.open')}
           </span>
-          {isSearchOpen ? <X aria-hidden="true" size={22} /> : <Search aria-hidden="true" size={22} />}
+          {isSearchOpen ? (
+            <X aria-hidden="true" size={22} />
+          ) : (
+            <Search aria-hidden="true" size={22} />
+          )}
         </button>
 
         <div className={styles.actions}>
