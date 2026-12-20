@@ -22,7 +22,7 @@ test.describe('compra', () => {
     const main = page.getByRole('main');
 
     // 1. Contrato con 2 cilindros (de ejemplo).
-    await main.getByRole('textbox', { name: /Número de contrato/ }).fill('CG-2027-000102-2');
+    await main.getByRole('textbox', { name: /Número de contrato/ }).fill('CG-2027-000102-5');
     await main.getByRole('button', { name: 'Buscar' }).click();
     await expect(main.getByText('Y. Rodríguez L. · Abreus, Cienfuegos')).toBeVisible();
     await main.getByRole('button', { name: 'Sí, continuar' }).click();
@@ -53,7 +53,7 @@ test.describe('compra', () => {
 
   test('un contrato suspendido no puede comprar', async ({ page }) => {
     await page.goto('/buy');
-    await page.getByRole('button', { name: /CG-2027-000104-9/ }).click();
+    await page.getByRole('button', { name: /CG-2027-000104-1/ }).click();
 
     await expect(page.getByText('Este contrato no está activo')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sí, continuar' })).toHaveCount(0);

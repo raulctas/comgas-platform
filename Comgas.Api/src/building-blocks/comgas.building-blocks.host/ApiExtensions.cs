@@ -36,7 +36,7 @@ public static class ApiExtensions
             .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
         services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
         services.AddComgasProblemDetails();
-        services.AddComgasSecurity();
+        services.AddComgasSecurity(configuration);
         services.AddComgasCors(configuration);
         services.AddComgasRateLimiting(configuration);
         services.AddHealthChecks();

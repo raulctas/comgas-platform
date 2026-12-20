@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Building2, House, MapPin } from 'lucide-react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -12,14 +13,22 @@ import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
-import { maskName } from 'libs/format';
-import { BUSINESS_TYPES, ContractForm, contractSchema, translateError } from 'libs/validation';
+import { ApiError } from 'libs/api/api-error';
+import {
+  BUSINESS_TYPES,
+  ContractCommand,
+  ContractForm,
+  contractSchema,
+  translateError,
+} from 'libs/validation';
+import { useCreateContract } from 'queries/contracts';
 import { useMunicipalities, useProvinces } from 'queries/coverage';
 
 import styles from './contract.module.css';
 
-/** Lo que la pantalla de demostración necesita mostrar; no se guarda en ningún sitio. */
+/** Lo que muestra la pantalla de contrato creado: la respuesta de la API y el correo escrito. */
 export interface ContractCreatedState {
+  contractNumber: string;
   holderMaskedName: string;
   municipalityName: string;
   email: string;
@@ -42,20 +51,33 @@ const EMPTY: ContractForm = {
   acceptsPrivacy: false,
 };
 
+/** Errores de POST ~/contracts con su propio texto; el resto, genérico. */
+const CONTRACT_ERRORS = [
+  'MunicipalityNotActive',
+  'ContractBusinessDataRequired',
+  'InvalidNationalId',
+  'InvalidPhoneNumber',
+  'Validation',
+  'TooManyRequests',
+];
+
 const SEGMENTS = [
   { value: 'Family', Icon: House },
   { value: 'Business', Icon: Building2 },
 ] as const;
 
 /**
- * Contratar (POST ~/contracts en la fase 2): familia o negocio, titular y contacto,
- * domicilio con aviso de los puntos cercanos, y aceptaciones. En la demostración
- * valida como la API y pasa a una pantalla de ejemplo sin crear nada.
+ * Contratar (POST ~/contracts): familia o negocio, titular y contacto, domicilio con
+ * aviso de los puntos cercanos, y aceptaciones. Valida como la API, crea el contrato y
+ * pasa a la pantalla con su número. Un reintento del mismo formulario no crea otro.
  */
 export const Contract = () => {
   const { t, i18n } = useTranslation();
   usePageTitle(t('contractPage.title'));
   const navigate = useNavigate();
+  const createContract = useCreateContract();
+  // Una clave por formulario: si el envío se repite (doble clic, red), la API devuelve el mismo contrato.
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
   const {
     register,
     handleSubmit,
@@ -75,29 +97,34 @@ export const Contract = () => {
   const municipalities = useMunicipalities(provinceId || undefined);
   const province = provinces.data?.find(({ id }) => id === provinceId);
   const municipality = municipalities.data?.find(({ id }) => id === municipalityId);
-  const provincePoints = (municipalities.data ?? []).reduce(
-    (total, { pickupPointsQuantity }) => total + pickupPointsQuantity,
-    0,
-  );
 
-  const onSubmit = (values: ContractForm) => {
-    // En la fase 2: POST ~/contracts con el comando validado, languageCode
-    // (i18n.resolvedLanguage) e idempotencyKey (crypto.randomUUID()).
-    const state: ContractCreatedState = {
-      holderMaskedName: maskName(values.holderFullName),
-      municipalityName: municipality?.name ?? '',
-      email: values.email.trim(),
-    };
-    navigate(routes.contractCreated, { state });
+  // El resolver ya entrega la salida del esquema (comando validado y normalizado), aunque
+  // react-hook-form la tipe como el formulario: volver a validarla fallaría.
+  const onSubmit = async (values: ContractForm) => {
+    const command = values as unknown as ContractCommand;
+    try {
+      const created = await createContract.mutateAsync({
+        ...command,
+        languageCode: i18n.resolvedLanguage === 'en' ? 'en' : 'es',
+        idempotencyKey,
+      });
+      const state: ContractCreatedState = {
+        contractNumber: created.contractNumber,
+        holderMaskedName: created.holderMaskedName,
+        municipalityName: created.municipalityName || (municipality?.name ?? ''),
+        email: command.email,
+      };
+      navigate(routes.contractCreated, { state });
+    } catch {
+      // El aviso sale del estado de la mutación.
+    }
   };
+
+  const submitError = createContract.error ? ApiError.from(createContract.error) : null;
 
   const pointsLink = (
     <Link
-      to={`${routes.pickupPoints}?province=${provinceId}${
-        municipality && municipality.pickupPointsQuantity > 0
-          ? `&municipality=${municipalityId}`
-          : ''
-      }`}
+      to={`${routes.pickupPoints}?province=${provinceId}${municipality ? `&municipality=${municipalityId}` : ''}`}
     >
       {t('contractPage.address.seePoints')}
     </Link>
@@ -244,11 +271,12 @@ export const Contract = () => {
                   label={t('home.pickupFinder.municipality')}
                   placeholder={t('contractPage.address.municipalityPlaceholder')}
                   required
+                  hint={t('contractPage.address.municipalityHint')}
                   disabled={!province?.hasCoverage || municipalities.isPending}
-                  options={(municipalities.data ?? []).map(({ id, name }) => ({
-                    value: id,
-                    label: name,
-                  }))}
+                  // La API solo crea contratos donde ya hay un punto de entrega (MunicipalityNotActive).
+                  options={(municipalities.data ?? [])
+                    .filter(({ hasCoverage }) => hasCoverage)
+                    .map(({ id, name }) => ({ value: id, label: name }))}
                   error={translateError(t, errors.municipalityId)}
                   {...register('municipalityId')}
                 />
@@ -268,16 +296,10 @@ export const Contract = () => {
                   <p className={styles.points}>
                     <MapPin aria-hidden="true" size={20} />
                     <span>
-                      {municipality.pickupPointsQuantity > 0
-                        ? t('contractPage.address.pointsInMunicipality', {
-                            name: municipality.name,
-                            count: municipality.pickupPointsQuantity,
-                          })
-                        : t('contractPage.address.pointsInProvince', {
-                            name: municipality.name,
-                            province: province?.name,
-                            count: provincePoints,
-                          })}{' '}
+                      {t('contractPage.address.pointsInMunicipality', {
+                        name: municipality.name,
+                        count: municipality.pickupPointsQuantity,
+                      })}{' '}
                       {pointsLink}
                     </span>
                   </p>
@@ -322,11 +344,19 @@ export const Contract = () => {
             />
           </div>
 
+          {submitError && (
+            <Alert variant="error" title={t('contractPage.error.title')}>
+              {t(
+                `contractPage.error.${CONTRACT_ERRORS.includes(submitError.code ?? '') ? submitError.code : 'generic'}`,
+              )}
+            </Alert>
+          )}
+
           <Button
             type="submit"
             size="lg"
             fullWidth
-            isLoading={isSubmitting}
+            isLoading={isSubmitting || createContract.isPending}
             iconEnd={<ArrowRight aria-hidden="true" size={20} />}
           >
             {t('contractPage.submit')}

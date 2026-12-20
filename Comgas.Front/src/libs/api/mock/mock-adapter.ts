@@ -1,5 +1,7 @@
 import axios, { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
+import { withAntiforgery } from '../antiforgery';
+
 import { MOCK_ROUTES, MockResponse } from './mock-routes';
 
 const DEFAULT_DELAY_MS = 300;
@@ -59,7 +61,12 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     const match = route.pattern.exec(path);
     if (!match) continue;
 
-    const result = route.handle({ params: match.groups ?? {}, query: queryOf(config, query) });
+    const body: unknown = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+    const result = route.handle({
+      params: match.groups ?? {},
+      query: queryOf(config, query),
+      body,
+    });
     const response = toResponse(config, result);
     if (result.status >= 400) {
       throw new AxiosError(
@@ -88,6 +95,7 @@ export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
   { method: 'GET', pattern: /^\/products(\/[\w-]+)?$/ },
   { method: 'GET', pattern: /^\/provinces(\/[\w-]+\/municipalities)?$/ },
   { method: 'GET', pattern: /^\/pickup-points$/ },
+  { method: 'POST', pattern: /^\/contracts$/ },
 ];
 
 export const isLiveRoute = (config: InternalAxiosRequestConfig) => {
@@ -98,9 +106,12 @@ export const isLiveRoute = (config: InternalAxiosRequestConfig) => {
 
 /**
  * Adaptador del modo `api` mientras dura la fase 2: las rutas de LIVE_ROUTES van a la
- * API real con el adaptador normal de axios; las demás, al simulado.
+ * API real con el adaptador normal de axios (y el token anti-falsificación en lo que
+ * cambia datos); las demás, al simulado.
  */
-export const createHybridAdapter =
-  (networkAdapter: AxiosAdapter = axios.getAdapter(axios.defaults.adapter)): AxiosAdapter =>
-  (config) =>
-    isLiveRoute(config) ? networkAdapter(config) : mockAdapter(config);
+export const createHybridAdapter = (
+  networkAdapter: AxiosAdapter = axios.getAdapter(axios.defaults.adapter),
+): AxiosAdapter => {
+  const network = withAntiforgery(networkAdapter);
+  return (config) => (isLiveRoute(config) ? network(config) : mockAdapter(config));
+};

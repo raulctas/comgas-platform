@@ -30,7 +30,7 @@ export const MAX_ITEMS_PER_LINE = 10;
  */
 export const CONTRACTS: MockContract[] = [
   {
-    contractNumber: 'CG-2027-000101-4',
+    contractNumber: 'CG-2027-000101-7',
     segment: 'Family',
     status: 'Active',
     holderMaskedName: 'M. Pérez G.',
@@ -38,7 +38,7 @@ export const CONTRACTS: MockContract[] = [
     heldCylindersQuantity: 0,
   },
   {
-    contractNumber: 'CG-2027-000102-2',
+    contractNumber: 'CG-2027-000102-5',
     segment: 'Family',
     status: 'Active',
     holderMaskedName: 'Y. Rodríguez L.',
@@ -47,7 +47,7 @@ export const CONTRACTS: MockContract[] = [
     lastPickupPointCode: 'CFG-ABR',
   },
   {
-    contractNumber: 'CG-2027-000103-0',
+    contractNumber: 'CG-2027-000103-3',
     segment: 'Business',
     status: 'Active',
     holderMaskedName: 'Hostal La Ceiba (A. Díaz M.)',
@@ -55,7 +55,7 @@ export const CONTRACTS: MockContract[] = [
     heldCylindersQuantity: 3,
   },
   {
-    contractNumber: 'CG-2027-000104-9',
+    contractNumber: 'CG-2027-000104-1',
     segment: 'Family',
     status: 'Suspended',
     holderMaskedName: 'R. Gómez P.',
@@ -65,7 +65,7 @@ export const CONTRACTS: MockContract[] = [
 ];
 
 /** Número con formato válido que no existe, para probar el aviso. */
-export const UNKNOWN_CONTRACT_NUMBER = 'CG-2027-999999-1';
+export const UNKNOWN_CONTRACT_NUMBER = 'CG-2027-999999-7';
 
 /** Datos de ubicación del contrato y punto sugerido. */
 export const contractLocation = (contract: MockContract) => {

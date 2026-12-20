@@ -796,15 +796,14 @@
       "legend": "Domicilio",
       "hint": "Es un dato de contacto: el gas se recoge siempre en un punto de entrega, que eliges al comprar.",
       "municipalityPlaceholder": "Elige tu municipio",
+      "municipalityHint": "Solo aparecen los municipios donde ya hay un punto de entrega.",
       "address": "Dirección",
       "addressHint": "Calle, número y lo que ayude a encontrarla.",
       "seePoints": "Ver puntos",
       "noServiceTitle": "Todavía no damos servicio en {{name}}",
       "noServiceText": "Estamos ampliando la red de puntos de entrega. Si quieres que lleguemos a tu zona,",
       "pointsInMunicipality_one": "En {{name}} hay {{count}} punto de entrega. Lo eliges al comprar.",
-      "pointsInMunicipality_other": "En {{name}} hay {{count}} puntos de entrega. Lo eliges al comprar.",
-      "pointsInProvince_one": "En {{name}} todavía no hay puntos de entrega. El más cercano está en la provincia de {{province}}.",
-      "pointsInProvince_other": "En {{name}} todavía no hay puntos de entrega. Hay {{count}} en la provincia de {{province}}."
+      "pointsInMunicipality_other": "En {{name}} hay {{count}} puntos de entrega. Lo eliges al comprar."
     },
     "acceptsTerms": "Acepto las <terms>condiciones del contrato de servicio</terms>.",
     "acceptsPrivacy": "He leído la <privacy>política de privacidad</privacy>, incluido que mis datos se guardan fuera de Cuba y se comunican a COMGAS SURL para la entrega.",
@@ -816,14 +815,22 @@
       "step3": "Recoges a partir de las 24 horas del pago con tu código QR y tu carné.",
       "already": "¿Ya tienes contrato?",
       "buyLink": "Comprar ahora"
+    },
+    "error": {
+      "title": "No hemos podido crear el contrato",
+      "generic": "Ha fallado algo al enviar el formulario. Inténtalo de nuevo en unos minutos.",
+      "MunicipalityNotActive": "Todavía no entregamos en ese municipio. Elige otro o vuelve más adelante.",
+      "ContractBusinessDataRequired": "Un negocio necesita su nombre y su tipo.",
+      "InvalidNationalId": "El carné de identidad tiene que tener 11 dígitos.",
+      "InvalidPhoneNumber": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
+      "Validation": "Revisa los datos del formulario.",
+      "TooManyRequests": "Has enviado demasiados formularios seguidos. Espera unos minutos y vuelve a intentarlo."
     }
   },
   "contractCreatedPage": {
     "title": "Tu contrato está listo",
-    "demoTitle": "Versión de demostración",
-    "demoText": "No se ha creado ningún contrato ni se han guardado tus datos. Así es como lo verás cuando la web esté en marcha.",
     "number": "Número de contrato",
-    "numberNote": "Aquí verás tu número real. Guárdalo: lo necesitarás para cada compra.",
+    "numberNote": "Guárdalo: lo necesitarás para cada compra.",
     "holder": "Titular",
     "municipality": "Municipio",
     "mail": "También te llegará por correo a {{email}}, con un enlace para comprar.",

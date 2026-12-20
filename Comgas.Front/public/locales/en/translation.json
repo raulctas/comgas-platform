@@ -796,15 +796,14 @@
       "legend": "Address",
       "hint": "It is contact information: gas is always picked up at a pickup point, which you choose when buying.",
       "municipalityPlaceholder": "Choose your municipality",
+      "municipalityHint": "Only municipalities that already have a pickup point are listed.",
       "address": "Address",
       "addressHint": "Street, number and anything that helps find it.",
       "seePoints": "See points",
       "noServiceTitle": "We don't serve {{name}} yet",
       "noServiceText": "We are expanding our network of pickup points. If you would like us to reach your area,",
       "pointsInMunicipality_one": "There is {{count}} pickup point in {{name}}. You choose it when buying.",
-      "pointsInMunicipality_other": "There are {{count}} pickup points in {{name}}. You choose one when buying.",
-      "pointsInProvince_one": "There are no pickup points in {{name}} yet. The nearest one is in {{province}} province.",
-      "pointsInProvince_other": "There are no pickup points in {{name}} yet. There are {{count}} in {{province}} province."
+      "pointsInMunicipality_other": "There are {{count}} pickup points in {{name}}. You choose one when buying."
     },
     "acceptsTerms": "I accept the <terms>service contract terms</terms>.",
     "acceptsPrivacy": "I have read the <privacy>privacy policy</privacy>, including that my details are stored outside Cuba and shared with COMGAS SURL for delivery.",
@@ -816,14 +815,22 @@
       "step3": "You pick up from 24 hours after payment with your QR code and ID card.",
       "already": "Already have a contract?",
       "buyLink": "Buy now"
+    },
+    "error": {
+      "title": "We could not create the contract",
+      "generic": "Something went wrong while sending the form. Please try again in a few minutes.",
+      "MunicipalityNotActive": "We do not deliver in that municipality yet. Choose another one or come back later.",
+      "ContractBusinessDataRequired": "A business needs its name and type.",
+      "InvalidNationalId": "The ID card number has 11 digits.",
+      "InvalidPhoneNumber": "Write the phone number with the country code, for example +53 5 123 4567.",
+      "Validation": "Please check the form details.",
+      "TooManyRequests": "You have sent too many forms in a row. Wait a few minutes and try again."
     }
   },
   "contractCreatedPage": {
     "title": "Your contract is ready",
-    "demoTitle": "Demo version",
-    "demoText": "No contract has been created and your details have not been stored. This is how you will see it once the website is live.",
     "number": "Contract number",
-    "numberNote": "Your real number will appear here. Keep it: you will need it for every purchase.",
+    "numberNote": "Keep it: you will need it for every purchase.",
     "holder": "Holder",
     "municipality": "Municipality",
     "mail": "It will also be emailed to {{email}}, with a link to buy.",

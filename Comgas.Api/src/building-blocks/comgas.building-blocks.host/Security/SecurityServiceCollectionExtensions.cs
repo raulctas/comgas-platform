@@ -18,10 +18,13 @@ public static class SecurityServiceCollectionExtensions
     /// Sesión con cookie HttpOnly, Secure y SameSite=Strict (las sesiones de servidor llegan con F2-18). La API nunca
     /// redirige a una página de inicio de sesión: responde 401 o 403. Los controllers exigen sesión salvo [AllowAnonymous]
     /// (UseComgasApi); una ruta que no existe responde 404, no 401.
+    /// Las cookies de sesión y anti-falsificación solo viajan por HTTPS, salvo con Security:AllowInsecureCookies (solo en
+    /// el entorno local, que va por HTTP). Detrás de Nginx la petición cuenta como HTTPS por X-Forwarded-Proto.
     /// </summary>
-    public static IServiceCollection AddComgasSecurity(this IServiceCollection services)
+    public static IServiceCollection AddComgasSecurity(this IServiceCollection services, IConfiguration? configuration = null)
     {
         ArgumentNullException.ThrowIfNull(services);
+        var securePolicy = CookieSecurePolicyFrom(configuration);
 
         services.AddHttpContextAccessor();
         services.AddScoped<IUserContextProvider, HttpUserContextProvider>();
@@ -31,7 +34,7 @@ public static class SecurityServiceCollectionExtensions
             {
                 options.Cookie.Name = SessionCookieName;
                 options.Cookie.HttpOnly = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SecurePolicy = securePolicy;
                 options.Cookie.SameSite = SameSiteMode.Strict;
                 options.SlidingExpiration = true;
                 options.Events.OnRedirectToLogin = context => Respond(context.Response, StatusCodes.Status401Unauthorized);
@@ -47,12 +50,16 @@ public static class SecurityServiceCollectionExtensions
         {
             options.HeaderName = AntiforgeryHeaderName;
             options.Cookie.Name = AntiforgeryCookieName;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SecurePolicy = securePolicy;
             options.Cookie.SameSite = SameSiteMode.Strict;
         });
 
         return services;
     }
+
+    /// <summary>Always salvo que Security:AllowInsecureCookies sea true (entorno local por HTTP).</summary>
+    internal static CookieSecurePolicy CookieSecurePolicyFrom(IConfiguration? configuration) =>
+        configuration?.GetValue<bool>("Security:AllowInsecureCookies") == true ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 
     /// <summary>Orígenes que pueden llamar a la API desde el navegador (Cors:AllowedOrigins). En producción la web va por el mismo dominio.</summary>
     public static IServiceCollection AddComgasCors(this IServiceCollection services, IConfiguration configuration)
