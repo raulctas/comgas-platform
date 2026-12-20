@@ -1,5 +1,5 @@
 /**
- * Países del pagador más habituales (ISO 3166-1 alfa-2). El nombre lo da Intl en el
+ * Países más habituales de quien paga o tiene cuenta (ISO 3166-1 alfa-2). El nombre lo da Intl en el
  * idioma activo; la API acepta cualquier código de dos letras.
  */
 export const PAYER_COUNTRIES = [

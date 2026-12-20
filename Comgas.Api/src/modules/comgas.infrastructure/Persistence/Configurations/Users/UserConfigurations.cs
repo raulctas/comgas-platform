@@ -17,6 +17,10 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.TwoFactorSecretProtected).HasColumnName("Two_Factor_Secret").HasMaxLength(500);
         builder.Property(user => user.LanguageCode).HasMaxLength(2).IsFixedLength();
         builder.Property(user => user.PasswordTokenHash).HasMaxLength(64).IsFixedLength();
+        builder.Property(user => user.EmailTokenHash).HasMaxLength(64).IsFixedLength();
+        builder.Property(user => user.Phone).HasMaxLength(User.PhoneMaxLength);
+        builder.Property(user => user.CountryId).HasMaxLength(2).IsFixedLength();
+        builder.Property(user => user.TermsVersion).HasMaxLength(20);
         builder.Ignore(user => user.IsStaff);
         builder.HasActiveUniqueIndex(user => user.Email);
     }

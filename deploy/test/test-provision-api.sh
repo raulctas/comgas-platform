@@ -143,6 +143,18 @@ check "gestor: guardado como gestor" "perucho@comgas.example	2" \
 check "un administrador no se convierte en gestor" "not a manager waiting" \
   "$(run_in comgas-api-release create-manager test admin@comgas.example 2>&1 || true)"
 check "deploy no puede crear gestores" "0" "$(run_in sudo -l -U deploy | grep -c create-manager || true)"
+run_in mysql -e "INSERT INTO comgas_test.Users (ID_User, Email, Is_Email_Confirmed, Full_Name, ID_Account_Role,
+  Is_Two_Factor_Enabled, Language_Code, Is_Active, Failed_Login_Attempts, Row_Version, Created_At, Deleted)
+  VALUES (UUID_TO_BIN(UUID()), 'cliente@comgas.example', 0, 'Cliente', 1, 0, 'es', 1, 0, 0, NOW(6), 0)"
+check "cliente: correo confirmado a mano" "Correo confirmado." \
+  "$(run_in comgas-api-release confirm-email test cliente@comgas.example 2>&1 || true)"
+check "cliente: queda confirmado" "1" \
+  "$(run_in mysql -N -e "SELECT Is_Email_Confirmed FROM comgas_test.Users WHERE Email = 'cliente@comgas.example'")"
+check "cliente: confirmar dos veces no cambia nada" "ya estaba confirmado" \
+  "$(run_in comgas-api-release confirm-email test cliente@comgas.example 2>&1 || true)"
+check "solo se confirman clientes" "no active customer" \
+  "$(run_in comgas-api-release confirm-email test perucho@comgas.example 2>&1 || true)"
+check "deploy no puede confirmar correos" "0" "$(run_in sudo -l -U deploy | grep -c confirm-email || true)"
 
 out="$(upload "$published" 20261220130000-bbbbbbb)"
 check "segunda versión: activa" "release=20261220130000-bbbbbbb" "$out"

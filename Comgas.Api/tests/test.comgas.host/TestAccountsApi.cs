@@ -148,6 +148,76 @@ public sealed partial class TestAccountsApi
         Assert.AreEqual("Validation", await Code(await anonymous.PostAsJsonAsync(Relative("sessions"), new { email = "x@comgas.example", password = "p", twoFactorCode = "12" }), HttpStatusCode.BadRequest));
     }
 
+    [TestMethod]
+    public async Task ACustomerSignsUpStaysSignedInAndConfirmsTheEmailWithTheLink()
+    {
+        var email = $"Cliente-{Guid.CreateVersion7():N}@Correo.Example";
+        var normalized = email.ToLowerInvariant();
+        using var client = await WithToken();
+        object Body(string address, string password = Password, bool acceptsTerms = true) =>
+            new { email = address, password, fullName = "Luis Pérez", phone = "+34 600 000 000", countryId = "es", languageCode = "es", acceptsTerms };
+
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Relative("accounts"), Body(email, acceptsTerms: false))).StatusCode);
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Relative("accounts"), Body(email, password: "corta"))).StatusCode);
+        Assert.AreEqual(0, await EmailCount(normalized, EmailTemplateCode.AccountVerify));
+
+        using var created = await client.PostAsJsonAsync(Relative("accounts"), Body(email));
+        Assert.AreEqual("/accounts/me", created.Headers.Location?.OriginalString);
+        var account = await Json(created, HttpStatusCode.Created);
+        var userId = account.GetProperty("userId").GetGuid();
+        Assert.AreEqual(normalized, account.GetProperty("email").GetString());
+        Assert.IsFalse(account.GetProperty("isEmailConfirmed").GetBoolean());
+
+        // Queda con la sesión iniciada, como cliente y sin doble factor.
+        await RefreshToken(client);
+        var me = await Json(await client.GetAsync(Relative("accounts/me")), HttpStatusCode.OK);
+        Assert.AreEqual("Customer", me.GetProperty("role").GetString());
+        Assert.IsFalse(me.GetProperty("isEmailConfirmed").GetBoolean());
+        Assert.IsFalse(me.GetProperty("twoFactorSetupRequired").GetBoolean());
+        Assert.AreEqual(1, await EmailCount(normalized, EmailTemplateCode.AccountVerify));
+        await using (var database = Database())
+        {
+            var user = await database.Set<Comgas.Domain.Users.User>().SingleAsync(candidate => candidate.Id == userId);
+            Assert.AreEqual("ES", user.CountryId);
+            Assert.AreEqual("+34 600 000 000", user.Phone);
+            Assert.AreEqual("2026-12", user.TermsVersion);
+            Assert.IsNotNull(user.LastLoginAt);
+        }
+
+        Assert.AreEqual("Duplicated", await Code(await client.PostAsJsonAsync(Relative("accounts"), Body(normalized)), HttpStatusCode.Conflict));
+
+        // Reenviar: llega un enlace nuevo y el anterior deja de valer.
+        var first = await LinkToken(normalized, EmailTemplateCode.AccountVerify);
+        Assert.AreEqual(HttpStatusCode.NoContent, (await client.PostAsync(Relative("accounts/email-confirmations/resend"), null)).StatusCode);
+        Assert.AreEqual(2, await EmailCount(normalized, EmailTemplateCode.AccountVerify));
+        var token = await LinkToken(normalized, EmailTemplateCode.AccountVerify);
+
+        using var anonymous = await WithToken();
+        Assert.AreEqual("InvalidToken", await Code(await Confirm(anonymous, userId, first), HttpStatusCode.BadRequest));
+        Assert.AreEqual("InvalidToken", await Code(await Confirm(anonymous, Guid.CreateVersion7(), token), HttpStatusCode.BadRequest));
+        Assert.AreEqual(HttpStatusCode.NoContent, (await Confirm(anonymous, userId, token)).StatusCode);
+        Assert.AreEqual("InvalidToken", await Code(await Confirm(anonymous, userId, token), HttpStatusCode.BadRequest));
+
+        Assert.IsTrue((await Json(await client.GetAsync(Relative("accounts/me")), HttpStatusCode.OK)).GetProperty("isEmailConfirmed").GetBoolean());
+        Assert.AreEqual("EmailAlreadyConfirmed", await Code(await client.PostAsync(Relative("accounts/email-confirmations/resend"), null), HttpStatusCode.BadRequest));
+
+        // Entra después con su contraseña, sin código.
+        using var again = await WithToken();
+        Assert.AreEqual("Customer", (await Json(await Login(again, normalized, Password), HttpStatusCode.OK)).GetProperty("role").GetString());
+    }
+
+    [TestMethod]
+    public async Task OnlyACustomerSessionCanAskForANewConfirmationLink()
+    {
+        using var anonymous = await WithToken();
+        Assert.AreEqual(HttpStatusCode.Unauthorized, (await anonymous.PostAsync(Relative("accounts/email-confirmations/resend"), null)).StatusCode);
+        using var manager = await SignedIn("Manager");
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.PostAsync(Relative("accounts/email-confirmations/resend"), null)).StatusCode);
+    }
+
+    private static Task<HttpResponseMessage> Confirm(HttpClient client, Guid userId, string token) =>
+        client.PostAsJsonAsync(Relative("accounts/email-confirmations"), new { userId, token });
+
     private static Uri Relative(string path) => new(path, UriKind.Relative);
 
     private static Task<HttpResponseMessage> Login(HttpClient client, string email, string password, string? twoFactorCode = null) =>

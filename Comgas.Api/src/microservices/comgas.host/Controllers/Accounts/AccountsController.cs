@@ -50,6 +50,39 @@ public sealed class AccountsController(ICommandSender commandSender, IQuerySende
         return NoContent();
     }
 
+    /// <summary>Alta de un cliente: queda con la sesión iniciada y el correo sin confirmar.</summary>
+    [HttpPost("~/accounts")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.PublicForms)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    public async Task<IActionResult> RegisterCustomer(RegisterCustomerCommand command, CancellationToken cancellationToken)
+    {
+        var account = await CommandSender.Send(command, cancellationToken);
+        return Created("/accounts/me", account);
+    }
+
+    /// <summary>Confirma el correo con el token del enlace.</summary>
+    [HttpPost("~/accounts/email-confirmations")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.PublicForms)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> ConfirmEmail(ConfirmEmailCommand command, CancellationToken cancellationToken)
+    {
+        await CommandSender.Send(command, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Vuelve a enviar el enlace de confirmación del correo de la sesión actual.</summary>
+    [HttpPost("~/accounts/email-confirmations/resend")]
+    [Authorize(Roles = "Customer")]
+    [EnableRateLimiting(RateLimitPolicies.PublicForms)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> ResendEmailConfirmation(CancellationToken cancellationToken)
+    {
+        await CommandSender.Send(new ResendEmailConfirmationCommand(), cancellationToken);
+        return NoContent();
+    }
+
     /// <summary>Enlace para restablecer la contraseña; 204 exista o no el correo.</summary>
     [HttpPost("~/password-resets")]
     [AllowAnonymous]

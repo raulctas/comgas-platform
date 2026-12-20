@@ -130,4 +130,7 @@ public sealed class AccountLinks(IOptions<EmailOptions> options) : IAccountLinks
 {
     public string PasswordUrl(string email, string token, bool isInvitation) =>
         $"{options.Value.WebUrl.TrimEnd('/')}/reset-password?email={Uri.EscapeDataString(email)}&token={Uri.EscapeDataString(token)}{(isInvitation ? "&invite=1" : string.Empty)}";
+
+    public string EmailConfirmationUrl(Guid userId, string token) =>
+        $"{options.Value.WebUrl.TrimEnd('/')}/confirm-email?userId={userId}&token={Uri.EscapeDataString(token)}";
 }

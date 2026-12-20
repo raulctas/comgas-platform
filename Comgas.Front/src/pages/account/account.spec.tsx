@@ -16,6 +16,7 @@ const admin = {
   isTwoFactorEnabled: false,
   twoFactorSetupRequired: true,
   languageCode: 'es',
+  isEmailConfirmed: true,
 };
 
 const manager = {
@@ -61,6 +62,41 @@ describe('Account', () => {
     expect(screen.getByText('Cliente')).toBeInTheDocument();
     expect(screen.getByText('español')).toBeInTheDocument();
     expect(screen.queryByText('Doble factor')).not.toBeInTheDocument();
+  });
+
+  it('un cliente con el correo sin confirmar ve el aviso y pide otro enlace', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClient, 'get').mockResolvedValue({
+      data: {
+        ...manager,
+        email: 'clara@correo.example',
+        role: 'Customer',
+        isEmailConfirmed: false,
+      },
+    });
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: undefined });
+    renderAccount();
+
+    expect(await screen.findByText('Confirma tu correo')).toBeInTheDocument();
+    expect(screen.getByText(/enlace a clara@correo.example/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Enviarme otro enlace' }));
+
+    expect(await screen.findByText(/el anterior ya no vale/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enviarme otro enlace' })).not.toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/accounts/email-confirmations/resend');
+  });
+
+  it('si no se puede reenviar el enlace, lo dice', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClient, 'get').mockResolvedValue({
+      data: { ...manager, role: 'Customer', isEmailConfirmed: false },
+    });
+    vi.spyOn(apiClient, 'post').mockRejectedValue(new ApiError(429));
+    renderAccount();
+
+    await user.click(await screen.findByRole('button', { name: 'Enviarme otro enlace' }));
+
+    expect(await screen.findByText(/No hemos podido enviarlo/)).toBeInTheDocument();
   });
 
   it('un gestor entra sin doble factor y ve sus datos', async () => {

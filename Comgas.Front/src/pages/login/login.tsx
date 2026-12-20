@@ -90,6 +90,9 @@ export const Login = () => {
       <Link to={routes.resetPassword} className={styles.secondaryLink}>
         {t('loginPage.forgot')}
       </Link>
+      <p className={styles.secondaryLink}>
+        {t('loginPage.noAccount')} <Link to={routes.signup}>{t('loginPage.signup')}</Link>
+      </p>
     </div>
   );
 };

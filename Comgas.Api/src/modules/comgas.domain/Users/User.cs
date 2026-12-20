@@ -22,6 +22,7 @@ public sealed class User : AggregateRoot, IHasRowVersion
 {
     public const int EmailMaxLength = 254;
     public const int FullNameMaxLength = 200;
+    public const int PhoneMaxLength = 30;
     public const int MaxFailedAttempts = 5;
     public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
@@ -62,6 +63,20 @@ public sealed class User : AggregateRoot, IHasRowVersion
 
     public DateTime? PasswordTokenExpiresAt { get; private set; }
 
+    /// <summary>Teléfono de contacto del cliente (opcional).</summary>
+    public string? Phone { get; private set; }
+
+    /// <summary>País del cliente (ISO 3166-1 alfa-2); el personal no lo tiene.</summary>
+    public string? CountryId { get; private set; }
+
+    public DateTime? TermsAcceptedAt { get; private set; }
+
+    public string? TermsVersion { get; private set; }
+
+    public string? EmailTokenHash { get; private set; }
+
+    public DateTime? EmailTokenExpiresAt { get; private set; }
+
     public int RowVersion { get; private set; }
 
     public bool IsStaff => Role == AccountRole.Manager || Role == AccountRole.Administrator;
@@ -97,6 +112,68 @@ public sealed class User : AggregateRoot, IHasRowVersion
         };
     }
 
+    /// <summary>Cliente que se registra en la web: entra ya con su contraseña, pero con el correo sin confirmar.</summary>
+    public static User RegisterCustomer(
+        string email,
+        string fullName,
+        string passwordHash,
+        string? phone,
+        string countryId,
+        string languageCode,
+        string termsVersion,
+        DateTime now)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(countryId);
+        var user = new User
+        {
+            Email = NormalizeEmail(email),
+            FullName = fullName.Trim(),
+            Role = AccountRole.Customer,
+            Phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim(),
+            CountryId = countryId.Trim().ToUpperInvariant(),
+            LanguageCode = languageCode,
+            TermsAcceptedAt = now,
+            TermsVersion = termsVersion,
+            IsActive = true,
+        };
+        user.ChangePassword(passwordHash);
+        return user;
+    }
+
+    /// <summary>Token de un solo uso para confirmar el correo; devuelve el valor en claro (va en el enlace).</summary>
+    public string IssueEmailConfirmationToken(DateTime expiresAt)
+    {
+        if (IsEmailConfirmed)
+        {
+            throw new ComgasException(ComgasErrors.EmailAlreadyConfirmed, "The email is already confirmed.");
+        }
+
+        var token = NewToken();
+        EmailTokenHash = Hash(token);
+        EmailTokenExpiresAt = expiresAt;
+        return token;
+    }
+
+    /// <summary>Confirma el correo con el token del enlace.</summary>
+    public void ConfirmEmail(string token, DateTime now)
+    {
+        if (EmailTokenHash is null || EmailTokenExpiresAt.GetValueOrDefault() <= now || !Matches(EmailTokenHash, token))
+        {
+            throw new ComgasException(ComgasErrors.InvalidToken, "The link is not valid or has expired.");
+        }
+
+        MarkEmailConfirmed();
+    }
+
+    /// <summary>Confirma el correo sin enlace (lo hace un administrador desde el servidor mientras no haya correo).</summary>
+    public void MarkEmailConfirmed()
+    {
+        IsEmailConfirmed = true;
+        EmailTokenHash = null;
+        EmailTokenExpiresAt = null;
+    }
+
     public bool IsLockedOut(DateTime now) => LockedUntil > now;
 
     public void RegisterFailedLogin(DateTime now)
@@ -119,7 +196,7 @@ public sealed class User : AggregateRoot, IHasRowVersion
     /// <summary>Token de un solo uso para crear o restablecer la contraseña; devuelve el valor en claro (va en el enlace).</summary>
     public string IssuePasswordToken(DateTime expiresAt)
     {
-        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var token = NewToken();
         PasswordTokenHash = Hash(token);
         PasswordTokenExpiresAt = expiresAt;
         return token;
@@ -128,14 +205,13 @@ public sealed class User : AggregateRoot, IHasRowVersion
     /// <summary>Cambia la contraseña con el token del enlace; confirma el correo (el enlace llegó a él) y desbloquea.</summary>
     public void ResetPassword(string token, string passwordHash, DateTime now)
     {
-        if (PasswordTokenHash is null || PasswordTokenExpiresAt.GetValueOrDefault() <= now || !CryptographicOperations.FixedTimeEquals(
-                Encoding.ASCII.GetBytes(PasswordTokenHash), Encoding.ASCII.GetBytes(Hash(token ?? string.Empty))))
+        if (PasswordTokenHash is null || PasswordTokenExpiresAt.GetValueOrDefault() <= now || !Matches(PasswordTokenHash, token))
         {
             throw new ComgasException(ComgasErrors.InvalidToken, "The link is not valid or has expired.");
         }
 
         ChangePassword(passwordHash);
-        IsEmailConfirmed = true;
+        MarkEmailConfirmed();
         PasswordTokenHash = null;
         PasswordTokenExpiresAt = null;
         FailedLoginAttempts = 0;
@@ -196,6 +272,13 @@ public sealed class User : AggregateRoot, IHasRowVersion
     }
 
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+
+    private static string NewToken() =>
+        Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+    /// <summary>Compara en tiempo constante el token recibido con el hash guardado.</summary>
+    private static bool Matches(string storedHash, string? token) =>
+        CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(storedHash), Encoding.ASCII.GetBytes(Hash(token ?? string.Empty)));
 }
 
 /// <summary>Sesión de la cookie guardada en servidor (ITicketStore): revocarla es borrarla lógicamente.</summary>

@@ -25,6 +25,8 @@ export const routes = {
   terms: '/terms',
   login: '/login',
   resetPassword: '/reset-password',
+  signup: '/signup',
+  confirmEmail: '/confirm-email',
   /** Antiguo panel de gestión: lleva a Mi cuenta. */
   admin: '/admin',
   /** Mi cuenta: datos del usuario y, según su rol, sus menús. */

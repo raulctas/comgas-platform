@@ -30,8 +30,8 @@ export const BrandLogo = ({ tone = 'light', compact = false, size = 'md' }: Bran
       <img
         className={styles.mark}
         src={emblem}
-        width={size === 'lg' ? 64 : 40}
-        height={size === 'lg' ? 64 : 40}
+        width={size === 'lg' ? 96 : 40}
+        height={size === 'lg' ? 96 : 40}
         alt=""
       />
       <span className={styles.name}>{t('common.brandName')}</span>

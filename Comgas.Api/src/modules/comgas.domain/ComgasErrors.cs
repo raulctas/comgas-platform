@@ -31,5 +31,6 @@ public static class ComgasErrors
     public static readonly ComgasErrorType TwoFactorSetupRequired = new(nameof(TwoFactorSetupRequired));
     public static readonly ComgasErrorType TwoFactorAlreadyEnabled = new(nameof(TwoFactorAlreadyEnabled));
     public static readonly ComgasErrorType InvalidToken = new(nameof(InvalidToken));
+    public static readonly ComgasErrorType EmailAlreadyConfirmed = new(nameof(EmailAlreadyConfirmed));
     public static readonly ComgasErrorType CannotDeactivateYourself = new(nameof(CannotDeactivateYourself));
 }

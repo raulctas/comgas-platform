@@ -12,6 +12,17 @@ export interface CurrentUser {
   isTwoFactorEnabled: boolean;
   twoFactorSetupRequired: boolean;
   languageCode: string;
+  isEmailConfirmed: boolean;
+}
+
+export interface RegisterCustomerInput {
+  email: string;
+  password: string;
+  fullName: string;
+  phone: string | null;
+  countryId: string;
+  languageCode: string;
+  acceptsTerms: true;
 }
 
 export interface TwoFactorSetup {
@@ -85,3 +96,26 @@ export const useResetPassword = () =>
     mutationFn: (input: { email: string; token: string; password: string }) =>
       apiClient.put('/password-resets', input),
   });
+
+/** POST ~/accounts: alta de cliente; la API abre la sesión, así que se vuelve a pedir el usuario. */
+export const useRegisterCustomer = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: RegisterCustomerInput) => apiClient.post('/accounts', input),
+    onSuccess: () => client.invalidateQueries({ queryKey: CURRENT_USER_KEY }),
+  });
+};
+
+/** POST ~/accounts/email-confirmations: confirma el correo con el enlace de account.verify. */
+export const useConfirmEmail = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { userId: string; token: string }) =>
+      apiClient.post('/accounts/email-confirmations', input),
+    onSuccess: () => client.invalidateQueries({ queryKey: CURRENT_USER_KEY }),
+  });
+};
+
+/** POST ~/accounts/email-confirmations/resend: nuevo enlace para la sesión actual. */
+export const useResendEmailConfirmation = () =>
+  useMutation({ mutationFn: () => apiClient.post('/accounts/email-confirmations/resend') });
