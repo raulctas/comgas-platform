@@ -23,7 +23,13 @@ const collectViolations = async (page: Page) => {
 
 test('ninguna página incumple la política de seguridad de contenido', async ({ page }) => {
   const errors: string[] = [];
-  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  page.on('console', (message) => {
+    // Sin sesión, la cabecera pregunta por el usuario y la API responde 401: es lo
+    // esperado para un visitante anónimo, pero el navegador lo anota como error.
+    const anonymousCheck =
+      message.location().url.endsWith('/accounts/me') && message.text().includes('401');
+    if (message.type() === 'error' && !anonymousCheck) errors.push(message.text());
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   const violations = await collectViolations(page);
 
