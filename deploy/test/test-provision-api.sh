@@ -101,10 +101,13 @@ check "deploy no puede nada más con sudo" "denegado" \
 check "copia diaria programada" "comgas-db-backup.timer" "$(run_in systemctl list-timers --all)"
 check "Nginx con /api/ de pruebas" "proxy_pass http://127.0.0.1:5081/" "$(run_in nginx -T 2>/dev/null)"
 
-run_in systemctl start ssh
-ssh-keyscan -p 22 127.0.0.1 2>/dev/null >"${work}/known_hosts"
+# El contenedor comparte la red del anfitrión, que puede tener ya su SSH en el 22 (en la CI
+# lo tiene): el del VPS simulado escucha en otro puerto.
+ssh_port="${SSH_PORT:-2222}"
+run_in bash -c "ssh-keygen -A >/dev/null && install -d -m 755 /run/sshd && /usr/sbin/sshd -p ${ssh_port}"
+ssh-keyscan -p "$ssh_port" 127.0.0.1 2>/dev/null >"${work}/known_hosts"
 upload() { # upload <carpeta> <versión>
-  "${repo}/deploy/ci/upload-release.sh" --kind api --host 127.0.0.1 --environment test --dist "$1" \
+  "${repo}/deploy/ci/upload-release.sh" --kind api --host 127.0.0.1 --port "$ssh_port" --environment test --dist "$1" \
     --release "$2" --key "${work}/deploy_key" --known-hosts "${work}/known_hosts" 2>&1 || true
 }
 health() { curl -s --noproxy '*' --max-time 5 "$@"; }
@@ -133,7 +136,7 @@ check "versión rota: no responde y vuelve atrás" "vuelta a 20261220130000-bbbb
 check "versión rota: la anterior sigue activa" "20261220130000-bbbbbbb" "$(run_in comgas-api-release current test)"
 check "versión rota: la API responde" '"Healthy"' "$(health http://127.0.0.1:5081/health)"
 check "vuelta atrás por SSH con sudo" "activa 20261220120000-aaaaaaa" \
-  "$(ssh -o BatchMode=yes -o UserKnownHostsFile="${work}/known_hosts" -o IdentitiesOnly=yes -i "${work}/deploy_key" \
+  "$(ssh -p "$ssh_port" -o BatchMode=yes -o UserKnownHostsFile="${work}/known_hosts" -o IdentitiesOnly=yes -i "${work}/deploy_key" \
     deploy@127.0.0.1 sudo -n /usr/local/sbin/comgas-api-release rollback test 2>&1 || true)"
 check "tras volver atrás, la API responde" '"Healthy"' "$(health http://127.0.0.1:5081/health)"
 
