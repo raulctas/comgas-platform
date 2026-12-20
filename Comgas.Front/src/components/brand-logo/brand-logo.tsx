@@ -11,21 +11,29 @@ interface BrandLogoProps {
   tone?: 'light' | 'dark';
   /** En pantallas muy estrechas, solo el emblema (la cabecera pública no da para más). */
   compact?: boolean;
+  /** `lg`: más grande, donde el logotipo es el protagonista (página de acceso). */
+  size?: 'md' | 'lg';
 }
 
 /**
  * Emblema del logotipo del cliente y nombre de la marca. El logotipo es provisional
  * (llegará uno nuevo con los mismos colores). Enlaza a la portada.
  */
-export const BrandLogo = ({ tone = 'light', compact = false }: BrandLogoProps) => {
+export const BrandLogo = ({ tone = 'light', compact = false, size = 'md' }: BrandLogoProps) => {
   const { t } = useTranslation();
 
   return (
     <Link
       to={routes.home}
-      className={`${styles.logo} ${styles[tone]} ${compact ? styles.compact : ''}`}
+      className={`${styles.logo} ${styles[tone]} ${size === 'lg' ? styles.large : ''} ${compact ? styles.compact : ''}`}
     >
-      <img className={styles.mark} src={emblem} width={40} height={40} alt="" />
+      <img
+        className={styles.mark}
+        src={emblem}
+        width={size === 'lg' ? 64 : 40}
+        height={size === 'lg' ? 64 : 40}
+        alt=""
+      />
       <span className={styles.name}>{t('common.brandName')}</span>
       <span className="visually-hidden">{t('common.homeLink')}</span>
     </Link>

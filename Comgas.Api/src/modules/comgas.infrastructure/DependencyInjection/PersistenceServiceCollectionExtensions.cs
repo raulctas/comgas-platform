@@ -1,6 +1,7 @@
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Contracts;
 using Comgas.Application.Business.Orders;
+using Comgas.Application.Business.Orders.Management;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
@@ -47,6 +48,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IMunicipalityRepository, MunicipalityRepository>();
         services.AddScoped<IPickupPointRepository, PickupPointRepository>();
         services.AddScoped<ICatalogReadRepository, CatalogReadRepository>();
+        services.AddScoped<IManagedOrderReadRepository, ManagedOrderReadRepository>();
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<IContractRepository, ContractRepository>();
         services.AddScoped<IContractNumberSequence, ContractNumberSequence>();

@@ -1,0 +1,75 @@
+/** Pedidos vistos desde el panel (ya transformados desde los DTO de la API). */
+import type { Money } from './catalog';
+
+export type OrderStatus =
+  | 'Placed'
+  | 'Paid'
+  | 'InWarehouse'
+  | 'ReadyForPickup'
+  | 'Delivered'
+  | 'Incident'
+  | 'Cancelled'
+  | 'Refunded';
+
+/** Pestañas del listado: abiertos (en curso) e historial (terminados). */
+export type OrdersTab = 'open' | 'history';
+
+export const ORDER_STATUSES_BY_TAB: Record<OrdersTab, OrderStatus[]> = {
+  open: ['Placed', 'Paid', 'InWarehouse', 'ReadyForPickup', 'Incident'],
+  history: ['Delivered', 'Cancelled', 'Refunded'],
+};
+
+export interface ManagedOrderSummary {
+  reservationCode: string;
+  status: OrderStatus;
+  createdAt: string;
+  paidAt: string | null;
+  contractNumber: string;
+  holderFullName: string;
+  holderPhone: string;
+  pickupPointName: string;
+  productsSummary: string;
+  total: Money;
+  isNotCollected: boolean;
+}
+
+export interface ManagedOrderPage {
+  pageIndex: number;
+  totalCount: number;
+  totalPages: number;
+  items: ManagedOrderSummary[];
+}
+
+export interface ManagedOrderLine {
+  slug: string;
+  quantity: number;
+  unitPrice: Money;
+  lineTotal: Money;
+}
+
+export interface ManagedOrderEvent {
+  occurredAt: string;
+  status: OrderStatus | null;
+  note: string | null;
+}
+
+export interface ManagedOrder {
+  reservationCode: string;
+  status: OrderStatus;
+  createdAt: string;
+  paidAt: string | null;
+  pickupAvailableFrom: string | null;
+  deliveredAt: string | null;
+  cancelledAt: string | null;
+  isNotCollected: boolean;
+  contractNumber: string;
+  municipalityName: string;
+  provinceName: string;
+  holder: { fullName: string; nationalId: string; phone: string; email: string; address: string };
+  payer: { fullName: string; email: string; phone: string | null; countryId: string };
+  pickupPoint: { name: string; address: string; municipalityName: string } | null;
+  lines: ManagedOrderLine[];
+  subtotal: Money;
+  total: Money;
+  timeline: ManagedOrderEvent[];
+}

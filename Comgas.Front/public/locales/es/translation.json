@@ -1288,5 +1288,65 @@
       "enable": "Activar",
       "startError": "No hemos podido generar la clave. Vuelve a intentarlo en unos segundos; si sigue fallando, cierra sesión y vuelve a entrar."
     }
+  },
+  "orderStatus": {
+    "Placed": "Pendiente de pago",
+    "Paid": "Pagado",
+    "InWarehouse": "En almacén",
+    "ReadyForPickup": "Listo para recoger",
+    "Delivered": "Entregado",
+    "Incident": "Incidencia",
+    "Cancelled": "Cancelado",
+    "Refunded": "Reembolsado"
+  },
+  "managedOrders": {
+    "title": "Pedidos",
+    "tabs": {
+      "open": "Pedidos abiertos",
+      "history": "Historial de pedidos"
+    },
+    "loading": "Cargando los pedidos…",
+    "error": "No se han podido cargar los pedidos. Inténtalo de nuevo.",
+    "empty": {
+      "open": "No hay pedidos abiertos.",
+      "history": "Todavía no hay pedidos terminados."
+    },
+    "count_one": "{{count}} pedido",
+    "count_other": "{{count}} pedidos",
+    "pages": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {{page}} de {{total}}",
+    "detail": {
+      "title": "Pedido {{code}}",
+      "back": "Volver a los pedidos",
+      "notFound": "No hemos encontrado ese pedido.",
+      "order": "Pedido",
+      "createdAt": "Hecho el",
+      "paidAt": "Pagado el",
+      "pickupFrom": "Se puede recoger desde",
+      "deliveredAt": "Entregado el",
+      "cancelledAt": "Cancelado el",
+      "notCollected": "Sin recoger",
+      "yes": "Sí, más de 72 horas",
+      "holder": "Titular del contrato",
+      "contract": "Contrato",
+      "name": "Nombre",
+      "nationalId": "Carné de identidad",
+      "phone": "Teléfono",
+      "email": "Correo electrónico",
+      "address": "Dirección",
+      "payer": "Quién paga",
+      "country": "País",
+      "pickupPoint": "Punto de entrega",
+      "products": "Productos",
+      "product": "Producto",
+      "quantity": "Cantidad",
+      "unitPrice": "Precio",
+      "lineTotal": "Importe",
+      "total": "Total",
+      "timeline": "Historial",
+      "event": "Novedad"
+    }
   }
 }

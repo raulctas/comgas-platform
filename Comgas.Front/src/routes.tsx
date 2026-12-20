@@ -36,6 +36,8 @@ const ContractCreated = lazyPage(() => import('pages/contract-created'), 'Contra
 const Login = lazyPage(() => import('pages/login'), 'Login');
 const ResetPassword = lazyPage(() => import('pages/reset-password'), 'ResetPassword');
 const Account = lazyPage(() => import('pages/account'), 'Account');
+const ManagedOrders = lazyPage(() => import('pages/managed-orders'), 'ManagedOrders');
+const ManagedOrder = lazyPage(() => import('pages/managed-orders'), 'ManagedOrder');
 const LegalNotice = lazyPage(() => import('pages/legal-document'), 'LegalNotice');
 const PrivacyPolicy = lazyPage(() => import('pages/legal-document'), 'PrivacyPolicy');
 const Terms = lazyPage(() => import('pages/legal-document'), 'Terms');
@@ -98,6 +100,8 @@ export const routes = (
       <Route path={routePaths.privacy} element={<PrivacyPolicy />} />
       <Route path={routePaths.terms} element={<Terms />} />
       <Route path={routePaths.account} element={<Account />} />
+      <Route path={routePaths.accountOrders} element={<ManagedOrders />} />
+      <Route path="/account/orders/:reservationCode" element={<ManagedOrder />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     {/* Acceso: sin la cabecera ni el pie de la web pública. */}
