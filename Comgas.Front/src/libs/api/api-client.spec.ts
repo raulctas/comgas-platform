@@ -63,16 +63,15 @@ describe('apiClient en modo api (fase 2)', () => {
     client.defaults.adapter = adapter;
 
     const products = await client.get('/products');
-    const options = await client
-      .get('/contracts/C-0001/purchase-options')
-      .catch((error: unknown) => error);
+    // El seguimiento del pedido aún no está en la API: sigue simulado.
+    const tracking = await client.get('/orders/ABCDEFGHJK').catch((error: unknown) => error);
 
     expect(products.data).toEqual([{ slug: 'desde-la-api' }]);
     expect(network).toHaveBeenCalledTimes(1);
-    expect(options).toBeDefined();
+    expect(tracking).toBeDefined();
   });
 
-  it('reconoce las rutas del catálogo', () => {
+  it('reconoce las rutas del catálogo, del contrato y de la compra', () => {
     const live = (method: string, url: string) =>
       isLiveRoute({ method, url, baseURL: '/api' } as InternalAxiosRequestConfig);
 
@@ -84,7 +83,9 @@ describe('apiClient en modo api (fase 2)', () => {
     );
     expect(live('get', '/pickup-points?provinceId=1')).toBe(true);
     expect(live('post', '/products')).toBe(false);
-    expect(live('get', '/contracts/C-0001/purchase-options')).toBe(false);
+    expect(live('get', '/contracts/C-0001/purchase-options')).toBe(true);
+    expect(live('post', '/orders')).toBe(true);
+    expect(live('get', '/orders/ABCDEFGHJK')).toBe(false);
   });
 
   it('crea el cliente con el adaptador híbrido', () => {

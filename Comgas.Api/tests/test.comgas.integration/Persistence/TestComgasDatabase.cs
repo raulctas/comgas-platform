@@ -41,7 +41,7 @@ public sealed partial class TestComgasDatabase : IntegrationTesterBase
 
         CollectionAssert.AreEqual(Enum.GetNames<OrderStatus>(), statuses);
         CollectionAssert.AreEqual(new[] { "__EFMigrationsHistory" }, tablesAfterRevert);
-        Assert.AreEqual(28, (await Tables(context, "comgas_migrations")).Count);
+        Assert.AreEqual(32, (await Tables(context, "comgas_migrations")).Count);
     }
 
     [TestMethod]

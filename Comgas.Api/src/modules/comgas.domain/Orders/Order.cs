@@ -1,0 +1,256 @@
+using Comgas.BuildingBlocks.Domain.Entities;
+using Comgas.BuildingBlocks.Domain.Exceptions;
+using Comgas.Domain.Common;
+using Comgas.Domain.Contracts;
+using Comgas.Domain.Emails;
+using Comgas.Domain.PickupPoints;
+using Comgas.Domain.Products;
+
+namespace Comgas.Domain.Orders;
+
+/// <summary>
+/// Pedido de un contrato: lo que se compra, dónde se recoge, quién paga y en qué estado está. Nace en Placed al comprar;
+/// el pago, la preparación y la entrega lo hacen avanzar.
+/// </summary>
+public sealed class Order : AggregateRoot, IHasRowVersion
+{
+    private readonly List<OrderLine> _lines = [];
+    private readonly List<OrderEvent> _events = [];
+
+    /// <summary>Para EF Core.</summary>
+    private Order()
+    {
+        ReservationCode = null!;
+        Holder = null!;
+        Payer = null!;
+        AccessTokenHash = string.Empty;
+        Subtotal = Money.Dollars(0);
+        Total = Money.Dollars(0);
+        LanguageCode = EmailLanguage.Spanish;
+        TermsVersion = string.Empty;
+    }
+
+    private Order(ReservationCode reservationCode, Contract contract, PickupPoint pickupPoint, PayerDetails payer, string accessTokenHash, string? languageCode, string termsVersion, Guid idempotencyKey, Guid? customerUserId)
+    {
+        ReservationCode = reservationCode;
+        ContractId = contract.Id;
+        Holder = new HolderSnapshot(contract.HolderFullName, contract.NationalId.Value, contract.Phone.Value, contract.Email, contract.MunicipalityId);
+        PickupPointId = pickupPoint.Id;
+        Payer = payer;
+        AccessTokenHash = accessTokenHash;
+        LanguageCode = EmailLanguage.Normalize(languageCode);
+        TermsVersion = termsVersion;
+        IdempotencyKey = idempotencyKey;
+        CustomerUserId = customerUserId;
+        Status = OrderStatus.Placed;
+        Subtotal = Money.Dollars(0);
+        Total = Money.Dollars(0);
+    }
+
+    public ReservationCode ReservationCode { get; private set; }
+
+    public Guid ContractId { get; private set; }
+
+    public HolderSnapshot Holder { get; private set; }
+
+    public Guid PickupPointId { get; private set; }
+
+    public PayerDetails Payer { get; private set; }
+
+    /// <summary>Si compró con la cuenta opcional.</summary>
+    public Guid? CustomerUserId { get; private set; }
+
+    public string AccessTokenHash { get; private set; }
+
+    public OrderStatus Status { get; private set; }
+
+    /// <summary>Cilindros vacíos que el titular tiene que entregar (uno por recarga).</summary>
+    public int ExpectedReturnedCylindersQuantity { get; private set; }
+
+    public Money Subtotal { get; private set; }
+
+    public Money Total { get; private set; }
+
+    public string LanguageCode { get; private set; }
+
+    public string TermsVersion { get; private set; }
+
+    public Guid IdempotencyKey { get; private set; }
+
+    public DateTime? PaidAt { get; private set; }
+
+    public DateTime? PickupAvailableFrom { get; private set; }
+
+    public DateTime? PickupFollowUpAt { get; private set; }
+
+    public DateTime? NotCollectedAt { get; private set; }
+
+    public DateTime? DeliveredAt { get; private set; }
+
+    public DateTime? CancelledAt { get; private set; }
+
+    public int RowVersion { get; private set; }
+
+    public IReadOnlyList<OrderLine> Lines => _lines;
+
+    public IReadOnlyList<OrderEvent> Events => _events;
+
+    /// <summary>
+    /// Crea el pedido en Placed. Reglas: al menos una línea; misma divisa; contrato activo; punto activo, en un municipio
+    /// con servicio, que ofrece todos los productos; cilindros nuevos hasta el límite del contrato; recargas como mucho
+    /// tantas como cilindros tiene. Devuelve el token de acceso, que no se guarda.
+    /// </summary>
+    public static (Order Order, OrderAccessToken AccessToken) Place(
+        ReservationCode reservationCode,
+        Contract contract,
+        PickupPoint pickupPoint,
+        IReadOnlyCollection<(Product Product, int Quantity)> lines,
+        int heldCylinders,
+        PayerDetails payer,
+        string? languageCode,
+        string termsVersion,
+        Guid idempotencyKey,
+        Guid? customerUserId)
+    {
+        ArgumentNullException.ThrowIfNull(reservationCode);
+        ArgumentNullException.ThrowIfNull(contract);
+        ArgumentNullException.ThrowIfNull(pickupPoint);
+        ArgumentNullException.ThrowIfNull(lines);
+        ArgumentNullException.ThrowIfNull(payer);
+        contract.EnsureCanBuy();
+        if (lines.Count == 0 || lines.Any(line => line.Quantity < 1))
+        {
+            throw new ComgasException(ComgasErrors.OrderWithoutLines, "An order has at least one line with one item or more.");
+        }
+
+        if (!pickupPoint.IsActive)
+        {
+            throw new ConflictException(ComgasErrors.PickupPointNotActive, "The pickup point is not active.");
+        }
+
+        if (lines.Select(line => line.Product.Price.CurrencyId).Distinct().Count() > 1)
+        {
+            throw new ComgasException(ComgasErrors.OrderCurrencyMismatch, "All the lines use the same currency.");
+        }
+
+        foreach (var (product, quantity) in lines)
+        {
+            if (!product.IsActive || !pickupPoint.OffersProduct(product.Id))
+            {
+                throw new ComgasException(
+                    ComgasErrors.ProductNotAvailableAtPickupPoint,
+                    $"The pickup point does not offer {product.Slug}.",
+                    new Dictionary<string, object?> { ["productId"] = product.Id });
+            }
+
+            var max = ContractPurchaseRules.MaxItems(contract, product.Type, heldCylinders);
+            var total = lines.Where(line => line.Product.Type == product.Type).Sum(line => line.Quantity);
+            if (total > max)
+            {
+                var error = product.Type == ProductType.Refill ? ComgasErrors.RefillExceedsHeldCylinders : ComgasErrors.CylinderLimitExceeded;
+                throw new ComgasException(error, $"At most {max} items of {product.Slug}.", new Dictionary<string, object?> { ["productId"] = product.Id, ["max"] = max });
+            }
+        }
+
+        var accessToken = OrderAccessToken.Generate();
+        var order = new Order(reservationCode, contract, pickupPoint, payer, accessToken.Hash, languageCode, termsVersion, idempotencyKey, customerUserId);
+        order._lines.AddRange(lines.Select(line => new OrderLine(order.Id, line.Product, line.Quantity)));
+        var pricing = OrderPricingCalculator.Calculate(order._lines, lines.First().Product.Price.CurrencyId);
+        order.Subtotal = pricing.Subtotal;
+        order.Total = pricing.Total;
+        order.ExpectedReturnedCylindersQuantity = order._lines.Where(line => line.ProductType == ProductType.Refill).Sum(line => line.ItemsQuantity);
+        order._events.Add(OrderEvent.StatusChanged(order.Id, null, OrderStatus.Placed, isVisibleToPayer: true));
+        contract.PreferPickupPoint(pickupPoint.Id);
+        return (order, accessToken);
+    }
+
+    public bool AcceptsAccessToken(string? token) => OrderAccessToken.Matches(token, AccessTokenHash);
+
+    public override void Delete() =>
+        throw new ComgasException(ComgasErrorType.EntityCannotBeDeleted, "Orders are never deleted.");
+}
+
+/// <summary>Línea del pedido, con el nombre, el tipo y el precio del producto copiados al comprar.</summary>
+public sealed class OrderLine : Entity
+{
+    /// <summary>Para EF Core.</summary>
+    private OrderLine()
+    {
+        ProductName = string.Empty;
+    }
+
+    internal OrderLine(Guid orderId, Product product, int itemsQuantity)
+    {
+        OrderId = orderId;
+        ProductId = product.Id;
+        ProductName = product.Name;
+        ProductSlug = product.Slug;
+        ProductType = product.Type;
+        UnitPriceAmount = product.Price.Amount;
+        ItemsQuantity = itemsQuantity;
+        LineTotalAmount = decimal.Round(product.Price.Amount * itemsQuantity, 2, MidpointRounding.AwayFromZero);
+    }
+
+    public Guid OrderId { get; private set; }
+
+    public Guid ProductId { get; private set; }
+
+    public string ProductName { get; private set; }
+
+    public string ProductSlug { get; private set; } = string.Empty;
+
+    public ProductType ProductType { get; private set; }
+
+    public decimal UnitPriceAmount { get; private set; }
+
+    public int ItemsQuantity { get; private set; }
+
+    public decimal LineTotalAmount { get; private set; }
+}
+
+/// <summary>Lo que le pasa al pedido (estado, notas, entrega...). Nunca se modifica.</summary>
+public sealed class OrderEvent : Entity
+{
+    /// <summary>Para EF Core.</summary>
+    private OrderEvent()
+    {
+    }
+
+    private OrderEvent(Guid orderId, OrderEventType type, OrderStatus? from, OrderStatus? to, string? note, bool isVisibleToPayer)
+    {
+        OrderId = orderId;
+        Type = type;
+        StatusFrom = from;
+        StatusTo = to;
+        Note = note;
+        IsVisibleToPayer = isVisibleToPayer;
+    }
+
+    public Guid OrderId { get; private set; }
+
+    public OrderEventType Type { get; private set; }
+
+    public OrderStatus? StatusFrom { get; private set; }
+
+    public OrderStatus? StatusTo { get; private set; }
+
+    public string? Note { get; private set; }
+
+    public string? EventData { get; private set; }
+
+    public bool IsVisibleToPayer { get; private set; }
+
+    internal static OrderEvent StatusChanged(Guid orderId, OrderStatus? from, OrderStatus to, bool isVisibleToPayer, string? note = null) =>
+        new(orderId, OrderEventType.StatusChanged, from, to, note, isVisibleToPayer);
+}
+
+/// <summary>Subtotal y total a partir de las líneas. No hay gastos de entrega: el titular recoge en el punto.</summary>
+public static class OrderPricingCalculator
+{
+    public static (Money Subtotal, Money Total) Calculate(IEnumerable<OrderLine> lines, string currencyId)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        var subtotal = new Money(lines.Sum(line => line.LineTotalAmount), currencyId);
+        return (subtotal, subtotal);
+    }
+}
