@@ -281,6 +281,27 @@ sudo comgas-api-release rollback test
 sudo comgas-api-release activate test 20261220120000-abc1234
 ```
 
+### Primer administrador del panel
+
+El panel (`/admin`) solo admite gestores invitados, y la invitación normal llega por
+correo. Para el primer administrador, mientras el correo no esté contratado (F2-32), el
+servidor escribe el enlace en pantalla. Como root, con la API ya desplegada en ese entorno:
+
+```bash
+sudo comgas-api-release create-admin test <correo> "Nombre Apellido"
+```
+
+- `<correo>` es con lo que entrará: usa uno que esa persona lea, porque cuando haya correo
+  le llegarán ahí los enlaces para restablecer la contraseña.
+- Muestra el enlace para crear la contraseña; **vale 48 horas**. Ábrelo tú o házselo
+  llegar a esa persona por un canal privado: quien lo tenga puede crear la contraseña.
+- Después, en `/login`, entra con el correo y la contraseña y activa el **doble factor**
+  con una app de autenticación (Google Authenticator, Microsoft Authenticator…).
+- Si el enlace caduca antes de usarlo, repite la orden con el mismo correo: da uno nuevo.
+- Solo sirve para el **primero**. Si ya hay un administrador, se niega; los demás gestores
+  se invitan desde el panel. No envía ningún correo, y `deploy` no la puede ejecutar.
+- Cada entorno tiene sus usuarios: para producción, lo mismo con `production`.
+
 ### Copias de seguridad
 
 Cada día a las 07:30 UTC, `comgas-db-backup` copia las dos bases de datos en

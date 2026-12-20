@@ -6,8 +6,12 @@
 #   comgas-api-release rollback <entorno>             Vuelve a la versión anterior (sin deshacer migraciones)
 #   comgas-api-release list <entorno>                 Lista las versiones (* = activa)
 #   comgas-api-release current <entorno>              Dice la versión activa
+#   comgas-api-release create-admin <entorno> <correo> [nombre]
+#                                                      Crea el primer administrador y escribe su enlace
+#                                                      para crear la contraseña (vale 48 h; sin correo)
 #
-# Se ejecuta como root: el usuario deploy solo puede lanzarlo con sudo (provision-api.sh).
+# Se ejecuta como root: el usuario deploy solo puede lanzarlo con sudo (provision-api.sh),
+# y create-admin, ni eso.
 # Al activar:
 #   1. Comgas.Host migrate y Comgas.Host seed --reference-data, como el usuario comgas
 #      y con /etc/comgas/api-<entorno>.env. Si fallan, no cambia nada.
@@ -174,6 +178,17 @@ prune() {
     sort -r | tail -n +3 | while read -r retired; do rm -rf "${dir}/releases/${retired}"; done
 }
 
+create_admin() { # create_admin <entorno> <correo> [nombre]
+  local environment="$1" email="$2" name="${3:-Administrador}" dir current
+  check_environment "$environment"
+  dir="$(env_dir "$environment")"
+  current="$(current_release "$dir")"
+  [[ -n "$current" ]] || fail "${environment} no tiene ninguna versión activa de la API"
+  [[ "$email" == *@*.* ]] || fail "el correo no es válido: '${email}'"
+  maintenance "$environment" "${dir}/releases/${current}" create-admin --email "$email" --name "$name" ||
+    fail "${environment}: no se ha creado el administrador"
+}
+
 list() {
   local dir current
   check_environment "$1"
@@ -189,5 +204,9 @@ case "${1:-}" in
   rollback) [[ $# -eq 2 ]] || fail "uso: comgas-api-release rollback <entorno>"; rollback "$2" ;;
   list) [[ $# -eq 2 ]] || fail "uso: comgas-api-release list <entorno>"; list "$2" ;;
   current) [[ $# -eq 2 ]] || fail "uso: comgas-api-release current <entorno>"; check_environment "$2"; current_release "$(env_dir "$2")" ;;
-  *) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  create-admin)
+    [[ $# -eq 3 || $# -eq 4 ]] || fail "uso: comgas-api-release create-admin <entorno> <correo> [nombre]"
+    create_admin "$2" "$3" "${4:-}"
+    ;;
+  *) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
