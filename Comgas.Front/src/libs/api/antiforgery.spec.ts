@@ -35,9 +35,9 @@ const fakeNetwork = (reject?: (request: InternalAxiosRequestConfig) => AxiosErro
   return { adapter, sent };
 };
 
-const rejected = (request: InternalAxiosRequestConfig, code: string) =>
+const rejected = (request: InternalAxiosRequestConfig, code: string, body?: string) =>
   new AxiosError('Bad Request', 'ERR_BAD_REQUEST', request, undefined, {
-    data: { code },
+    data: body ?? { code },
     status: 400,
     statusText: 'Bad Request',
     headers: {},
@@ -86,6 +86,48 @@ describe('withAntiforgery', () => {
       ANTIFORGERY_PATH,
       '/contracts',
     ]);
+  });
+
+  it('reconoce el rechazo aunque el cuerpo del error llegue en texto, como en la red real', async () => {
+    const { adapter, sent } = fakeNetwork((request) => {
+      if (AxiosHeaders.from(request.headers).get(ANTIFORGERY_HEADER) !== 't1') return undefined;
+      return rejected(
+        request,
+        'AntiforgeryTokenInvalid',
+        JSON.stringify({ code: 'AntiforgeryTokenInvalid' }),
+      );
+    });
+
+    const response = await withAntiforgery(adapter)(config('post', '/accounts/me/two-factor'));
+
+    expect(response.data).toEqual({ done: true });
+    expect(sent.filter((request) => request.url === ANTIFORGERY_PATH)).toHaveLength(2);
+  });
+
+  it('un cuerpo de error que no es JSON no se repite', async () => {
+    const { adapter, sent } = fakeNetwork((request) => {
+      return rejected(request, 'x', '<html>Bad Request</html>');
+    });
+
+    await expect(withAntiforgery(adapter)(config('post', '/contracts'))).rejects.toBeInstanceOf(
+      AxiosError,
+    );
+    expect(sent.filter((request) => request.url === '/contracts')).toHaveLength(1);
+  });
+
+  it('tras abrir o cerrar sesión pide un token nuevo, ligado al nuevo usuario', async () => {
+    const { adapter, sent } = fakeNetwork();
+    const network = withAntiforgery(adapter);
+
+    await network(config('post', '/sessions'));
+    await network(config('post', '/accounts/me/two-factor'));
+    await network(config('delete', '/sessions/current'));
+    await network(config('post', '/contracts'));
+
+    const tokens = sent
+      .filter((request) => request.url !== ANTIFORGERY_PATH)
+      .map((request) => AxiosHeaders.from(request.headers).get(ANTIFORGERY_HEADER));
+    expect(tokens).toEqual(['t1', 't2', 't2', 't3']);
   });
 
   it('otros errores no se repiten', async () => {

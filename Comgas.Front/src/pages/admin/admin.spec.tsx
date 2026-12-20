@@ -84,6 +84,18 @@ describe('Admin', () => {
     expect(post).toHaveBeenLastCalledWith('/accounts/me/two-factor', { code: '123456' });
   });
 
+  it('si no se puede generar la clave, lo dice en lugar de quedarse callada', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: manager });
+    vi.spyOn(apiClient, 'post').mockRejectedValue(new ApiError(400, { code: 'Validation' }));
+    renderAdmin();
+
+    await user.click(await screen.findByRole('button', { name: 'Generar la clave' }));
+
+    expect(await screen.findByText(/No hemos podido generar la clave/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Generar la clave' })).toBeInTheDocument();
+  });
+
   it('cerrar sesión lleva al acceso', async () => {
     const user = userEvent.setup();
     vi.spyOn(apiClient, 'get').mockResolvedValue({

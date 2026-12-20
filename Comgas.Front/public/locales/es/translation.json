@@ -1224,7 +1224,8 @@
       "start": "Generar la clave",
       "key": "Clave para la app",
       "openApp": "Abrir en la app de autenticación",
-      "enable": "Activar"
+      "enable": "Activar",
+      "startError": "No hemos podido generar la clave. Vuelve a intentarlo en unos segundos; si sigue fallando, cierra sesión y vuelve a entrar."
     }
   }
 }
