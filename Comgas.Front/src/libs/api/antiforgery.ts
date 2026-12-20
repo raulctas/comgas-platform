@@ -6,16 +6,31 @@ export const ANTIFORGERY_PATH = '/antiforgery-token';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+/** El adaptador entrega el cuerpo sin transformar: JSON en texto (también en los errores). */
+const parseBody = (data: unknown): unknown => {
+  if (typeof data !== 'string') return data;
+  try {
+    return JSON.parse(data);
+  } catch {
+    return undefined;
+  }
+};
+
 const isTokenRejected = (error: unknown) =>
   error instanceof AxiosError &&
   error.response?.status === 400 &&
-  (error.response.data as { code?: string } | undefined)?.code === 'AntiforgeryTokenInvalid';
+  (parseBody(error.response.data) as { code?: string } | undefined)?.code ===
+    'AntiforgeryTokenInvalid';
+
+/** Abrir o cerrar sesión cambia el usuario al que va ligado el token: hay que pedir otro. */
+const SESSION_PATH = /^\/sessions(\/|$)/;
 
 /**
  * Envuelve el adaptador de red: toda petición que cambia datos lleva el token de
  * GET ~/antiforgery-token en X-XSRF-TOKEN, como exige la API (la cookie que lo
  * acompaña la pone la propia API). El token se pide una vez y se reutiliza; si la API
  * lo rechaza (caducó o cambió la cookie), se pide otro y se repite la petición una vez.
+ * Tras abrir o cerrar sesión se descarta, porque la API lo liga al usuario de la sesión.
  */
 export const withAntiforgery = (networkAdapter: AxiosAdapter): AxiosAdapter => {
   let token: Promise<string> | null = null;
@@ -33,8 +48,8 @@ export const withAntiforgery = (networkAdapter: AxiosAdapter): AxiosAdapter => {
     )
       // El adaptador entrega el cuerpo sin transformar: JSON en texto.
       .then(({ data }) => {
-        const body = (typeof data === 'string' ? JSON.parse(data) : data) as { token?: unknown };
-        if (typeof body.token !== 'string' || body.token === '') {
+        const body = parseBody(data) as { token?: unknown } | undefined;
+        if (typeof body?.token !== 'string' || body.token === '') {
           throw new Error('La API no ha devuelto el token anti-falsificación');
         }
         return body.token;
@@ -49,7 +64,11 @@ export const withAntiforgery = (networkAdapter: AxiosAdapter): AxiosAdapter => {
   const send = async (config: InternalAxiosRequestConfig) => {
     const headers = AxiosHeaders.from(config.headers);
     headers.set(ANTIFORGERY_HEADER, await fetchToken(config));
-    return networkAdapter({ ...config, headers });
+    const response = await networkAdapter({ ...config, headers });
+    if (SESSION_PATH.test(config.url ?? '')) {
+      token = null;
+    }
+    return response;
   };
 
   return async (config) => {

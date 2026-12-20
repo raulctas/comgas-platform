@@ -42,14 +42,21 @@ export const Admin = () => {
           <h2>{t('adminPage.twoFactor.title')}</h2>
           <p>{t('adminPage.twoFactor.lead')}</p>
           {!setup ? (
-            <Button
-              onClick={() =>
-                configure.mutate(undefined, { onSuccess: (result) => setSetup(result.setup) })
-              }
-              isLoading={configure.isPending}
-            >
-              {t('adminPage.twoFactor.start')}
-            </Button>
+            <>
+              <Button
+                onClick={() =>
+                  configure.mutate(undefined, { onSuccess: (result) => setSetup(result.setup) })
+                }
+                isLoading={configure.isPending}
+              >
+                {t('adminPage.twoFactor.start')}
+              </Button>
+              {configure.isError && (
+                <Alert variant="error" title={t('loginPage.errorTitle')}>
+                  {t('adminPage.twoFactor.startError')}
+                </Alert>
+              )}
+            </>
           ) : (
             <form
               onSubmit={(event) => {

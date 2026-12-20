@@ -1224,7 +1224,8 @@
       "start": "Generate the key",
       "key": "Key for the app",
       "openApp": "Open in the authenticator app",
-      "enable": "Turn on"
+      "enable": "Turn on",
+      "startError": "We could not generate the key. Try again in a few seconds; if it keeps failing, log out and log in again."
     }
   }
 }
