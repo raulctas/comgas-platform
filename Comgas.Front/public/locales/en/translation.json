@@ -1186,6 +1186,7 @@
   },
   "loginPage": {
     "title": "Sign in",
+    "lead": "Log in with your email and password.",
     "email": "Email",
     "password": "Password",
     "code": "Authenticator app code",
@@ -1212,7 +1213,8 @@
     "done": "You can now sign in with your new password.",
     "doneInvite": "Now sign in and turn on two-factor authentication.",
     "invalidTitle": "The link is not valid",
-    "invalid": "It has expired or was already used. Ask for a new one."
+    "invalid": "It has expired or was already used. Ask for a new one.",
+    "backToLogin": "Back to log in"
   },
   "adminPage": {
     "title": "Management panel",
@@ -1227,5 +1229,8 @@
       "enable": "Turn on",
       "startError": "We could not generate the key. Try again in a few seconds; if it keeps failing, log out and log in again."
     }
+  },
+  "accountLayout": {
+    "backToSite": "Back to the website"
   }
 }

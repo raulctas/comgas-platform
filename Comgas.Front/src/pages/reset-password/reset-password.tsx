@@ -54,6 +54,9 @@ export const ResetPassword = () => {
             </Button>
           </form>
         )}
+        <Link to={routes.login} className={styles.secondaryLink}>
+          {t('resetPasswordPage.backToLogin')}
+        </Link>
       </div>
     );
   }

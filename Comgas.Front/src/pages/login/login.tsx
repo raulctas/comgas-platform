@@ -35,6 +35,7 @@ export const Login = () => {
   return (
     <div className={styles.page}>
       <h1>{t('loginPage.title')}</h1>
+      <p className={styles.lead}>{t('loginPage.lead')}</p>
       <form
         className={styles.detail}
         onSubmit={(event) => {
@@ -83,7 +84,9 @@ export const Login = () => {
           {t('loginPage.submit')}
         </Button>
       </form>
-      <Link to={routes.resetPassword}>{t('loginPage.forgot')}</Link>
+      <Link to={routes.resetPassword} className={styles.secondaryLink}>
+        {t('loginPage.forgot')}
+      </Link>
     </div>
   );
 };
