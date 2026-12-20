@@ -1,7 +1,8 @@
 # Runbook: servidor y despliegue de la web
 
-Cómo preparar el VPS, publicar la web y volver atrás. Tareas F1-18 (preparar el VPS)
-y F1-19 (despliegue automático). Todo lo de este documento está probado sin VPS
+Cómo preparar el VPS, publicar la web y la API, y volver atrás. Tareas F1-18 (preparar
+el VPS), F1-19 (despliegue automático) y F2-06 (la API en el VPS, apartado
+[10](#10-la-api-en-el-vps)). Todo lo de este documento está probado sin VPS
 (apartado [Pruebas sin VPS](#pruebas-sin-vps)).
 
 ## Cómo es
@@ -33,6 +34,9 @@ Ficheros:
 | `deploy/server/set-demo-password.sh` | Usuario y contraseña de la demostración. En el VPS: `comgas-set-demo-password`.      |
 | `deploy/server/comgas-release`       | Activa una versión, vuelve atrás y lista las versiones.                              |
 | `deploy/ci/upload-release.sh`        | Sube una versión por SSH y la activa (la usa GitHub Actions).                        |
+| `deploy/server/provision-api.sh`     | Prepara la API: MySQL 8.4, servicios, copias diarias. Una vez, se puede repetir.     |
+| `deploy/server/comgas-api-release`   | Activa una versión de la API (con migraciones) y vuelve atrás.                       |
+| `deploy/server/comgas-db-backup`     | Copia diaria de la base de datos, comprobada restaurándola.                          |
 | `.github/workflows/deploy.yml`       | Despliegue automático y manual.                                                      |
 | `.github/workflows/deploy-ci.yml`    | Prueba todo lo anterior en cada pull request.                                        |
 
@@ -198,8 +202,104 @@ sudo comgas-configure-site --environment production --domain energycomgas.com --
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-El entorno de pruebas sigue con contraseña. Cuando exista la API (fase 2), añade su
-dirección a la CSP con `--connect-src https://api.energycomgas.com`.
+El entorno de pruebas sigue con contraseña. La API va en el mismo dominio (`/api/`), así
+que la CSP no necesita ningún cambio.
+
+## 10. La API en el VPS
+
+Desde la fase 2 el VPS también tiene la API y su base de datos. Hasta que se active, el
+despliegue sigue siendo solo de la web.
+
+|                | Pruebas                                 | Producción                                          |
+| -------------- | --------------------------------------- | --------------------------------------------------- |
+| Dirección      | `https://test.<dominio>/api/`           | `https://www.<dominio>/api/`                        |
+| Base de datos  | `comgas_test`                           | `comgas_production`                                 |
+| Servicios      | `comgas-api@test`, `comgas-worker@test` | `comgas-api@production`, `comgas-worker@production` |
+| Puerto interno | 5081 (solo 127.0.0.1)                   | 5082 (solo 127.0.0.1)                               |
+| Configuración  | `/etc/comgas/api-test.env`              | `/etc/comgas/api-production.env`                    |
+| Versiones      | `/srv/comgas/api/test/releases`         | `/srv/comgas/api/production/releases`               |
+
+- **Sin .NET en el servidor**: la API y el worker se publican autocontenidos para Linux.
+- **MySQL 8.4 LTS** del repositorio oficial de MySQL, solo en `127.0.0.1`, en UTC. Cada
+  entorno tiene su base de datos y su usuario, con contraseña aleatoria guardada solo en
+  su fichero `.env` (lectura para root y el usuario de servicio `comgas`).
+- **Nginx** pasa `/api/` a la API quitando el prefijo, con la misma contraseña de la
+  demostración que la web. La cabecera `Authorization` de esa contraseña no llega a la API.
+- **`deploy`** solo puede ejecutar `comgas-api-release` con `sudo`, nada más.
+- **Correo**: hasta contratarlo (F2-32) no hay servidor SMTP. Los avisos que se generen
+  quedan en la base de datos sin enviar. Al contratarlo, rellena `Smtp__*` en los `.env`
+  y reinicia los servicios.
+
+### Preparar el VPS (una vez)
+
+Como root, con el repositorio actualizado en el VPS:
+
+```bash
+cd /root/comgas-platform && git pull
+deploy/server/provision.sh --domain energycomgas.com --deploy-key "$(cat /root/comgas_deploy.pub)"
+deploy/server/provision-api.sh
+```
+
+`provision.sh` se repite para instalar las mejoras de la web y no cambia nada de lo que ya
+funciona. `provision-api.sh` instala MySQL y los servicios, y vuelve a escribir la
+configuración de Nginx con `/api/` (conserva la contraseña y el modo público). Los dos se
+pueden repetir: los `.env` que ya existen no se tocan.
+
+Después, en GitHub, crea la variable del repositorio **`DEPLOY_API`** con el valor `true`
+(Settings → Secrets and variables → Actions → Variables). Desde ese momento cada
+despliegue publica la API antes que la web.
+
+### Cada despliegue
+
+1. GitHub publica la API y el worker, y los sube a una carpeta de versión nueva.
+2. `comgas-api-release activate` aplica las **migraciones** y los datos de arranque.
+   Si fallan, no se activa nada y el despliegue se para.
+3. Cambia la versión activa, reinicia los dos servicios y espera a que `/health`
+   responda `Healthy` (60 s). **Si no responde, vuelve sola a la versión anterior** y el
+   despliegue se para sin tocar la web.
+4. Sube la web, y al final comprueba la web y `/api/health` por HTTPS.
+
+Las migraciones no se deshacen al volver atrás. Por eso cada migración tiene que
+funcionar también con la versión anterior de la API: añadir tablas o columnas, sí;
+borrar o renombrar, en dos despliegues (primero se deja de usar, después se borra).
+
+### Volver atrás
+
+La acción `volver-atras` de GitHub vuelve atrás la web y, con `DEPLOY_API=true`, la API.
+Desde el VPS:
+
+```bash
+sudo comgas-api-release list test
+sudo comgas-api-release rollback test
+sudo comgas-api-release activate test 20261220120000-abc1234
+```
+
+### Copias de seguridad
+
+Cada día a las 07:30 UTC, `comgas-db-backup` copia las dos bases de datos en
+`/var/backups/comgas/` (solo root) y **comprueba cada copia restaurándola** en una base de
+datos aparte. Guarda las 14 últimas. Para ver la última y lanzarla a mano:
+
+```bash
+systemctl list-timers comgas-db-backup.timer
+sudo journalctl -u comgas-db-backup -n 20
+sudo systemctl start comgas-db-backup
+```
+
+**Limitación**: las copias están en el mismo disco que la base de datos. Protegen de un
+error (un borrado, una migración mala), pero no de perder el VPS. Antes de guardar
+contratos reales hay que sacarlas del servidor (copias NFS de Dinahosting u otro
+almacenamiento). Está aplazado a petición del cliente.
+
+Para restaurar una copia (por ejemplo en pruebas), con los servicios parados:
+
+```bash
+sudo systemctl stop comgas-api@test comgas-worker@test
+gunzip -c /var/backups/comgas/test-<fecha>.sql.gz | sudo mysql
+sudo systemctl start comgas-api@test comgas-worker@test
+```
+
+La copia lleva `CREATE DATABASE` y `USE`, así que vuelve a la misma base de datos.
 
 ## Problemas frecuentes
 
@@ -212,6 +312,10 @@ dirección a la CSP con `--connect-src https://api.energycomgas.com`.
 | La web da 502/500                  | `sudo nginx -t` y `sudo tail -50 /var/log/nginx/error.log`.                 |
 | El certificado no se emite         | DNS: `dig +short test.<dominio>`. Puerto 80 abierto: `sudo ufw status`.     |
 | Una IP está bloqueada              | `sudo fail2ban-client status sshd`, y `sudo fail2ban-client unban <IP>`.    |
+| La API da 502 en `/api/`           | `systemctl status comgas-api@test` y `journalctl -u comgas-api@test -n 50`. |
+| «la API no responde en /health»    | La versión nueva no arranca; ya se volvió a la anterior. Mira el journal.   |
+| «las migraciones han fallado»      | No se activó nada. Mira la salida del despliegue y `/var/log/mysql/`.       |
+| Falla «Copia de la base de datos»  | `systemctl status comgas-db-backup` y `journalctl -u comgas-db-backup`.     |
 
 ## Pruebas sin VPS
 
@@ -225,6 +329,19 @@ deploy/test/test-nginx.sh Comgas.Front/dist              # Nginx real: cabeceras
 deploy/test/test-provision.sh Comgas.Front/dist          # VPS simulado: Ubuntu 24.04 limpio en Docker,
                                                          # provisión, subida por SSH y vuelta atrás
 ```
+
+La API en un VPS simulado (Ubuntu 24.04 con systemd en Docker, MySQL 8.4 del repositorio
+oficial, dos versiones, una versión rota que vuelve sola a la anterior, vuelta atrás por
+SSH y copia de la base de datos). Primero se publica como en el despliegue:
+
+```bash
+cd Comgas.Api
+dotnet publish src/microservices/comgas.host -c Release -r linux-x64 --self-contained -o ../publish/api
+dotnet publish src/microservices/comgas.worker -c Release -r linux-x64 --self-contained -o ../publish/worker
+cd .. && deploy/test/test-provision-api.sh publish
+```
+
+Si apt tiene que pasar por un proxy con su propia CA: `COMGAS_TEST_CA=<fichero .crt>`.
 
 Para ejecutar las pruebas de extremo a extremo detrás de Nginx, con HTTPS, contraseña y
 la CSP estricta:

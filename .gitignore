@@ -51,3 +51,7 @@ Comgas.Api/TestResults/
 *.user
 .vs/
 logs/
+
+# Salida local de dotnet publish para las pruebas de despliegue de la API
+.publish-test/
+publish/

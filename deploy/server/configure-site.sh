@@ -12,6 +12,8 @@
 #   - Todas las rutas devuelven index.html; index.html y los textos sin caché;
 #     assets/ con caché de un año.
 #   - CSP, HSTS, X-Content-Type-Options y Referrer-Policy en todas las respuestas.
+#   - /api/ hacia la API del entorno en 127.0.0.1 (F2-06), si existe su configuración
+#     (/etc/comgas/api-<entorno>.env, de provision-api.sh) o se indica --api-port.
 #   - Mientras sea demostración: usuario y contraseña, y X-Robots-Tag noindex.
 #   - Si ya existe el certificado de Let's Encrypt, HTTPS y redirección desde HTTP;
 #     si no, solo HTTP (para poder pedir el certificado).
@@ -30,6 +32,8 @@ htpasswd_file="/etc/nginx/comgas-demo.htpasswd"
 http_port="80"
 https_port="443"
 connect_src=""
+api_port=""
+etc_dir="/etc/comgas"
 ipv6="true"
 [[ -e /proc/net/if_inet6 ]] || ipv6="false" # máquina sin IPv6: Nginx no arrancaría con [::]
 
@@ -41,9 +45,12 @@ Opciones:
   --domain DOMINIO                Dominio sin www (obligatorio)
   --public                        Quita la contraseña y el noindex (lanzamiento)
   --connect-src "URL ..."         Orígenes extra para connect-src de la CSP
-                                  (por defecto, la API del entorno)
+                                  (la API va en el propio dominio, en /api/)
+  --api-port PUERTO               Puerto local de la API (por defecto, el de
+                                  <etc-dir>/api-<entorno>.env; sin él, no hay /api/)
   --nginx-dir, --web-root, --acme-root, --cert-dir, --htpasswd,
-  --http-port, --https-port       Rutas y puertos (solo para pruebas)
+  --http-port, --https-port,
+  --etc-dir                       Rutas y puertos (solo para pruebas)
   --no-ipv6                       Sin escuchar en IPv6 (se quita solo si la máquina no tiene IPv6)
 EOF
 }
@@ -54,6 +61,8 @@ while [[ $# -gt 0 ]]; do
     --domain) domain="$2"; shift 2 ;;
     --public) demo="false"; shift ;;
     --connect-src) connect_src="$2"; shift 2 ;;
+    --api-port) api_port="$2"; shift 2 ;;
+    --etc-dir) etc_dir="$2"; shift 2 ;;
     --no-ipv6) ipv6="false"; shift ;;
     --nginx-dir) nginx_dir="$2"; shift 2 ;;
     --web-root) web_root="$2"; shift 2 ;;
@@ -71,12 +80,10 @@ case "$environment" in
   test)
     server_names="test.${domain}"
     cert_name="test.${domain}"
-    api_origin="https://api-test.${domain}"
     ;;
   production)
     server_names="www.${domain}"
     cert_name="www.${domain}"
-    api_origin="https://api.${domain}"
     ;;
   *) echo "--environment debe ser test o production" >&2; exit 2 ;;
 esac
@@ -84,17 +91,23 @@ if [[ ! "$domain" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9
   echo "--domain no es un dominio válido: '${domain}'" >&2
   exit 2
 fi
-connect_src="${connect_src:-$api_origin}"
+if [[ -z "$api_port" && -r "${etc_dir}/api-${environment}.env" ]]; then
+  api_port="$(sed -n 's/^COMGAS_API_PORT=//p' "${etc_dir}/api-${environment}.env" | tr -d '"')"
+fi
+if [[ -n "$api_port" && ! "$api_port" =~ ^[0-9]+$ ]]; then
+  echo "--api-port no es un puerto: '${api_port}'" >&2
+  exit 2
+fi
 
 site_file="${nginx_dir}/sites-available/comgas-${environment}.conf"
 snippets_dir="${nginx_dir}/snippets"
 mkdir -p "${nginx_dir}/sites-available" "${nginx_dir}/sites-enabled" "$snippets_dir"
 
 # Política de seguridad de contenido (Diseño de la web, Otras medidas): scripts y
-# estilos solo del propio dominio, conexiones solo a la web y a la API (y a Sentry
-# cuando se contrate, con --connect-src), formularios solo hacia la propia web (la
+# estilos solo del propio dominio, conexiones solo a la web, que incluye la API en
+# /api/ (y a Sentry cuando se contrate, con --connect-src), formularios solo hacia la propia web (la
 # pasarela se añadirá a form-action en la fase 2).
-csp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${connect_src}; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; manifest-src 'self'"
+csp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'${connect_src:+ ${connect_src}}; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; manifest-src 'self'"
 
 headers_file="${snippets_dir}/comgas-headers-${environment}.conf"
 {
@@ -146,6 +159,7 @@ EOF
         try_files \$uri =404;
     }
 
+$(api_location)
     # Textos: sin caché (cambian sin cambiar de nombre).
     location ^~ /locales/ {
         include ${headers_file};
@@ -159,6 +173,29 @@ EOF
         add_header Cache-Control "no-cache" always;
         try_files \$uri \$uri/ /index.html;
     }
+EOF
+}
+
+# /api/ hacia la API del entorno (sin el prefijo). Con la demostración también pide
+# la contraseña: el navegador la envía sola, porque la web y la API son el mismo sitio.
+# La cabecera Authorization de esa contraseña no se pasa a la API.
+api_location() {
+  [[ -n "$api_port" ]] || return 0
+  cat <<EOF
+    # API (F2-06): sin caché, y con las cabeceras de seguridad de la web.
+    location ^~ /api/ {
+        include ${headers_file};
+        add_header Cache-Control "no-store" always;
+        proxy_pass http://127.0.0.1:${api_port}/;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header Authorization "";
+        proxy_read_timeout 60s;
+        client_max_body_size 1m;
+    }
+
 EOF
 }
 
@@ -251,4 +288,4 @@ EOF
 
 ln -sfn "../sites-available/comgas-${environment}.conf" "${nginx_dir}/sites-enabled/comgas-${environment}.conf"
 
-echo "Nginx (${environment}): ${site_file} ($([[ "$has_cert" == "true" ]] && echo HTTPS || echo 'solo HTTP, sin certificado'); $([[ "$demo" == "true" ]] && echo 'demostración con contraseña y noindex' || echo 'pública'))."
+echo "Nginx (${environment}): ${site_file} ($([[ "$has_cert" == "true" ]] && echo HTTPS || echo 'solo HTTP, sin certificado'); $([[ "$demo" == "true" ]] && echo 'demostración con contraseña y noindex' || echo 'pública'); $([[ -n "$api_port" ]] && echo "/api/ hacia 127.0.0.1:${api_port}" || echo 'sin API'))."

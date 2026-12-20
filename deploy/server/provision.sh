@@ -82,7 +82,7 @@ touch "${deploy_home}/.ssh/authorized_keys"
 grep -qxF "$deploy_key" "${deploy_home}/.ssh/authorized_keys" || echo "$deploy_key" >>"${deploy_home}/.ssh/authorized_keys"
 chown "$deploy_user:$deploy_user" "${deploy_home}/.ssh/authorized_keys"
 chmod 600 "${deploy_home}/.ssh/authorized_keys"
-if id -nG "$deploy_user" | grep -qw sudo; then
+if grep -qw sudo <<<"$(id -nG "$deploy_user")"; then
   fail "'${deploy_user}' está en el grupo sudo y no debe estarlo"
 fi
 
@@ -99,9 +99,9 @@ X11Forwarding no
 MaxAuthTries 4
 LoginGraceTime 30
 EOF
-  mkdir -p /run/sshd
+  install -d -m 755 -o root -g root /run/sshd
   sshd -t || fail "la configuración de SSH no es válida"
-  service_do reload ssh
+  service_do try-reload-or-restart ssh  # con ssh.socket el servicio puede no estar activo
 else
   echo "   AVISO: ni root ni ningún otro usuario tiene una clave SSH autorizada."
   echo "   No se quitan las contraseñas para que no te quedes fuera. Añade tu clave"
@@ -178,7 +178,7 @@ for environment in test production; do
 done
 nginx -t
 service_do enable nginx
-service_do reload nginx
+service_do reload-or-restart nginx
 
 step "Renovación de certificados"
 install -d /etc/letsencrypt/renewal-hooks/deploy
