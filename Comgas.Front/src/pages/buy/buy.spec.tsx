@@ -64,7 +64,7 @@ describe('Buy', () => {
 
     await user.type(
       screen.getByRole('textbox', { name: /Número de contrato/ }),
-      'cg-2027-000103-0',
+      'cg-2027-000103-3',
     );
     await user.click(screen.getByRole('button', { name: 'Buscar' }));
 

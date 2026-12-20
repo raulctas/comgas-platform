@@ -43,8 +43,8 @@ test.describe('contratar', () => {
     await page.getByText('Negocio', { exact: true }).click();
 
     await fillHolder(page);
-    await fillAddress(page, 'La Habana', 'Playa');
-    await expect(page.getByText(/En Playa todavía no hay puntos de entrega/)).toBeVisible();
+    await fillAddress(page, 'La Habana', 'Boyeros');
+    await expect(page.getByText(/En Boyeros hay 1 punto de entrega/)).toBeVisible();
     await acceptAndSubmit(page);
 
     // Sin tipo, nombre ni NIT no se crea.
@@ -57,6 +57,6 @@ test.describe('contratar', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Tu contrato está listo' }),
     ).toBeVisible();
-    await expect(page.getByText('Playa', { exact: true })).toBeVisible();
+    await expect(page.getByText('Boyeros', { exact: true })).toBeVisible();
   });
 });

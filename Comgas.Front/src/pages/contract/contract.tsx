@@ -14,7 +14,13 @@ import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { ApiError } from 'libs/api/api-error';
-import { BUSINESS_TYPES, ContractForm, contractSchema, translateError } from 'libs/validation';
+import {
+  BUSINESS_TYPES,
+  ContractCommand,
+  ContractForm,
+  contractSchema,
+  translateError,
+} from 'libs/validation';
 import { useCreateContract } from 'queries/contracts';
 import { useMunicipalities, useProvinces } from 'queries/coverage';
 
@@ -91,13 +97,11 @@ export const Contract = () => {
   const municipalities = useMunicipalities(provinceId || undefined);
   const province = provinces.data?.find(({ id }) => id === provinceId);
   const municipality = municipalities.data?.find(({ id }) => id === municipalityId);
-  const provincePoints = (municipalities.data ?? []).reduce(
-    (total, { pickupPointsQuantity }) => total + pickupPointsQuantity,
-    0,
-  );
 
+  // El resolver ya entrega la salida del esquema (comando validado y normalizado), aunque
+  // react-hook-form la tipe como el formulario: volver a validarla fallaría.
   const onSubmit = async (values: ContractForm) => {
-    const command = contractSchema.parse(values);
+    const command = values as unknown as ContractCommand;
     try {
       const created = await createContract.mutateAsync({
         ...command,
@@ -108,7 +112,7 @@ export const Contract = () => {
         contractNumber: created.contractNumber,
         holderMaskedName: created.holderMaskedName,
         municipalityName: created.municipalityName || (municipality?.name ?? ''),
-        email: values.email.trim(),
+        email: command.email,
       };
       navigate(routes.contractCreated, { state });
     } catch {
@@ -120,11 +124,7 @@ export const Contract = () => {
 
   const pointsLink = (
     <Link
-      to={`${routes.pickupPoints}?province=${provinceId}${
-        municipality && municipality.pickupPointsQuantity > 0
-          ? `&municipality=${municipalityId}`
-          : ''
-      }`}
+      to={`${routes.pickupPoints}?province=${provinceId}${municipality ? `&municipality=${municipalityId}` : ''}`}
     >
       {t('contractPage.address.seePoints')}
     </Link>
@@ -271,11 +271,12 @@ export const Contract = () => {
                   label={t('home.pickupFinder.municipality')}
                   placeholder={t('contractPage.address.municipalityPlaceholder')}
                   required
+                  hint={t('contractPage.address.municipalityHint')}
                   disabled={!province?.hasCoverage || municipalities.isPending}
-                  options={(municipalities.data ?? []).map(({ id, name }) => ({
-                    value: id,
-                    label: name,
-                  }))}
+                  // La API solo crea contratos donde ya hay un punto de entrega (MunicipalityNotActive).
+                  options={(municipalities.data ?? [])
+                    .filter(({ hasCoverage }) => hasCoverage)
+                    .map(({ id, name }) => ({ value: id, label: name }))}
                   error={translateError(t, errors.municipalityId)}
                   {...register('municipalityId')}
                 />
@@ -295,16 +296,10 @@ export const Contract = () => {
                   <p className={styles.points}>
                     <MapPin aria-hidden="true" size={20} />
                     <span>
-                      {municipality.pickupPointsQuantity > 0
-                        ? t('contractPage.address.pointsInMunicipality', {
-                            name: municipality.name,
-                            count: municipality.pickupPointsQuantity,
-                          })
-                        : t('contractPage.address.pointsInProvince', {
-                            name: municipality.name,
-                            province: province?.name,
-                            count: provincePoints,
-                          })}{' '}
+                      {t('contractPage.address.pointsInMunicipality', {
+                        name: municipality.name,
+                        count: municipality.pickupPointsQuantity,
+                      })}{' '}
                       {pointsLink}
                     </span>
                   </p>

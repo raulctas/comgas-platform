@@ -796,15 +796,14 @@
       "legend": "Address",
       "hint": "It is contact information: gas is always picked up at a pickup point, which you choose when buying.",
       "municipalityPlaceholder": "Choose your municipality",
+      "municipalityHint": "Only municipalities that already have a pickup point are listed.",
       "address": "Address",
       "addressHint": "Street, number and anything that helps find it.",
       "seePoints": "See points",
       "noServiceTitle": "We don't serve {{name}} yet",
       "noServiceText": "We are expanding our network of pickup points. If you would like us to reach your area,",
       "pointsInMunicipality_one": "There is {{count}} pickup point in {{name}}. You choose it when buying.",
-      "pointsInMunicipality_other": "There are {{count}} pickup points in {{name}}. You choose one when buying.",
-      "pointsInProvince_one": "There are no pickup points in {{name}} yet. The nearest one is in {{province}} province.",
-      "pointsInProvince_other": "There are no pickup points in {{name}} yet. There are {{count}} in {{province}} province."
+      "pointsInMunicipality_other": "There are {{count}} pickup points in {{name}}. You choose one when buying."
     },
     "acceptsTerms": "I accept the <terms>service contract terms</terms>.",
     "acceptsPrivacy": "I have read the <privacy>privacy policy</privacy>, including that my details are stored outside Cuba and shared with COMGAS SURL for delivery.",

@@ -796,15 +796,14 @@
       "legend": "Domicilio",
       "hint": "Es un dato de contacto: el gas se recoge siempre en un punto de entrega, que eliges al comprar.",
       "municipalityPlaceholder": "Elige tu municipio",
+      "municipalityHint": "Solo aparecen los municipios donde ya hay un punto de entrega.",
       "address": "Dirección",
       "addressHint": "Calle, número y lo que ayude a encontrarla.",
       "seePoints": "Ver puntos",
       "noServiceTitle": "Todavía no damos servicio en {{name}}",
       "noServiceText": "Estamos ampliando la red de puntos de entrega. Si quieres que lleguemos a tu zona,",
       "pointsInMunicipality_one": "En {{name}} hay {{count}} punto de entrega. Lo eliges al comprar.",
-      "pointsInMunicipality_other": "En {{name}} hay {{count}} puntos de entrega. Lo eliges al comprar.",
-      "pointsInProvince_one": "En {{name}} todavía no hay puntos de entrega. El más cercano está en la provincia de {{province}}.",
-      "pointsInProvince_other": "En {{name}} todavía no hay puntos de entrega. Hay {{count}} en la provincia de {{province}}."
+      "pointsInMunicipality_other": "En {{name}} hay {{count}} puntos de entrega. Lo eliges al comprar."
     },
     "acceptsTerms": "Acepto las <terms>condiciones del contrato de servicio</terms>.",
     "acceptsPrivacy": "He leído la <privacy>política de privacidad</privacy>, incluido que mis datos se guardan fuera de Cuba y se comunican a COMGAS SURL para la entrega.",

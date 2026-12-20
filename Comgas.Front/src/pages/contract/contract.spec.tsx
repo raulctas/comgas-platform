@@ -66,7 +66,7 @@ describe('Contract', () => {
     expect(await screen.findAllByText('Este campo es obligatorio.')).toHaveLength(8);
   });
 
-  it('avisa de los puntos de entrega del municipio, o de la provincia si no tiene', async () => {
+  it('avisa de los puntos de entrega del municipio elegido', async () => {
     const user = userEvent.setup();
     renderContract();
 
@@ -77,13 +77,20 @@ describe('Contract', () => {
       'href',
       expect.stringContaining('municipality='),
     );
+  });
+
+  it('solo ofrece los municipios con punto de entrega, como exige la API', async () => {
+    const user = userEvent.setup();
+    renderContract();
 
     await chooseProvince(user, 'La Habana');
-    await chooseMunicipality(user, 'Playa');
+    const select = screen.getByRole('combobox', { name: /Municipio/ });
+    await waitFor(() =>
+      expect(within(select).getByRole('option', { name: 'Boyeros' })).toBeInTheDocument(),
+    );
+    expect(within(select).queryByRole('option', { name: 'Playa' })).not.toBeInTheDocument();
     expect(
-      await screen.findByText(
-        /En Playa todavía no hay puntos de entrega. El más cercano está en la provincia de La Habana/,
-      ),
+      screen.getByText('Solo aparecen los municipios donde ya hay un punto de entrega.'),
     ).toBeInTheDocument();
   });
 
