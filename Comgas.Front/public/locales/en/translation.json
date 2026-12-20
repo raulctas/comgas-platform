@@ -1216,36 +1216,77 @@
     "invalid": "It has expired or was already used. Ask for a new one.",
     "backToLogin": "Back to log in"
   },
-  "adminPage": {
-    "title": "Management panel",
-    "hello": "Hello, {{name}}.",
+  "accountLayout": {
+    "backToSite": "Back to the website",
+    "benefitsLabel": "Our services",
+    "benefits": {
+      "newCylinder": {
+        "title": "New cylinders",
+        "text": "A cylinder with 10 kg of liquefied gas that becomes yours."
+      },
+      "refill": {
+        "title": "Refills",
+        "text": "Hand in your empty cylinder and take a full one: you only pay for the gas."
+      },
+      "installationModule": {
+        "title": "Installation module",
+        "text": "To connect the cylinder to your stove safely."
+      },
+      "pickup": {
+        "title": "Pickup at your point",
+        "text": "Buy online and collect at the pickup point you choose."
+      }
+    }
+  },
+  "accountArea": {
+    "title": "My account",
+    "signIn": "Sign in to my account",
+    "openMenu": "Account menu for {{name}}",
     "logout": "Sign out",
+    "roles": {
+      "Customer": "Customer",
+      "Manager": "Manager",
+      "Administrator": "Administrator"
+    },
+    "close": "Close",
+    "soon": "Coming soon",
+    "groups": {
+      "orders": "Orders",
+      "contract": "Contract",
+      "account": "My account",
+      "help": "Need help?"
+    },
+    "items": {
+      "profile": "My details",
+      "myOrders": "My orders",
+      "myContract": "My contract",
+      "openOrders": "Open orders",
+      "orderHistory": "Order history",
+      "contact": "Contact",
+      "faq": "FAQ",
+      "complaints": "Complaints and suggestions"
+    }
+  },
+  "accountPage": {
+    "hello": "Hello, {{name}}.",
+    "details": {
+      "title": "My details",
+      "name": "Name",
+      "email": "Email",
+      "role": "Account type",
+      "language": "Language",
+      "twoFactor": "Two-factor authentication",
+      "enabled": "On",
+      "disabled": "Off"
+    },
     "twoFactor": {
       "title": "Turn on two-factor authentication",
-      "lead": "To use the panel you need an authenticator app (for example, Google Authenticator or Microsoft Authenticator).",
+      "lead": "As an administrator, you need an authenticator app (for example, Google Authenticator or Microsoft Authenticator) to use your account.",
       "start": "Generate the key",
       "key": "Key for the app",
       "openApp": "Open in the authenticator app",
       "enable": "Turn on",
       "startError": "We could not generate the key. Try again in a few seconds; if it keeps failing, log out and log in again."
-    }
-  },
-  "accountLayout": {
-    "backToSite": "Back to the website",
-    "benefitsLabel": "Benefits of having an account",
-    "benefits": {
-      "orders": {
-        "title": "Manage your orders",
-        "text": "See your orders and the status of each one."
-      },
-      "contract": {
-        "title": "Your contract at hand",
-        "text": "Keep your contract details and who collects always at hand."
-      },
-      "pickup": {
-        "title": "Pickup at your point",
-        "text": "You'll know when your order is ready at the pickup point."
-      }
     }
   }
 }

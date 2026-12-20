@@ -27,3 +27,9 @@
 .dark {
   color: var(--color-text-on-primary);
 }
+
+@media (width < 420px) {
+  .compact .name {
+    display: none;
+  }
+}

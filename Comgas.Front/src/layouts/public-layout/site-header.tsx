@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
+import { AccountMenu } from 'layouts/account-menu';
 import { BrandLogo } from 'components/brand-logo';
 import { ButtonLink } from 'components/button';
 import { LanguageSelector } from 'components/language-selector';
@@ -72,7 +73,7 @@ export const SiteHeader = () => {
   return (
     <header ref={headerRef} className={styles.header}>
       <div className={styles.bar}>
-        <BrandLogo tone="dark" />
+        <BrandLogo tone="dark" compact />
 
         <button
           ref={menuButtonRef}
@@ -103,6 +104,7 @@ export const SiteHeader = () => {
             )}
           </button>
 
+          <AccountMenu />
           <div className={styles.desktopOnly}>
             <LanguageSelector tone="dark" />
           </div>
