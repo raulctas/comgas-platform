@@ -6,7 +6,7 @@ import { ContentPage } from 'layouts/content-page';
 
 import styles from './safety.module.css';
 
-/** Guía de seguridad del cliente; el índice sigue el orden de las secciones y destaca la emergencia. */
+/** Guía de seguridad del cliente; el índice sigue el orden de las secciones y destaca las de aviso. */
 const SECTIONS = [
   { id: 'location', ordered: false, tone: 'default' },
   { id: 'connect', ordered: true, tone: 'default' },
@@ -29,9 +29,9 @@ export const Safety = () => {
       <nav aria-labelledby="safety-index" className={styles.index}>
         <h2 id="safety-index">{t('safetyPage.index')}</h2>
         <ol>
-          {/* En el mismo orden que las secciones; la de emergencia, destacada. */}
-          {sections.map(({ id, content: section }) => (
-            <li key={id} className={id === 'emergency' ? styles.urgent : undefined}>
+          {/* En el mismo orden que las secciones; las de aviso, destacadas como en el texto. */}
+          {sections.map(({ id, tone, content: section }) => (
+            <li key={id} className={tone === 'warning' ? styles.urgent : undefined}>
               <a href={`#${id}`}>{section.title}</a>
             </li>
           ))}
