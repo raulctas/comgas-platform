@@ -109,6 +109,30 @@ jobs:
           path: Comgas.Front/dist/
           retention-days: 30
 
+      # La API solo se publica cuando el VPS ya la tiene preparada (provision-api.sh):
+      # variable del repositorio DEPLOY_API=true. Sin ella el despliegue sigue siendo solo web.
+      - uses: actions/setup-dotnet@v4
+        if: vars.DEPLOY_API == 'true'
+        with:
+          global-json-file: Comgas.Api/global.json
+
+      - name: Publicar la API y el worker
+        if: vars.DEPLOY_API == 'true'
+        working-directory: Comgas.Api
+        run: |
+          for app in host worker; do
+            dotnet publish "src/microservices/comgas.${app}" -c Release -r linux-x64 --self-contained \
+              -o "../publish/$([[ $app == host ]] && echo api || echo worker)"
+          done
+          test -x ../publish/api/Comgas.Host && test -x ../publish/worker/Comgas.Worker
+
+      - uses: actions/upload-artifact@v4
+        if: vars.DEPLOY_API == 'true'
+        with:
+          name: api-${{ steps.release.outputs.release }}
+          path: publish/
+          retention-days: 30
+
   deploy:
     name: Despliegue - ${{ needs.plan.outputs.environment }}
     needs: [plan, build]
@@ -146,6 +170,21 @@ jobs:
           name: web-${{ needs.build.outputs.release }}
           path: dist
 
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.action == 'desplegar' && vars.DEPLOY_API == 'true'
+        with:
+          name: api-${{ needs.build.outputs.release }}
+          path: api-dist
+
+      # La API va antes que la web: aplica las migraciones y, si no arranca, vuelve sola
+      # a la versión anterior y el despliegue se para sin tocar la web.
+      - name: Subir y activar la API
+        if: needs.plan.outputs.action == 'desplegar' && vars.DEPLOY_API == 'true'
+        run: |
+          chmod +x api-dist/api/Comgas.Host api-dist/worker/Comgas.Worker
+          deploy/ci/upload-release.sh --kind api --host "$HOST" --port "$PORT" --environment "$ENVIRONMENT" \
+            --dist api-dist --release "$RELEASE" --key ~/.ssh/comgas_deploy --known-hosts ~/.ssh/comgas_known_hosts
+
       - name: Subir y activar
         if: needs.plan.outputs.action == 'desplegar'
         run: |
@@ -158,6 +197,13 @@ jobs:
           ssh -p "$PORT" -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/comgas_deploy \
             -o UserKnownHostsFile="$HOME/.ssh/comgas_known_hosts" -o StrictHostKeyChecking=yes \
             "deploy@${HOST}" comgas-release rollback "$ENVIRONMENT"
+
+      - name: Volver a la versión anterior de la API
+        if: needs.plan.outputs.action == 'volver-atras' && vars.DEPLOY_API == 'true'
+        run: |
+          ssh -p "$PORT" -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/comgas_deploy \
+            -o UserKnownHostsFile="$HOME/.ssh/comgas_known_hosts" -o StrictHostKeyChecking=yes \
+            "deploy@${HOST}" sudo -n /usr/local/sbin/comgas-api-release rollback "$ENVIRONMENT"
 
       - name: Comprobar la web
         env:
@@ -177,3 +223,24 @@ jobs:
             echo "Intento $i: HTTP $code"; sleep 5
           done
           echo "::error::La web no responde bien en $url"; exit 1
+
+      - name: Comprobar la API
+        if: vars.DEPLOY_API == 'true'
+        env:
+          DOMAIN: ${{ vars.DEPLOY_DOMAIN }}
+          DEMO_USER: ${{ vars.DEMO_USER }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: |
+          [[ -n "$DOMAIN" ]] || { echo "::warning::Sin DEPLOY_DOMAIN: no se comprueba la API."; exit 0; }
+          url="https://test.${DOMAIN}/api/health"
+          [[ "$ENVIRONMENT" == "production" ]] && url="https://www.${DOMAIN}/api/health"
+          auth=()
+          [[ -n "$DEMO_USER" && -n "$DEMO_PASSWORD" ]] && auth=(-u "${DEMO_USER}:${DEMO_PASSWORD}")
+          for i in 1 2 3; do
+            body="$(curl -s "${auth[@]}" "$url" || true)"
+            if [[ "$body" == *Healthy* ]]; then echo "OK: $url"; exit 0; fi
+            code="$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)"
+            if [[ "$code" == "401" && ${#auth[@]} -eq 0 ]]; then echo "OK (pide contraseña): $url"; exit 0; fi
+            echo "Intento $i: ${body:0:120}"; sleep 5
+          done
+          echo "::error::La API no responde bien en $url"; exit 1

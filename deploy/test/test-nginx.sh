@@ -6,6 +6,7 @@
 #
 # Fase 1: sin certificado (solo HTTP). Fase 2: con un certificado autofirmado
 # (HTTPS, redirecciones y www). Fase 3: sitio público (--public).
+# /api/ de pruebas va a una API falsa (python3) que devuelve lo que recibe.
 # Con KEEP_RUNNING=1 deja Nginx en marcha con HTTPS para las pruebas de Playwright
 # (ver docs/runbook.md) y escribe su carpeta en deploy/test/.nginx-prefix.
 set -euo pipefail
@@ -19,6 +20,7 @@ dist="$(cd "${1:?Indica la carpeta dist de la web}" && pwd)"
 domain="comgas-demo.test"
 http_port="${HTTP_PORT:-18080}"
 https_port="${HTTPS_PORT:-18443}"
+api_port="${API_PORT:-18090}"
 user="demo"
 password="prueba-$(date +%s)"
 prefix="$(mktemp -d)"
@@ -26,7 +28,9 @@ prefix="$(mktemp -d)"
 chmod 755 "$prefix"
 failures=0
 
+api_pid=""
 cleanup() {
+  [[ -n "$api_pid" ]] && kill "$api_pid" 2>/dev/null
   if [[ "${KEEP_RUNNING:-0}" != "1" ]]; then
     if [[ -f "${prefix}/nginx.pid" ]]; then
       nginx -p "$prefix" -c "${prefix}/nginx.conf" -s stop 2>/dev/null || true
@@ -57,7 +61,25 @@ check_absent() {
 }
 
 # --- Estructura de un servidor, dentro de la carpeta temporal ---
-mkdir -p "${prefix}"/{nginx/snippets,nginx/conf.d,www,acme/.well-known/acme-challenge,live,logs,tmp}
+mkdir -p "${prefix}"/{nginx/snippets,nginx/conf.d,www,acme/.well-known/acme-challenge,live,logs,tmp,etc}
+# Como provision-api.sh: solo el entorno de pruebas tiene API en este servidor.
+echo 'COMGAS_API_PORT="'"${api_port}"'"' >"${prefix}/etc/api-test.env"
+# API falsa: responde con la ruta, si le llega la cabecera Authorization y el esquema.
+python3 - "$api_port" <<'PY' &
+import http.server, json, sys
+class Api(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = json.dumps({"path": self.path, "authorization": "Authorization" in self.headers,
+                           "proto": self.headers.get("X-Forwarded-Proto")}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(body)
+    def log_message(self, *args):
+        pass
+http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), Api).serve_forever()
+PY
+api_pid=$!
 cp "${nginx_conf_dir}/comgas-ssl.conf" "${prefix}/nginx/snippets/"
 cp "${nginx_conf_dir}/comgas-gzip.conf" "${prefix}/nginx/conf.d/"
 htpasswd -bcB "${prefix}/htpasswd" "$user" "$password" 2>/dev/null
@@ -98,7 +120,7 @@ configure() {
   for environment in test production; do
     "${server_dir}/configure-site.sh" --environment "$environment" --domain "$domain" \
       --nginx-dir "${prefix}/nginx" --web-root "${prefix}/www" --acme-root "${prefix}/acme" \
-      --cert-dir "${prefix}/live" --htpasswd "${prefix}/htpasswd" \
+      --cert-dir "${prefix}/live" --htpasswd "${prefix}/htpasswd" --etc-dir "${prefix}/etc" \
       --http-port "$http_port" --https-port "$https_port" "${ipv6_flag[@]}" "$@" >/dev/null
   done
   nginx -t -p "$prefix" -c "${prefix}/nginx.conf" 2>"${prefix}/logs/test.log" ||
@@ -139,7 +161,7 @@ check "sin contraseña: 401" "401" "$(status http "test.${domain}" /)"
 check "con contraseña: 200" "200" "$(status http "test.${domain}" / "${auth[@]}")"
 h="$(headers http "test.${domain}" / "${auth[@]}")"
 check "CSP: scripts solo del propio dominio" "script-src 'self'" "$h"
-check "CSP: conexiones a la web y a la API de pruebas" "connect-src 'self' https://api-test.${domain}" "$h"
+check "CSP: conexiones solo a la web (la API está en /api/)" "connect-src 'self'; form-action" "$h"
 check "CSP: sin marcos de otros sitios" "frame-ancestors 'none'" "$h"
 check "HSTS" "Strict-Transport-Security: max-age=31536000" "$h"
 check "X-Content-Type-Options" "X-Content-Type-Options: nosniff" "$h"
@@ -159,6 +181,14 @@ check "textos: sin caché" "Cache-Control: no-cache" "$h"
 check "textos: JSON" "Content-Type: application/json" "$h"
 check "Let's Encrypt valida sin contraseña" "token-de-prueba" "$(req http "test.${domain}" /.well-known/acme-challenge/token)"
 check "producción sin certificado: www responde" "200" "$(status http "www.${domain}" / "${auth[@]}")"
+check "API: también pide la contraseña" "401" "$(status http "test.${domain}" /api/health)"
+api="$(req http "test.${domain}" '/api/health?x=1' "${auth[@]}")"
+check "API: /api/ llega sin el prefijo" '"path": "/health?x=1"' "$api"
+check "API: no recibe la contraseña de la demostración" '"authorization": false' "$api"
+h="$(headers http "test.${domain}" /api/health "${auth[@]}")"
+check "API: sin caché" "Cache-Control: no-store" "$h"
+check "API: con las cabeceras de seguridad" "X-Content-Type-Options: nosniff" "$h"
+check_absent "producción sin API: /api/ no va a la API de pruebas" '"path"' "$(req http "www.${domain}" /api/health "${auth[@]}")"
 
 echo "# Fase 2: con certificado (HTTPS)"
 for name in "test.${domain}" "www.${domain}"; do
@@ -184,7 +214,8 @@ check "sin www redirige a www (HTTP)" "https://www.${domain}:${https_port}/faq" 
   "$(headers http "${domain}" /faq | grep -i '^location')"
 h="$(headers https "www.${domain}" / "${auth[@]}")"
 check "producción: 200" "200" "$h"
-check "producción: CSP con la API de producción" "connect-src 'self' https://api.${domain}" "$h"
+check "producción: CSP solo con la web" "connect-src 'self'; form-action" "$h"
+check "API por HTTPS: sabe que la petición fue HTTPS" '"proto": "https"' "$(req https "test.${domain}" /api/health "${auth[@]}")"
 
 if [[ "${KEEP_RUNNING:-0}" == "1" ]]; then
   echo "$prefix" >"${here}/.nginx-prefix"

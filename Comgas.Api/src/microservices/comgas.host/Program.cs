@@ -2,12 +2,17 @@ using Comgas.Application;
 using Comgas.BuildingBlocks.Host;
 using Comgas.BuildingBlocks.Host.DependencyInjection;
 using Comgas.Infrastructure.DependencyInjection;
+using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Seed;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
-// comgas.host seed --reference-data: carga los datos de arranque (productos y puntos de entrega) y termina.
-var seeding = args.Length > 0 && args[0] == "seed";
-var builder = WebApplication.CreateBuilder(seeding ? [] : args);
+// Órdenes de mantenimiento, que hacen su trabajo y terminan (despliegue en el VPS, docs/runbook.md):
+//   comgas.host migrate                  aplica las migraciones pendientes de la base de datos
+//   comgas.host seed --reference-data    carga los datos de arranque (productos y puntos de entrega)
+var command = args.Length > 0 ? args[0] : null;
+var maintenance = command is "migrate" or "seed";
+var builder = WebApplication.CreateBuilder(maintenance ? [] : args);
 
 // Logs según la sección Serilog de appsettings: consola y un fichero por día, con CorrelationId y UserId.
 builder.Services.AddSerilog((services, logger) => logger.ReadFrom.Configuration(builder.Configuration).ReadFrom.Services(services));
@@ -24,7 +29,14 @@ if (builder.Environment.IsDevelopment())
 
 var app = builder.Build();
 
-if (seeding)
+if (command == "migrate")
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<ComgasDbContext>().Database.MigrateAsync();
+    return 0;
+}
+
+if (command == "seed")
 {
     if (!args.Contains("--reference-data"))
     {

@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# Versiones de la API y del worker en el servidor (F2-06): una carpeta por versión y
+# el enlace "current", como la web (comgas-release).
+#
+#   comgas-api-release activate <entorno> <versión>   Migra la base de datos y pone en marcha una versión ya subida
+#   comgas-api-release rollback <entorno>             Vuelve a la versión anterior (sin deshacer migraciones)
+#   comgas-api-release list <entorno>                 Lista las versiones (* = activa)
+#   comgas-api-release current <entorno>              Dice la versión activa
+#
+# Se ejecuta como root: el usuario deploy solo puede lanzarlo con sudo (provision-api.sh).
+# Al activar:
+#   1. Comgas.Host migrate y Comgas.Host seed --reference-data, como el usuario comgas
+#      y con /etc/comgas/api-<entorno>.env. Si fallan, no cambia nada.
+#   2. Cambia el enlace current (mv -T, atómico) y reinicia la API y el worker.
+#   3. Espera a que /health responda. Si no responde, vuelve a la versión anterior.
+# Las migraciones no se deshacen al volver atrás: cada migración tiene que funcionar
+# también con la versión anterior de la API (docs/runbook.md).
+#
+# Raíz: /srv/comgas/api; COMGAS_API_ROOT, COMGAS_ETC y COMGAS_API_HEALTH_TIMEOUT para las pruebas.
+set -euo pipefail
+
+root="${COMGAS_API_ROOT:-/srv/comgas/api}"
+etc="${COMGAS_ETC:-/etc/comgas}"
+keep="${COMGAS_KEEP_RELEASES:-5}"
+health_timeout="${COMGAS_API_HEALTH_TIMEOUT:-60}"
+service_user="${COMGAS_SERVICE_USER:-comgas}"
+
+fail() {
+  echo "comgas-api-release: $*" >&2
+  exit 1
+}
+
+check_environment() {
+  case "${1:-}" in
+    test | production) ;;
+    *) fail "el entorno debe ser test o production" ;;
+  esac
+}
+
+env_dir() { echo "${root}/$1"; }
+
+releases() {
+  local dir="$1/releases"
+  [[ -d "$dir" ]] || return 0
+  find "$dir" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' -printf '%f\n' | sort
+}
+
+current_release() {
+  local link="$1/current"
+  [[ -L "$link" ]] || return 0
+  basename "$(readlink "$link")"
+}
+
+has_systemd() { [[ -d /run/systemd/system ]]; }
+
+# Arranca o reinicia la API y el worker del entorno. Sin systemd (contenedor de
+# pruebas) lo hace COMGAS_RESTART_COMMAND, si existe.
+restart_services() {
+  if [[ -n "${COMGAS_RESTART_COMMAND:-}" ]]; then
+    "$COMGAS_RESTART_COMMAND" "$1"
+  elif has_systemd; then
+    systemctl restart "comgas-api@$1.service" "comgas-worker@$1.service"
+  else
+    echo "   (sin systemd: no se reinician los servicios de $1)"
+  fi
+}
+
+# Ejecuta una orden de mantenimiento de la API (migrate, seed) con la configuración del entorno.
+maintenance() { # maintenance <entorno> <carpeta de la versión> <argumentos...>
+  local environment="$1" dir="$2"
+  shift 2
+  # shellcheck disable=SC2016 # se expanden dentro, en el bash del usuario comgas
+  runuser -u "$service_user" -- bash -c '
+    set -euo pipefail
+    set -a
+    # shellcheck disable=SC1090
+    source "$1"
+    set +a
+    cd "$2"
+    shift 2
+    ./Comgas.Host "$@"
+  ' maintenance "${etc}/api-${environment}.env" "${dir}/api" "$@"
+}
+
+api_port() {
+  local port
+  port="$(sed -n 's/^COMGAS_API_PORT=//p' "${etc}/api-$1.env" | tr -d '"')"
+  [[ "$port" =~ ^[0-9]+$ ]] || fail "falta COMGAS_API_PORT en ${etc}/api-$1.env"
+  echo "$port"
+}
+
+healthy() { # healthy <entorno>: espera a que /health responda Healthy
+  local port deadline
+  port="$(api_port "$1")"
+  deadline=$((SECONDS + health_timeout))
+  while ((SECONDS < deadline)); do
+    if grep -q '"Healthy"' <<<"$(curl -fsS --max-time 5 --noproxy '*' "http://127.0.0.1:${port}/health" 2>/dev/null)"; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+switch_to() { # switch_to <carpeta del entorno> <versión>
+  ln -sfn "releases/$2" "$1/current.tmp"
+  mv -Tf "$1/current.tmp" "$1/current"
+}
+
+activate() {
+  local environment="$1" release="$2" dir previous
+  check_environment "$environment"
+  dir="$(env_dir "$environment")"
+  [[ "$release" =~ ^[0-9]{14}-[0-9a-f]{7,40}$ ]] || fail "nombre de versión no válido: '${release}'"
+  local release_dir="${dir}/releases/${release}"
+  [[ -x "${release_dir}/api/Comgas.Host" && -x "${release_dir}/worker/Comgas.Worker" ]] ||
+    fail "la versión ${release} no existe o le faltan api/Comgas.Host o worker/Comgas.Worker"
+  [[ -r "${etc}/api-${environment}.env" ]] || fail "falta ${etc}/api-${environment}.env: ejecuta antes provision-api.sh"
+
+  echo "${environment}: migraciones de la base de datos"
+  maintenance "$environment" "$release_dir" migrate || fail "las migraciones han fallado; la versión activa no cambia"
+  echo "${environment}: datos de arranque"
+  maintenance "$environment" "$release_dir" seed --reference-data || fail "los datos de arranque han fallado; la versión activa no cambia"
+
+  previous="$(current_release "$dir")"
+  switch_to "$dir" "$release"
+  restart_services "$environment"
+  if ! healthy "$environment"; then
+    echo "comgas-api-release: ${environment}: la API no responde en /health tras ${health_timeout} s" >&2
+    if [[ -n "$previous" && "$previous" != "$release" ]]; then
+      switch_to "$dir" "$previous"
+      restart_services "$environment"
+      echo "comgas-api-release: ${environment}: vuelta a ${previous}" >&2
+      healthy "$environment" ||
+        echo "comgas-api-release: ${environment}: tampoco ${previous} responde en /health" >&2
+    fi
+    exit 1
+  fi
+  echo "${environment}: activa ${release}"
+  prune "$dir"
+}
+
+rollback() {
+  local environment="$1" dir current previous=""
+  check_environment "$environment"
+  dir="$(env_dir "$environment")"
+  current="$(current_release "$dir")"
+  [[ -n "$current" ]] || fail "${environment} no tiene ninguna versión activa"
+  while read -r release; do
+    [[ "$release" == "$current" ]] && break
+    previous="$release"
+  done < <(releases "$dir")
+  [[ -n "$previous" ]] || fail "${environment} no tiene una versión anterior a ${current}"
+  switch_to "$dir" "$previous"
+  restart_services "$environment"
+  healthy "$environment" || fail "${environment}: la API no responde en /health tras volver a ${previous}"
+  echo "${environment}: activa ${previous}"
+  # La versión de la que se vuelve atrás se aparta, para que un segundo rollback
+  # vaya a la anterior y no vuelva a ella.
+  mv "${dir}/releases/${current}" "${dir}/releases/.retirada-${current}"
+  echo "${environment}: retirada ${current} (en releases/.retirada-${current})"
+}
+
+prune() {
+  local dir="$1" current count=0
+  current="$(current_release "$dir")"
+  while read -r release; do
+    count=$((count + 1))
+    if ((count > keep)) && [[ "$release" != "$current" ]]; then
+      rm -rf "${dir}/releases/${release}"
+    fi
+  done < <(releases "$dir" | sort -r)
+  find "${dir}/releases" -mindepth 1 -maxdepth 1 -type d -name '.retirada-*' -printf '%f\n' |
+    sort -r | tail -n +3 | while read -r retired; do rm -rf "${dir}/releases/${retired}"; done
+}
+
+list() {
+  local dir current
+  check_environment "$1"
+  dir="$(env_dir "$1")"
+  current="$(current_release "$dir")"
+  while read -r release; do
+    if [[ "$release" == "$current" ]]; then echo "* ${release}"; else echo "  ${release}"; fi
+  done < <(releases "$dir")
+}
+
+case "${1:-}" in
+  activate) [[ $# -eq 3 ]] || fail "uso: comgas-api-release activate <entorno> <versión>"; activate "$2" "$3" ;;
+  rollback) [[ $# -eq 2 ]] || fail "uso: comgas-api-release rollback <entorno>"; rollback "$2" ;;
+  list) [[ $# -eq 2 ]] || fail "uso: comgas-api-release list <entorno>"; list "$2" ;;
+  current) [[ $# -eq 2 ]] || fail "uso: comgas-api-release current <entorno>"; check_environment "$2"; current_release "$(env_dir "$2")" ;;
+  *) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

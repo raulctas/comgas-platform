@@ -1,13 +1,13 @@
 name: Despliegue (CI)
 
-# Comprueba los scripts del VPS y la configuración de Nginx sin VPS (F1-18/F1-19).
+# Comprueba los scripts del VPS, la configuración de Nginx y la API en el VPS sin VPS (F1-18, F1-19, F2-06).
 on:
   pull_request:
     branches: [main]
-    paths: ["deploy/**", "Comgas.Front/**", ".github/workflows/deploy*.yml"]
+    paths: ["deploy/**", "Comgas.Front/**", "Comgas.Api/**", ".github/workflows/deploy*.yml"]
   push:
     branches: [main]
-    paths: ["deploy/**", "Comgas.Front/**", ".github/workflows/deploy*.yml"]
+    paths: ["deploy/**", "Comgas.Front/**", "Comgas.Api/**", ".github/workflows/deploy*.yml"]
 
 concurrency:
   group: deploy-ci-${{ github.ref }}
@@ -31,7 +31,7 @@ jobs:
           sudo systemctl stop nginx || true
 
       - name: ShellCheck
-        run: shellcheck deploy/server/*.sh deploy/server/comgas-release deploy/ci/*.sh deploy/test/*.sh
+        run: shellcheck deploy/server/*.sh deploy/server/comgas-release deploy/server/comgas-api-release deploy/server/comgas-db-backup deploy/ci/*.sh deploy/test/*.sh
 
       - name: Versiones (comgas-release)
         run: deploy/test/test-release.sh
@@ -67,3 +67,23 @@ jobs:
 
       - name: VPS simulado (Ubuntu 24.04 limpio, provisión, subida por SSH y vuelta atrás)
         run: deploy/test/test-provision.sh Comgas.Front/dist ubuntu:24.04
+
+  api:
+    name: Despliegue - API en el VPS simulado (MySQL 8.4, systemd, migraciones y copias)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: Comgas.Api/global.json
+
+      - name: Publicar la API y el worker (como en el despliegue)
+        working-directory: Comgas.Api
+        run: |
+          dotnet publish src/microservices/comgas.host -c Release -r linux-x64 --self-contained -o ../publish/api
+          dotnet publish src/microservices/comgas.worker -c Release -r linux-x64 --self-contained -o ../publish/worker
+
+      - name: VPS simulado con la API (provision-api.sh, subida, vuelta atrás automática y copia)
+        run: deploy/test/test-provision-api.sh publish

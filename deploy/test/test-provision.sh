@@ -52,7 +52,7 @@ echo "Contenedor ${image}: provisionando (unos minutos)..."
 $docker run -d --name "$name" --network host -e DOMAIN="$domain" \
   -v "${repo}:/repo:ro" -v "${work}:/work:ro" "$image" bash /work/inside.sh >/dev/null
 for _ in $(seq 1 180); do
-  $docker logs "$name" 2>&1 | grep -q '^PREPARADO$' && break
+  grep -q '^PREPARADO$' <<<"$($docker logs "$name" 2>&1)" && break
   if [[ "$($docker inspect -f '{{.State.Running}}' "$name")" != "true" ]]; then
     $docker logs "$name" 2>&1 | tail -30; echo "FAIL - provision.sh"; exit 1
   fi
@@ -64,7 +64,7 @@ check "provision.sh: siguientes pasos" "comgas-enable-https" "$logs"
 
 run_in() { $docker exec "$name" "$@"; }
 check "deploy sin sudo" "deploy" "$(run_in id -nG deploy)"
-check "deploy no está en sudo" "no" "$(run_in id -nG deploy | grep -qw sudo && echo si || echo no)"
+check "deploy no está en sudo" "no" "$(grep -qw sudo <<<"$(run_in id -nG deploy)" && echo si || echo no)"
 check "SSH: sin contraseñas" "passwordauthentication no" "$(run_in sshd -T 2>/dev/null)"
 check "SSH: root solo con clave" "permitrootlogin without-password" "$(run_in sshd -T 2>/dev/null)"
 check "Nginx: configuración válida" "successful" "$(run_in nginx -t 2>&1)"

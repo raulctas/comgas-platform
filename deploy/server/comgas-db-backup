@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Copia de la base de datos de cada entorno, comprobada (F2-06). La lanza cada día el
+# temporizador comgas-db-backup.timer; también vale a mano, como root:
+#
+#   comgas-db-backup              copia de test y de production
+#   comgas-db-backup production   solo de un entorno
+#
+# Para cada entorno:
+#   1. mysqldump --single-transaction (sin bloquear la web) a
+#      /var/backups/comgas/<entorno>-AAAAMMDD-hhmmss.sql.gz, solo legible por root.
+#   2. Comprobación: la copia tiene que estar completa (mysqldump la cierra con
+#      «Dump completed») y restaurarse sin errores en una base de datos temporal con
+#      las mismas tablas que el original. Si no, se borra y el script termina con
+#      error (lo verá journalctl y el temporizador queda en fallo).
+#   3. Guarda las 14 últimas copias buenas.
+# Las copias quedan en el disco del VPS: no protegen de perder el VPS entero. Para eso
+# hará falta copiarlas fuera (pendiente, docs/runbook.md).
+#
+# COMGAS_BACKUP_DIR, COMGAS_BACKUP_KEEP y COMGAS_MYSQL (orden de mysql) para las pruebas.
+set -euo pipefail
+
+backup_dir="${COMGAS_BACKUP_DIR:-/var/backups/comgas}"
+keep="${COMGAS_BACKUP_KEEP:-14}"
+mysql_cmd="${COMGAS_MYSQL:-mysql}"
+mysqldump_cmd="${COMGAS_MYSQLDUMP:-mysqldump}"
+
+log() { echo "comgas-db-backup: $*"; }
+fail() {
+  echo "comgas-db-backup: ERROR: $*" >&2
+  exit 1
+}
+
+environments=("$@")
+[[ ${#environments[@]} -gt 0 ]] || environments=(test production)
+
+# Tablas de una base de datos, ordenadas, para comparar el original con la copia restaurada.
+# (Las filas no se comparan: la web puede escribir mientras se hace la copia.)
+tables() { # tables <base de datos>
+  $mysql_cmd -N -B -e "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA='$1' AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME"
+}
+
+backup() { # backup <entorno>
+  local environment="$1" database file check_db original restored
+  case "$environment" in test | production) ;; *) fail "el entorno debe ser test o production" ;; esac
+  database="comgas_${environment}"
+  if [[ -z "$($mysql_cmd -N -B -e "SHOW DATABASES LIKE '${database}'")" ]]; then
+    log "${environment}: no existe la base de datos ${database}; nada que copiar"
+    return 0
+  fi
+
+  install -d -m 700 "$backup_dir"
+  file="${backup_dir}/${environment}-$(date -u +%Y%m%d-%H%M%S).sql.gz"
+  umask 077
+  # Una copia coherente sin bloquear la web; con rutinas, eventos y disparadores.
+  $mysqldump_cmd --single-transaction --quick --routines --events --triggers \
+    --set-gtid-purged=OFF --no-tablespaces --databases "$database" | gzip -9 >"${file}.part"
+  mv "${file}.part" "$file"
+
+  # Comprobación: completa, y se restaura en una base de datos aparte con las mismas tablas.
+  if ! grep -q 'Dump completed' <<<"$(gunzip -c "$file" | tail -n 1)"; then
+    rm -f "$file"
+    fail "${environment}: la copia está incompleta"
+  fi
+  check_db="comgas_backup_check"
+  $mysql_cmd -e "DROP DATABASE IF EXISTS \`${check_db}\`"
+  if ! gunzip -c "$file" | sed -e "s/\`${database}\`/\`${check_db}\`/g" | $mysql_cmd; then
+    $mysql_cmd -e "DROP DATABASE IF EXISTS \`${check_db}\`" || true
+    rm -f "$file"
+    fail "${environment}: la copia no se puede restaurar"
+  fi
+  original="$(tables "$database")"
+  restored="$(tables "$check_db")"
+  $mysql_cmd -e "DROP DATABASE IF EXISTS \`${check_db}\`"
+  if [[ "$original" != "$restored" ]]; then
+    rm -f "$file"
+    fail "${environment}: la copia restaurada no tiene las mismas tablas que la base de datos"
+  fi
+  log "${environment}: copia comprobada ($(grep -c . <<<"$original") tablas) en ${file}"
+
+  # Las 14 últimas copias buenas.
+  find "$backup_dir" -maxdepth 1 -name "${environment}-*.sql.gz" -printf '%f\n' | sort -r | tail -n "+$((keep + 1))" |
+    while read -r old; do rm -f "${backup_dir}/${old}"; done
+}
+
+for environment in "${environments[@]}"; do
+  backup "$environment"
+done
