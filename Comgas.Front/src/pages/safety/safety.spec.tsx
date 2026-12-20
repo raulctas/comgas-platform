@@ -20,6 +20,17 @@ describe('Safety', () => {
     );
   });
 
+  it('destaca en el índice las secciones de aviso: la emergencia y lo que nunca debes hacer', () => {
+    renderWithProviders(<Safety />);
+
+    const index = within(screen.getByRole('navigation', { name: 'En esta guía' }));
+    const highlighted = index
+      .getAllByRole('listitem')
+      .filter((item) => item.className !== '')
+      .map((item) => within(item).getByRole('link').getAttribute('href'));
+    expect(highlighted).toEqual(['#emergency', '#limits']);
+  });
+
   it('recoge la guía del cliente con "cilindro" y la prueba del agua con jabón numerada', () => {
     renderWithProviders(<Safety />);
 
