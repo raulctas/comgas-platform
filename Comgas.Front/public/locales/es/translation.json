@@ -1186,6 +1186,7 @@
   },
   "loginPage": {
     "title": "Acceder",
+    "lead": "Entra con tu correo y tu contraseña.",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "code": "Código de la app de autenticación",
@@ -1212,7 +1213,8 @@
     "done": "Ya puedes entrar con tu contraseña nueva.",
     "doneInvite": "Ahora entra y activa el doble factor.",
     "invalidTitle": "El enlace no vale",
-    "invalid": "Ha caducado o ya se usó. Pide uno nuevo."
+    "invalid": "Ha caducado o ya se usó. Pide uno nuevo.",
+    "backToLogin": "Volver al acceso"
   },
   "adminPage": {
     "title": "Panel de gestión",
@@ -1227,5 +1229,8 @@
       "enable": "Activar",
       "startError": "No hemos podido generar la clave. Vuelve a intentarlo en unos segundos; si sigue fallando, cierra sesión y vuelve a entrar."
     }
+  },
+  "accountLayout": {
+    "backToSite": "Volver a la web"
   }
 }

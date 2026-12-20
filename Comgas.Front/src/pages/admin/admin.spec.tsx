@@ -95,18 +95,4 @@ describe('Admin', () => {
     expect(await screen.findByText(/No hemos podido generar la clave/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Generar la clave' })).toBeInTheDocument();
   });
-
-  it('cerrar sesión lleva al acceso', async () => {
-    const user = userEvent.setup();
-    vi.spyOn(apiClient, 'get').mockResolvedValue({
-      data: { ...manager, isTwoFactorEnabled: true, twoFactorSetupRequired: false },
-    });
-    const remove = vi.spyOn(apiClient, 'delete').mockResolvedValue({ data: undefined });
-    renderAdmin();
-
-    await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));
-
-    expect(await screen.findByRole('heading', { name: 'Acceso' })).toBeInTheDocument();
-    expect(remove).toHaveBeenCalledWith('/sessions/current');
-  });
 });

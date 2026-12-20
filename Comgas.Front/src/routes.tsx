@@ -2,6 +2,8 @@ import { ComponentType, lazy } from 'react';
 import { matchPath, Route } from 'react-router-dom';
 
 import { routes as routePaths } from 'constants/routes';
+import { AccountLayout } from 'layouts/account-layout';
+import { PanelLayout } from 'layouts/panel-layout';
 import { PublicLayout } from 'layouts/public-layout';
 import { Buy } from 'pages/buy';
 import { Home } from 'pages/home';
@@ -93,13 +95,18 @@ export const routes = (
       <Route path={routePaths.contract} element={<Contract />} />
       <Route path={routePaths.contractCreated} element={<ContractCreated />} />
       <Route path={routePaths.buy} element={<Buy />} />
-      <Route path={routePaths.login} element={<Login />} />
-      <Route path={routePaths.resetPassword} element={<ResetPassword />} />
-      <Route path={routePaths.admin} element={<Admin />} />
       <Route path={routePaths.legal} element={<LegalNotice />} />
       <Route path={routePaths.privacy} element={<PrivacyPolicy />} />
       <Route path={routePaths.terms} element={<Terms />} />
       <Route path="*" element={<NotFound />} />
+    </Route>
+    {/* Acceso y panel: sin la cabecera ni el pie de la web pública. */}
+    <Route element={<AccountLayout />}>
+      <Route path={routePaths.login} element={<Login />} />
+      <Route path={routePaths.resetPassword} element={<ResetPassword />} />
+    </Route>
+    <Route element={<PanelLayout />}>
+      <Route path={routePaths.admin} element={<Admin />} />
     </Route>
     {DesignSystem && <Route path={routePaths.designSystem} element={<DesignSystem />} />}
   </>

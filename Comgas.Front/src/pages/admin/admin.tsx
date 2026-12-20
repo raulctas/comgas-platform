@@ -7,9 +7,9 @@ import { Button } from 'components/button';
 import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
-import { TwoFactorSetup, useConfigureTwoFactor, useCurrentUser, useLogout } from 'queries/accounts';
+import { TwoFactorSetup, useConfigureTwoFactor, useCurrentUser } from 'queries/accounts';
 
-import styles from '../login/account-page.module.css';
+import styles from './admin.module.css';
 
 /**
  * /admin: entrada del panel. Sin sesión, al acceso; sin doble factor, su configuración
@@ -20,7 +20,6 @@ export const Admin = () => {
   usePageTitle(t('adminPage.title'));
   const user = useCurrentUser();
   const configure = useConfigureTwoFactor();
-  const logout = useLogout();
   const [code, setCode] = useState('');
   // La clave se guarda aparte: un código equivocado no debe obligar a generar otra.
   const [setup, setSetup] = useState<TwoFactorSetup>();
@@ -38,7 +37,7 @@ export const Admin = () => {
       <h1>{t('adminPage.title')}</h1>
       <p className={styles.lead}>{t('adminPage.hello', { name: user.data.fullName })}</p>
       {user.data.twoFactorSetupRequired && (
-        <section className={styles.detail}>
+        <section className={styles.card}>
           <h2>{t('adminPage.twoFactor.title')}</h2>
           <p>{t('adminPage.twoFactor.lead')}</p>
           {!setup ? (
@@ -90,9 +89,6 @@ export const Admin = () => {
           )}
         </section>
       )}
-      <Button variant="outline" onClick={() => logout.mutate()} isLoading={logout.isPending}>
-        {t('adminPage.logout')}
-      </Button>
     </div>
   );
 };
