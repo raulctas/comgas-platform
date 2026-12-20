@@ -1231,6 +1231,21 @@
     }
   },
   "accountLayout": {
-    "backToSite": "Back to the website"
+    "backToSite": "Back to the website",
+    "benefitsLabel": "Benefits of having an account",
+    "benefits": {
+      "orders": {
+        "title": "Manage your orders",
+        "text": "See your orders and the status of each one."
+      },
+      "contract": {
+        "title": "Your contract at hand",
+        "text": "Keep your contract details and who collects always at hand."
+      },
+      "pickup": {
+        "title": "Pickup at your point",
+        "text": "You'll know when your order is ready at the pickup point."
+      }
+    }
   }
 }

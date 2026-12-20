@@ -17,7 +17,7 @@ const renderLayout = () =>
   );
 
 describe('AccountLayout', () => {
-  it('muestra la página en una tarjeta, con la marca, el idioma y la vuelta a la web', () => {
+  it('muestra la página con la marca, las ventajas de la cuenta, el idioma y la vuelta a la web', () => {
     renderLayout();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Acceder' })).toBeInTheDocument();
@@ -25,6 +25,10 @@ describe('AccountLayout', () => {
     expect(screen.getByRole('link', { name: /Volver a la web/ })).toHaveAttribute('href', '/');
     expect(screen.getByRole('button', { name: /Español/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Política de privacidad' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('complementary', { name: 'Ventajas de tener cuenta' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gestiona tus pedidos' })).toBeInTheDocument();
   });
 
   it('no lleva el menú, el buscador ni los botones de compra de la web pública', () => {

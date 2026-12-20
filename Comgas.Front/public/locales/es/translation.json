@@ -1231,6 +1231,21 @@
     }
   },
   "accountLayout": {
-    "backToSite": "Volver a la web"
+    "backToSite": "Volver a la web",
+    "benefitsLabel": "Ventajas de tener cuenta",
+    "benefits": {
+      "orders": {
+        "title": "Gestiona tus pedidos",
+        "text": "Consulta tus pedidos y en qué estado está cada uno."
+      },
+      "contract": {
+        "title": "Tu contrato a mano",
+        "text": "Ten siempre a mano los datos de tu contrato y quién recoge."
+      },
+      "pickup": {
+        "title": "Recogida en tu punto",
+        "text": "Sabrás cuándo tu pedido está listo en el punto de entrega."
+      }
+    }
   }
 }
