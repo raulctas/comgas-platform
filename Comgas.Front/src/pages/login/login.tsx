@@ -43,8 +43,7 @@ export const Login = () => {
           login.mutate(
             { email: email.trim(), password, twoFactorCode: code || undefined },
             {
-              onSuccess: (user) =>
-                navigate(user.role === 'Customer' ? routes.home : routes.admin, { replace: true }),
+              onSuccess: () => navigate(routes.account, { replace: true }),
             },
           );
         }}

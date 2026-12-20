@@ -1,5 +1,5 @@
 import { ComponentType, lazy } from 'react';
-import { matchPath, Route } from 'react-router-dom';
+import { matchPath, Navigate, Route } from 'react-router-dom';
 
 import { routes as routePaths } from 'constants/routes';
 import { AccountLayout } from 'layouts/account-layout';
@@ -36,7 +36,7 @@ const Contract = lazyPage(() => import('pages/contract'), 'Contract');
 const ContractCreated = lazyPage(() => import('pages/contract-created'), 'ContractCreated');
 const Login = lazyPage(() => import('pages/login'), 'Login');
 const ResetPassword = lazyPage(() => import('pages/reset-password'), 'ResetPassword');
-const Admin = lazyPage(() => import('pages/admin'), 'Admin');
+const Account = lazyPage(() => import('pages/account'), 'Account');
 const LegalNotice = lazyPage(() => import('pages/legal-document'), 'LegalNotice');
 const PrivacyPolicy = lazyPage(() => import('pages/legal-document'), 'PrivacyPolicy');
 const Terms = lazyPage(() => import('pages/legal-document'), 'Terms');
@@ -100,14 +100,16 @@ export const routes = (
       <Route path={routePaths.terms} element={<Terms />} />
       <Route path="*" element={<NotFound />} />
     </Route>
-    {/* Acceso y panel: sin la cabecera ni el pie de la web pública. */}
+    {/* Acceso y Mi cuenta: sin la cabecera ni el pie de la web pública. */}
     <Route element={<AccountLayout />}>
       <Route path={routePaths.login} element={<Login />} />
       <Route path={routePaths.resetPassword} element={<ResetPassword />} />
     </Route>
     <Route element={<PanelLayout />}>
-      <Route path={routePaths.admin} element={<Admin />} />
+      <Route path={routePaths.account} element={<Account />} />
     </Route>
+    {/* El antiguo panel lleva a Mi cuenta. */}
+    <Route path={routePaths.admin} element={<Navigate to={routePaths.account} replace />} />
     {DesignSystem && <Route path={routePaths.designSystem} element={<DesignSystem />} />}
   </>
 );

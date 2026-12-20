@@ -1,0 +1,74 @@
+import { useTranslation } from 'react-i18next';
+import { Navigate } from 'react-router-dom';
+
+import { routes } from 'constants/routes';
+import { usePageTitle } from 'hooks/use-page-title';
+import { useCurrentUser } from 'queries/accounts';
+
+import styles from './account.module.css';
+import { TwoFactorSetupCard } from './two-factor-setup-card';
+
+/**
+ * /account: Mi cuenta, para clientes, gestores y administradores. Sin sesión, al acceso. Un
+ * administrador sin doble factor lo activa aquí antes de nada.
+ */
+export const Account = () => {
+  const { t, i18n } = useTranslation();
+  usePageTitle(t('accountArea.title'));
+  const user = useCurrentUser();
+
+  if (user.isPending) {
+    return null;
+  }
+
+  if (!user.data) {
+    return <Navigate to={routes.login} replace />;
+  }
+
+  const { fullName, email, role, languageCode, isTwoFactorEnabled, twoFactorSetupRequired } =
+    user.data;
+  const languageName = new Intl.DisplayNames([i18n.language], { type: 'language' }).of(
+    languageCode,
+  );
+
+  return (
+    <div className={styles.page}>
+      <h1>{t('accountArea.title')}</h1>
+      <p className={styles.lead}>{t('accountPage.hello', { name: fullName })}</p>
+      {twoFactorSetupRequired && <TwoFactorSetupCard />}
+      <section className={styles.card}>
+        <h2>{t('accountPage.details.title')}</h2>
+        <dl className={styles.details}>
+          <div>
+            <dt>{t('accountPage.details.name')}</dt>
+            <dd>{fullName}</dd>
+          </div>
+          <div>
+            <dt>{t('accountPage.details.email')}</dt>
+            <dd>{email}</dd>
+          </div>
+          <div>
+            <dt>{t('accountPage.details.role')}</dt>
+            <dd>{t(`accountArea.roles.${role}`)}</dd>
+          </div>
+          <div>
+            <dt>{t('accountPage.details.language')}</dt>
+            <dd>{languageName}</dd>
+          </div>
+          {role !== 'Customer' && (
+            <div>
+              <dt>{t('accountPage.details.twoFactor')}</dt>
+              <dd>
+                {t(
+                  isTwoFactorEnabled
+                    ? 'accountPage.details.enabled'
+                    : 'accountPage.details.disabled',
+                )}
+              </dd>
+            </div>
+          )}
+        </dl>
+      </section>
+    </div>
+  );
+};

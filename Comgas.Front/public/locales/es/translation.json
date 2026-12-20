@@ -1216,20 +1216,6 @@
     "invalid": "Ha caducado o ya se usó. Pide uno nuevo.",
     "backToLogin": "Volver al acceso"
   },
-  "adminPage": {
-    "title": "Panel de gestión",
-    "hello": "Hola, {{name}}.",
-    "logout": "Cerrar sesión",
-    "twoFactor": {
-      "title": "Activa el doble factor",
-      "lead": "Para entrar al panel necesitas una app de autenticación (por ejemplo, Google Authenticator o Microsoft Authenticator).",
-      "start": "Generar la clave",
-      "key": "Clave para la app",
-      "openApp": "Abrir en la app de autenticación",
-      "enable": "Activar",
-      "startError": "No hemos podido generar la clave. Vuelve a intentarlo en unos segundos; si sigue fallando, cierra sesión y vuelve a entrar."
-    }
-  },
   "accountLayout": {
     "backToSite": "Volver a la web",
     "benefitsLabel": "Ventajas de tener cuenta",
@@ -1246,6 +1232,42 @@
         "title": "Recogida en tu punto",
         "text": "Sabrás cuándo tu pedido está listo en el punto de entrega."
       }
+    }
+  },
+  "accountArea": {
+    "title": "Mi cuenta",
+    "signIn": "Acceder a mi cuenta",
+    "openMenu": "Menú de la cuenta de {{name}}",
+    "logout": "Cerrar sesión",
+    "roles": {
+      "Customer": "Cliente",
+      "Manager": "Gestor",
+      "Administrator": "Administrador"
+    },
+    "nav": {
+      "profile": "Mis datos"
+    }
+  },
+  "accountPage": {
+    "hello": "Hola, {{name}}.",
+    "details": {
+      "title": "Mis datos",
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "role": "Tipo de cuenta",
+      "language": "Idioma",
+      "twoFactor": "Doble factor",
+      "enabled": "Activado",
+      "disabled": "No activado"
+    },
+    "twoFactor": {
+      "title": "Activa el doble factor",
+      "lead": "Como administrador, para usar tu cuenta necesitas una app de autenticación (por ejemplo, Google Authenticator o Microsoft Authenticator).",
+      "start": "Generar la clave",
+      "key": "Clave para la app",
+      "openApp": "Abrir en la app de autenticación",
+      "enable": "Activar",
+      "startError": "No hemos podido generar la clave. Vuelve a intentarlo en unos segundos; si sigue fallando, cierra sesión y vuelve a entrar."
     }
   }
 }

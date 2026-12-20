@@ -1,4 +1,4 @@
-/* Panel de gestión, dentro de PanelLayout. */
+/* Mi cuenta, dentro de PanelLayout. */
 .page {
   display: flex;
   flex-direction: column;
@@ -14,7 +14,7 @@
   color: var(--color-text-muted);
 }
 
-/* Configuración del doble factor: una tarjeta, con los botones a su tamaño. */
+/* Tarjetas de datos y del doble factor, con los botones a su tamaño. */
 .card {
   display: flex;
   flex-direction: column;
@@ -42,4 +42,40 @@
 
 .card code {
   overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+}
+
+.details div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.details dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 600px) {
+  .details div {
+    flex-direction: row;
+    gap: var(--space-4);
+  }
+
+  .details dt {
+    flex: 0 0 10rem;
+  }
 }

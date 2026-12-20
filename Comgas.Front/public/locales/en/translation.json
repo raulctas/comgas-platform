@@ -1216,20 +1216,6 @@
     "invalid": "It has expired or was already used. Ask for a new one.",
     "backToLogin": "Back to log in"
   },
-  "adminPage": {
-    "title": "Management panel",
-    "hello": "Hello, {{name}}.",
-    "logout": "Sign out",
-    "twoFactor": {
-      "title": "Turn on two-factor authentication",
-      "lead": "To use the panel you need an authenticator app (for example, Google Authenticator or Microsoft Authenticator).",
-      "start": "Generate the key",
-      "key": "Key for the app",
-      "openApp": "Open in the authenticator app",
-      "enable": "Turn on",
-      "startError": "We could not generate the key. Try again in a few seconds; if it keeps failing, log out and log in again."
-    }
-  },
   "accountLayout": {
     "backToSite": "Back to the website",
     "benefitsLabel": "Benefits of having an account",
@@ -1246,6 +1232,42 @@
         "title": "Pickup at your point",
         "text": "You'll know when your order is ready at the pickup point."
       }
+    }
+  },
+  "accountArea": {
+    "title": "My account",
+    "signIn": "Sign in to my account",
+    "openMenu": "Account menu for {{name}}",
+    "logout": "Sign out",
+    "roles": {
+      "Customer": "Customer",
+      "Manager": "Manager",
+      "Administrator": "Administrator"
+    },
+    "nav": {
+      "profile": "My details"
+    }
+  },
+  "accountPage": {
+    "hello": "Hello, {{name}}.",
+    "details": {
+      "title": "My details",
+      "name": "Name",
+      "email": "Email",
+      "role": "Account type",
+      "language": "Language",
+      "twoFactor": "Two-factor authentication",
+      "enabled": "On",
+      "disabled": "Off"
+    },
+    "twoFactor": {
+      "title": "Turn on two-factor authentication",
+      "lead": "As an administrator, you need an authenticator app (for example, Google Authenticator or Microsoft Authenticator) to use your account.",
+      "start": "Generate the key",
+      "key": "Key for the app",
+      "openApp": "Open in the authenticator app",
+      "enable": "Turn on",
+      "startError": "We could not generate the key. Try again in a few seconds; if it keeps failing, log out and log in again."
     }
   }
 }

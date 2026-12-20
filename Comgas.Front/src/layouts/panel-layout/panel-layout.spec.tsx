@@ -13,11 +13,11 @@ const renderLayout = () =>
   renderWithProviders(
     <Routes>
       <Route element={<PanelLayout />}>
-        <Route path="/admin" element={<h1>Contenido del panel</h1>} />
+        <Route path="/account" element={<h1>Contenido de la cuenta</h1>} />
       </Route>
       <Route path="/login" element={<h1>Acceso</h1>} />
     </Routes>,
-    { route: '/admin' },
+    { route: '/account' },
   );
 
 const admin = {
@@ -39,9 +39,9 @@ describe('PanelLayout', () => {
   it('tiene su propia barra con la marca y el idioma, y el contenido', () => {
     renderLayout();
 
-    expect(screen.getByRole('banner')).toHaveTextContent('Panel de gestión');
+    expect(screen.getByRole('banner')).toHaveTextContent('Mi cuenta');
     expect(screen.getByRole('button', { name: /Español/ })).toBeInTheDocument();
-    expect(screen.getByRole('main')).toHaveTextContent('Contenido del panel');
+    expect(screen.getByRole('main')).toHaveTextContent('Contenido de la cuenta');
   });
 
   it('no lleva el menú, los botones de compra ni el pie de la web pública', () => {
@@ -52,20 +52,25 @@ describe('PanelLayout', () => {
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   });
 
-  it('sin sesión no muestra quién ha entrado ni el botón de salir', async () => {
+  it('sin sesión, el icono de la cuenta lleva al acceso', async () => {
     renderLayout();
 
-    expect(await screen.findByRole('main')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Acceder a mi cuenta' })).toHaveAttribute(
+      'href',
+      '/login',
+    );
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument();
   });
 
-  it('con sesión muestra quién ha entrado y cierra la sesión desde la barra', async () => {
+  it('con sesión, el icono de la cuenta abre su menú y cierra la sesión', async () => {
     const user = userEvent.setup();
     vi.spyOn(apiClient, 'get').mockResolvedValue({ data: admin });
     const remove = vi.spyOn(apiClient, 'delete').mockResolvedValue({ data: undefined });
     const { queryClient } = renderLayout();
 
-    expect(await screen.findByText('Ana Admin')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Menú de la cuenta de Ana Admin' }));
+    expect(screen.getByText('Administrador')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mis datos' })).toHaveAttribute('href', '/account');
     await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
 
     expect(remove).toHaveBeenCalledWith('/sessions/current');
