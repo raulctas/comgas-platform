@@ -1,4 +1,4 @@
-import { ClipboardList, FileText, MapPin } from 'lucide-react';
+import { Cylinder, MapPin, RefreshCw, Wrench } from 'lucide-react';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router-dom';
@@ -11,15 +11,16 @@ import { routes } from 'constants/routes';
 import styles from './account-layout.module.css';
 
 const BENEFITS = [
-  { key: 'orders', Icon: ClipboardList },
-  { key: 'contract', Icon: FileText },
+  { key: 'newCylinder', Icon: Cylinder },
+  { key: 'refill', Icon: RefreshCw },
+  { key: 'installationModule', Icon: Wrench },
   { key: 'pickup', Icon: MapPin },
 ] as const;
 
 /**
  * Páginas de acceso (/login y /reset-password), con la forma habitual de una página de
- * inicio de sesión: la marca centrada arriba y, en escritorio, las ventajas de la cuenta a
- * la izquierda y el formulario a la derecha. Sin la cabecera ni el pie de la web pública.
+ * inicio de sesión: la marca centrada arriba y, en escritorio, los servicios de la web a la
+ * izquierda y el formulario a la derecha. Sin la cabecera ni el pie de la web pública.
  */
 export const AccountLayout = () => {
   const { t } = useTranslation();

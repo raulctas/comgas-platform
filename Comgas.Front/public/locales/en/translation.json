@@ -1218,19 +1218,23 @@
   },
   "accountLayout": {
     "backToSite": "Back to the website",
-    "benefitsLabel": "Benefits of having an account",
+    "benefitsLabel": "Our services",
     "benefits": {
-      "orders": {
-        "title": "Manage your orders",
-        "text": "See your orders and the status of each one."
+      "newCylinder": {
+        "title": "New cylinders",
+        "text": "A cylinder with 10 kg of liquefied gas that becomes yours."
       },
-      "contract": {
-        "title": "Your contract at hand",
-        "text": "Keep your contract details and who collects always at hand."
+      "refill": {
+        "title": "Refills",
+        "text": "Hand in your empty cylinder and take a full one: you only pay for the gas."
+      },
+      "installationModule": {
+        "title": "Installation module",
+        "text": "To connect the cylinder to your stove safely."
       },
       "pickup": {
         "title": "Pickup at your point",
-        "text": "You'll know when your order is ready at the pickup point."
+        "text": "Buy online and collect at the pickup point you choose."
       }
     }
   },

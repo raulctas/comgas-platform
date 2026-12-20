@@ -1218,19 +1218,23 @@
   },
   "accountLayout": {
     "backToSite": "Volver a la web",
-    "benefitsLabel": "Ventajas de tener cuenta",
+    "benefitsLabel": "Nuestros servicios",
     "benefits": {
-      "orders": {
-        "title": "Gestiona tus pedidos",
-        "text": "Consulta tus pedidos y en qué estado está cada uno."
+      "newCylinder": {
+        "title": "Cilindros nuevos",
+        "text": "Un cilindro con 10 kg de gas licuado que pasa a ser tuyo."
       },
-      "contract": {
-        "title": "Tu contrato a mano",
-        "text": "Ten siempre a mano los datos de tu contrato y quién recoge."
+      "refill": {
+        "title": "Recargas",
+        "text": "Entrega tu cilindro vacío y llévate uno lleno: solo pagas el gas."
+      },
+      "installationModule": {
+        "title": "Módulo de instalación",
+        "text": "Para conectar el cilindro a tu cocina con seguridad."
       },
       "pickup": {
         "title": "Recogida en tu punto",
-        "text": "Sabrás cuándo tu pedido está listo en el punto de entrega."
+        "text": "Compras en línea y recoges en el punto de entrega que elijas."
       }
     }
   },

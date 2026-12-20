@@ -1,7 +1,8 @@
-/* Acceso: marca centrada arriba; en escritorio, ventajas a la izquierda y formulario a la derecha. */
+/* Acceso: marca centrada arriba; en escritorio, servicios a la izquierda y formulario a la derecha. */
 .layout {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   min-height: 100vh;
   background-color: var(--color-surface);
 }
@@ -13,13 +14,12 @@
 }
 
 .main {
-  flex: 1;
   display: flex;
   justify-content: center;
   padding: var(--space-6) var(--space-4) var(--space-12);
 }
 
-/* En el móvil solo el formulario: las ventajas alargarían la página sin ayudar a entrar. */
+/* En el móvil solo el formulario: los servicios alargarían la página sin ayudar a entrar. */
 .benefits {
   display: none;
 }
@@ -27,7 +27,7 @@
 .benefits ul {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -74,8 +74,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2) var(--space-6);
-  padding: var(--space-4);
-  border-top: 1px solid var(--color-border);
+  padding: var(--space-6) var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
@@ -84,17 +83,17 @@
   color: inherit;
 }
 
+/* Marca, contenido y pie van juntos y centrados en vertical: sin un gran hueco en blanco debajo. */
 @media (width >= 900px) {
   .main {
     gap: var(--space-12);
-    align-items: flex-start;
+    align-items: center;
   }
 
   .benefits {
     display: block;
     width: 100%;
     max-width: 24rem;
-    padding-top: var(--space-12);
   }
 
   .form {
