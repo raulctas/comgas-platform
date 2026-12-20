@@ -66,6 +66,12 @@ public sealed class User : AggregateRoot, IHasRowVersion
 
     public bool IsStaff => Role == AccountRole.Manager || Role == AccountRole.Administrator;
 
+    /// <summary>
+    /// Solo los administradores están obligados a usar el doble factor. Gestores y clientes pueden activarlo si quieren;
+    /// si lo tienen activado, se les pide el código igual que a un administrador.
+    /// </summary>
+    public bool RequiresTwoFactor => Role == AccountRole.Administrator;
+
     public static string NormalizeEmail(string email)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(email);

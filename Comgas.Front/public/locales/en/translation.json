@@ -1063,7 +1063,7 @@
       {
         "title": "Security",
         "text": [
-          "The whole website is encrypted (HTTPS), passwords are stored encrypted, staff access requires two-factor authentication and only management staff can see your full details."
+          "The whole website is encrypted (HTTPS), passwords are stored encrypted, administrator access requires two-factor authentication and only management staff can see your full details."
         ]
       },
       {
@@ -1211,7 +1211,7 @@
     "save": "Save the password",
     "doneTitle": "Password saved",
     "done": "You can now sign in with your new password.",
-    "doneInvite": "Now sign in and turn on two-factor authentication.",
+    "doneInvite": "You can now sign in with your email and password.",
     "invalidTitle": "The link is not valid",
     "invalid": "It has expired or was already used. Ask for a new one.",
     "backToLogin": "Back to log in"

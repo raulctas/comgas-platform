@@ -81,7 +81,7 @@ export interface paths {
     put?: never;
     /**
      * Abre sesión (10 por minuto e IP); la API emite la cookie comgas-session
-     * @description Un correo sin confirmar sí puede iniciar sesión (el historial responde 403 EmailNotConfirmed). Un gestor sin doble factor activado recibe una sesión limitada TwoFactorSetupPending (15 minutos) que solo admite GET ~/accounts/me y POST ~/accounts/me/two-factor; el resto responde 403 TwoFactorSetupRequired.
+     * @description Un correo sin confirmar sí puede iniciar sesión (el historial responde 403 EmailNotConfirmed). El doble factor solo es obligatorio para los administradores; un administrador sin él activado recibe una sesión limitada TwoFactorSetupPending (15 minutos) que solo admite GET ~/accounts/me y POST ~/accounts/me/two-factor; el resto responde 403 TwoFactorSetupRequired. Gestores y clientes entran solo con la contraseña; quien haya activado el doble factor tiene que dar además el código.
      */
     post: operations['login'];
     delete?: never;

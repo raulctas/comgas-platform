@@ -62,14 +62,11 @@ public sealed class LoginCommandHandler(
             throw InvalidCredentials();
         }
 
-        var setupOnly = false;
-        if (user.IsStaff)
+        // Administrador sin doble factor: sesión limitada que solo sirve para activarlo.
+        var setupOnly = user.RequiresTwoFactor && !user.IsTwoFactorEnabled;
+        if (user.IsTwoFactorEnabled)
         {
-            if (!user.IsTwoFactorEnabled)
-            {
-                setupOnly = true;
-            }
-            else if (string.IsNullOrEmpty(command.TwoFactorCode))
+            if (string.IsNullOrEmpty(command.TwoFactorCode))
             {
                 throw new ComgasException(ComgasErrors.TwoFactorCodeRequired, "Enter the code of your authenticator app.");
             }
@@ -350,6 +347,6 @@ public sealed class GetCurrentUserQueryHandler(IUserRepository users, IUserConte
     public override async Task<CurrentUserDto> Handle(GetCurrentUserQuery query, CancellationToken cancellationToken)
     {
         var user = await users.GetById(currentUser.GetRequiredUserId(), cancellationToken);
-        return user.ToDto(setupRequired: user.IsStaff && !user.IsTwoFactorEnabled);
+        return user.ToDto(setupRequired: user.RequiresTwoFactor && !user.IsTwoFactorEnabled);
     }
 }

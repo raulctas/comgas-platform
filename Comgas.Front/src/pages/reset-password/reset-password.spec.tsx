@@ -37,7 +37,7 @@ describe('ResetPassword', () => {
     await user.type(screen.getByLabelText(/Contraseña nueva/), 'una contraseña larga');
     await user.click(screen.getByRole('button', { name: 'Guardar la contraseña' }));
 
-    expect(await screen.findByText(/activa el doble factor/)).toBeInTheDocument();
+    expect(await screen.findByText(/Ya puedes entrar con tu correo/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login');
     expect(put).toHaveBeenCalledWith('/password-resets', {
       email: 'gestor@comgas.example',
