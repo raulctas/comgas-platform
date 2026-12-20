@@ -30,13 +30,13 @@ const HELP: AccountMenuGroup = {
 };
 
 /**
- * Menú «Mi cuenta» según el rol. Las opciones sin destino aún no están hechas: el contrato y los
- * pedidos del cliente se enlazan aquí cuando lleguen.
+ * Menú «Mi cuenta» según el rol. Las opciones sin destino aún no están hechas: los pedidos del
+ * cliente se enlazan aquí cuando lleguen.
  */
 const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
   Customer: [
     { key: 'orders', items: [{ labelKey: 'myOrders' }] },
-    { key: 'contract', items: [{ labelKey: 'myContract' }] },
+    { key: 'contract', items: [{ labelKey: 'myContract', to: routes.accountContracts }] },
     ACCOUNT,
     HELP,
   ],
@@ -51,7 +51,7 @@ const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
     ACCOUNT,
     HELP,
   ],
-  Administrator: [ACCOUNT, HELP],
+  Administrator: [ACCOUNT],
 };
 
 export const accountMenuGroups = (role: UserRole): AccountMenuGroup[] => MENU_BY_ROLE[role];

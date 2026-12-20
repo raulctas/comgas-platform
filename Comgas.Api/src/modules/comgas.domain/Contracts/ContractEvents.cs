@@ -11,6 +11,8 @@ public interface IContractRepository : IRepository<Contract>
     Task<Contract?> FindByNumber(ContractNumber number, CancellationToken cancellationToken);
 
     Task<Contract?> FindByIdempotencyKey(Guid idempotencyKey, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Contract>> GetByOwner(Guid userId, CancellationToken cancellationToken);
 }
 
 /// <summary>

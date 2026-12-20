@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Catalog;
 using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
@@ -12,7 +13,8 @@ namespace Comgas.Application.Business.Contracts.Commands.CreateContract;
 
 /// <summary>
 /// Comprueba que el municipio tiene servicio, crea el contrato activo con su número y lo guarda. Los correos al titular y
-/// a COMGAS SURL los dejan en cola los handlers de CreatedContractDomainEvent, en la misma transacción.
+/// a COMGAS SURL los dejan en cola los handlers de CreatedContractDomainEvent, en la misma transacción. Con la sesión de
+/// un cliente iniciada, el contrato queda ligado a su cuenta.
 /// </summary>
 public sealed class CreateContractCommandHandler(
     IUnitOfWork unitOfWork,
@@ -20,6 +22,7 @@ public sealed class CreateContractCommandHandler(
     IMunicipalityRepository municipalities,
     ICatalogReadRepository catalog,
     ContractNumberGenerator numbers,
+    IUserContextProvider currentUser,
     IDateTimeProvider clock,
     IOptions<ContractOptions> options) : CommandHandler<CreateContractCommand, ContractCreatedDto>(unitOfWork)
 {
@@ -58,6 +61,12 @@ public sealed class CreateContractCommandHandler(
             command.LanguageCode);
         var number = await numbers.Next(clock.Today.Year, cancellationToken);
         var contract = Contract.Create(number, details, command.AcceptsTerms && command.AcceptsPrivacy, options.Value.TermsVersion, clock.UtcNow, command.IdempotencyKey);
+        if (currentUser.Role == UserRole.Customer)
+        {
+            // Con la sesión de cliente iniciada, el contrato queda en su cuenta.
+            contract.AssignTo(currentUser.GetRequiredUserId());
+        }
+
         contracts.Insert(contract);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await Created(contract, cancellationToken);

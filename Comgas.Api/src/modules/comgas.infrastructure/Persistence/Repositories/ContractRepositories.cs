@@ -14,6 +14,9 @@ public sealed class ContractRepository(ComgasDbContext context) : EfRepository<C
 
     public Task<Contract?> FindByIdempotencyKey(Guid idempotencyKey, CancellationToken cancellationToken) =>
         Set.FirstOrDefaultAsync(contract => contract.IdempotencyKey == idempotencyKey, cancellationToken);
+
+    public async Task<IReadOnlyList<Contract>> GetByOwner(Guid userId, CancellationToken cancellationToken) =>
+        await Set.Where(contract => contract.OwnerUserId == userId).OrderByDescending(contract => contract.TermsAcceptedAt).ToListAsync(cancellationToken);
 }
 
 /// <summary>

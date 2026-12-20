@@ -3,6 +3,7 @@ using Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Locations;
 using Comgas.Domain.PickupPoints;
+using Comgas.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -33,6 +34,8 @@ internal sealed class ContractConfiguration : IEntityTypeConfiguration<Contract>
         builder.Property(contract => contract.PreferredPickupPointId).HasColumnName("ID_Pickup_Point_Preferred");
         builder.HasOne<PickupPoint>().WithMany().HasForeignKey(contract => contract.PreferredPickupPointId);
         builder.HasEnumeration(contract => contract.Status);
+        builder.Property(contract => contract.OwnerUserId).HasColumnName("ID_User_Owner");
+        builder.HasOne<User>().WithMany().HasForeignKey(contract => contract.OwnerUserId);
         builder.Property(contract => contract.LanguageCode).HasMaxLength(2).IsFixedLength();
         builder.Property(contract => contract.TermsVersion).HasMaxLength(Contract.TermsVersionMaxLength);
         builder.Property(contract => contract.TermsLanguageCode).HasMaxLength(2).IsFixedLength();

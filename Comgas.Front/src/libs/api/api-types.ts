@@ -142,6 +142,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/accounts/me/contracts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Contratos de la cuenta del cliente, el más reciente primero
+     * @description Los que contrató con la sesión iniciada y los que añadió después. Sin el carné del titular.
+     */
+    get: operations['getAccountContracts'];
+    put?: never;
+    /**
+     * Añade a la cuenta un contrato existente
+     * @description Con el número del contrato y el carné del titular. Si alguno de los dos no cuadra, 400 ContractNotLinkable (sin decir cuál). Si el contrato ya es de otra cuenta, 409 ContractAlreadyLinked. Añadirlo otra vez a la misma cuenta no cambia nada.
+     */
+    post: operations['linkAccountContract'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/accounts/me/profile': {
     parameters: {
       query?: never;
@@ -1195,6 +1219,8 @@ export interface components {
       | 'ComplaintAlreadyAnswered'
       | 'EmailNotConfirmed'
       | 'EmailAlreadyConfirmed'
+      | 'ContractAlreadyLinked'
+      | 'ContractNotLinkable'
       | 'InvalidCredentials'
       | 'InvalidToken'
       | 'WeakPassword'
@@ -1245,6 +1271,22 @@ export interface components {
       languageCode: components['schemas']['LanguageCode'];
       /** @constant */
       acceptsTerms: true;
+    };
+    AccountContractDto: {
+      contractNumber: string;
+      segment: components['schemas']['CustomerSegment'];
+      businessName: string | null;
+      holderFullName: string;
+      municipalityName: string;
+      provinceName: string;
+      status: components['schemas']['ContractStatus'];
+      heldCylindersQuantity: number;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    LinkAccountContractCommand: {
+      contractNumber: string;
+      nationalId: string;
     };
     RegisterCustomerDto: {
       userId: components['schemas']['Guid'];
@@ -2234,6 +2276,57 @@ export interface operations {
         };
       };
       401: components['responses']['Unauthorized'];
+    };
+  };
+  getAccountContracts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Contratos de la cuenta */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AccountContractDto'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
+  linkAccountContract: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LinkAccountContractCommand'];
+      };
+    };
+    responses: {
+      /** @description Contrato añadido */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AccountContractDto'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
     };
   };
   updateCustomerProfile: {

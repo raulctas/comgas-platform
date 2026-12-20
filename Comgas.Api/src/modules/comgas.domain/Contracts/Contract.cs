@@ -97,6 +97,9 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
 
     public int RowVersion { get; private set; }
 
+    /// <summary>Cuenta de cliente a la que pertenece: quien lo contrató con la sesión iniciada o lo añadió después.</summary>
+    public Guid? OwnerUserId { get; private set; }
+
     /// <summary>Nombre del titular sin datos completos: M. Pérez G. (inicial del nombre, primer apellido, inicial del segundo).</summary>
     public string HolderMaskedName => MaskName(HolderFullName);
 
@@ -120,6 +123,23 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
         contract.AddDomainEvent(new CreatedContractDomainEvent(contract.Id, acceptedAt));
         return contract;
     }
+
+    /// <summary>
+    /// Liga el contrato a una cuenta de cliente. Repetirlo con la misma cuenta no cambia nada; si ya es de otra cuenta,
+    /// ContractAlreadyLinked (409).
+    /// </summary>
+    public void AssignTo(Guid userId)
+    {
+        if (OwnerUserId is { } owner && owner != userId)
+        {
+            throw new ConflictException(ComgasErrors.ContractAlreadyLinked, "The contract already belongs to another account.");
+        }
+
+        OwnerUserId = userId;
+    }
+
+    /// <summary>Para añadir un contrato existente a una cuenta: el carné del titular es lo que solo conoce quien lo contrató.</summary>
+    public bool IsHeldBy(string nationalId) => string.Equals(NationalId.Value, nationalId?.Trim(), StringComparison.Ordinal);
 
     /// <summary>Guarda el punto elegido en la última compra, para proponerlo en la siguiente.</summary>
     public void PreferPickupPoint(Guid pickupPointId) => PreferredPickupPointId = pickupPointId;
