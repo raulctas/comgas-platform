@@ -38,6 +38,7 @@ public static class AccountServiceCollectionExtensions
         services.AddScoped<IUserSessionRepository, UserSessionRepository>();
         services.AddOptions<SeedOptions>().Bind(configuration.GetSection(SeedOptions.SectionName));
         services.AddScoped<AdministratorInvitation>();
+        services.AddScoped<FirstAdministrator>();
         return services;
     }
 }

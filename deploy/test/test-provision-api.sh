@@ -128,6 +128,14 @@ check "la API corre como comgas" "comgas" "$(run_in ps -o user= -C Comgas.Host)"
 check "migraciones aplicadas" "AddContracts" "$(run_in mysql -N -e 'SELECT MigrationId FROM comgas_test.__EFMigrationsHistory')"
 check "logs en /var/log/comgas" "comgas-api-" "$(run_in ls /var/log/comgas/test)"
 check "producción sin tocar" "inactive" "$(run_in systemctl is-active comgas-api@production || true)"
+out="$(run_in comgas-api-release create-admin test admin@comgas.example "Primer Admin" 2>&1 || true)"
+check "primer administrador: enlace para la contraseña" "https://test.${domain}/reset-password?email=admin%40comgas.example&token=" "$out"
+check "primer administrador: guardado como administrador" "admin@comgas.example	3" \
+  "$(run_in mysql -N -e 'SELECT Email, ID_Account_Role FROM comgas_test.Users')"
+check "primer administrador: sin correo en cola" "0" "$(run_in mysql -N -e 'SELECT COUNT(*) FROM comgas_test.OutboxEmails')"
+check "otro administrador desde aquí, no" "already an administrator" \
+  "$(run_in comgas-api-release create-admin test otra@comgas.example 2>&1 || true)"
+check "deploy no puede crear administradores" "0" "$(run_in sudo -l -U deploy | grep -c create-admin || true)"
 
 out="$(upload "$published" 20261220130000-bbbbbbb)"
 check "segunda versión: activa" "release=20261220130000-bbbbbbb" "$out"

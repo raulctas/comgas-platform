@@ -11,8 +11,10 @@ using Serilog;
 // Órdenes de mantenimiento, que hacen su trabajo y terminan (despliegue en el VPS, docs/runbook.md):
 //   comgas.host migrate                  aplica las migraciones pendientes de la base de datos
 //   comgas.host seed --reference-data    carga los datos de arranque (productos y puntos de entrega)
+//   comgas.host create-admin --email <correo> [--name <nombre>]
+//                                        crea el primer administrador y escribe su enlace para crear la contraseña
 var command = args.Length > 0 ? args[0] : null;
-var maintenance = command is "migrate" or "seed";
+var maintenance = command is "migrate" or "seed" or "create-admin";
 var builder = WebApplication.CreateBuilder(maintenance ? [] : args);
 
 // Logs según la sección Serilog de appsettings: consola y un fichero por día, con CorrelationId y UserId.
@@ -53,10 +55,38 @@ if (command == "seed")
     return 0;
 }
 
+if (command == "create-admin")
+{
+    var email = Option("--email");
+    if (string.IsNullOrWhiteSpace(email))
+    {
+        Console.Error.WriteLine("Usage: comgas.host create-admin --email <email> [--name <full name>]");
+        return 1;
+    }
+
+    await using var scope = app.Services.CreateAsyncScope();
+    try
+    {
+        var link = await scope.ServiceProvider.GetRequiredService<FirstAdministrator>()
+            .InviteAsync(email, Option("--name") ?? "Administrador", CancellationToken.None);
+        Console.WriteLine($"Enlace para crear la contraseña (vale {FirstAdministrator.LinkValidity.TotalHours:0} horas):");
+        Console.WriteLine(link);
+        return 0;
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.Error.WriteLine(exception.Message);
+        return 2;
+    }
+}
+
 app.UseComgasApi(requestLogging: pipeline => pipeline.UseSerilogRequestLogging());
 
 await app.RunAsync();
 return 0;
+
+// El valor que sigue a una opción de las órdenes de mantenimiento (--email ana@…).
+string? Option(string name) => args.SkipWhile(argument => argument != name).Skip(1).FirstOrDefault();
 
 /// <summary>Pública para los tests con WebApplicationFactory.</summary>
 public partial class Program;
