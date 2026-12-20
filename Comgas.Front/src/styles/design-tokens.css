@@ -1,27 +1,27 @@
 /**
- * Design tokens de Comgas. Paleta tomada del logotipo y de los bocetos aprobados
- * (provisional hasta tener los colores exactos del cliente). Los contrastes que
- * importan los comprueba design-tokens.spec.ts (WCAG AA).
+ * Design tokens de Comgas. El azul marino y el naranja son los del logotipo del
+ * cliente, que se mantendrán aunque cambie su diseño. Los contrastes que importan
+ * los comprueba design-tokens.spec.ts (WCAG AA).
  *
  * Regla: un módulo CSS nunca escribe un color, un tamaño de letra, un espaciado,
  * un radio o una sombra sueltos; usa estas variables (lo comprueba Stylelint).
  */
 :root {
   /* ---------- Color: marca ---------- */
-  --color-primary: #1b2a4a; /* azul marino: textos, cabecera, botón secundario */
-  --color-primary-hover: #0e1830;
-  --color-primary-soft: #3d4a66;
-  --color-accent: #f28c28; /* naranja: llamadas a la acción; siempre con texto marino */
-  --color-accent-hover: #f59e45;
+  --color-primary: #002a6e; /* azul marino: textos, cabecera, botón secundario */
+  --color-primary-hover: #001a47;
+  --color-primary-soft: #2f4a80;
+  --color-accent: #fc7800; /* naranja: llamadas a la acción; siempre con texto marino */
+  --color-accent-hover: #ff8f2e;
   --color-accent-text: #9a4d00; /* naranja legible como texto sobre blanco y sobre los fondos de sección */
   --color-secondary: #e8f4fb; /* azul claro: fondos destacados */
 
   /* ---------- Color: texto ---------- */
-  --color-text: #1b2a4a;
+  --color-text: #002a6e;
   --color-text-muted: #5a6880;
   --color-text-on-primary: #ffffff;
   --color-text-on-primary-muted: #c9d6ea;
-  --color-text-on-accent: #1b2a4a;
+  --color-text-on-accent: #002a6e;
 
   /* ---------- Color: superficies y bordes ---------- */
   --color-background: #ffffff;
@@ -40,13 +40,13 @@
   --color-error: #b01f33;
   --color-error-strong: #9b1527;
   --color-error-bg: #fde3e6;
-  --color-info: #1b2a4a;
+  --color-info: #002a6e;
   --color-info-bg: #e8f4fb;
   --color-disabled-bg: #eef2f7;
   --color-disabled-text: #5a6880;
 
   /* ---------- Foco ---------- */
-  --color-focus: #1b2a4a; /* sobre fondos oscuros se cambia a --color-accent */
+  --color-focus: #002a6e; /* sobre fondos oscuros se cambia a --color-accent */
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
 
