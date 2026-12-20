@@ -48,9 +48,7 @@ describe('ResetPassword', () => {
 
   it('con un enlace caducado, lo explica', async () => {
     const user = userEvent.setup();
-    vi.spyOn(apiClient, 'put').mockRejectedValue(
-      new ApiError(400, { code: 'InvalidToken' }),
-    );
+    vi.spyOn(apiClient, 'put').mockRejectedValue(new ApiError(400, { code: 'InvalidToken' }));
     renderWithProviders(<ResetPassword />, {
       route: '/reset-password?email=ana%40comgas.example&token=old',
     });

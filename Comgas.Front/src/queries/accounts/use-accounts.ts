@@ -60,9 +60,12 @@ export const useConfigureTwoFactor = () => {
   return useMutation({
     mutationFn: async (code?: string) =>
       (
-        await apiClient.post<{ setup?: TwoFactorSetup; user?: CurrentUser }>('/accounts/me/two-factor', {
-          code,
-        })
+        await apiClient.post<{ setup?: TwoFactorSetup; user?: CurrentUser }>(
+          '/accounts/me/two-factor',
+          {
+            code,
+          },
+        )
       ).data,
     onSuccess: (result) => {
       if (result.user) {
