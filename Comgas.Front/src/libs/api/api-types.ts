@@ -471,7 +471,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager */
+    /** @description Rol: Manager o Administrator. Pedidos por estado, con búsqueda por código de reserva, número de contrato, nombre o teléfono del titular. */
     get: operations['getOrdersByFilters'];
     put?: never;
     post?: never;
@@ -556,7 +556,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager. Cada lectura queda en ManagementReadAudits. */
+    /** @description Rol: Manager o Administrator. Trae el carné y el teléfono del titular; cada lectura queda en el registro de la API con el usuario que la hace. */
     get: operations['getManagedOrderByReservationCode'];
     put?: never;
     post?: never;
@@ -1567,6 +1567,8 @@ export interface components {
       reservationCode: components['schemas']['ReservationCode'];
       status: components['schemas']['OrderStatus'];
       /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
       paidAt?: string | null;
       /** Format: date-time */
       pickupAvailableFrom?: string | null;
@@ -1578,7 +1580,6 @@ export interface components {
       productsSummary: string;
       total: components['schemas']['Money'];
       isNotCollected: boolean;
-      contactAttemptsQuantity: number;
       rowVersion: number;
     };
     ManagedOrderSummaryPage: components['schemas']['PageBase'] & {
@@ -1596,6 +1597,7 @@ export interface components {
       /** Format: date-time */
       completedAt?: string | null;
     };
+    /** @description Los intentos de contacto, las notas internas, los cobros, la factura y los cambios de estado se añadirán con sus tareas. */
     ManagedOrderDetailDto: components['schemas']['OrderDetailDto'] & {
       contractId: components['schemas']['Guid'];
       /** @description Para cotejar el carné en la entrega y contactar si no recoge */
@@ -1613,17 +1615,7 @@ export interface components {
         countryId: string;
         customerUserId?: components['schemas']['Guid'] | null;
       };
-      contactAttempts: components['schemas']['ContactAttemptDto'][];
-      electronicInvoiceStatus?: components['schemas']['ElectronicInvoiceStatus'] | null;
-      internalNotes: {
-        /** Format: date-time */
-        createdAt: string;
-        createdByName: string;
-        note: string;
-      }[];
-      allowedNextStatuses: components['schemas']['OrderStatus'][];
       rowVersion: number;
-      payments: components['schemas']['PaymentDto'][];
     };
     ContactAttemptDto: {
       /** Format: date-time */
@@ -2733,19 +2725,12 @@ export interface operations {
   getOrdersByFilters: {
     parameters: {
       query?: {
-        pickupPointId?: components['schemas']['Guid'];
         statuses?: components['parameters']['Statuses'];
-        provinceId?: components['parameters']['ProvinceIdQuery'];
-        municipalityId?: components['parameters']['MunicipalityIdQuery'];
-        segment?: components['schemas']['CustomerSegment'];
-        paidFrom?: string;
-        paidTo?: string;
-        /** @description Solo los marcados "Sin recoger" (más de 72 h) */
-        notCollected?: boolean;
         search?: components['parameters']['Search'];
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
-        sortBy?: 'pickupAvailableFrom' | 'paidAt' | 'createdAt' | 'pickupPointName' | 'status';
+        sortBy?: 'CreatedAt' | 'PaidAt';
+        sortDirection?: 'Desc' | 'Asc';
       };
       header?: never;
       path?: never;
@@ -2762,6 +2747,7 @@ export interface operations {
           'application/json': components['schemas']['ManagedOrderSummaryPage'];
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
     };

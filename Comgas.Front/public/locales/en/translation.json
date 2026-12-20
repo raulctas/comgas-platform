@@ -1288,5 +1288,65 @@
       "enable": "Turn on",
       "startError": "We could not generate the key. Try again in a few seconds; if it keeps failing, log out and log in again."
     }
+  },
+  "orderStatus": {
+    "Placed": "Awaiting payment",
+    "Paid": "Paid",
+    "InWarehouse": "In the warehouse",
+    "ReadyForPickup": "Ready for pickup",
+    "Delivered": "Delivered",
+    "Incident": "Incident",
+    "Cancelled": "Cancelled",
+    "Refunded": "Refunded"
+  },
+  "managedOrders": {
+    "title": "Orders",
+    "tabs": {
+      "open": "Open orders",
+      "history": "Order history"
+    },
+    "loading": "Loading the orders…",
+    "error": "We couldn't load the orders. Please try again.",
+    "empty": {
+      "open": "There are no open orders.",
+      "history": "There are no finished orders yet."
+    },
+    "count_one": "{{count}} order",
+    "count_other": "{{count}} orders",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{total}}",
+    "detail": {
+      "title": "Order {{code}}",
+      "back": "Back to the orders",
+      "notFound": "We couldn't find that order.",
+      "order": "Order",
+      "createdAt": "Placed on",
+      "paidAt": "Paid on",
+      "pickupFrom": "Can be collected from",
+      "deliveredAt": "Delivered on",
+      "cancelledAt": "Cancelled on",
+      "notCollected": "Not collected",
+      "yes": "Yes, more than 72 hours",
+      "holder": "Contract holder",
+      "contract": "Contract",
+      "name": "Name",
+      "nationalId": "ID card",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "payer": "Who pays",
+      "country": "Country",
+      "pickupPoint": "Pickup point",
+      "products": "Products",
+      "product": "Product",
+      "quantity": "Quantity",
+      "unitPrice": "Price",
+      "lineTotal": "Amount",
+      "total": "Total",
+      "timeline": "History",
+      "event": "Update"
+    }
   }
 }

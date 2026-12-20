@@ -21,6 +21,14 @@ export const formatMoney = ({ amount, currency }: Money, language: string) =>
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
   }).format(amount);
 
+/** Fecha y hora en la hora de Cuba, donde están los puntos de entrega: "20 dic 2026, 18:05". */
+export const formatDateTime = (iso: string, language: string) =>
+  new Intl.DateTimeFormat(language, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'America/Havana',
+  }).format(new Date(iso));
+
 /** Nombre del día en el idioma ("lunes", "Monday"). */
 export const formatWeekDay = (weekDay: WeekDay, language: string) =>
   new Intl.DateTimeFormat(language, { weekday: 'long', timeZone: 'UTC' }).format(

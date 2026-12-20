@@ -46,7 +46,14 @@ describe('AccountMenu', () => {
     expect(dialog).toHaveTextContent('perucho@comgas.example');
     expect(dialog).toHaveTextContent('Gestor');
     expect(screen.getByRole('heading', { name: 'Pedidos' })).toBeInTheDocument();
-    expect(screen.getByText('Pedidos abiertos')).toHaveTextContent('Próximamente');
+    expect(screen.getByRole('link', { name: 'Pedidos abiertos' })).toHaveAttribute(
+      'href',
+      '/account/orders',
+    );
+    expect(screen.getByRole('link', { name: 'Historial de pedidos' })).toHaveAttribute(
+      'href',
+      '/account/orders?tab=history',
+    );
     expect(screen.getByRole('link', { name: 'Mis datos' })).toHaveAttribute('href', '/account');
     expect(screen.getByRole('link', { name: 'Contacto' })).toHaveAttribute('href', '/contact');
     expect(screen.queryByRole('heading', { name: 'Contrato' })).not.toBeInTheDocument();
@@ -64,7 +71,7 @@ describe('AccountMenu', () => {
     const { unmount } = renderWithProviders(<AccountMenu />);
 
     await user.click(await screen.findByRole('button', { name: /Menú de la cuenta/ }));
-    expect(screen.getByText('Mis pedidos')).toBeInTheDocument();
+    expect(screen.getByText('Mis pedidos')).toHaveTextContent('Próximamente');
     expect(screen.getByText('Mi contrato')).toBeInTheDocument();
     unmount();
 

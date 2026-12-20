@@ -29,6 +29,10 @@ export const routes = {
   admin: '/admin',
   /** Mi cuenta: datos del usuario y, según su rol, sus menús. */
   account: '/account',
+  /** Pedidos del panel (gestores): pestañas abiertos (?tab=open) e historial (?tab=history). */
+  accountOrders: '/account/orders',
+  accountOrdersHistory: '/account/orders?tab=history',
+  accountOrder: (reservationCode: string) => `/account/orders/${reservationCode}`,
   /** Muestra del sistema de diseño; solo existe en desarrollo. */
   designSystem: '/design-system',
 } as const;

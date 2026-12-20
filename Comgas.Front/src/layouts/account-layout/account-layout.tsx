@@ -29,7 +29,7 @@ export const AccountLayout = () => {
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
-        <BrandLogo />
+        <BrandLogo size="lg" />
       </header>
       <main className={styles.main}>
         <aside className={styles.benefits} aria-label={t('accountLayout.benefitsLabel')}>

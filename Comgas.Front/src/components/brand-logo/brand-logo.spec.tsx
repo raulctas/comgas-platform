@@ -12,4 +12,10 @@ describe('BrandLogo', () => {
     expect(link).toHaveAttribute('href', '/');
     expect(link).toHaveAccessibleName('COMGAS Ir al inicio');
   });
+
+  it('en tamaño grande, el emblema mide 64 px', () => {
+    const { container } = renderWithProviders(<BrandLogo size="lg" />);
+
+    expect(container.querySelector('img')).toHaveAttribute('width', '64');
+  });
 });

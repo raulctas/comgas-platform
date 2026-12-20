@@ -1,0 +1,40 @@
+using System.ComponentModel.DataAnnotations;
+using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.Domain.Orders;
+
+namespace Comgas.Application.Business.Orders.Management;
+
+/// <summary>Orden del listado de pedidos del panel.</summary>
+public enum ManagedOrderSort
+{
+    CreatedAt,
+    PaidAt,
+}
+
+public enum SortDirection
+{
+    Desc,
+    Asc,
+}
+
+/// <summary>GET ~/management/orders: pedidos filtrados y paginados.</summary>
+public sealed record GetOrdersByFiltersQuery : Query<ManagedOrderSummaryPageDto>
+{
+    public IReadOnlyList<OrderStatus>? Statuses { get; init; }
+
+    [StringLength(60)]
+    public string? Search { get; init; }
+
+    [Range(0, int.MaxValue)]
+    public int PageIndex { get; init; }
+
+    [Range(1, 100)]
+    public int PageSize { get; init; } = 20;
+
+    public ManagedOrderSort SortBy { get; init; } = ManagedOrderSort.CreatedAt;
+
+    public SortDirection SortDirection { get; init; } = SortDirection.Desc;
+}
+
+/// <summary>GET ~/management/orders/{código}: ficha completa del pedido.</summary>
+public sealed record GetManagedOrderByReservationCodeQuery(string ReservationCode) : Query<ManagedOrderDetailDto>;

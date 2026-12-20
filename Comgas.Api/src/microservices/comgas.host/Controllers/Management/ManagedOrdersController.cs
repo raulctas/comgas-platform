@@ -1,0 +1,21 @@
+using Comgas.Application.Business.Orders.Management;
+using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.BuildingBlocks.Host.Controllers;
+using Comgas.BuildingBlocks.Host.Security;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Comgas.Host.Controllers.Management;
+
+/// <summary>Pedidos en el panel: listado y ficha completa (gestores y administradores).</summary>
+[Authorize(Policy = AuthorizationPolicies.Management)]
+public sealed class ManagedOrdersController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
+{
+    [HttpGet("~/management/orders")]
+    public Task<ManagedOrderSummaryPageDto> GetByFilters([FromQuery] GetOrdersByFiltersQuery query, CancellationToken cancellationToken) =>
+        QuerySender.Send(query, cancellationToken);
+
+    [HttpGet("~/management/orders/{reservationCode}")]
+    public Task<ManagedOrderDetailDto> GetByReservationCode(string reservationCode, CancellationToken cancellationToken) =>
+        QuerySender.Send(new GetManagedOrderByReservationCodeQuery(reservationCode), cancellationToken);
+}

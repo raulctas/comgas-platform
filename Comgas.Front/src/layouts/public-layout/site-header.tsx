@@ -16,8 +16,8 @@ import { SiteSearch } from './site-search';
 type Panel = 'menu' | 'search' | null;
 
 /**
- * Cabecera fija de la zona pública: marca, menú desplegable, buscador, idioma y los
- * botones Contratar y Comprar. Solo un panel abierto a la vez; se cierra con Escape,
+ * Cabecera fija de la zona pública: marca y menú a la izquierda, buscador en el centro y, a la
+ * derecha, Contratar, Comprar, el idioma y la cuenta (la última, como en las tiendas en línea). Solo un panel abierto a la vez; se cierra con Escape,
  * al pulsar fuera o al navegar.
  */
 export const SiteHeader = () => {
@@ -87,31 +87,30 @@ export const SiteHeader = () => {
           <span className={styles.menuLabel}>{t('nav.menu')}</span>
         </button>
 
-        <div className={styles.actions}>
-          <button
-            ref={searchButtonRef}
-            type="button"
-            className={`${styles.iconButton} ${isSearchOpen ? styles.active : ''}`}
-            aria-expanded={isSearchOpen}
-            aria-controls={searchId}
-            aria-label={t('search.open')}
-            onClick={() => toggle('search')}
-          >
-            {isSearchOpen ? (
-              <X aria-hidden="true" size={22} />
-            ) : (
-              <Search aria-hidden="true" size={22} />
-            )}
-          </button>
+        <button
+          ref={searchButtonRef}
+          type="button"
+          className={`${styles.searchButton} ${isSearchOpen ? styles.active : ''}`}
+          aria-expanded={isSearchOpen}
+          aria-controls={searchId}
+          aria-label={t('search.open')}
+          onClick={() => toggle('search')}
+        >
+          <span className={styles.searchText} aria-hidden="true">
+            {t('search.open')}
+          </span>
+          {isSearchOpen ? <X aria-hidden="true" size={22} /> : <Search aria-hidden="true" size={22} />}
+        </button>
 
-          <AccountMenu />
-          <div className={styles.desktopOnly}>
-            <LanguageSelector tone="dark" />
-          </div>
+        <div className={styles.actions}>
           <ButtonLink to={routes.contract} variant="outline" className={styles.desktopOnly}>
             {t('nav.contract')}
           </ButtonLink>
           <ButtonLink to={routes.buy}>{t('nav.buy')}</ButtonLink>
+          <div className={styles.desktopOnly}>
+            <LanguageSelector tone="dark" />
+          </div>
+          <AccountMenu />
         </div>
       </div>
 

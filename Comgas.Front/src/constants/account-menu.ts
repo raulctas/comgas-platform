@@ -30,8 +30,8 @@ const HELP: AccountMenuGroup = {
 };
 
 /**
- * Menú «Mi cuenta» según el rol. Las opciones sin destino aún no están hechas: los pedidos del
- * gestor y el contrato y los pedidos del cliente se enlazan aquí cuando lleguen.
+ * Menú «Mi cuenta» según el rol. Las opciones sin destino aún no están hechas: el contrato y los
+ * pedidos del cliente se enlazan aquí cuando lleguen.
  */
 const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
   Customer: [
@@ -41,7 +41,13 @@ const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
     HELP,
   ],
   Manager: [
-    { key: 'orders', items: [{ labelKey: 'openOrders' }, { labelKey: 'orderHistory' }] },
+    {
+      key: 'orders',
+      items: [
+        { labelKey: 'openOrders', to: routes.accountOrders },
+        { labelKey: 'orderHistory', to: routes.accountOrdersHistory },
+      ],
+    },
     ACCOUNT,
     HELP,
   ],
