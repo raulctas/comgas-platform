@@ -39,9 +39,11 @@ public interface ISessionManager
 public interface IAccountLinks
 {
     string PasswordUrl(string email, string token, bool isInvitation);
+
+    string EmailConfirmationUrl(Guid userId, string token);
 }
 
-public sealed record CurrentUserDto(Guid UserId, string Email, string FullName, UserRole Role, bool IsTwoFactorEnabled, bool TwoFactorSetupRequired, string LanguageCode);
+public sealed record CurrentUserDto(Guid UserId, string Email, string FullName, UserRole Role, bool IsTwoFactorEnabled, bool TwoFactorSetupRequired, string LanguageCode, bool IsEmailConfirmed);
 
 public sealed record TwoFactorSetupDto(string Secret, string ProvisioningUri);
 
@@ -54,5 +56,5 @@ public static class AccountRoles
         role == AccountRole.Administrator ? UserRole.Administrator : role == AccountRole.Manager ? UserRole.Manager : UserRole.Customer;
 
     public static CurrentUserDto ToDto(this User user, bool setupRequired) =>
-        new(user.Id, user.Email, user.FullName, user.Role.ToUserRole(), user.IsTwoFactorEnabled, setupRequired, user.LanguageCode);
+        new(user.Id, user.Email, user.FullName, user.Role.ToUserRole(), user.IsTwoFactorEnabled, setupRequired, user.LanguageCode, user.IsEmailConfirmed);
 }

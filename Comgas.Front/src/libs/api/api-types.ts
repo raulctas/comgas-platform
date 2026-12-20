@@ -30,7 +30,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Crea la cuenta opcional del pagador */
+    /**
+     * Alta de un cliente
+     * @description La cuenta queda con la sesión iniciada (cookie) y el correo sin confirmar; se envía account.verify con un enlace de 24 horas. Un correo ya registrado responde 409 Duplicated.
+     */
     post: operations['registerCustomer'];
     delete?: never;
     options?: never;
@@ -63,6 +66,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /** @description Solo clientes. El enlace anterior deja de valer. Correo ya confirmado, 400 EmailAlreadyConfirmed. */
     post: operations['resendEmailConfirmation'];
     delete?: never;
     options?: never;
@@ -1280,8 +1284,9 @@ export interface components {
       role: components['schemas']['UserRole'];
       languageCode: components['schemas']['LanguageCode'];
       isTwoFactorEnabled: boolean;
-      /** Format: date-time */
-      sessionExpiresAt: string;
+      /** @description Administrador sin doble factor; la sesión solo sirve para activarlo */
+      twoFactorSetupRequired: boolean;
+      isEmailConfirmed: boolean;
     };
     UpdateCustomerProfileCommand: {
       fullName: string;
@@ -2057,9 +2062,10 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Cuenta creada; se envía account.verify */
+      /** @description Cuenta creada y sesión iniciada; se envía account.verify */
       201: {
         headers: {
+          Location?: '/accounts/me';
           [name: string]: unknown;
         };
         content: {
@@ -2090,7 +2096,9 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Datos no válidos, o InvalidToken si el enlace no vale, ha caducado o ya se usó */
       400: components['responses']['BadRequest'];
+      429: components['responses']['TooManyRequests'];
     };
   };
   resendEmailConfirmation: {
@@ -2111,6 +2119,7 @@ export interface operations {
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
       429: components['responses']['TooManyRequests'];
     };
   };

@@ -15,8 +15,10 @@ using Serilog;
 //                                        crea el primer administrador y escribe su enlace para crear la contraseña
 //   comgas.host create-manager --email <correo> [--name <nombre>]
 //                                        crea un gestor y escribe su enlace para crear la contraseña
+//   comgas.host confirm-email --email <correo>
+//                                        confirma a mano el correo de un cliente (mientras no haya correo)
 var command = args.Length > 0 ? args[0] : null;
-var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager";
+var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager" or "confirm-email";
 var builder = WebApplication.CreateBuilder(maintenance ? [] : args);
 
 // Logs según la sección Serilog de appsettings: consola y un fichero por día, con CorrelationId y UserId.
@@ -74,6 +76,29 @@ if (command is "create-admin" or "create-manager")
             : await scope.ServiceProvider.GetRequiredService<ManagerInvitation>().InviteAsync(email, Option("--name") ?? "Gestor", CancellationToken.None);
         Console.WriteLine($"Enlace para crear la contraseña (vale {FirstAdministrator.LinkValidity.TotalHours:0} horas):");
         Console.WriteLine(link);
+        return 0;
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.Error.WriteLine(exception.Message);
+        return 2;
+    }
+}
+
+if (command == "confirm-email")
+{
+    var email = Option("--email");
+    if (string.IsNullOrWhiteSpace(email))
+    {
+        Console.Error.WriteLine("Usage: comgas.host confirm-email --email <email>");
+        return 1;
+    }
+
+    await using var scope = app.Services.CreateAsyncScope();
+    try
+    {
+        var confirmed = await scope.ServiceProvider.GetRequiredService<ManualEmailConfirmation>().ConfirmAsync(email, CancellationToken.None);
+        Console.WriteLine(confirmed ? "Correo confirmado." : "El correo ya estaba confirmado.");
         return 0;
     }
     catch (InvalidOperationException exception)

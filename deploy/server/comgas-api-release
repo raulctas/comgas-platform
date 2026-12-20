@@ -10,9 +10,11 @@
 #   comgas-api-release create-manager <entorno> <correo> [nombre]
 #                                                      Crea el primer administrador o un gestor y escribe
 #                                                      su enlace para crear la contraseña (vale 48 h; sin correo)
+#   comgas-api-release confirm-email <entorno> <correo>
+#                                                      Confirma a mano el correo de un cliente (sin correo)
 #
 # Se ejecuta como root: el usuario deploy solo puede lanzarlo con sudo (provision-api.sh),
-# y create-admin y create-manager, ni eso.
+# y create-admin, create-manager y confirm-email, ni eso.
 # Al activar:
 #   1. Comgas.Host migrate y Comgas.Host seed --reference-data, como el usuario comgas
 #      y con /etc/comgas/api-<entorno>.env. Si fallan, no cambia nada.
@@ -193,6 +195,17 @@ create_staff() { # create_staff <create-admin|create-manager> <entorno> <correo>
     fail "${environment}: no se ha creado el usuario"
 }
 
+confirm_email() { # confirm_email <entorno> <correo>
+  local environment="$1" email="$2" dir current
+  check_environment "$environment"
+  dir="$(env_dir "$environment")"
+  current="$(current_release "$dir")"
+  [[ -n "$current" ]] || fail "${environment} no tiene ninguna versión activa de la API"
+  [[ "$email" == *@*.* ]] || fail "el correo no es válido: '${email}'"
+  maintenance "$environment" "${dir}/releases/${current}" confirm-email --email "$email" ||
+    fail "${environment}: no se ha confirmado el correo"
+}
+
 list() {
   local dir current
   check_environment "$1"
@@ -212,5 +225,9 @@ case "${1:-}" in
     [[ $# -eq 3 || $# -eq 4 ]] || fail "uso: comgas-api-release $1 <entorno> <correo> [nombre]"
     create_staff "$1" "$2" "$3" "${4:-}"
     ;;
-  *) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  confirm-email)
+    [[ $# -eq 3 ]] || fail "uso: comgas-api-release confirm-email <entorno> <correo>"
+    confirm_email "$2" "$3"
+    ;;
+  *) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

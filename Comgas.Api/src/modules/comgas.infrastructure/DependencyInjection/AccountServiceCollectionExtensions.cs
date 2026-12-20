@@ -40,6 +40,7 @@ public static class AccountServiceCollectionExtensions
         services.AddScoped<AdministratorInvitation>();
         services.AddScoped<FirstAdministrator>();
         services.AddScoped<ManagerInvitation>();
+        services.AddScoped<ManualEmailConfirmation>();
         return services;
     }
 }

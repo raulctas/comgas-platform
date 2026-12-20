@@ -12,7 +12,7 @@ import { routes } from 'constants/routes';
 import { PayerForm, payerSchema, translateError } from 'libs/validation';
 
 import styles from './buy.module.css';
-import { countryOptions } from './countries';
+import { countryOptions } from 'constants/countries';
 
 interface PayerStepProps {
   /** Total ya formateado, para el botón. */

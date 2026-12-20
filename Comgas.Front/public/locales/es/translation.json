@@ -1198,7 +1198,9 @@
       "AccountLocked": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de 15 minutos.",
       "InvalidTwoFactorCode": "El código no es válido. Usa el que muestra ahora la app.",
       "generic": "Algo ha fallado. Inténtalo de nuevo."
-    }
+    },
+    "noAccount": "¿No tienes cuenta?",
+    "signup": "Crear cuenta"
   },
   "resetPasswordPage": {
     "title": "Restablecer la contraseña",
@@ -1287,6 +1289,13 @@
       "openApp": "Abrir en la app de autenticación",
       "enable": "Activar",
       "startError": "No hemos podido generar la clave. Vuelve a intentarlo en unos segundos; si sigue fallando, cierra sesión y vuelve a entrar."
+    },
+    "confirmEmail": {
+      "title": "Confirma tu correo",
+      "lead": "Te hemos enviado un enlace a {{email}} para confirmar que el correo es tuyo. Vale 24 horas.",
+      "resend": "Enviarme otro enlace",
+      "sent": "Te hemos enviado un enlace nuevo; el anterior ya no vale.",
+      "resendError": "No hemos podido enviarlo. Vuelve a intentarlo en unos minutos."
     }
   },
   "orderStatus": {
@@ -1348,5 +1357,26 @@
       "timeline": "Historial",
       "event": "Novedad"
     }
+  },
+  "signupPage": {
+    "title": "Crear cuenta",
+    "lead": "Con tu cuenta compras en línea para tu contrato y sigues tus pedidos.",
+    "fullName": "Nombre y apellidos",
+    "phone": "Teléfono",
+    "optional": "Opcional.",
+    "country": "País donde vives",
+    "acceptsTerms": "He leído y acepto las <terms>condiciones del servicio</terms> y la <privacy>política de privacidad</privacy>.",
+    "submit": "Crear cuenta",
+    "errorTitle": "No hemos podido crear la cuenta",
+    "duplicate": "Ya hay una cuenta con ese correo.",
+    "haveAccount": "¿Ya tienes cuenta?"
+  },
+  "confirmEmailPage": {
+    "title": "Confirmar el correo",
+    "checking": "Comprobando el enlace…",
+    "doneTitle": "Correo confirmado",
+    "done": "Gracias, tu correo ya está confirmado.",
+    "toAccount": "Ir a Mi cuenta",
+    "invalid": "El enlace no es válido, ya se ha usado o ha caducado. Entra en tu cuenta y pide uno nuevo."
   }
 }

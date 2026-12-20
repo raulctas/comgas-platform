@@ -317,6 +317,19 @@ sudo comgas-api-release create-manager test <correo> "Nombre"
 - Se niega si ese correo ya es de un administrador, de un gestor dado de baja o de alguien
   que ya tiene contraseña. `deploy` no la puede ejecutar.
 
+### Clientes: confirmar el correo a mano
+
+Un cliente se da de alta en la web (`/signup`) y entra con su contraseña al momento, con el correo sin
+confirmar. La API le envía un enlace para confirmarlo, que vale 24 horas, pero mientras no haya correo del
+dominio (F2-32) no le llega. Si se comprueba por otra vía que el correo es suyo, se confirma a mano:
+
+```bash
+sudo comgas-api-release confirm-email test <correo del cliente>
+```
+
+Solo sirve para clientes activos y no envía nada. Como los demás comandos de usuarios, el usuario `deploy`
+no puede ejecutarlo.
+
 ### Copias de seguridad
 
 Cada día a las 07:30 UTC, `comgas-db-backup` copia las dos bases de datos en

@@ -129,5 +129,61 @@ public sealed class TestUser
         Assert.IsFalse(session.IsValid(Now.AddHours(8)));
     }
 
+    [TestMethod]
+    public void ARegisteredCustomerHasAPasswordAcceptedTermsAndAnUnconfirmedEmail()
+    {
+        var user = User.RegisterCustomer(" Luis@Correo.Example ", " Luis Pérez ", "hash", "  ", "es", "en", "2026-12", Now);
+
+        Assert.AreEqual("luis@correo.example", user.Email);
+        Assert.AreEqual("Luis Pérez", user.FullName);
+        Assert.AreEqual(AccountRole.Customer, user.Role);
+        Assert.IsFalse(user.IsStaff);
+        Assert.IsFalse(user.RequiresTwoFactor);
+        Assert.AreEqual("hash", user.PasswordHash);
+        Assert.IsNull(user.Phone);
+        Assert.AreEqual("ES", user.CountryId);
+        Assert.AreEqual("en", user.LanguageCode);
+        Assert.AreEqual(Now, user.TermsAcceptedAt);
+        Assert.AreEqual("2026-12", user.TermsVersion);
+        Assert.IsFalse(user.IsEmailConfirmed);
+        Assert.AreEqual("+34 600 000 000", User.RegisterCustomer("a@b.example", "A", "h", " +34 600 000 000 ", "es", "es", "v", Now).Phone);
+        Assert.ThrowsException<ArgumentException>(() => User.RegisterCustomer("a@b.example", " ", "h", null, "es", "es", "v", Now));
+        Assert.ThrowsException<ArgumentException>(() => User.RegisterCustomer("a@b.example", "A", "h", null, " ", "es", "v", Now));
+    }
+
+    [TestMethod]
+    public void TheEmailIsConfirmedOnceWithTheLatestLinkBeforeItExpires()
+    {
+        var user = User.RegisterCustomer("luis@correo.example", "Luis", "hash", null, "ES", "es", "2026-12", Now);
+        var first = user.IssueEmailConfirmationToken(Now.AddHours(24));
+        var token = user.IssueEmailConfirmationToken(Now.AddHours(24));
+
+        Assert.AreEqual(64, user.EmailTokenHash!.Length);
+        Assert.AreEqual(Now.AddHours(24), user.EmailTokenExpiresAt);
+        Assert.AreEqual(ComgasErrors.InvalidToken, Assert.ThrowsException<ComgasException>(() => user.ConfirmEmail(first, Now)).ErrorType, "Un enlace nuevo anula el anterior.");
+        Assert.AreEqual(ComgasErrors.InvalidToken, Assert.ThrowsException<ComgasException>(() => user.ConfirmEmail(null!, Now)).ErrorType);
+        Assert.AreEqual(ComgasErrors.InvalidToken, Assert.ThrowsException<ComgasException>(() => user.ConfirmEmail(token, Now.AddHours(24))).ErrorType);
+
+        user.ConfirmEmail(token, Now.AddHours(23));
+
+        Assert.IsTrue(user.IsEmailConfirmed);
+        Assert.IsNull(user.EmailTokenHash);
+        Assert.IsNull(user.EmailTokenExpiresAt);
+        Assert.AreEqual(ComgasErrors.InvalidToken, Assert.ThrowsException<ComgasException>(() => user.ConfirmEmail(token, Now)).ErrorType);
+        Assert.AreEqual(ComgasErrors.EmailAlreadyConfirmed, Assert.ThrowsException<ComgasException>(() => user.IssueEmailConfirmationToken(Now.AddHours(24))).ErrorType);
+    }
+
+    [TestMethod]
+    public void AnEmailConfirmedByHandDropsThePendingLink()
+    {
+        var user = User.RegisterCustomer("luis@correo.example", "Luis", "hash", null, "ES", "es", "2026-12", Now);
+        user.IssueEmailConfirmationToken(Now.AddHours(24));
+
+        user.MarkEmailConfirmed();
+
+        Assert.IsTrue(user.IsEmailConfirmed);
+        Assert.IsNull(user.EmailTokenHash);
+    }
+
     private static User Staff() => User.InviteStaff("ana@comgas.example", "Ana", AccountRole.Manager, "es");
 }

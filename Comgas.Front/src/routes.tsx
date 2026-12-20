@@ -35,6 +35,8 @@ const Contract = lazyPage(() => import('pages/contract'), 'Contract');
 const ContractCreated = lazyPage(() => import('pages/contract-created'), 'ContractCreated');
 const Login = lazyPage(() => import('pages/login'), 'Login');
 const ResetPassword = lazyPage(() => import('pages/reset-password'), 'ResetPassword');
+const Signup = lazyPage(() => import('pages/signup'), 'Signup');
+const ConfirmEmail = lazyPage(() => import('pages/confirm-email'), 'ConfirmEmail');
 const Account = lazyPage(() => import('pages/account'), 'Account');
 const ManagedOrders = lazyPage(() => import('pages/managed-orders'), 'ManagedOrders');
 const ManagedOrder = lazyPage(() => import('pages/managed-orders'), 'ManagedOrder');
@@ -108,6 +110,8 @@ export const routes = (
     <Route element={<AccountLayout />}>
       <Route path={routePaths.login} element={<Login />} />
       <Route path={routePaths.resetPassword} element={<ResetPassword />} />
+      <Route path={routePaths.signup} element={<Signup />} />
+      <Route path={routePaths.confirmEmail} element={<ConfirmEmail />} />
     </Route>
     {/* El antiguo panel lleva a Mi cuenta. */}
     <Route path={routePaths.admin} element={<Navigate to={routePaths.account} replace />} />

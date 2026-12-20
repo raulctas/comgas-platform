@@ -1198,7 +1198,9 @@
       "AccountLocked": "Too many failed attempts. Try again in 15 minutes.",
       "InvalidTwoFactorCode": "The code is not valid. Use the one the app shows now.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "noAccount": "Don't have an account?",
+    "signup": "Create account"
   },
   "resetPasswordPage": {
     "title": "Reset your password",
@@ -1287,6 +1289,13 @@
       "openApp": "Open in the authenticator app",
       "enable": "Turn on",
       "startError": "We could not generate the key. Try again in a few seconds; if it keeps failing, log out and log in again."
+    },
+    "confirmEmail": {
+      "title": "Confirm your email",
+      "lead": "We sent a link to {{email}} to confirm the email is yours. It is valid for 24 hours.",
+      "resend": "Send me another link",
+      "sent": "We sent you a new link; the previous one no longer works.",
+      "resendError": "We could not send it. Try again in a few minutes."
     }
   },
   "orderStatus": {
@@ -1348,5 +1357,26 @@
       "timeline": "History",
       "event": "Update"
     }
+  },
+  "signupPage": {
+    "title": "Create account",
+    "lead": "With your account you buy online for your contract and track your orders.",
+    "fullName": "Full name",
+    "phone": "Phone",
+    "optional": "Optional.",
+    "country": "Country where you live",
+    "acceptsTerms": "I have read and accept the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>.",
+    "submit": "Create account",
+    "errorTitle": "We could not create the account",
+    "duplicate": "There is already an account with that email.",
+    "haveAccount": "Already have an account?"
+  },
+  "confirmEmailPage": {
+    "title": "Confirm your email",
+    "checking": "Checking the link…",
+    "doneTitle": "Email confirmed",
+    "done": "Thanks, your email is now confirmed.",
+    "toAccount": "Go to My account",
+    "invalid": "The link is not valid, has already been used or has expired. Sign in and ask for a new one."
   }
 }

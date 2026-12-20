@@ -3862,6 +3862,12 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnName("Active_Unique_Marker")
                         .HasComputedColumnSql("IF(`Deleted` = 0, 1, NULL)", true);
 
+                    b.Property<string>("CountryId")
+                        .HasMaxLength(2)
+                        .HasColumnType("char(2)")
+                        .HasColumnName("Country_ID")
+                        .IsFixedLength();
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("Created_At");
@@ -3887,6 +3893,16 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasMaxLength(254)
                         .HasColumnType("varchar(254)")
                         .HasColumnName("Email");
+
+                    b.Property<DateTime?>("EmailTokenExpiresAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Email_Token_Expires_At");
+
+                    b.Property<string>("EmailTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("char(64)")
+                        .HasColumnName("Email_Token_Hash")
+                        .IsFixedLength();
 
                     b.Property<int>("FailedLoginAttempts")
                         .HasColumnType("int")
@@ -3940,6 +3956,11 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnName("Password_Token_Hash")
                         .IsFixedLength();
 
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("Phone");
+
                     b.Property<byte>("Role")
                         .HasColumnType("tinyint unsigned")
                         .HasColumnName("ID_Account_Role");
@@ -3948,6 +3969,15 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("int")
                         .HasColumnName("Row_Version");
+
+                    b.Property<DateTime?>("TermsAcceptedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Terms_Accepted_At");
+
+                    b.Property<string>("TermsVersion")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("Terms_Version");
 
                     b.Property<long?>("TwoFactorLastStep")
                         .HasColumnType("bigint")

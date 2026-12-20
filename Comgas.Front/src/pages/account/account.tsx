@@ -6,6 +6,7 @@ import { usePageTitle } from 'hooks/use-page-title';
 import { useCurrentUser } from 'queries/accounts';
 
 import styles from './account.module.css';
+import { EmailConfirmationNotice } from './email-confirmation-notice';
 import { TwoFactorSetupCard } from './two-factor-setup-card';
 
 /**
@@ -25,8 +26,15 @@ export const Account = () => {
     return <Navigate to={routes.login} replace />;
   }
 
-  const { fullName, email, role, languageCode, isTwoFactorEnabled, twoFactorSetupRequired } =
-    user.data;
+  const {
+    fullName,
+    email,
+    role,
+    languageCode,
+    isTwoFactorEnabled,
+    twoFactorSetupRequired,
+    isEmailConfirmed,
+  } = user.data;
   const languageName = new Intl.DisplayNames([i18n.language], { type: 'language' }).of(
     languageCode,
   );
@@ -36,6 +44,7 @@ export const Account = () => {
       <h1>{t('accountArea.title')}</h1>
       <p className={styles.lead}>{t('accountPage.hello', { name: fullName })}</p>
       {twoFactorSetupRequired && <TwoFactorSetupCard />}
+      {role === 'Customer' && !isEmailConfirmed && <EmailConfirmationNotice email={email} />}
       <section className={styles.card}>
         <h2>{t('accountPage.details.title')}</h2>
         <dl className={styles.details}>

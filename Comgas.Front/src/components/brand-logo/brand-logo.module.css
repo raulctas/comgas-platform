@@ -21,16 +21,16 @@
 }
 
 .large {
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .large .mark {
-  width: var(--space-16);
-  height: var(--space-16);
+  width: calc(var(--space-16) * 1.5);
+  height: calc(var(--space-16) * 1.5);
 }
 
 .large .name {
-  font-size: var(--font-size-3xl);
+  font-size: var(--font-size-5xl);
 }
 
 .light {
