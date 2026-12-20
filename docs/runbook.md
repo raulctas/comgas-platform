@@ -259,6 +259,13 @@ despliegue publica la API antes que la web.
    despliegue se para sin tocar la web.
 4. Sube la web, y al final comprueba la web y `/api/health` por HTTPS.
 
+Con `DEPLOY_API=true`, la web que se publica también se compila en modo `api`: el
+catálogo, las provincias y los puntos de entrega salen de la API y de su base de datos.
+Lo demás (contratos, formularios) sigue simulado hasta que su tarea lo lleve a la API.
+Los tests de la web se pasan siempre con los datos de ejemplo. Para volver a la web con
+datos de ejemplo, pon la variable a `false` y despliega (la API sigue en marcha con la
+versión que tenga, pero dejan de publicarse versiones nuevas).
+
 Las migraciones no se deshacen al volver atrás. Por eso cada migración tiene que
 funcionar también con la versión anterior de la API: añadir tablas o columnas, sí;
 borrar o renombrar, en dos despliegues (primero se deja de usar, después se borra).
