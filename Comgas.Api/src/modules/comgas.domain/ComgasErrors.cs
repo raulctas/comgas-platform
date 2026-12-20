@@ -32,5 +32,7 @@ public static class ComgasErrors
     public static readonly ComgasErrorType TwoFactorAlreadyEnabled = new(nameof(TwoFactorAlreadyEnabled));
     public static readonly ComgasErrorType InvalidToken = new(nameof(InvalidToken));
     public static readonly ComgasErrorType EmailAlreadyConfirmed = new(nameof(EmailAlreadyConfirmed));
+    public static readonly ComgasErrorType ContractAlreadyLinked = new(nameof(ContractAlreadyLinked));
+    public static readonly ComgasErrorType ContractNotLinkable = new(nameof(ContractNotLinkable));
     public static readonly ComgasErrorType CannotDeactivateYourself = new(nameof(CannotDeactivateYourself));
 }

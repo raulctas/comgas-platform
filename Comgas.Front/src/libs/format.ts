@@ -29,6 +29,12 @@ export const formatDateTime = (iso: string, language: string) =>
     timeZone: 'America/Havana',
   }).format(new Date(iso));
 
+/** Fecha en la hora de Cuba: "20 dic 2026". */
+export const formatDate = (iso: string, language: string) =>
+  new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'America/Havana' }).format(
+    new Date(iso),
+  );
+
 /** Nombre del día en el idioma ("lunes", "Monday"). */
 export const formatWeekDay = (weekDay: WeekDay, language: string) =>
   new Intl.DateTimeFormat(language, { weekday: 'long', timeZone: 'UTC' }).format(

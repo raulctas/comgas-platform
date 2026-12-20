@@ -182,6 +182,49 @@ paths:
               schema: {$ref: '#/components/schemas/CurrentUserDto'}
         '401': {$ref: '#/components/responses/Unauthorized'}
 
+  /accounts/me/contracts:
+    get:
+      tags: [Accounts]
+      operationId: getAccountContracts
+      summary: Contratos de la cuenta del cliente, el más reciente primero
+      description: Los que contrató con la sesión iniciada y los que añadió después. Sin el carné del titular.
+      security: [session: []]
+      responses:
+        '200':
+          description: Contratos de la cuenta
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/AccountContractDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Accounts]
+      operationId: linkAccountContract
+      summary: Añade a la cuenta un contrato existente
+      description: >-
+        Con el número del contrato y el carné del titular. Si alguno de los dos no cuadra, 400 ContractNotLinkable (sin
+        decir cuál). Si el contrato ya es de otra cuenta, 409 ContractAlreadyLinked. Añadirlo otra vez a la misma cuenta
+        no cambia nada.
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LinkAccountContractCommand'}
+      responses:
+        '200':
+          description: Contrato añadido
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccountContractDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
   /accounts/me/profile:
     put:
       tags: [Accounts]
@@ -1642,6 +1685,8 @@ components:
         - ComplaintAlreadyAnswered
         - EmailNotConfirmed
         - EmailAlreadyConfirmed
+        - ContractAlreadyLinked
+        - ContractNotLinkable
         - InvalidCredentials
         - InvalidToken
         - WeakPassword
@@ -1703,6 +1748,25 @@ components:
         countryId: {type: string, minLength: 2, maxLength: 2}
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
         acceptsTerms: {type: boolean, const: true}
+    AccountContractDto:
+      type: object
+      required: [contractNumber, segment, businessName, holderFullName, municipalityName, provinceName, status, heldCylindersQuantity, createdAt]
+      properties:
+        contractNumber: {type: string}
+        segment: {$ref: '#/components/schemas/CustomerSegment'}
+        businessName: {type: [string, 'null']}
+        holderFullName: {type: string}
+        municipalityName: {type: string}
+        provinceName: {type: string}
+        status: {$ref: '#/components/schemas/ContractStatus'}
+        heldCylindersQuantity: {type: integer, minimum: 0}
+        createdAt: {type: string, format: date-time}
+    LinkAccountContractCommand:
+      type: object
+      required: [contractNumber, nationalId]
+      properties:
+        contractNumber: {type: string, maxLength: 20}
+        nationalId: {type: string, pattern: '^[0-9]{11}$'}
     RegisterCustomerDto:
       type: object
       required: [userId, email, isEmailConfirmed]

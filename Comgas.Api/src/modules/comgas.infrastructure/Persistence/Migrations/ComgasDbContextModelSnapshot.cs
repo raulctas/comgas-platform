@@ -1056,6 +1056,10 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnName("Contract_Number")
                         .IsFixedLength();
 
+                    b.Property<Guid?>("OwnerUserId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_User_Owner");
+
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -1121,6 +1125,9 @@ namespace Comgas.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("NationalId")
                         .HasDatabaseName("IDX_Contracts_National_ID");
+
+                    b.HasIndex("OwnerUserId")
+                        .HasDatabaseName("IDX_Contracts_ID_User_Owner");
 
                     b.HasIndex("PreferredPickupPointId")
                         .HasDatabaseName("IDX_Contracts_ID_Pickup_Point_Preferred");
@@ -4115,6 +4122,12 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_Contracts_Municipalities");
+
+                    b.HasOne("Comgas.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Contracts_Users");
 
                     b.HasOne("Comgas.Domain.PickupPoints.PickupPoint", null)
                         .WithMany()

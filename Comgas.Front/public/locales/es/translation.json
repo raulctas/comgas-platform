@@ -1378,5 +1378,39 @@
     "done": "Gracias, tu correo ya está confirmado.",
     "toAccount": "Ir a Mi cuenta",
     "invalid": "El enlace no es válido, ya se ha usado o ha caducado. Entra en tu cuenta y pide uno nuevo."
+  },
+  "accountContracts": {
+    "title": "Mis contratos",
+    "lead": "Los contratos de tu cuenta: los que has contratado con la sesión iniciada y los que añadas aquí.",
+    "loadErrorTitle": "No hemos podido cargar tus contratos",
+    "empty": "Aún no tienes ningún contrato en tu cuenta.",
+    "contractNew": "Contratar el servicio",
+    "segment": "Tipo",
+    "business": "Negocio",
+    "holder": "Titular",
+    "municipality": "Municipio",
+    "cylinders": "Cilindros en su poder",
+    "since": "Desde",
+    "status": {
+      "Active": "Activo",
+      "Suspended": "Suspendido",
+      "Terminated": "De baja"
+    },
+    "link": {
+      "title": "Añadir un contrato que ya tengo",
+      "lead": "Si contrataste sin iniciar sesión, añádelo con su número y el carné de identidad del titular.",
+      "number": "Número de contrato",
+      "nationalId": "Carné de identidad del titular",
+      "nationalIdHint": "11 cifras.",
+      "submit": "Añadir el contrato",
+      "doneTitle": "Contrato añadido",
+      "done": "El contrato {{number}} ya está en tu cuenta.",
+      "errorTitle": "No hemos podido añadirlo",
+      "error": {
+        "ContractNotLinkable": "El número de contrato o el carné del titular no son correctos.",
+        "ContractAlreadyLinked": "Ese contrato ya está en otra cuenta. Si es tuyo, escríbenos desde Contacto.",
+        "generic": "Algo ha fallado. Inténtalo de nuevo."
+      }
+    }
   }
 }

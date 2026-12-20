@@ -200,6 +200,24 @@ public sealed class TestContract
         Assert.AreEqual("CG-2027-000042-3", number.Value);
     }
 
+    [TestMethod]
+    public void AContractBelongsToOneAccountAndIsAddedWithTheHoldersNationalId()
+    {
+        var contract = Contract.Create(ContractNumber.Create(2027, 3), Family(), true, "2026-12", Now, Guid.CreateVersion7());
+        var owner = Guid.CreateVersion7();
+
+        Assert.IsNull(contract.OwnerUserId);
+        Assert.IsTrue(contract.IsHeldBy(" 85010112345 "));
+        Assert.IsFalse(contract.IsHeldBy("85010112346"));
+        Assert.IsFalse(contract.IsHeldBy(null!));
+
+        contract.AssignTo(owner);
+        contract.AssignTo(owner);
+
+        Assert.AreEqual(owner, contract.OwnerUserId);
+        Assert.AreEqual(ComgasErrors.ContractAlreadyLinked, Assert.ThrowsException<ConflictException>(() => contract.AssignTo(Guid.CreateVersion7())).ErrorType);
+    }
+
     private static ContractDetails Family() =>
         new(CustomerSegment.Family, BusinessType.Church, "Ignorado", "999", " María Pérez García ", new NationalId("85010112345"), new PhoneNumber("+5351234567"), " maria@example.com ", Municipality, " Calle 1 # 23 ", "en");
 

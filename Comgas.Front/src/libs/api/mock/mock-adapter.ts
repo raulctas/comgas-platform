@@ -105,6 +105,8 @@ export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
   { method: 'POST', pattern: /^\/password-resets$/ },
   { method: 'PUT', pattern: /^\/password-resets$/ },
   { method: 'POST', pattern: /^\/accounts$/ },
+  { method: 'GET', pattern: /^\/accounts\/me\/contracts$/ },
+  { method: 'POST', pattern: /^\/accounts\/me\/contracts$/ },
   { method: 'POST', pattern: /^\/accounts\/email-confirmations(\/resend)?$/ },
   { method: 'GET', pattern: /^\/management\/orders(\/[\w-]+)?$/ },
 ];

@@ -1,0 +1,132 @@
+/* Mis contratos, dentro de la web pública. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: var(--space-8) var(--container-padding) var(--space-12);
+}
+
+.page h1 {
+  font-size: var(--font-size-3xl);
+}
+
+.lead {
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--color-text-muted);
+}
+
+.empty {
+  color: var(--color-text-muted);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card,
+.linkCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cardHeader h2,
+.linkCard h2 {
+  font-size: var(--font-size-xl);
+}
+
+.status {
+  display: inline-flex;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.Active {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.Suspended {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.Terminated {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.details div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.details dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.linkCard {
+  max-width: 36rem;
+}
+
+.linkCard p {
+  color: var(--color-text-muted);
+}
+
+.linkCard form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.linkCard form > :not(button) {
+  width: 100%;
+}
+
+@media (width >= 768px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -33,6 +33,7 @@ export const routes = {
   account: '/account',
   /** Pedidos del panel (gestores): pestañas abiertos (?tab=open) e historial (?tab=history). */
   accountOrders: '/account/orders',
+  accountContracts: '/account/contracts',
   accountOrdersHistory: '/account/orders?tab=history',
   accountOrder: (reservationCode: string) => `/account/orders/${reservationCode}`,
   /** Muestra del sistema de diseño; solo existe en desarrollo. */

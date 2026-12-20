@@ -1378,5 +1378,39 @@
     "done": "Thanks, your email is now confirmed.",
     "toAccount": "Go to My account",
     "invalid": "The link is not valid, has already been used or has expired. Sign in and ask for a new one."
+  },
+  "accountContracts": {
+    "title": "My contracts",
+    "lead": "The contracts in your account: the ones you signed up for while signed in and the ones you add here.",
+    "loadErrorTitle": "We could not load your contracts",
+    "empty": "You do not have any contract in your account yet.",
+    "contractNew": "Sign up for the service",
+    "segment": "Type",
+    "business": "Business",
+    "holder": "Holder",
+    "municipality": "Municipality",
+    "cylinders": "Cylinders held",
+    "since": "Since",
+    "status": {
+      "Active": "Active",
+      "Suspended": "Suspended",
+      "Terminated": "Terminated"
+    },
+    "link": {
+      "title": "Add a contract I already have",
+      "lead": "If you signed up without signing in, add it with its number and the holder’s national ID.",
+      "number": "Contract number",
+      "nationalId": "Holder’s national ID",
+      "nationalIdHint": "11 digits.",
+      "submit": "Add the contract",
+      "doneTitle": "Contract added",
+      "done": "Contract {{number}} is now in your account.",
+      "errorTitle": "We could not add it",
+      "error": {
+        "ContractNotLinkable": "The contract number or the holder’s national ID is not correct.",
+        "ContractAlreadyLinked": "That contract is already in another account. If it is yours, write to us from Contact.",
+        "generic": "Something went wrong. Please try again."
+      }
+    }
   }
 }
