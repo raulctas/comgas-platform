@@ -29,12 +29,12 @@ export const PickupFinderSection = () => {
     hasCoverage ? (municipalityId ? { municipalityId } : { provinceId }) : {},
   );
 
-  const provinceOptions = (provinces.data ?? []).map(({ id, name, hasCoverage: covered }) => ({
-    value: id,
-    label: covered ? name : t('home.pickupFinder.withoutCoverage', { name }),
-  }));
-  const municipalityOptions = (municipalities.data ?? [])
+  // Solo se ofrecen las provincias con servicio y los municipios con puntos de entrega.
+  const provinceOptions = (provinces.data ?? [])
     .filter(({ hasCoverage: covered }) => covered)
+    .map(({ id, name }) => ({ value: id, label: name }));
+  const municipalityOptions = (municipalities.data ?? [])
+    .filter(({ pickupPointsQuantity }) => pickupPointsQuantity > 0)
     .map(({ id, name, pickupPointsQuantity }) => ({
       value: id,
       label: t('home.pickupFinder.municipalityOption', { name, count: pickupPointsQuantity }),

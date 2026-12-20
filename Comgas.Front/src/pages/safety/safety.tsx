@@ -6,7 +6,7 @@ import { ContentPage } from 'layouts/content-page';
 
 import styles from './safety.module.css';
 
-/** Guía de seguridad del cliente; la emergencia va primero en el índice y destacada. */
+/** Guía de seguridad del cliente; el índice sigue el orden de las secciones y destaca la emergencia. */
 const SECTIONS = [
   { id: 'location', ordered: false, tone: 'default' },
   { id: 'connect', ordered: true, tone: 'default' },
@@ -23,23 +23,18 @@ export const Safety = () => {
     ...section,
     content: content<ContentSectionText>(`safetyPage.sections.${section.id}`),
   }));
-  const emergency = sections.find(({ id }) => id === 'emergency')!;
 
   return (
     <ContentPage title={t('safetyPage.title')} lead={t('safetyPage.lead')}>
       <nav aria-labelledby="safety-index" className={styles.index}>
         <h2 id="safety-index">{t('safetyPage.index')}</h2>
         <ol>
-          <li className={styles.urgent}>
-            <a href="#emergency">{emergency.content.title}</a>
-          </li>
-          {sections
-            .filter(({ id }) => id !== 'emergency')
-            .map(({ id, content: section }) => (
-              <li key={id}>
-                <a href={`#${id}`}>{section.title}</a>
-              </li>
-            ))}
+          {/* En el mismo orden que las secciones; la de emergencia, destacada. */}
+          {sections.map(({ id, content: section }) => (
+            <li key={id} className={id === 'emergency' ? styles.urgent : undefined}>
+              <a href={`#${id}`}>{section.title}</a>
+            </li>
+          ))}
         </ol>
       </nav>
       {sections.map(({ id, ordered, tone, content: section }) => (

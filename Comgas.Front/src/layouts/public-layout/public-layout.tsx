@@ -4,7 +4,6 @@ import { Outlet, useLocation } from 'react-router-dom';
 
 import { Spinner } from 'components/spinner';
 
-import { DemoBanner } from './demo-banner';
 import styles from './public-layout.module.css';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
@@ -31,7 +30,6 @@ export const PublicLayout = () => {
       <a href={`#${MAIN_CONTENT_ID}`} className={styles.skipLink}>
         {t('common.skipToContent')}
       </a>
-      <DemoBanner />
       <SiteHeader />
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>
         {/* Las páginas se cargan bajo demanda: mientras llega una, la cabecera y el pie siguen ahí. */}

@@ -36,6 +36,9 @@ jobs:
       - name: Versiones (comgas-release)
         run: deploy/test/test-release.sh
 
+      - name: Reintentos de la subida (upload-release.sh)
+        run: deploy/test/test-upload-retry.sh
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22

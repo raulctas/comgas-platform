@@ -233,10 +233,9 @@ export const Contract = () => {
                   placeholder={t('home.pickupFinder.provincePlaceholder')}
                   required
                   disabled={provinces.isPending}
-                  options={(provinces.data ?? []).map(({ id, name, hasCoverage }) => ({
-                    value: id,
-                    label: hasCoverage ? name : t('home.pickupFinder.withoutCoverage', { name }),
-                  }))}
+                  options={(provinces.data ?? [])
+                    .filter(({ hasCoverage }) => hasCoverage)
+                    .map(({ id, name }) => ({ value: id, label: name }))}
                   {...register('provinceId', {
                     onChange: () => setValue('municipalityId', ''),
                   })}

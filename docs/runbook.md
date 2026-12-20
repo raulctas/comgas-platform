@@ -206,6 +206,7 @@ dirección a la CSP con `--connect-src https://api.energycomgas.com`.
 | Síntoma                            | Qué mirar                                                                   |
 | ---------------------------------- | --------------------------------------------------------------------------- |
 | El despliegue falla en «Clave SSH» | Faltan `DEPLOY_SSH_KEY` o `DEPLOY_KNOWN_HOSTS`.                             |
+| `Connection timed out` al subir    | Corte de red (ya se reintenta 3 veces). Si sigue: `journalctl -u ssh`.      |
 | `Host key verification failed`     | El VPS se reinstaló o la huella no es la suya: repite el paso de la huella. |
 | `Permission denied (publickey)`    | La clave pública no está en `/home/deploy/.ssh/authorized_keys`.            |
 | La web da 502/500                  | `sudo nginx -t` y `sudo tail -50 /var/log/nginx/error.log`.                 |
@@ -219,6 +220,7 @@ o los flujos de despliegue. En local, con Linux, Docker y Nginx:
 
 ```bash
 deploy/test/test-release.sh                              # versiones y vuelta atrás
+deploy/test/test-upload-retry.sh                         # reintentos de la subida si se corta la red
 deploy/test/test-nginx.sh Comgas.Front/dist              # Nginx real: cabeceras, caché, contraseña, HTTPS
 deploy/test/test-provision.sh Comgas.Front/dist          # VPS simulado: Ubuntu 24.04 limpio en Docker,
                                                          # provisión, subida por SSH y vuelta atrás

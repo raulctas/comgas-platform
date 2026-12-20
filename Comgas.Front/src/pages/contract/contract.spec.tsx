@@ -87,14 +87,13 @@ describe('Contract', () => {
     ).toBeInTheDocument();
   });
 
-  it('en una provincia sin servicio avisa y no deja elegir municipio', async () => {
-    const user = userEvent.setup();
+  it('solo ofrece las provincias con servicio', async () => {
     renderContract();
+    const select = screen.getByRole('combobox', { name: /Provincia/ });
+    await waitFor(() => expect(select).toBeEnabled());
 
-    await chooseProvince(user, 'Holguín (próximamente)');
-
-    expect(screen.getByText('Todavía no damos servicio en Holguín')).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: /Municipio/ })).toBeDisabled();
+    expect(within(select).getByRole('option', { name: 'Cienfuegos' })).toBeInTheDocument();
+    expect(within(select).queryByRole('option', { name: /Holguín/ })).not.toBeInTheDocument();
   });
 
   it('con datos válidos pasa a la pantalla de demostración, sin número real ni llamada a la API', async () => {

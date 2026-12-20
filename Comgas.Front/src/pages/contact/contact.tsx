@@ -5,11 +5,10 @@ import { Link } from 'react-router-dom';
 import { routes } from 'constants/routes';
 import { ContentPage } from 'layouts/content-page';
 
-import { ComplaintForm } from './complaint-form';
 import { ContactForm } from './contact-form';
 import styles from './contact.module.css';
 
-/** Contacto, y quejas y sugerencias con número de contrato (#complaints). */
+/** Contacto: dudas sobre el servicio. Las quejas y sugerencias tienen su propia página. */
 export const Contact = () => {
   const { t } = useTranslation();
 
@@ -38,11 +37,10 @@ export const Contact = () => {
         <ContactForm />
       </section>
 
-      <section id="complaints" aria-labelledby="contact-complaints" className={styles.panel}>
-        <h2 id="contact-complaints">{t('contactPage.complaint.title')}</h2>
-        <p className={styles.panelLead}>{t('contactPage.complaint.lead')}</p>
-        <ComplaintForm />
-      </section>
+      <p>
+        {t('contactPage.complaintLink')}{' '}
+        <Link to={routes.complaints}>{t('contactPage.complaint.title')}</Link>.
+      </p>
     </ContentPage>
   );
 };

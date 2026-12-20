@@ -28,7 +28,7 @@ export const MENU_SECTIONS: NavigationSection[] = [
     items: [
       { id: 'contract', to: routes.contract },
       { id: 'buy', to: routes.buy },
-      { id: 'trackOrder', to: routes.orderFind },
+      // «Seguir mi pedido» (routes.orderFind) vuelve cuando la API esté en el servidor (fase 2).
       { id: 'howItWorks', to: routes.howItWorks },
     ],
   },
@@ -60,7 +60,6 @@ export const LEGAL_SECTION: NavigationSection = {
 export const FOOTER_LINKS: NavigationItem[] = [
   { id: 'allProducts', to: routes.products },
   { id: 'pickupPoints', to: routes.pickupPoints },
-  { id: 'trackOrder', to: routes.orderFind },
   { id: 'faq', to: routes.faq },
   { id: 'contact', to: routes.contact },
 ];

@@ -53,6 +53,18 @@ describe('PickupPoints', () => {
     expect(screen.getByTestId('search')).toHaveTextContent(`?province=${id('Sancti Spíritus')}`);
   });
 
+  it('solo ofrece las provincias con servicio y los municipios con puntos', async () => {
+    renderPage(`/pickup-points?province=${id('La Habana')}`);
+    const province = await provinceSelect();
+
+    expect(within(province).queryByRole('option', { name: /Holguín/ })).not.toBeInTheDocument();
+    const municipality = screen.getByRole('combobox', { name: 'Municipio' });
+    await waitFor(() =>
+      expect(within(municipality).getByRole('option', { name: /Boyeros/ })).toBeInTheDocument(),
+    );
+    expect(within(municipality).queryByRole('option', { name: /Playa/ })).not.toBeInTheDocument();
+  });
+
   it('elegir provincia y municipio muestra sus puntos con dirección, horario y servicios', async () => {
     const user = userEvent.setup();
     renderPage();

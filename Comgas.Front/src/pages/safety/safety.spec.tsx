@@ -6,15 +6,18 @@ import { renderWithProviders } from 'test/test-utils';
 import { Safety } from './safety';
 
 describe('Safety', () => {
-  it('tiene un índice que empieza por la emergencia y enlaza a cada sección', () => {
+  it('tiene un índice en el mismo orden que las secciones y enlaza a cada una', () => {
     renderWithProviders(<Safety />);
 
     const index = within(screen.getByRole('navigation', { name: 'En esta guía' }));
     const links = index.getAllByRole('link');
+    const sections = Array.from(document.querySelectorAll('section[id]')).map(({ id }) => `#${id}`);
     expect(links).toHaveLength(6);
-    expect(links[0]).toHaveTextContent('Si hueles a gas');
-    expect(links[0]).toHaveAttribute('href', '#emergency');
-    expect(document.getElementById('emergency')).toBeInTheDocument();
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(sections);
+    expect(index.getByRole('link', { name: 'Si hueles a gas' })).toHaveAttribute(
+      'href',
+      '#emergency',
+    );
   });
 
   it('recoge la guía del cliente con "cilindro" y la prueba del agua con jabón numerada', () => {

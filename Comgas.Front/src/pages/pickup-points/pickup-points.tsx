@@ -67,20 +67,15 @@ export const PickupPoints = () => {
     setSearchParams(next);
   };
 
-  const provinceOptions = (provinces.data ?? []).map(({ id, name, hasCoverage: covered }) => ({
-    value: id,
-    label: covered ? name : t('home.pickupFinder.withoutCoverage', { name }),
-  }));
-  const municipalityOptions = (municipalities.data ?? []).map(
-    ({ id, name, pickupPointsQuantity }) => ({
-      value: id,
-      label:
-        pickupPointsQuantity > 0
-          ? t('home.pickupFinder.municipalityOption', { name, count: pickupPointsQuantity })
-          : t('pickupPointsPage.municipalityWithoutPoints', { name }),
-    }),
-  );
+  // Solo se ofrecen las provincias con servicio y los municipios con puntos de entrega.
   const coveredProvinces = (provinces.data ?? []).filter(({ hasCoverage: covered }) => covered);
+  const provinceOptions = coveredProvinces.map(({ id, name }) => ({ value: id, label: name }));
+  const municipalityOptions = (municipalities.data ?? [])
+    .filter(({ pickupPointsQuantity }) => pickupPointsQuantity > 0)
+    .map(({ id, name, pickupPointsQuantity }) => ({
+      value: id,
+      label: t('home.pickupFinder.municipalityOption', { name, count: pickupPointsQuantity }),
+    }));
 
   const contactLink = <Link to={routes.contact}>{t('pickupPointsPage.contactLink')}</Link>;
 
