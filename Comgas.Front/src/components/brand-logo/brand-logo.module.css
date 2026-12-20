@@ -8,16 +8,9 @@
 }
 
 .mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--space-8);
-  height: var(--space-8);
-  border-radius: var(--radius-md);
-  background-color: var(--color-accent);
-  color: var(--color-text-on-accent);
-  font-family: var(--font-heading);
-  font-weight: var(--font-weight-bold);
+  flex-shrink: 0;
+  width: var(--space-10);
+  height: var(--space-10);
 }
 
 .name {

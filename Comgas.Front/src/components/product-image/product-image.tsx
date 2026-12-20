@@ -4,8 +4,8 @@ import type { ProductType } from 'interfaces/catalog';
 
 import styles from './product-image.module.css';
 
-const NAVY = '#1B2A4A';
-const ORANGE = '#F28C28';
+const NAVY = '#002A6E';
+const ORANGE = '#FC7800';
 const MUTED = '#5A6880';
 /** Rótulo del cilindro: es un dibujo, no un texto de la web, y no se traduce. */
 const CYLINDER_LABEL = '10 kg';
