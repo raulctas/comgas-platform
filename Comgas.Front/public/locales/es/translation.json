@@ -1248,8 +1248,23 @@
       "Manager": "Gestor",
       "Administrator": "Administrador"
     },
-    "nav": {
-      "profile": "Mis datos"
+    "close": "Cerrar",
+    "soon": "Próximamente",
+    "groups": {
+      "orders": "Pedidos",
+      "contract": "Contrato",
+      "account": "Mi cuenta",
+      "help": "¿Necesitas ayuda?"
+    },
+    "items": {
+      "profile": "Mis datos",
+      "myOrders": "Mis pedidos",
+      "myContract": "Mi contrato",
+      "openOrders": "Pedidos abiertos",
+      "orderHistory": "Historial de pedidos",
+      "contact": "Contacto",
+      "faq": "Preguntas frecuentes",
+      "complaints": "Quejas y sugerencias"
     }
   },
   "accountPage": {

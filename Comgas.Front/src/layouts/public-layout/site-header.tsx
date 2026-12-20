@@ -104,7 +104,7 @@ export const SiteHeader = () => {
             )}
           </button>
 
-          <AccountMenu tone="dark" />
+          <AccountMenu />
           <div className={styles.desktopOnly}>
             <LanguageSelector tone="dark" />
           </div>

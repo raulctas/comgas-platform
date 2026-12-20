@@ -23,6 +23,7 @@ const renderLogin = () =>
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/account" element={<h1>Mi cuenta</h1>} />
+      <Route path="/" element={<h1>Inicio</h1>} />
     </Routes>,
     { route: '/login' },
   );
@@ -35,7 +36,7 @@ const fillIn = async (user: ReturnType<typeof userEvent.setup>) => {
 describe('Login', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('un gestor entra y va a Mi cuenta', async () => {
+  it('un gestor entra y sigue en la web', async () => {
     const user = userEvent.setup();
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: manager });
     renderLogin();
@@ -43,7 +44,7 @@ describe('Login', () => {
     await fillIn(user);
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith('/sessions', {
       email: 'gestor@comgas.example',
       password: 'una contraseña larga',
@@ -51,9 +52,11 @@ describe('Login', () => {
     });
   });
 
-  it('un cliente también va a Mi cuenta', async () => {
+  it('un administrador sin doble factor va a Mi cuenta a activarlo', async () => {
     const user = userEvent.setup();
-    vi.spyOn(apiClient, 'post').mockResolvedValue({ data: { ...manager, role: 'Customer' } });
+    vi.spyOn(apiClient, 'post').mockResolvedValue({
+      data: { ...manager, role: 'Administrator', twoFactorSetupRequired: true },
+    });
     renderLogin();
 
     await fillIn(user);
@@ -79,7 +82,7 @@ describe('Login', () => {
     await user.type(code, '123456');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
     expect(post).toHaveBeenLastCalledWith(
       '/sessions',
       expect.objectContaining({ twoFactorCode: '123456' }),

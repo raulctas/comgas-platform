@@ -43,7 +43,11 @@ export const Login = () => {
           login.mutate(
             { email: email.trim(), password, twoFactorCode: code || undefined },
             {
-              onSuccess: () => navigate(routes.account, { replace: true }),
+              // Con sesión se sigue en la web; un administrador sin doble factor va a activarlo.
+              onSuccess: (user) =>
+                navigate(user.twoFactorSetupRequired ? routes.account : routes.home, {
+                  replace: true,
+                }),
             },
           );
         }}

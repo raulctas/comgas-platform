@@ -3,7 +3,6 @@ import { matchPath, Navigate, Route } from 'react-router-dom';
 
 import { routes as routePaths } from 'constants/routes';
 import { AccountLayout } from 'layouts/account-layout';
-import { PanelLayout } from 'layouts/panel-layout';
 import { PublicLayout } from 'layouts/public-layout';
 import { Buy } from 'pages/buy';
 import { Home } from 'pages/home';
@@ -98,15 +97,13 @@ export const routes = (
       <Route path={routePaths.legal} element={<LegalNotice />} />
       <Route path={routePaths.privacy} element={<PrivacyPolicy />} />
       <Route path={routePaths.terms} element={<Terms />} />
+      <Route path={routePaths.account} element={<Account />} />
       <Route path="*" element={<NotFound />} />
     </Route>
-    {/* Acceso y Mi cuenta: sin la cabecera ni el pie de la web pública. */}
+    {/* Acceso: sin la cabecera ni el pie de la web pública. */}
     <Route element={<AccountLayout />}>
       <Route path={routePaths.login} element={<Login />} />
       <Route path={routePaths.resetPassword} element={<ResetPassword />} />
-    </Route>
-    <Route element={<PanelLayout />}>
-      <Route path={routePaths.account} element={<Account />} />
     </Route>
     {/* El antiguo panel lleva a Mi cuenta. */}
     <Route path={routePaths.admin} element={<Navigate to={routePaths.account} replace />} />

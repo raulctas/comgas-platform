@@ -1248,8 +1248,23 @@
       "Manager": "Manager",
       "Administrator": "Administrator"
     },
-    "nav": {
-      "profile": "My details"
+    "close": "Close",
+    "soon": "Coming soon",
+    "groups": {
+      "orders": "Orders",
+      "contract": "Contract",
+      "account": "My account",
+      "help": "Need help?"
+    },
+    "items": {
+      "profile": "My details",
+      "myOrders": "My orders",
+      "myContract": "My contract",
+      "openOrders": "Open orders",
+      "orderHistory": "Order history",
+      "contact": "Contact",
+      "faq": "FAQ",
+      "complaints": "Complaints and suggestions"
     }
   },
   "accountPage": {
