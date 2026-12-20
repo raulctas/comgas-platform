@@ -72,7 +72,10 @@ describe('AccountMenu', () => {
 
     await user.click(await screen.findByRole('button', { name: /Menú de la cuenta/ }));
     expect(screen.getByText('Mis pedidos')).toHaveTextContent('Próximamente');
-    expect(screen.getByText('Mi contrato')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mi contrato' })).toHaveAttribute(
+      'href',
+      '/account/contracts',
+    );
     unmount();
 
     get.mockResolvedValue({ data: { ...manager, role: 'Administrator' } });
@@ -80,7 +83,7 @@ describe('AccountMenu', () => {
     await user.click(await screen.findByRole('button', { name: /Menú de la cuenta/ }));
     expect(screen.queryByRole('heading', { name: 'Pedidos' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Mi cuenta', level: 3 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '¿Necesitas ayuda?' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '¿Necesitas ayuda?' })).not.toBeInTheDocument();
   });
 
   it('se cierra con la X y cierra la sesión', async () => {

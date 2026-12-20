@@ -130,7 +130,7 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
     /// </summary>
     public void AssignTo(Guid userId)
     {
-        if (OwnerUserId is not null && OwnerUserId != userId)
+        if (OwnerUserId is { } owner && owner != userId)
         {
             throw new ConflictException(ComgasErrors.ContractAlreadyLinked, "The contract already belongs to another account.");
         }

@@ -51,7 +51,7 @@ const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
     ACCOUNT,
     HELP,
   ],
-  Administrator: [ACCOUNT, HELP],
+  Administrator: [ACCOUNT],
 };
 
 export const accountMenuGroups = (role: UserRole): AccountMenuGroup[] => MENU_BY_ROLE[role];
