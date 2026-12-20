@@ -1183,5 +1183,48 @@
         ]
       }
     ]
+  },
+  "loginPage": {
+    "title": "Acceder",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "code": "Código de la app de autenticación",
+    "submit": "Entrar",
+    "forgot": "¿Has olvidado la contraseña?",
+    "errorTitle": "No hemos podido entrar",
+    "error": {
+      "InvalidCredentials": "El correo o la contraseña no son correctos.",
+      "AccountLocked": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de 15 minutos.",
+      "InvalidTwoFactorCode": "El código no es válido. Usa el que muestra ahora la app.",
+      "generic": "Algo ha fallado. Inténtalo de nuevo."
+    }
+  },
+  "resetPasswordPage": {
+    "title": "Restablecer la contraseña",
+    "inviteTitle": "Crea tu contraseña",
+    "request": "Enviarme el enlace",
+    "sentTitle": "Revisa tu correo",
+    "sent": "Si el correo es de una cuenta, te hemos enviado un enlace que vale 1 hora.",
+    "password": "Contraseña nueva",
+    "passwordHint": "Al menos 12 caracteres.",
+    "save": "Guardar la contraseña",
+    "doneTitle": "Contraseña guardada",
+    "done": "Ya puedes entrar con tu contraseña nueva.",
+    "doneInvite": "Ahora entra y activa el doble factor.",
+    "invalidTitle": "El enlace no vale",
+    "invalid": "Ha caducado o ya se usó. Pide uno nuevo."
+  },
+  "adminPage": {
+    "title": "Panel de gestión",
+    "hello": "Hola, {{name}}.",
+    "logout": "Cerrar sesión",
+    "twoFactor": {
+      "title": "Activa el doble factor",
+      "lead": "Para entrar al panel necesitas una app de autenticación (por ejemplo, Google Authenticator o Microsoft Authenticator).",
+      "start": "Generar la clave",
+      "key": "Clave para la app",
+      "openApp": "Abrir en la app de autenticación",
+      "enable": "Activar"
+    }
   }
 }

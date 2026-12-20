@@ -2,8 +2,10 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
+using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Host.RateLimiting;
 using Comgas.BuildingBlocks.Host.Security;
+using Comgas.Domain.Users;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -47,10 +49,15 @@ public sealed class ProbeController(IUserContextProvider user) : ControllerBase
 
     [HttpGet("sign-in/{role}")]
     [AllowAnonymous]
-    public async Task<IActionResult> SignIn(UserRole role)
+    public async Task<IActionResult> SignIn(UserRole role, [FromServices] IUserRepository users, [FromServices] IUnitOfWork unitOfWork)
     {
+        // Las sesiones van a UserSessions, con FK a Users: hace falta un usuario de verdad. El rol sale del claim, no
+        // del usuario (aún no se pueden crear clientes).
+        var standIn = Comgas.Domain.Users.User.InviteStaff($"probe-{Guid.CreateVersion7():N}@example.com", "Probe", AccountRole.Manager, "es");
+        users.Insert(standIn);
+        await unitOfWork.CommitAsync(HttpContext.RequestAborted);
         var identity = new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, Guid.CreateVersion7().ToString()), new Claim(ClaimTypes.Role, role.ToString())],
+            [new Claim(ClaimTypes.NameIdentifier, standIn.Id.ToString()), new Claim(ClaimTypes.Role, role.ToString())],
             CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
         return NoContent();

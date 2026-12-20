@@ -32,6 +32,9 @@ const Contact = lazyPage(() => import('pages/contact'), 'Contact');
 const Complaints = lazyPage(() => import('pages/contact'), 'Complaints');
 const Contract = lazyPage(() => import('pages/contract'), 'Contract');
 const ContractCreated = lazyPage(() => import('pages/contract-created'), 'ContractCreated');
+const Login = lazyPage(() => import('pages/login'), 'Login');
+const ResetPassword = lazyPage(() => import('pages/reset-password'), 'ResetPassword');
+const Admin = lazyPage(() => import('pages/admin'), 'Admin');
 const LegalNotice = lazyPage(() => import('pages/legal-document'), 'LegalNotice');
 const PrivacyPolicy = lazyPage(() => import('pages/legal-document'), 'PrivacyPolicy');
 const Terms = lazyPage(() => import('pages/legal-document'), 'Terms');
@@ -90,6 +93,9 @@ export const routes = (
       <Route path={routePaths.contract} element={<Contract />} />
       <Route path={routePaths.contractCreated} element={<ContractCreated />} />
       <Route path={routePaths.buy} element={<Buy />} />
+      <Route path={routePaths.login} element={<Login />} />
+      <Route path={routePaths.resetPassword} element={<ResetPassword />} />
+      <Route path={routePaths.admin} element={<Admin />} />
       <Route path={routePaths.legal} element={<LegalNotice />} />
       <Route path={routePaths.privacy} element={<PrivacyPolicy />} />
       <Route path={routePaths.terms} element={<Terms />} />

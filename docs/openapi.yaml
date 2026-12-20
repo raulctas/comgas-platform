@@ -1660,6 +1660,7 @@ components:
         - EmailNotFailed
         - InvoiceAlreadyAccepted
         - TwoFactorSetupRequired
+        - TwoFactorAlreadyEnabled
         - CylinderUnderweight
         - CylinderNotInOrder
         - CreditNoteExceedsInvoice

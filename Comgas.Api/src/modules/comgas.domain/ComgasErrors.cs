@@ -24,4 +24,12 @@ public static class ComgasErrors
     public static readonly ComgasErrorType CylinderLimitExceeded = new(nameof(CylinderLimitExceeded));
     public static readonly ComgasErrorType RefillExceedsHeldCylinders = new(nameof(RefillExceedsHeldCylinders));
     public static readonly ComgasErrorType CylinderHeldByAnotherContract = new(nameof(CylinderHeldByAnotherContract));
+    public static readonly ComgasErrorType InvalidCredentials = new(nameof(InvalidCredentials));
+    public static readonly ComgasErrorType AccountLocked = new(nameof(AccountLocked));
+    public static readonly ComgasErrorType TwoFactorCodeRequired = new(nameof(TwoFactorCodeRequired));
+    public static readonly ComgasErrorType InvalidTwoFactorCode = new(nameof(InvalidTwoFactorCode));
+    public static readonly ComgasErrorType TwoFactorSetupRequired = new(nameof(TwoFactorSetupRequired));
+    public static readonly ComgasErrorType TwoFactorAlreadyEnabled = new(nameof(TwoFactorAlreadyEnabled));
+    public static readonly ComgasErrorType InvalidToken = new(nameof(InvalidToken));
+    public static readonly ComgasErrorType CannotDeactivateYourself = new(nameof(CannotDeactivateYourself));
 }

@@ -1183,5 +1183,48 @@
         ]
       }
     ]
+  },
+  "loginPage": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "code": "Authenticator app code",
+    "submit": "Sign in",
+    "forgot": "Forgot your password?",
+    "errorTitle": "We could not sign you in",
+    "error": {
+      "InvalidCredentials": "The email or the password is not correct.",
+      "AccountLocked": "Too many failed attempts. Try again in 15 minutes.",
+      "InvalidTwoFactorCode": "The code is not valid. Use the one the app shows now.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "resetPasswordPage": {
+    "title": "Reset your password",
+    "inviteTitle": "Create your password",
+    "request": "Send me the link",
+    "sentTitle": "Check your email",
+    "sent": "If the email belongs to an account, we have sent a link that is valid for 1 hour.",
+    "password": "New password",
+    "passwordHint": "At least 12 characters.",
+    "save": "Save the password",
+    "doneTitle": "Password saved",
+    "done": "You can now sign in with your new password.",
+    "doneInvite": "Now sign in and turn on two-factor authentication.",
+    "invalidTitle": "The link is not valid",
+    "invalid": "It has expired or was already used. Ask for a new one."
+  },
+  "adminPage": {
+    "title": "Management panel",
+    "hello": "Hello, {{name}}.",
+    "logout": "Sign out",
+    "twoFactor": {
+      "title": "Turn on two-factor authentication",
+      "lead": "To use the panel you need an authenticator app (for example, Google Authenticator or Microsoft Authenticator).",
+      "start": "Generate the key",
+      "key": "Key for the app",
+      "openApp": "Open in the authenticator app",
+      "enable": "Turn on"
+    }
   }
 }

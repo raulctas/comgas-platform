@@ -38,7 +38,9 @@ public static class SecurityServiceCollectionExtensions
                 options.Cookie.SameSite = SameSiteMode.Strict;
                 options.SlidingExpiration = true;
                 options.Events.OnRedirectToLogin = context => Respond(context.Response, StatusCodes.Status401Unauthorized);
-                options.Events.OnRedirectToAccessDenied = context => Respond(context.Response, StatusCodes.Status403Forbidden);
+                options.Events.OnRedirectToAccessDenied = context => context.HttpContext.User.IsInRole(TwoFactorSetupPendingRole)
+                    ? RespondTwoFactorSetupRequired(context.Response)
+                    : Respond(context.Response, StatusCodes.Status403Forbidden);
             });
 
         services.AddAuthorizationBuilder()
@@ -74,6 +76,17 @@ public static class SecurityServiceCollectionExtensions
             .WithHeaders("Content-Type", "Accept-Language", AntiforgeryHeaderName, "Idempotency-Key", "X-Correlation-Id")
             .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
             .WithExposedHeaders("X-Correlation-Id", "Retry-After")));
+    }
+
+    /// <summary>Rol de la sesión limitada de un gestor que aún no ha activado el doble factor.</summary>
+    public const string TwoFactorSetupPendingRole = "TwoFactorSetupPending";
+
+    /// <summary>403 con código TwoFactorSetupRequired: la web lleva al gestor a configurar el doble factor.</summary>
+    private static Task RespondTwoFactorSetupRequired(HttpResponse response)
+    {
+        response.StatusCode = StatusCodes.Status403Forbidden;
+        response.ContentType = "application/problem+json";
+        return response.WriteAsync("""{"type":"about:blank","title":"Two-factor setup required","status":403,"code":"TwoFactorSetupRequired"}""");
     }
 
     private static Task Respond(HttpResponse response, int statusCode)

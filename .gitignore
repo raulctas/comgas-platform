@@ -55,3 +55,6 @@ logs/
 # Salida local de dotnet publish para las pruebas de despliegue de la API
 .publish-test/
 publish/
+
+# Claves de Data Protection del entorno local (sesiones y doble factor).
+.keys/

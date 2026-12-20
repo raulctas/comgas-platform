@@ -26,9 +26,11 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
         await Initializer(provider).StartAsync(CancellationToken);
         await Initializer(provider).StopAsync(CancellationToken);
 
-        Assert.AreEqual(32, await TableCount("comgas_development_all"));
+        Assert.AreEqual(35, await TableCount("comgas_development_all"));
         CollectionAssert.AreEqual(new[] { nameof(FirstData), nameof(SecondData) }, loaded);
         Assert.AreEqual(11, await PickupPointCount("comgas_development_all"));
+        Assert.AreEqual(1, await Count("comgas_development_all", "SELECT COUNT(*) AS Value FROM Users WHERE Email = 'admin@comgas.example' AND ID_Account_Role = 3"));
+        Assert.AreEqual(1, await Count("comgas_development_all", "SELECT COUNT(*) AS Value FROM OutboxEmails WHERE Recipient_Email = 'admin@comgas.example'"));
     }
 
     [TestMethod]
@@ -39,7 +41,7 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
 
         await Initializer(provider).StartAsync(CancellationToken);
 
-        Assert.AreEqual(32, await TableCount("comgas_development_schema"));
+        Assert.AreEqual(35, await TableCount("comgas_development_schema"));
         Assert.AreEqual(0, loaded.Count);
     }
 
@@ -73,11 +75,13 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
                 ["ConnectionStrings:Comgas"] = ConnectionString(database),
                 ["DevelopmentDatabase:MigrateOnStartup"] = migrate.ToString(),
                 ["DevelopmentDatabase:LoadDevelopmentData"] = load.ToString(),
+                ["Seed:AdministratorEmail"] = " Admin@Comgas.Example ",
             })
             .Build();
         var services = new ServiceCollection()
             .AddLogging()
             .AddComgasPersistence(configuration)
+            .AddComgasAccounts(configuration)
             .AddComgasDevelopmentDatabase(configuration)
             .AddDevelopmentData<FirstData>()
             .AddDevelopmentData<SecondData>();
@@ -102,6 +106,14 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
         return await schema.Database
             .SqlQuery<int>($"SELECT COUNT(*) AS Value FROM information_schema.TABLES WHERE TABLE_SCHEMA = {database}")
             .SingleAsync(CancellationToken);
+    }
+
+    private async Task<int> Count(string database, string sql)
+    {
+        var options = new DbContextOptionsBuilder<ComgasDbContext>();
+        options.UseComgasMySql(ConnectionString(database));
+        await using var context = new ComgasDbContext(options.Options);
+        return await context.Database.SqlQueryRaw<int>(sql).SingleAsync(CancellationToken);
     }
 
     private async Task<int> PickupPointCount(string database)
