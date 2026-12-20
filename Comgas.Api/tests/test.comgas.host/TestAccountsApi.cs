@@ -31,7 +31,7 @@ public sealed partial class TestAccountsApi
     }
 
     [TestMethod]
-    public async Task AnInvitedManagerSetsAPasswordActivatesTwoFactorAndIsDeactivated()
+    public async Task AnInvitedManagerSetsAPasswordMayActivateTwoFactorAndIsDeactivated()
     {
         using var admin = await SignedIn("Administrator");
         var email = $"gestor-{Guid.CreateVersion7():N}@comgas.example";
@@ -46,14 +46,16 @@ public sealed partial class TestAccountsApi
         Assert.AreEqual("InvalidToken", await Code(await Reset(manager, $"nadie-{Guid.CreateVersion7():N}@comgas.example", token), HttpStatusCode.BadRequest));
         Assert.AreEqual(HttpStatusCode.NoContent, (await Reset(manager, email, token)).StatusCode);
 
-        // Sin doble factor, sesión limitada: solo puede configurarlo.
-        var limited = await Json(await Login(manager, email, Password), HttpStatusCode.OK);
-        Assert.IsTrue(limited.GetProperty("twoFactorSetupRequired").GetBoolean());
-        Assert.AreEqual("Manager", limited.GetProperty("role").GetString());
-        Assert.AreEqual("TwoFactorSetupRequired", await Code(await manager.GetAsync(Relative("probe/management")), HttpStatusCode.Forbidden));
-        Assert.IsTrue((await Json(await manager.GetAsync(Relative("accounts/me")), HttpStatusCode.OK)).GetProperty("twoFactorSetupRequired").GetBoolean());
+        // Un gestor no está obligado a usar el doble factor: entra con la contraseña y tiene su sesión completa.
+        var signedIn = await Json(await Login(manager, email, Password), HttpStatusCode.OK);
+        Assert.IsFalse(signedIn.GetProperty("twoFactorSetupRequired").GetBoolean());
+        Assert.AreEqual("Manager", signedIn.GetProperty("role").GetString());
+        Assert.AreEqual(HttpStatusCode.NoContent, (await manager.GetAsync(Relative("probe/management"))).StatusCode);
+        Assert.IsFalse((await Json(await manager.GetAsync(Relative("accounts/me")), HttpStatusCode.OK)).GetProperty("twoFactorSetupRequired").GetBoolean());
         await RefreshToken(manager);
         Assert.AreEqual("TwoFactorSetupRequired", await Code(await manager.PostAsJsonAsync(Relative("accounts/me/two-factor"), new { code = "123456" }), HttpStatusCode.Conflict));
+
+        // Si quiere, puede activarlo; entonces se le pide el código igual que a un administrador.
 
         var setup = (await Json(await manager.PostAsJsonAsync(Relative("accounts/me/two-factor"), new { }), HttpStatusCode.OK)).GetProperty("setup");
         var secret = setup.GetProperty("secret").GetString()!;
@@ -122,6 +124,11 @@ public sealed partial class TestAccountsApi
         var signedIn = await Json(await Login(client, email, "contraseña nueva y larga"), HttpStatusCode.OK);
         Assert.AreEqual("Administrator", signedIn.GetProperty("role").GetString());
         Assert.AreEqual("en", signedIn.GetProperty("languageCode").GetString());
+
+        // Un administrador sí está obligado: sin doble factor, su sesión solo sirve para activarlo.
+        Assert.IsTrue(signedIn.GetProperty("twoFactorSetupRequired").GetBoolean());
+        Assert.AreEqual("TwoFactorSetupRequired", await Code(await client.GetAsync(Relative("probe/management")), HttpStatusCode.Forbidden));
+        Assert.IsTrue((await Json(await client.GetAsync(Relative("accounts/me")), HttpStatusCode.OK)).GetProperty("twoFactorSetupRequired").GetBoolean());
     }
 
     [TestMethod]

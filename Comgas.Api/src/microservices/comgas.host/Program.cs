@@ -13,8 +13,10 @@ using Serilog;
 //   comgas.host seed --reference-data    carga los datos de arranque (productos y puntos de entrega)
 //   comgas.host create-admin --email <correo> [--name <nombre>]
 //                                        crea el primer administrador y escribe su enlace para crear la contraseña
+//   comgas.host create-manager --email <correo> [--name <nombre>]
+//                                        crea un gestor y escribe su enlace para crear la contraseña
 var command = args.Length > 0 ? args[0] : null;
-var maintenance = command is "migrate" or "seed" or "create-admin";
+var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager";
 var builder = WebApplication.CreateBuilder(maintenance ? [] : args);
 
 // Logs según la sección Serilog de appsettings: consola y un fichero por día, con CorrelationId y UserId.
@@ -55,20 +57,21 @@ if (command == "seed")
     return 0;
 }
 
-if (command == "create-admin")
+if (command is "create-admin" or "create-manager")
 {
     var email = Option("--email");
     if (string.IsNullOrWhiteSpace(email))
     {
-        Console.Error.WriteLine("Usage: comgas.host create-admin --email <email> [--name <full name>]");
+        Console.Error.WriteLine($"Usage: comgas.host {command} --email <email> [--name <full name>]");
         return 1;
     }
 
     await using var scope = app.Services.CreateAsyncScope();
     try
     {
-        var link = await scope.ServiceProvider.GetRequiredService<FirstAdministrator>()
-            .InviteAsync(email, Option("--name") ?? "Administrador", CancellationToken.None);
+        var link = command == "create-admin"
+            ? await scope.ServiceProvider.GetRequiredService<FirstAdministrator>().InviteAsync(email, Option("--name") ?? "Administrador", CancellationToken.None)
+            : await scope.ServiceProvider.GetRequiredService<ManagerInvitation>().InviteAsync(email, Option("--name") ?? "Gestor", CancellationToken.None);
         Console.WriteLine($"Enlace para crear la contraseña (vale {FirstAdministrator.LinkValidity.TotalHours:0} horas):");
         Console.WriteLine(link);
         return 0;

@@ -1,41 +1,66 @@
-/* Acceso: fondo suave, tarjeta blanca centrada y un pie mínimo. */
+/* Acceso: marca centrada arriba; en escritorio, ventajas a la izquierda y formulario a la derecha. */
 .layout {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: var(--color-surface-alt);
+  background-color: var(--color-surface);
 }
 
-/* Mismo ancho que la cabecera de la web: en pantallas grandes, marca e idioma no se van a las esquinas. */
 .header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  width: 100%;
-  max-width: var(--container-max-width);
-  margin: 0 auto;
-  padding: var(--space-3) var(--container-padding);
+  justify-content: center;
+  padding: var(--space-8) var(--space-4) var(--space-4);
 }
 
 .main {
   flex: 1;
   display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: var(--space-6);
   padding: var(--space-6) var(--space-4) var(--space-12);
 }
 
-.card {
+/* En el móvil solo el formulario: las ventajas alargarían la página sin ayudar a entrar. */
+.benefits {
+  display: none;
+}
+
+.benefits ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benefit {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.benefitIcon {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-primary);
+}
+
+.benefit h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+.benefit p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
   width: 100%;
-  max-width: 26rem;
-  padding: var(--space-6) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-md);
+  max-width: 24rem;
 }
 
 .back {
@@ -46,9 +71,11 @@
 .footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: var(--space-2) var(--space-6);
   padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
@@ -57,8 +84,21 @@
   color: inherit;
 }
 
-@media (width >= 480px) {
-  .card {
-    padding: var(--space-8);
+@media (width >= 900px) {
+  .main {
+    gap: var(--space-12);
+    align-items: flex-start;
+  }
+
+  .benefits {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    padding-top: var(--space-12);
+  }
+
+  .form {
+    padding-left: var(--space-12);
+    border-left: 1px solid var(--color-border);
   }
 }

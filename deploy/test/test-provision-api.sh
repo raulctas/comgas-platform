@@ -136,6 +136,13 @@ check "primer administrador: sin correo en cola" "0" "$(run_in mysql -N -e 'SELE
 check "otro administrador desde aquí, no" "already an administrator" \
   "$(run_in comgas-api-release create-admin test otra@comgas.example 2>&1 || true)"
 check "deploy no puede crear administradores" "0" "$(run_in sudo -l -U deploy | grep -c create-admin || true)"
+out="$(run_in comgas-api-release create-manager test perucho@comgas.example "Perucho" 2>&1 || true)"
+check "gestor: enlace para la contraseña" "https://test.${domain}/reset-password?email=perucho%40comgas.example&token=" "$out"
+check "gestor: guardado como gestor" "perucho@comgas.example	2" \
+  "$(run_in mysql -N -e 'SELECT Email, ID_Account_Role FROM comgas_test.Users')"
+check "un administrador no se convierte en gestor" "not a manager waiting" \
+  "$(run_in comgas-api-release create-manager test admin@comgas.example 2>&1 || true)"
+check "deploy no puede crear gestores" "0" "$(run_in sudo -l -U deploy | grep -c create-manager || true)"
 
 out="$(upload "$published" 20261220130000-bbbbbbb)"
 check "segunda versión: activa" "release=20261220130000-bbbbbbb" "$out"

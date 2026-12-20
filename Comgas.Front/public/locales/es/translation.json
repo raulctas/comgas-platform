@@ -1063,7 +1063,7 @@
       {
         "title": "Seguridad",
         "text": [
-          "Toda la web va cifrada (HTTPS), las contraseñas se guardan cifradas, el acceso del personal requiere doble factor y solo el personal de gestión ve tus datos completos."
+          "Toda la web va cifrada (HTTPS), las contraseñas se guardan cifradas, el acceso de los administradores requiere doble factor y solo el personal de gestión ve tus datos completos."
         ]
       },
       {
@@ -1211,7 +1211,7 @@
     "save": "Guardar la contraseña",
     "doneTitle": "Contraseña guardada",
     "done": "Ya puedes entrar con tu contraseña nueva.",
-    "doneInvite": "Ahora entra y activa el doble factor.",
+    "doneInvite": "Ya puedes entrar con tu correo y tu contraseña.",
     "invalidTitle": "El enlace no vale",
     "invalid": "Ha caducado o ya se usó. Pide uno nuevo.",
     "backToLogin": "Volver al acceso"
@@ -1231,6 +1231,21 @@
     }
   },
   "accountLayout": {
-    "backToSite": "Volver a la web"
+    "backToSite": "Volver a la web",
+    "benefitsLabel": "Ventajas de tener cuenta",
+    "benefits": {
+      "orders": {
+        "title": "Gestiona tus pedidos",
+        "text": "Consulta tus pedidos y en qué estado está cada uno."
+      },
+      "contract": {
+        "title": "Tu contrato a mano",
+        "text": "Ten siempre a mano los datos de tu contrato y quién recoge."
+      },
+      "pickup": {
+        "title": "Recogida en tu punto",
+        "text": "Sabrás cuándo tu pedido está listo en el punto de entrega."
+      }
+    }
   }
 }

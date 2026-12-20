@@ -1,3 +1,4 @@
+import { ClipboardList, FileText, MapPin } from 'lucide-react';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router-dom';
@@ -9,10 +10,16 @@ import { routes } from 'constants/routes';
 
 import styles from './account-layout.module.css';
 
+const BENEFITS = [
+  { key: 'orders', Icon: ClipboardList },
+  { key: 'contract', Icon: FileText },
+  { key: 'pickup', Icon: MapPin },
+] as const;
+
 /**
- * Páginas de acceso (/login y /reset-password): una tarjeta centrada, sin la cabecera ni
- * el pie de la web pública, cuyos menús y botones de compra no pintan nada aquí. Solo la
- * marca, el idioma, la vuelta a la web y los textos legales.
+ * Páginas de acceso (/login y /reset-password), con la forma habitual de una página de
+ * inicio de sesión: la marca centrada arriba y, en escritorio, las ventajas de la cuenta a
+ * la izquierda y el formulario a la derecha. Sin la cabecera ni el pie de la web pública.
  */
 export const AccountLayout = () => {
   const { t } = useTranslation();
@@ -22,22 +29,35 @@ export const AccountLayout = () => {
     <div className={styles.layout}>
       <header className={styles.header}>
         <BrandLogo />
-        <LanguageSelector />
       </header>
       <main className={styles.main}>
-        <div className={styles.card}>
+        <aside className={styles.benefits} aria-label={t('accountLayout.benefitsLabel')}>
+          <ul>
+            {BENEFITS.map(({ key, Icon }) => (
+              <li key={key} className={styles.benefit}>
+                <Icon className={styles.benefitIcon} aria-hidden="true" strokeWidth={1.5} />
+                <div>
+                  <h2>{t(`accountLayout.benefits.${key}.title`)}</h2>
+                  <p>{t(`accountLayout.benefits.${key}.text`)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </aside>
+        <div className={styles.form}>
           <Suspense fallback={<Spinner size="lg" label={t('common.loading')} />}>
             <Outlet />
           </Suspense>
+          <Link to={routes.home} className={styles.back}>
+            <span aria-hidden="true">←</span> {t('accountLayout.backToSite')}
+          </Link>
         </div>
-        <Link to={routes.home} className={styles.back}>
-          <span aria-hidden="true">←</span> {t('accountLayout.backToSite')}
-        </Link>
       </main>
       <footer className={styles.footer}>
         <span>{t('footer.copyright', { year })}</span>
         <Link to={routes.privacy}>{t('nav.items.privacy')}</Link>
         <Link to={routes.terms}>{t('nav.items.terms')}</Link>
+        <LanguageSelector />
       </footer>
     </div>
   );

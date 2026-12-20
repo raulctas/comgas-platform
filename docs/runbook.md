@@ -298,9 +298,24 @@ sudo comgas-api-release create-admin test <correo> "Nombre Apellido"
 - Después, en `/login`, entra con el correo y la contraseña y activa el **doble factor**
   con una app de autenticación (Google Authenticator, Microsoft Authenticator…).
 - Si el enlace caduca antes de usarlo, repite la orden con el mismo correo: da uno nuevo.
-- Solo sirve para el **primero**. Si ya hay un administrador, se niega; los demás gestores
-  se invitan desde el panel. No envía ningún correo, y `deploy` no la puede ejecutar.
+- Solo sirve para el **primero**. Si ya hay un administrador, se niega. No envía ningún
+  correo, y `deploy` no la puede ejecutar.
 - Cada entorno tiene sus usuarios: para producción, lo mismo con `production`.
+
+### Gestores
+
+Igual que el primer administrador, mientras no haya correo el servidor escribe en pantalla
+el enlace para crear la contraseña. Puede haber varios gestores:
+
+```bash
+sudo comgas-api-release create-manager test <correo> "Nombre"
+```
+
+- El enlace **vale 48 horas**; si caduca antes de usarlo, repite la orden con el mismo correo.
+- Un gestor entra **solo con la contraseña**: el doble factor es obligatorio únicamente
+  para los administradores.
+- Se niega si ese correo ya es de un administrador, de un gestor dado de baja o de alguien
+  que ya tiene contraseña. `deploy` no la puede ejecutar.
 
 ### Copias de seguridad
 
