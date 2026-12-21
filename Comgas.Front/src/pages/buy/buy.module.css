@@ -77,13 +77,6 @@
 }
 
 /* Paso 1 */
-.contractForm {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-  align-items: start;
-}
-
 .contractCard {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -100,65 +93,18 @@
   justify-self: start;
 }
 
-.contractQuestion {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
 .contractNumber {
   font-family: var(--font-heading);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
 }
 
-.samples {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px dashed var(--color-border-control);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-}
-
-.samples h3 {
-  font-family: var(--font-body);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-accent-text);
-}
-
-.samples ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: 0;
-  list-style: none;
-}
-
-.samples button {
+/* Sin sesión: entrar o crear la cuenta. */
+.accountActions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  width: 100%;
-  min-height: var(--control-height-md);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background-color: transparent;
-  color: var(--color-primary);
-  text-align: left;
-}
-
-.samples button:hover {
-  background-color: var(--color-surface-muted);
-}
-
-.sampleNumber {
-  font-weight: var(--font-weight-semibold);
-  text-decoration: underline;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 /* Paso 2 */
@@ -218,6 +164,13 @@
 .stepError {
   font-weight: var(--font-weight-semibold);
   color: var(--color-error-strong);
+}
+
+/* Paso 4: quién recoge */
+.pickupLegend {
+  margin-bottom: var(--space-2);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
 }
 
 /* Paso 3 */
@@ -338,15 +291,6 @@
 @media (width >= 768px) {
   .row {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .contractForm {
-    grid-template-columns: 1fr auto;
-  }
-
-  /* A la altura del campo, no de su etiqueta. */
-  .contractForm > button {
-    margin-top: calc(var(--space-6) + var(--space-1));
   }
 }
 

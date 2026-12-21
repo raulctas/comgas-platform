@@ -82,10 +82,11 @@ public sealed class User : AggregateRoot, IHasRowVersion
     public bool IsStaff => Role == AccountRole.Manager || Role == AccountRole.Administrator;
 
     /// <summary>
-    /// Solo los administradores están obligados a usar el doble factor. Gestores y clientes pueden activarlo si quieren;
-    /// si lo tienen activado, se les pide el código igual que a un administrador.
+    /// Si el doble factor es obligatorio para los administradores (Accounts:AdministratorsRequireTwoFactor), un
+    /// administrador sin activarlo solo puede configurarlo. Quien lo tenga activado da el código al entrar, sea cual sea su rol.
     /// </summary>
-    public bool RequiresTwoFactor => Role == AccountRole.Administrator;
+    public bool MustSetUpTwoFactor(bool administratorsRequireTwoFactor) =>
+        administratorsRequireTwoFactor && Role == AccountRole.Administrator && !IsTwoFactorEnabled;
 
     public static string NormalizeEmail(string email)
     {
@@ -248,6 +249,16 @@ public sealed class User : AggregateRoot, IHasRowVersion
     }
 
     /// <summary>Acepta el paso TOTP si es posterior al último usado (evita reutilizar un código).</summary>
+    /// <summary>Quita el doble factor y su clave (comgas.host disable-two-factor). False si no estaba activado.</summary>
+    public bool DisableTwoFactor()
+    {
+        var wasEnabled = IsTwoFactorEnabled;
+        IsTwoFactorEnabled = false;
+        TwoFactorSecretProtected = null;
+        TwoFactorLastStep = null;
+        return wasEnabled;
+    }
+
     public bool UseTwoFactorStep(long step)
     {
         if (TwoFactorLastStep >= step)

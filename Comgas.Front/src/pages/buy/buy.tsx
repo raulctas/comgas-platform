@@ -1,11 +1,18 @@
+import { LogIn, UserPlus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
+import { Alert } from 'components/alert';
+import { ButtonLink } from 'components/button';
 import { OrderSummary, OrderSummaryLine } from 'components/order-summary';
 import { PurchaseStep, PurchaseStepStatus } from 'components/purchase-step';
+import { Spinner } from 'components/spinner';
+import { routes } from 'constants/routes';
 import { formatMoney } from 'libs/format';
 import { loadPurchase, savePurchase } from 'libs/purchase-storage';
+import { AccountContract, useAccountContracts } from 'queries/account-contracts';
+import { CurrentUser, useCurrentUser } from 'queries/accounts';
 import { usePurchaseOptions } from 'queries/contracts';
 
 import styles from './buy.module.css';
@@ -17,11 +24,61 @@ import { ServicesStep } from './services-step';
 type Step = 1 | 2 | 3 | 4;
 
 /**
- * Los cuatro pasos de la compra y la caja de resumen. La compra en curso sobrevive a
- * una recarga (sessionStorage); los datos del pagador, no. En la fase 1 el pago no
- * está disponible. Se carga bajo demanda desde BuyPage.
+ * La compra exige la cuenta de un cliente: sin sesión, invita a entrar o a crear la
+ * cuenta y vuelve aquí después; con la de un gestor, avisa. Se carga bajo demanda desde
+ * BuyPage.
  */
 export const BuyFlow = () => {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const user = useCurrentUser();
+  const contracts = useAccountContracts(user.data?.role === 'Customer');
+
+  if (user.isPending || (user.data?.role === 'Customer' && contracts.isPending)) {
+    return <Spinner label={t('common.loading')} />;
+  }
+
+  if (!user.data) {
+    const next = encodeURIComponent(`${location.pathname}${location.search}`);
+    return (
+      <Alert variant="info" title={t('buyPage.account.title')}>
+        <p>{t('buyPage.account.text')}</p>
+        <div className={styles.accountActions}>
+          <ButtonLink
+            to={`${routes.login}?next=${next}`}
+            iconStart={<LogIn aria-hidden="true" size={18} />}
+          >
+            {t('buyPage.account.login')}
+          </ButtonLink>
+          <ButtonLink
+            to={routes.signup}
+            variant="secondary"
+            iconStart={<UserPlus aria-hidden="true" size={18} />}
+          >
+            {t('buyPage.account.signup')}
+          </ButtonLink>
+        </div>
+      </Alert>
+    );
+  }
+
+  if (user.data.role !== 'Customer') {
+    return <Alert variant="warning">{t('buyPage.account.onlyCustomers')}</Alert>;
+  }
+
+  if (contracts.isError) {
+    return <Alert variant="error">{t('accountContracts.loadErrorTitle')}</Alert>;
+  }
+
+  return <Purchase user={user.data} contracts={contracts.data ?? []} />;
+};
+
+/**
+ * Los cuatro pasos de la compra y la caja de resumen. La compra en curso sobrevive a
+ * una recarga (sessionStorage); los datos del pagador, no. El pago aún no está
+ * disponible.
+ */
+const Purchase = ({ user, contracts }: { user: CurrentUser; contracts: AccountContract[] }) => {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const stored = useMemo(loadPurchase, []);
@@ -112,11 +169,12 @@ export const BuyFlow = () => {
             onChange={() => setStep(1)}
           >
             <ContractStep
+              contracts={contracts}
               contractNumber={contractNumber}
               options={options.data}
               isLoading={options.isFetching}
               error={options.error}
-              onSearch={(number) => {
+              onSelect={(number) => {
                 if (number === contractNumber) {
                   void options.refetch();
                   return;
@@ -169,7 +227,13 @@ export const BuyFlow = () => {
           </PurchaseStep>
 
           <PurchaseStep number={4} title={t('buyPage.steps.payer')} status={statusOf(4)}>
-            <PayerStep totalText={totalText} />
+            {options.data && (
+              <PayerStep
+                totalText={totalText}
+                holderMaskedName={options.data.holderMaskedName}
+                user={user}
+              />
+            )}
           </PurchaseStep>
         </div>
 

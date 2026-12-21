@@ -36,6 +36,8 @@ export const routes = {
   accountContracts: '/account/contracts',
   accountOrdersHistory: '/account/orders?tab=history',
   accountOrder: (reservationCode: string) => `/account/orders/${reservationCode}`,
+  myOrders: '/account/my-orders',
+  myOrder: (reservationCode: string) => `/account/my-orders/${reservationCode}`,
   /** Muestra del sistema de diseño; solo existe en desarrollo. */
   designSystem: '/design-system',
 } as const;

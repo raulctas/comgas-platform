@@ -3184,6 +3184,17 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("Pickup_Follow_Up_At");
 
+                    b.Property<string>("PickupFullName")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("Pickup_Full_Name");
+
+                    b.Property<string>("PickupNationalId")
+                        .HasMaxLength(11)
+                        .HasColumnType("char(11)")
+                        .HasColumnName("Pickup_National_ID")
+                        .IsFixedLength();
+
                     b.Property<Guid>("PickupPointId")
                         .HasColumnType("binary(16)")
                         .HasColumnName("ID_Pickup_Point");

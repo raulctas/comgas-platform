@@ -38,6 +38,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             payer.Ignore(value => value.EmailMasked);
         });
         builder.Property(order => order.CustomerUserId).HasColumnName("ID_User_Customer");
+        builder.Property(order => order.PickupFullName).HasColumnName("Pickup_Full_Name").HasMaxLength(PayerDetails.FullNameMaxLength);
+        builder.Property(order => order.PickupNationalId).HasColumnName("Pickup_National_ID").HasMaxLength(11).IsFixedLength();
         builder.Property(order => order.AccessTokenHash).HasMaxLength(64).IsFixedLength();
         builder.HasEnumeration(order => order.Status);
         builder.ComplexProperty(order => order.Subtotal, money =>

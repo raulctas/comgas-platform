@@ -851,7 +851,7 @@
   },
   "buyPage": {
     "title": "Buy gas",
-    "lead": "With the contract number, the holder or anyone else can buy and pay. The order is collected at the pickup point you choose.",
+    "lead": "Buy for any of the contracts in your account. Someone else can pay, and the holder or someone you authorise can collect. The order is collected at the pickup point you choose.",
     "stepOf": "Step {{number}} of {{total}}:",
     "change": "Change",
     "continue": "Continue",
@@ -859,14 +859,17 @@
       "contract": "Contract",
       "services": "What do you need?",
       "pickup": "Where will you pick it up?",
-      "payer": "Who is paying?"
+      "payer": "Who pays and who collects?"
+    },
+    "account": {
+      "title": "Sign in to buy",
+      "text": "You always buy with your account: that way you only buy for your contracts and your orders are kept in “My orders”.",
+      "login": "Sign in",
+      "signup": "Create an account",
+      "onlyCustomers": "Online purchases are for customers. A management account cannot buy."
     },
     "contract": {
-      "number": "Contract number",
-      "numberHint": "You received it by email when you signed up.",
-      "search": "Search",
       "loading": "Looking up the contract",
-      "isThisIt": "Is this the contract?",
       "confirm": "Yes, continue",
       "segment": {
         "family": "Family",
@@ -874,22 +877,15 @@
       },
       "held_one": "{{count}} own cylinder",
       "held_other": "{{count}} own cylinders",
-      "notFoundTitle": "We couldn’t find that contract",
-      "notFoundText": "Check the number in the email you received when signing up. If you can’t find it,",
       "notActiveTitle": "This contract is not active",
       "notActiveText": "While it is suspended, no purchases can be made. To sort it out,",
       "errorTitle": "We couldn’t check the contract",
       "errorText": "Try again in a few minutes. If it still doesn’t work,",
-      "noContract": "Don’t have a contract yet?"
-    },
-    "samples": {
-      "title": "Sample contracts (demo)",
-      "text": "Press one to try each case:",
-      "empty": "Family with no cylinders",
-      "twoCylinders": "Family with 2 cylinders (can’t buy new cylinders any more)",
-      "business": "Business with 3 cylinders",
-      "suspended": "Suspended contract",
-      "unknown": "Contract that doesn’t exist"
+      "choose": "Choose the contract you are buying for:",
+      "noneTitle": "You have no contracts in your account yet",
+      "noneText": "To buy, sign up for the service while signed in, or add a contract you already have to your account.",
+      "addExisting": "Add a contract I already have",
+      "missing": "Can’t see your contract?"
     },
     "services": {
       "newCylinderHint_one": "The cylinder becomes yours. You have {{count}}; you can have up to {{limit}}.",
@@ -924,6 +920,18 @@
       "pay": "Pay {{total}}",
       "paySoon": "Online payment will be available soon",
       "seller": "Sold and invoiced by ENERGY & COMGAS SRL (Dominican Republic). Delivered by COMGAS SURL in Cuba."
+    },
+    "collector": {
+      "title": "Who collects the order?",
+      "holder": "The contract holder",
+      "holderText": "{{name}}, showing their ID card.",
+      "other": "Someone else",
+      "otherText": "For example, a relative. They will show the ID card you enter here.",
+      "fullName": "Full name of the person collecting",
+      "nationalId": "ID card number of the person collecting",
+      "nationalIdHint": "11 digits. It will be checked at the pickup point.",
+      "unconfirmedTitle": "Confirm your email to be able to pay",
+      "unconfirmedText": "Open the link we sent you when you created the account. Until then, orders cannot be placed."
     }
   },
   "legalDocument": {
@@ -1355,7 +1363,11 @@
       "lineTotal": "Amount",
       "total": "Total",
       "timeline": "History",
-      "event": "Update"
+      "event": "Update",
+      "pickupPerson": "Who collects",
+      "collectedBy": "Collected by",
+      "collectedByHolder": "The contract holder",
+      "collectedByOther": "An authorised person"
     }
   },
   "signupPage": {
@@ -1412,5 +1424,13 @@
         "generic": "Something went wrong. Please try again."
       }
     }
+  },
+  "myOrders": {
+    "title": "My orders",
+    "empty": "You haven't placed any orders yet.",
+    "buy": "Place an order",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "back": "Back to my orders"
   }
 }

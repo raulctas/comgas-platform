@@ -27,6 +27,9 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog)
             point,
             order.Status is OrderStatus.Paid or OrderStatus.InWarehouse or OrderStatus.ReadyForPickup or OrderStatus.Incident,
             new OrderPayerDto(order.Payer.FullName, order.Payer.EmailMasked),
+            order.IsCollectedByHolder
+                ? new OrderPickupPersonDto(contract.HolderMaskedName, new NationalId(order.Holder.NationalId).Masked, true)
+                : new OrderPickupPersonDto(order.PickupFullName!, new NationalId(order.PickupNationalId!).Masked, false),
             [.. order.Lines.Select(line => new OrderLineDto(
                 line.ProductId,
                 line.ProductSlug,

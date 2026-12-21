@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
+import { signInMockCustomer } from 'libs/api/mock/mock-routes';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
@@ -10,7 +11,7 @@ import { Buy } from './buy-page';
 type User = ReturnType<typeof userEvent.setup>;
 
 /** Monta la compra y espera a que llegue el flujo, que se carga bajo demanda. */
-const renderBuy = async (route = '/buy', language = 'es') => {
+const renderBuy = async (route = '/buy', language = 'es', waitForContracts = true) => {
   const result = renderWithProviders(
     <Routes>
       <Route path="/buy" element={<Buy />} />
@@ -18,17 +19,42 @@ const renderBuy = async (route = '/buy', language = 'es') => {
     { route, language },
   );
   await screen.findByRole('region', { name: language === 'es' ? /Contrato/ : /Contract/ });
+  if (waitForContracts) {
+    await screen.findByRole('radio', { name: /CG-2027-000101-7/ });
+  }
   return result;
 };
 
 const step = (name: RegExp | string) => screen.getByRole('region', { name });
 
 const useContract = async (user: User, contractNumber: string) => {
-  await user.click(screen.getByRole('button', { name: new RegExp(contractNumber) }));
+  await user.click(screen.getByRole('radio', { name: new RegExp(contractNumber) }));
   await user.click(await screen.findByRole('button', { name: 'Sí, continuar' }));
 };
 
 describe('Buy', () => {
+  beforeEach(() => signInMockCustomer());
+
+  it('sin sesión pide entrar o crear una cuenta, y vuelve a la compra', async () => {
+    sessionStorage.clear();
+    renderWithProviders(
+      <Routes>
+        <Route path="/buy" element={<Buy />} />
+      </Routes>,
+      { route: '/buy?product=recarga-10kg' },
+    );
+
+    expect(await screen.findByText('Inicia sesión para comprar')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute(
+      'href',
+      '/login?next=%2Fbuy%3Fproduct%3Drecarga-10kg',
+    );
+    expect(screen.getByRole('link', { name: 'Crear una cuenta' })).toHaveAttribute(
+      'href',
+      '/signup',
+    );
+  });
+
   it('muestra los cuatro pasos, con el primero abierto, y la caja de resumen', async () => {
     await renderBuy();
 
@@ -40,36 +66,20 @@ describe('Buy', () => {
     );
   });
 
-  it('valida el formato del número y avisa de contratos inexistentes y suspendidos', async () => {
+  it('solo ofrece los contratos de la cuenta y avisa de los suspendidos', async () => {
     const user = userEvent.setup();
     await renderBuy();
 
-    await user.type(screen.getByRole('textbox', { name: /Número de contrato/ }), '123');
-    await user.click(screen.getByRole('button', { name: 'Buscar' }));
-    expect(
-      await screen.findByText('El número de contrato tiene este formato: CG-2027-000123-7.'),
-    ).toBeInTheDocument();
+    expect(screen.getAllByRole('radio')).toHaveLength(4);
+    expect(screen.getByRole('radio', { name: /Hostal La Ceiba/ })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /Número de contrato/ })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /CG-2027-999999-7/ }));
-    expect(await screen.findByText('No encontramos ese contrato')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /CG-2027-000103-3/ }));
+    expect(await screen.findByText('Negocio · 3 cilindros propios')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /CG-2027-000104-1/ }));
+    await user.click(screen.getByRole('radio', { name: /CG-2027-000104-1/ }));
     expect(await screen.findByText('Este contrato no está activo')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sí, continuar' })).not.toBeInTheDocument();
-  });
-
-  it('el contrato se busca escribiendo el número, también en minúsculas', async () => {
-    const user = userEvent.setup();
-    await renderBuy();
-
-    await user.type(
-      screen.getByRole('textbox', { name: /Número de contrato/ }),
-      'cg-2027-000103-3',
-    );
-    await user.click(screen.getByRole('button', { name: 'Buscar' }));
-
-    expect(await screen.findByText(/Hostal La Ceiba/)).toBeInTheDocument();
-    expect(screen.getByText('Negocio · 3 cilindros propios')).toBeInTheDocument();
   });
 
   it('sin cilindros: no deja recargar y limita los cilindros nuevos a dos', async () => {
@@ -184,6 +194,14 @@ describe('Buy', () => {
       await payer.findByText('Escribe un correo válido, por ejemplo nombre@correo.com.'),
     ).toBeInTheDocument();
     expect(payer.getByRole('combobox', { name: /País/ })).toHaveTextContent('España');
+    expect(payer.getByDisplayValue('Lucía Rodríguez')).toBeInTheDocument();
+
+    expect(payer.getByRole('radio', { name: /El titular del contrato/ })).toBeChecked();
+    await user.click(payer.getByRole('radio', { name: /Otra persona/ }));
+    const carne = payer.getByRole('textbox', { name: /Carné de identidad de quien recoge/ });
+    await user.type(carne, '123');
+    await user.tab();
+    await waitFor(() => expect(carne).toHaveAttribute('aria-invalid', 'true'));
   });
 
   it('desde la ficha de un servicio llega marcado, si el contrato puede comprarlo', async () => {
@@ -204,7 +222,7 @@ describe('Buy', () => {
     expect(stored).toMatchObject({ contractNumber: 'CG-2027-000103-3' });
     unmount();
 
-    await renderBuy();
+    await renderBuy('/buy', 'es', false);
     expect(await screen.findByRole('group', { name: 'Módulo de instalación' })).toHaveTextContent(
       '1',
     );
@@ -216,7 +234,7 @@ describe('Buy', () => {
     await renderBuy('/buy', 'en');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Buy gas' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /CG-2027-000104-1/ }));
+    await user.click(screen.getByRole('radio', { name: /CG-2027-000104-1/ }));
     expect(await screen.findByText('This contract is not active')).toBeInTheDocument();
   });
 

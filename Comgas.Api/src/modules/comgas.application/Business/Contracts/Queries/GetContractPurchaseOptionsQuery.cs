@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Catalog;
 using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.Domain;
 using Comgas.Domain.Contracts;
@@ -7,14 +8,19 @@ using Comgas.Domain.Cylinders;
 
 namespace Comgas.Application.Business.Contracts.Queries;
 
-/// <summary>GET ~/contracts/{contractNumber}/purchase-options (HU-05): con solo el número, qué puede comprar.</summary>
+/// <summary>GET ~/contracts/{contractNumber}/purchase-options (HU-05): qué puede comprar un contrato de la cuenta del cliente.</summary>
 public sealed record GetContractPurchaseOptionsQuery(string ContractNumber) : Query<ContractPurchaseOptionsDto>;
 
 /// <summary>
-/// 404 ContractNotFound si el número no existe o su dígito de control no cuadra; 409 ContractNotActive si el contrato no
+/// 404 ContractNotFound si el número no existe, su dígito de control no cuadra o el contrato no es de la cuenta del
+/// cliente; 409 ContractNotActive si el contrato no
 /// puede comprar. La respuesta no lleva carné, teléfono, correo ni dirección.
 /// </summary>
-public sealed class GetContractPurchaseOptionsQueryHandler(IContractRepository contracts, ICylinderRepository cylinders, ICatalogReadRepository catalog)
+public sealed class GetContractPurchaseOptionsQueryHandler(
+    IContractRepository contracts,
+    ICylinderRepository cylinders,
+    ICatalogReadRepository catalog,
+    IUserContextProvider users)
     : QueryHandler<GetContractPurchaseOptionsQuery, ContractPurchaseOptionsDto>
 {
     public override async Task<ContractPurchaseOptionsDto> Handle(GetContractPurchaseOptionsQuery query, CancellationToken cancellationToken)
@@ -23,7 +29,7 @@ public sealed class GetContractPurchaseOptionsQueryHandler(IContractRepository c
         var contract = ContractNumber.TryParse(query.ContractNumber, out var number)
             ? await contracts.FindByNumber(number, cancellationToken)
             : null;
-        if (contract is null)
+        if (contract is null || contract.OwnerUserId != users.GetRequiredUserId())
         {
             throw new NotFoundException("Contract", query.ContractNumber, ComgasErrors.ContractNotFound);
         }

@@ -1,5 +1,11 @@
 import { CONTRACTS, contractLocation, CYLINDER_LIMITS, MAX_ITEMS_PER_LINE } from 'data/contracts';
 import { DELIVERY_STATISTICS } from 'data/delivery-statistics';
+import {
+  DEMO_CUSTOMER,
+  DEMO_CUSTOMER_CONTRACTS,
+  DEMO_CUSTOMER_EMAIL,
+  DEMO_CUSTOMER_PASSWORD,
+} from 'data/demo-customer';
 import { MUNICIPALITIES, PROVINCES } from 'data/coverage';
 import { MockPickupPoint, PICKUP_POINTS } from 'data/pickup-points';
 import { PRODUCTS } from 'data/products';
@@ -136,7 +142,52 @@ const createMockContract = (body: unknown): MockResponse => {
   return { status: 201, data: created };
 };
 
+/** Sesión del cliente de ejemplo: sobrevive a una recarga, como la cookie de la API. */
+const MOCK_SESSION_KEY = 'comgas.mock-session';
+const hasMockSession = () => sessionStorage.getItem(MOCK_SESSION_KEY) === DEMO_CUSTOMER.userId;
+
+/** Abre la sesión del cliente de ejemplo sin pasar por el acceso (para las pruebas). */
+export const signInMockCustomer = () =>
+  sessionStorage.setItem(MOCK_SESSION_KEY, DEMO_CUSTOMER.userId);
+
+/** POST ~/sessions simulado: solo entra el cliente de ejemplo. */
+const mockLogin = (body: unknown): MockResponse => {
+  const input = body as Partial<{ email: string; password: string }>;
+  if (
+    input.email?.trim().toLowerCase() !== DEMO_CUSTOMER_EMAIL ||
+    input.password !== DEMO_CUSTOMER_PASSWORD
+  ) {
+    return problem(401, 'InvalidCredentials');
+  }
+  sessionStorage.setItem(MOCK_SESSION_KEY, DEMO_CUSTOMER.userId);
+  return ok(DEMO_CUSTOMER);
+};
+
+/** Una ruta que exige la sesión del cliente de ejemplo. */
+const withSession = (handle: () => MockResponse) => () =>
+  hasMockSession() ? handle() : problem(401);
+
 export const MOCK_ROUTES: MockRoute[] = [
+  { method: 'POST', pattern: /^\/sessions$/, handle: ({ body }) => mockLogin(body) },
+  {
+    method: 'DELETE',
+    pattern: /^\/sessions\/current$/,
+    handle: () => {
+      sessionStorage.removeItem(MOCK_SESSION_KEY);
+      return { status: 204, data: undefined };
+    },
+  },
+  { method: 'GET', pattern: /^\/accounts\/me$/, handle: withSession(() => ok(DEMO_CUSTOMER)) },
+  {
+    method: 'GET',
+    pattern: /^\/accounts\/me\/contracts$/,
+    handle: withSession(() => ok(DEMO_CUSTOMER_CONTRACTS)),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/orders$/,
+    handle: withSession(() => ok({ pageIndex: 0, totalCount: 0, totalPages: 0, items: [] })),
+  },
   {
     method: 'POST',
     pattern: /^\/contracts$/,
@@ -145,7 +196,8 @@ export const MOCK_ROUTES: MockRoute[] = [
   {
     method: 'GET',
     pattern: /^\/contracts\/(?<contractNumber>[\w-]+)\/purchase-options$/,
-    handle: ({ params }) => purchaseOptions(params.contractNumber),
+    handle: ({ params }) =>
+      hasMockSession() ? purchaseOptions(params.contractNumber) : problem(401),
   },
   {
     method: 'GET',

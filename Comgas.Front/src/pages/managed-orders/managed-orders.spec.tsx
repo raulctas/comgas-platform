@@ -105,6 +105,8 @@ const detail = {
     countryId: 'ES',
     customerUserId: null,
   },
+  pickupPerson: { fullName: 'Luis Gómez Pérez', nationalIdMasked: '*******6789', isHolder: false },
+  fullPickupPerson: { fullName: 'Luis Gómez Pérez', nationalId: '90020212345', isHolder: false },
   rowVersion: 1,
 };
 
@@ -238,6 +240,9 @@ describe('ManagedOrder', () => {
     expect(screen.getByText('Calle 1 # 23, Cruces (Cienfuegos)')).toBeInTheDocument();
     expect(screen.getByText('ana@example.com')).toBeInTheDocument();
     expect(screen.getByText('España')).toBeInTheDocument();
+    expect(screen.getByText('Luis Gómez Pérez')).toBeInTheDocument();
+    expect(screen.getByText('90020212345')).toBeInTheDocument();
+    expect(screen.getByText('Una persona autorizada')).toBeInTheDocument();
     expect(screen.getByText('Sí, más de 72 horas')).toBeInTheDocument();
     expect(screen.getByText('COMGAS Cruces')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Cilindro nuevo con gas' })).toBeInTheDocument();

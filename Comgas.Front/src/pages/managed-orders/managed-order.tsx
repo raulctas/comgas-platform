@@ -107,6 +107,28 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             </section>
 
             <section className={styles.card}>
+              <h2>{t('managedOrders.detail.pickupPerson')}</h2>
+              <dl className={styles.details}>
+                <Row
+                  label={t('managedOrders.detail.name')}
+                  value={order.data.pickupPerson.fullName}
+                />
+                <Row
+                  label={t('managedOrders.detail.nationalId')}
+                  value={order.data.pickupPerson.nationalId}
+                />
+                <Row
+                  label={t('managedOrders.detail.collectedBy')}
+                  value={t(
+                    order.data.pickupPerson.isHolder
+                      ? 'managedOrders.detail.collectedByHolder'
+                      : 'managedOrders.detail.collectedByOther',
+                  )}
+                />
+              </dl>
+            </section>
+
+            <section className={styles.card}>
               <h2>{t('managedOrders.detail.pickupPoint')}</h2>
               {order.data.pickupPoint && (
                 <p>

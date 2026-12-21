@@ -63,12 +63,12 @@ describe('apiClient en modo api (fase 2)', () => {
     client.defaults.adapter = adapter;
 
     const products = await client.get('/products');
-    // El seguimiento del pedido aún no está en la API: sigue simulado.
-    const tracking = await client.get('/orders/ABCDEFGHJK').catch((error: unknown) => error);
+    // Las quejas aún no están en la API: siguen simuladas.
+    const complaint = await client.get('/complaints').catch((error: unknown) => error);
 
     expect(products.data).toEqual([{ slug: 'desde-la-api' }]);
     expect(network).toHaveBeenCalledTimes(1);
-    expect(tracking).toBeDefined();
+    expect(complaint).toBeDefined();
   });
 
   it('reconoce las rutas del catálogo, del contrato y de la compra', () => {
@@ -85,7 +85,9 @@ describe('apiClient en modo api (fase 2)', () => {
     expect(live('post', '/products')).toBe(false);
     expect(live('get', '/contracts/C-0001/purchase-options')).toBe(true);
     expect(live('post', '/orders')).toBe(true);
-    expect(live('get', '/orders/ABCDEFGHJK')).toBe(false);
+    expect(live('get', '/orders')).toBe(true);
+    expect(live('get', '/orders/ABCDEFGHJK')).toBe(true);
+    expect(live('post', '/complaints')).toBe(false);
   });
 
   it('crea el cliente con el adaptador híbrido', () => {

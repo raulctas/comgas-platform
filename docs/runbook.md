@@ -312,8 +312,8 @@ sudo comgas-api-release create-manager test <correo> "Nombre"
 ```
 
 - El enlace **vale 48 horas**; si caduca antes de usarlo, repite la orden con el mismo correo.
-- Un gestor entra **solo con la contraseña**: el doble factor es obligatorio únicamente
-  para los administradores.
+- Un gestor entra **solo con la contraseña**. Mientras se prueba la web, el administrador
+  tampoco necesita el doble factor (ver «Doble factor» más abajo).
 - Se niega si ese correo ya es de un administrador, de un gestor dado de baja o de alguien
   que ya tiene contraseña. `deploy` no la puede ejecutar.
 
@@ -329,6 +329,25 @@ sudo comgas-api-release confirm-email test <correo del cliente>
 
 Solo sirve para clientes activos y no envía nada. Como los demás comandos de usuarios, el usuario `deploy`
 no puede ejecutarlo.
+
+### Doble factor
+
+Mientras se prueba la web, **nadie está obligado** a usar el doble factor: ni clientes, ni gestores, ni el
+administrador. Para volver a exigírselo a los administradores, añade a `/etc/comgas/api-<entorno>.env`:
+
+```bash
+Accounts__AdministratorsRequireTwoFactor=true
+```
+
+y reinicia la API con `sudo systemctl restart comgas-api@<entorno>`. Quien ya lo tenga activado sigue dando
+el código al entrar. Para quitárselo a una cuenta (por ejemplo, al administrador que lo activó cuando era
+obligatorio, o a quien ha perdido el móvil):
+
+```bash
+sudo comgas-api-release disable-two-factor test <correo>
+```
+
+La cuenta vuelve a entrar solo con su contraseña. `deploy` no puede ejecutarlo.
 
 ### Copias de seguridad
 

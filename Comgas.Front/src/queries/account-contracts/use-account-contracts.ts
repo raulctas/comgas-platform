@@ -16,11 +16,12 @@ export interface AccountContract {
 
 const ACCOUNT_CONTRACTS_KEY = ['accounts', 'me', 'contracts'];
 
-/** GET ~/accounts/me/contracts. */
-export const useAccountContracts = () =>
+/** GET ~/accounts/me/contracts (solo con la sesión de un cliente: `enabled`). */
+export const useAccountContracts = (enabled = true) =>
   useQuery({
     queryKey: ACCOUNT_CONTRACTS_KEY,
     queryFn: async () => (await apiClient.get<AccountContract[]>('/accounts/me/contracts')).data,
+    enabled,
   });
 
 /** POST ~/accounts/me/contracts: añade un contrato existente con su número y el carné del titular. */

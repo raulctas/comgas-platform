@@ -21,7 +21,9 @@ public sealed partial class TestAccountsApi
 
     // Estos tests hacen muchos más inicios de sesión de los que permite el límite por minuto.
     private static readonly WebApplicationFactory<Program> Factory =
-        Root.WithWebHostBuilder(builder => builder.UseSetting("RateLimiting:PublicFormsPermitLimit", "1000"));
+        Root.WithWebHostBuilder(builder => builder
+            .UseSetting("RateLimiting:PublicFormsPermitLimit", "1000")
+            .UseSetting("Accounts:AdministratorsRequireTwoFactor", "true"));
 
     [ClassCleanup]
     public static void DisposeFactory()
@@ -129,6 +131,23 @@ public sealed partial class TestAccountsApi
         Assert.IsTrue(signedIn.GetProperty("twoFactorSetupRequired").GetBoolean());
         Assert.AreEqual("TwoFactorSetupRequired", await Code(await client.GetAsync(Relative("probe/management")), HttpStatusCode.Forbidden));
         Assert.IsTrue((await Json(await client.GetAsync(Relative("accounts/me")), HttpStatusCode.OK)).GetProperty("twoFactorSetupRequired").GetBoolean());
+    }
+
+    [TestMethod]
+    public async Task ByDefaultAnAdministratorEntersWithoutTwoFactor()
+    {
+        using var admin = await SignedIn("Administrator");
+        var email = $"admin-{Guid.CreateVersion7():N}@comgas.example";
+        await Json(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Admin Tres", role = "Administrator", languageCode = "es" }), HttpStatusCode.Created);
+        // Root, sin el ajuste: así está la API en el VPS mientras se prueba la web.
+        using var client = Root.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
+        await RefreshToken(client);
+        Assert.AreEqual(HttpStatusCode.NoContent, (await Reset(client, email, await LinkToken(email, EmailTemplateCode.StaffInvite))).StatusCode);
+
+        var signedIn = await Json(await Login(client, email, Password), HttpStatusCode.OK);
+
+        Assert.IsFalse(signedIn.GetProperty("twoFactorSetupRequired").GetBoolean());
+        Assert.AreEqual(HttpStatusCode.NoContent, (await client.GetAsync(Relative("probe/management"))).StatusCode);
     }
 
     [TestMethod]

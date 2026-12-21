@@ -49,6 +49,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IPickupPointRepository, PickupPointRepository>();
         services.AddScoped<ICatalogReadRepository, CatalogReadRepository>();
         services.AddScoped<IManagedOrderReadRepository, ManagedOrderReadRepository>();
+        services.AddScoped<ICustomerOrderReadRepository, CustomerOrderReadRepository>();
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<IContractRepository, ContractRepository>();
         services.AddScoped<IContractNumberSequence, ContractNumberSequence>();
@@ -57,6 +58,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ICylinderRepository, CylinderRepository>();
         services.AddScoped<OrderDetailMapper>();
         services.AddOptions<ContractOptions>().Bind(configuration.GetSection(ContractOptions.SectionName));
+        services.AddOptions<AccountOptions>().Bind(configuration.GetSection(AccountOptions.SectionName));
         services.AddOptions<CommercialNotificationOptions>().Bind(configuration.GetSection(CommercialNotificationOptions.SectionName));
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
 

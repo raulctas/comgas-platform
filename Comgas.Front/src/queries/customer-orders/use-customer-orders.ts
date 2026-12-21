@@ -1,0 +1,123 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+
+import type { Money } from 'interfaces/catalog';
+import type { OrderStatus } from 'interfaces/managed-orders';
+import { apiClient } from 'libs/api/api-client';
+import type { Schemas } from 'libs/api/schemas';
+import { toMoney } from 'queries/catalog/catalog.transformer';
+
+export const CUSTOMER_ORDERS_PAGE_SIZE = 20;
+
+export interface CustomerOrderSummary {
+  reservationCode: string;
+  createdAt: string;
+  status: OrderStatus;
+  contractNumber: string;
+  municipalityName: string;
+  total: Money;
+  itemsQuantity: number;
+}
+
+export interface CustomerOrderPage {
+  pageIndex: number;
+  totalCount: number;
+  totalPages: number;
+  items: CustomerOrderSummary[];
+}
+
+export interface CustomerOrder {
+  reservationCode: string;
+  status: OrderStatus;
+  createdAt: string;
+  paidAt: string | null;
+  pickupAvailableFrom: string | null;
+  deliveredAt: string | null;
+  cancelledAt: string | null;
+  contractNumber: string;
+  holderMaskedName: string;
+  municipalityName: string;
+  provinceName: string;
+  pickupPoint: { name: string; address: string; municipalityName: string } | null;
+  pickupPerson: { fullName: string; nationalIdMasked: string; isHolder: boolean };
+  lines: { slug: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
+  total: Money;
+  timeline: { occurredAt: string; status: OrderStatus | null }[];
+}
+
+export const toCustomerOrderPage = (dto: Schemas['OrderSummaryPage']): CustomerOrderPage => ({
+  pageIndex: dto.pageIndex,
+  totalCount: dto.totalCount,
+  totalPages: dto.totalPages,
+  items: dto.items.map((item) => ({
+    reservationCode: item.reservationCode,
+    createdAt: item.createdAt,
+    status: item.status,
+    contractNumber: item.contractNumber,
+    municipalityName: item.municipalityName,
+    total: toMoney(item.total),
+    itemsQuantity: item.itemsQuantity,
+  })),
+});
+
+export const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder => ({
+  reservationCode: dto.reservationCode,
+  status: dto.status,
+  createdAt: dto.createdAt,
+  paidAt: dto.paidAt ?? null,
+  pickupAvailableFrom: dto.pickupAvailableFrom ?? null,
+  deliveredAt: dto.deliveredAt ?? null,
+  cancelledAt: dto.cancelledAt ?? null,
+  contractNumber: dto.contract.contractNumber,
+  holderMaskedName: dto.contract.holderMaskedName,
+  municipalityName: dto.contract.municipalityName,
+  provinceName: dto.contract.provinceName,
+  pickupPoint: dto.pickupPoint
+    ? {
+        name: dto.pickupPoint.name,
+        address: dto.pickupPoint.address,
+        municipalityName: dto.pickupPoint.municipalityName,
+      }
+    : null,
+  pickupPerson: {
+    fullName: dto.pickupPerson.fullName,
+    nationalIdMasked: dto.pickupPerson.nationalIdMasked,
+    isHolder: dto.pickupPerson.isHolder,
+  },
+  lines: dto.lines.map((line) => ({
+    slug: line.slug,
+    quantity: line.itemsQuantity,
+    unitPrice: toMoney(line.unitPrice),
+    lineTotal: toMoney(line.lineTotal),
+  })),
+  total: toMoney(dto.total),
+  timeline: dto.timeline.map((event) => ({
+    occurredAt: event.occurredAt,
+    status: event.status ?? null,
+  })),
+});
+
+/** GET ~/orders: los pedidos de la cuenta, los más recientes primero. */
+export const useCustomerOrders = (pageIndex: number) =>
+  useQuery({
+    queryKey: ['customer', 'orders', pageIndex],
+    queryFn: async () => {
+      const { data } = await apiClient.get<Schemas['OrderSummaryPage']>('/orders', {
+        params: { pageIndex, pageSize: CUSTOMER_ORDERS_PAGE_SIZE },
+      });
+      return toCustomerOrderPage(data);
+    },
+    placeholderData: keepPreviousData,
+  });
+
+/** GET ~/orders/{código}: un pedido de la cuenta. */
+export const useCustomerOrder = (reservationCode: string) =>
+  useQuery({
+    queryKey: ['customer', 'orders', 'detail', reservationCode],
+    queryFn: async () => {
+      const { data } = await apiClient.get<Schemas['OrderDetailDto']>(
+        `/orders/${encodeURIComponent(reservationCode)}`,
+      );
+      return toCustomerOrder(data);
+    },
+    retry: false,
+  });

@@ -4,6 +4,7 @@ using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Contracts;
 using Comgas.Application.Business.Contracts.Events;
 using Comgas.Application.Business.Contracts.Queries;
+using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain;
@@ -111,8 +112,26 @@ public sealed class TestGetContractPurchaseOptionsQueryHandler : QueryHandlerTes
         await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(new GetContractPurchaseOptionsQuery("CG-2027-000101-7"), CancellationToken));
     }
 
-    private void Found(Contract contract) =>
+    [TestMethod]
+    public async Task HandleTreatsAContractOfAnotherAccountAsUnknown()
+    {
+        var contract = ContractSamples.Family();
+        Found(contract);
+        GetMock<IUserContextProvider>().Setup(users => users.GetRequiredUserId()).Returns(Guid.CreateVersion7());
+
+        var exception = await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(new GetContractPurchaseOptionsQuery(contract.Number.Value), CancellationToken));
+
+        Assert.AreEqual(ComgasErrors.ContractNotFound, exception.ErrorType);
+    }
+
+    /// <summary>El contrato existe y es de la cuenta del cliente que pregunta.</summary>
+    private void Found(Contract contract)
+    {
+        var owner = Guid.CreateVersion7();
+        contract.AssignTo(owner);
+        GetMock<IUserContextProvider>().Setup(users => users.GetRequiredUserId()).Returns(owner);
         GetMock<IContractRepository>().Setup(repository => repository.FindByNumber(contract.Number, CancellationToken)).ReturnsAsync(contract);
+    }
 }
 
 [TestClass]
