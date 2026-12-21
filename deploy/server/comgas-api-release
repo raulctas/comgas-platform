@@ -12,9 +12,12 @@
 #                                                      su enlace para crear la contraseña (vale 48 h; sin correo)
 #   comgas-api-release confirm-email <entorno> <correo>
 #                                                      Confirma a mano el correo de un cliente (sin correo)
+#   comgas-api-release disable-two-factor <entorno> <correo>
+#                                                      Quita el doble factor de una cuenta: vuelve a entrar
+#                                                      solo con su contraseña
 #
 # Se ejecuta como root: el usuario deploy solo puede lanzarlo con sudo (provision-api.sh),
-# y create-admin, create-manager y confirm-email, ni eso.
+# y create-admin, create-manager, confirm-email y disable-two-factor, ni eso.
 # Al activar:
 #   1. Comgas.Host migrate y Comgas.Host seed --reference-data, como el usuario comgas
 #      y con /etc/comgas/api-<entorno>.env. Si fallan, no cambia nada.
@@ -206,6 +209,17 @@ confirm_email() { # confirm_email <entorno> <correo>
     fail "${environment}: no se ha confirmado el correo"
 }
 
+disable_two_factor() { # disable_two_factor <entorno> <correo>
+  local environment="$1" email="$2" dir current
+  check_environment "$environment"
+  dir="$(env_dir "$environment")"
+  current="$(current_release "$dir")"
+  [[ -n "$current" ]] || fail "${environment} no tiene ninguna versión activa de la API"
+  [[ "$email" == *@*.* ]] || fail "el correo no es válido: '${email}'"
+  maintenance "$environment" "${dir}/releases/${current}" disable-two-factor --email "$email" ||
+    fail "${environment}: no se ha quitado el doble factor"
+}
+
 list() {
   local dir current
   check_environment "$1"
@@ -229,5 +243,9 @@ case "${1:-}" in
     [[ $# -eq 3 ]] || fail "uso: comgas-api-release confirm-email <entorno> <correo>"
     confirm_email "$2" "$3"
     ;;
-  *) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  disable-two-factor)
+    [[ $# -eq 3 ]] || fail "uso: comgas-api-release disable-two-factor <entorno> <correo>"
+    disable_two_factor "$2" "$3"
+    ;;
+  *) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

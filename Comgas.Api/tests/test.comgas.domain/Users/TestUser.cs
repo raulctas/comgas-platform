@@ -92,6 +92,26 @@ public sealed class TestUser
         Assert.AreEqual(11L, user.TwoFactorLastStep);
         Assert.AreEqual(ComgasErrors.TwoFactorAlreadyEnabled, Assert.ThrowsException<ConflictException>(() => user.StartTwoFactorSetup("new")).ErrorType);
         Assert.ThrowsException<ArgumentException>(() => Staff().StartTwoFactorSetup(" "));
+
+        Assert.IsTrue(user.DisableTwoFactor());
+        Assert.IsFalse(user.IsTwoFactorEnabled);
+        Assert.IsNull(user.TwoFactorSecretProtected);
+        Assert.IsNull(user.TwoFactorLastStep);
+        Assert.IsFalse(user.DisableTwoFactor());
+    }
+
+    [TestMethod]
+    public void OnlyAnAdministratorWithoutTwoFactorMustSetItUpAndOnlyWhenItIsRequired()
+    {
+        var admin = User.InviteStaff("admin@comgas.example", "Admin", AccountRole.Administrator, "es");
+
+        Assert.IsTrue(admin.MustSetUpTwoFactor(administratorsRequireTwoFactor: true));
+        Assert.IsFalse(admin.MustSetUpTwoFactor(administratorsRequireTwoFactor: false));
+        Assert.IsFalse(Staff().MustSetUpTwoFactor(administratorsRequireTwoFactor: true));
+
+        admin.StartTwoFactorSetup("protected");
+        admin.EnableTwoFactor(1);
+        Assert.IsFalse(admin.MustSetUpTwoFactor(administratorsRequireTwoFactor: true));
     }
 
     [TestMethod]
@@ -138,7 +158,7 @@ public sealed class TestUser
         Assert.AreEqual("Luis Pérez", user.FullName);
         Assert.AreEqual(AccountRole.Customer, user.Role);
         Assert.IsFalse(user.IsStaff);
-        Assert.IsFalse(user.RequiresTwoFactor);
+        Assert.IsFalse(user.MustSetUpTwoFactor(administratorsRequireTwoFactor: true));
         Assert.AreEqual("hash", user.PasswordHash);
         Assert.IsNull(user.Phone);
         Assert.AreEqual("ES", user.CountryId);

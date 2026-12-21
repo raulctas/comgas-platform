@@ -1,11 +1,14 @@
 using System.Runtime.CompilerServices;
+using AutoFixture;
 using Comgas.Application.Business.Accounts;
+using Comgas.Application.Business.Contracts;
 using Comgas.Application.Business.Security;
 using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain.Users;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace Comgas.Application.Tests.Business.Accounts;
@@ -55,6 +58,7 @@ public sealed class TestCustomerLogin : CommandHandlerTesterBase<LoginCommandHan
         GetMock<ITwoFactorAuthenticator>();
         GetMock<ISecretProtector>();
         GetMock<ISessionManager>();
+        Fixture.Inject(Options.Create(new AccountOptions { AdministratorsRequireTwoFactor = true }));
 
         var signedIn = await Sut.Handle(new LoginCommand { Email = "Ana@Example.com", Password = "secreto" }, CancellationToken);
 
@@ -73,6 +77,7 @@ public sealed class TestCustomerCurrentUser : QueryHandlerTesterBase<GetCurrentU
         var customer = CustomerAccount.Create();
         GetMock<IUserContextProvider>().Setup(context => context.GetRequiredUserId()).Returns(customer.Id);
         GetMock<IUserRepository>().Setup(users => users.GetById(customer.Id, CancellationToken)).ReturnsAsync(customer);
+        Fixture.Inject(Options.Create(new AccountOptions { AdministratorsRequireTwoFactor = true }));
 
         var current = await Sut.Handle(new GetCurrentUserQuery(), CancellationToken);
 

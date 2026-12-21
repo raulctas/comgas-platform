@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using Comgas.Application.Business.Contracts;
 using Comgas.Application.Business.Security;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Application.Users;
@@ -9,6 +10,7 @@ using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain;
 using Comgas.Domain.Emails;
 using Comgas.Domain.Users;
+using Microsoft.Extensions.Options;
 
 namespace Comgas.Application.Business.Accounts;
 
@@ -36,7 +38,8 @@ public sealed class LoginCommandHandler(
     ITwoFactorAuthenticator twoFactor,
     ISecretProtector protector,
     ISessionManager sessions,
-    IDateTimeProvider clock) : CommandHandler<LoginCommand, CurrentUserDto>(unitOfWork)
+    IDateTimeProvider clock,
+    IOptions<AccountOptions> options) : CommandHandler<LoginCommand, CurrentUserDto>(unitOfWork)
 {
     public override async Task<CurrentUserDto> Handle(LoginCommand command, CancellationToken cancellationToken)
     {
@@ -62,8 +65,8 @@ public sealed class LoginCommandHandler(
             throw InvalidCredentials();
         }
 
-        // Administrador sin doble factor: sesión limitada que solo sirve para activarlo.
-        var setupOnly = user.RequiresTwoFactor && !user.IsTwoFactorEnabled;
+        // Administrador sin doble factor, si es obligatorio: sesión limitada que solo sirve para activarlo.
+        var setupOnly = user.MustSetUpTwoFactor(options.Value.AdministratorsRequireTwoFactor);
         if (user.IsTwoFactorEnabled)
         {
             if (string.IsNullOrEmpty(command.TwoFactorCode))
@@ -342,11 +345,14 @@ public sealed class DeactivateStaffMemberCommandHandler(IUnitOfWork unitOfWork, 
 /// <summary>GET ~/accounts/me (401 sin sesión).</summary>
 public sealed record GetCurrentUserQuery : Query<CurrentUserDto>;
 
-public sealed class GetCurrentUserQueryHandler(IUserRepository users, IUserContextProvider currentUser) : QueryHandler<GetCurrentUserQuery, CurrentUserDto>
+public sealed class GetCurrentUserQueryHandler(
+    IUserRepository users,
+    IUserContextProvider currentUser,
+    IOptions<AccountOptions> options) : QueryHandler<GetCurrentUserQuery, CurrentUserDto>
 {
     public override async Task<CurrentUserDto> Handle(GetCurrentUserQuery query, CancellationToken cancellationToken)
     {
         var user = await users.GetById(currentUser.GetRequiredUserId(), cancellationToken);
-        return user.ToDto(setupRequired: user.RequiresTwoFactor && !user.IsTwoFactorEnabled);
+        return user.ToDto(setupRequired: user.MustSetUpTwoFactor(options.Value.AdministratorsRequireTwoFactor));
     }
 }

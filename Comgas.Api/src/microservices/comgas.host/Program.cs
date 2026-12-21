@@ -17,8 +17,10 @@ using Serilog;
 //                                        crea un gestor y escribe su enlace para crear la contraseña
 //   comgas.host confirm-email --email <correo>
 //                                        confirma a mano el correo de un cliente (mientras no haya correo)
+//   comgas.host disable-two-factor --email <correo>
+//                                        quita el doble factor de una cuenta, que vuelve a entrar solo con su contraseña
 var command = args.Length > 0 ? args[0] : null;
-var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager" or "confirm-email";
+var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager" or "confirm-email" or "disable-two-factor";
 var builder = WebApplication.CreateBuilder(maintenance ? [] : args);
 
 // Logs según la sección Serilog de appsettings: consola y un fichero por día, con CorrelationId y UserId.
@@ -76,6 +78,29 @@ if (command is "create-admin" or "create-manager")
             : await scope.ServiceProvider.GetRequiredService<ManagerInvitation>().InviteAsync(email, Option("--name") ?? "Gestor", CancellationToken.None);
         Console.WriteLine($"Enlace para crear la contraseña (vale {FirstAdministrator.LinkValidity.TotalHours:0} horas):");
         Console.WriteLine(link);
+        return 0;
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.Error.WriteLine(exception.Message);
+        return 2;
+    }
+}
+
+if (command == "disable-two-factor")
+{
+    var email = Option("--email");
+    if (string.IsNullOrWhiteSpace(email))
+    {
+        Console.Error.WriteLine("Usage: comgas.host disable-two-factor --email <email>");
+        return 1;
+    }
+
+    await using var scope = app.Services.CreateAsyncScope();
+    try
+    {
+        var disabled = await scope.ServiceProvider.GetRequiredService<ManualTwoFactorReset>().DisableAsync(email, CancellationToken.None);
+        Console.WriteLine(disabled ? "Doble factor desactivado." : "La cuenta no tenía el doble factor activado.");
         return 0;
     }
     catch (InvalidOperationException exception)

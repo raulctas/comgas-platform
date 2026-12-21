@@ -29,6 +29,15 @@ public sealed class ContractOptions
     public string TermsVersion { get; set; } = "2026-12";
 }
 
+/// <summary>Sección Accounts: reglas de las cuentas que se pueden cambiar sin desplegar código.</summary>
+public sealed class AccountOptions
+{
+    public const string SectionName = "Accounts";
+
+    /// <summary>Exigir el doble factor a los administradores. Desactivado mientras se prueba la web.</summary>
+    public bool AdministratorsRequireTwoFactor { get; set; }
+}
+
 /// <summary>Sección CommercialNotifications: direcciones de COMGAS SURL que reciben copia de contratos y compras.</summary>
 public sealed class CommercialNotificationOptions
 {

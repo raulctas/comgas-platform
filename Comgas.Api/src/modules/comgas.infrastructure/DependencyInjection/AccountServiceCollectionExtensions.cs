@@ -41,6 +41,7 @@ public static class AccountServiceCollectionExtensions
         services.AddScoped<FirstAdministrator>();
         services.AddScoped<ManagerInvitation>();
         services.AddScoped<ManualEmailConfirmation>();
+        services.AddScoped<ManualTwoFactorReset>();
         return services;
     }
 }

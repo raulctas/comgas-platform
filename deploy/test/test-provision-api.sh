@@ -155,6 +155,15 @@ check "cliente: confirmar dos veces no cambia nada" "ya estaba confirmado" \
 check "solo se confirman clientes" "no active customer" \
   "$(run_in comgas-api-release confirm-email test perucho@comgas.example 2>&1 || true)"
 check "deploy no puede confirmar correos" "0" "$(run_in sudo -l -U deploy | grep -c confirm-email || true)"
+run_in mysql -e "UPDATE comgas_test.Users SET Is_Two_Factor_Enabled = 1, Two_Factor_Secret = 'x',
+  Two_Factor_Last_Step = 1 WHERE Email = 'perucho@comgas.example'"
+check "doble factor quitado a mano" "Doble factor desactivado." \
+  "$(run_in comgas-api-release disable-two-factor test perucho@comgas.example 2>&1 || true)"
+check "doble factor: queda sin clave" "0	NULL" \
+  "$(run_in mysql -N -e "SELECT Is_Two_Factor_Enabled, IFNULL(Two_Factor_Secret, 'NULL') FROM comgas_test.Users WHERE Email = 'perucho@comgas.example'")"
+check "doble factor: quitarlo dos veces no cambia nada" "no tenía el doble factor" \
+  "$(run_in comgas-api-release disable-two-factor test perucho@comgas.example 2>&1 || true)"
+check "deploy no puede quitar el doble factor" "0" "$(run_in sudo -l -U deploy | grep -c disable-two-factor || true)"
 
 out="$(upload "$published" 20261220130000-bbbbbbb)"
 check "segunda versión: activa" "release=20261220130000-bbbbbbb" "$out"
