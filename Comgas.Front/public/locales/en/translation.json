@@ -634,9 +634,7 @@
         "questions": [
           {
             "q": "When can I pick up my order?",
-            "a": [
-              "From 24 hours after payment, during the chosen pickup point’s opening hours."
-            ]
+            "a": ["From 24 hours after payment, during the chosen pickup point’s opening hours."]
           },
           {
             "q": "What do I need to bring to the point?",
@@ -652,9 +650,7 @@
           },
           {
             "q": "Can someone else pick it up?",
-            "a": [
-              "For now, the order is only handed over to the contract holder."
-            ]
+            "a": ["For now, the order is only handed over to the contract holder."]
           },
           {
             "q": "What if I don’t pick it up in time?",
@@ -996,12 +992,7 @@
   },
   "privacyPage": {
     "title": "Privacy policy",
-    "tableHeaders": [
-      "If you are…",
-      "Data",
-      "What for",
-      "Legal basis"
-    ],
+    "tableHeaders": ["If you are…", "Data", "What for", "Legal basis"],
     "table": [
       [
         "Contract holder",
@@ -1093,10 +1084,7 @@
   },
   "termsPage": {
     "title": "Terms of service and sale",
-    "partsTitle": [
-      "Service contract terms",
-      "Terms of sale"
-    ],
+    "partsTitle": ["Service contract terms", "Terms of sale"],
     "service": [
       {
         "title": "Parties",
@@ -1154,9 +1142,7 @@
     "sale": [
       {
         "title": "Seller",
-        "text": [
-          "ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."
-        ]
+        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."]
       },
       {
         "title": "Products and prices",
@@ -1190,9 +1176,7 @@
       },
       {
         "title": "Cancellations and refunds",
-        "text": [
-          "[[cancellation and refund policy, to be defined with the client]]"
-        ]
+        "text": ["[[cancellation and refund policy, to be defined with the client]]"]
       },
       {
         "title": "Complaints",
