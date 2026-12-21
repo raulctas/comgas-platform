@@ -71,7 +71,10 @@ describe('AccountMenu', () => {
     const { unmount } = renderWithProviders(<AccountMenu />);
 
     await user.click(await screen.findByRole('button', { name: /Menú de la cuenta/ }));
-    expect(screen.getByText('Mis pedidos')).toHaveTextContent('Próximamente');
+    expect(screen.getByRole('link', { name: 'Mis pedidos' })).toHaveAttribute(
+      'href',
+      '/account/my-orders',
+    );
     expect(screen.getByRole('link', { name: 'Mi contrato' })).toHaveAttribute(
       'href',
       '/account/contracts',

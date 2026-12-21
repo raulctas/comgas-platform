@@ -45,7 +45,7 @@ public sealed record ManagedOrderDetailDto(
     PickupPointDto? PickupPoint,
     bool HasPickupCode,
     OrderPayerDto Payer,
-    ManagedOrderPickupPersonDto PickupPerson,
+    OrderPickupPersonDto PickupPerson,
     IReadOnlyList<OrderLineDto> Lines,
     MoneyDto Subtotal,
     MoneyDto Total,
@@ -55,4 +55,5 @@ public sealed record ManagedOrderDetailDto(
     Guid ContractId,
     ManagedOrderHolderDto Holder,
     ManagedOrderPayerDto FullPayer,
+    ManagedOrderPickupPersonDto FullPickupPerson,
     int RowVersion);

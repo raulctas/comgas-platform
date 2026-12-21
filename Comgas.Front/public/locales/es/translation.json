@@ -634,7 +634,9 @@
         "questions": [
           {
             "q": "¿Cuándo puedo recoger mi pedido?",
-            "a": ["A partir de las 24 horas del pago, en el horario del punto de entrega elegido."]
+            "a": [
+              "A partir de las 24 horas del pago, en el horario del punto de entrega elegido."
+            ]
           },
           {
             "q": "¿Qué tengo que llevar al punto?",
@@ -650,7 +652,9 @@
           },
           {
             "q": "¿Puede recogerlo otra persona?",
-            "a": ["Por ahora, el pedido se entrega solo al titular del contrato."]
+            "a": [
+              "Por ahora, el pedido se entrega solo al titular del contrato."
+            ]
           },
           {
             "q": "¿Y si no lo recojo a tiempo?",
@@ -851,7 +855,7 @@
   },
   "buyPage": {
     "title": "Comprar gas",
-    "lead": "Con el número de contrato, el titular o cualquier otra persona puede comprar y pagar. El pedido se recoge en el punto de entrega que elijas.",
+    "lead": "Compra para cualquiera de los contratos de tu cuenta. Puede pagar otra persona y puede recoger el titular o alguien a quien autorices. El pedido se recoge en el punto de entrega que elijas.",
     "stepOf": "Paso {{number}} de {{total}}:",
     "change": "Cambiar",
     "continue": "Continuar",
@@ -859,14 +863,17 @@
       "contract": "Contrato",
       "services": "¿Qué necesitas?",
       "pickup": "¿Dónde lo recoges?",
-      "payer": "¿Quién paga?"
+      "payer": "¿Quién paga y quién recoge?"
+    },
+    "account": {
+      "title": "Inicia sesión para comprar",
+      "text": "La compra se hace siempre con tu cuenta: así solo compras para tus contratos y tus pedidos quedan en «Mis pedidos».",
+      "login": "Iniciar sesión",
+      "signup": "Crear una cuenta",
+      "onlyCustomers": "La compra en línea es para los clientes. Con una cuenta de gestión no se puede comprar."
     },
     "contract": {
-      "number": "Número de contrato",
-      "numberHint": "Lo recibiste por correo al contratar.",
-      "search": "Buscar",
       "loading": "Buscando el contrato",
-      "isThisIt": "¿Es este el contrato?",
       "confirm": "Sí, continuar",
       "segment": {
         "family": "Familia",
@@ -874,22 +881,15 @@
       },
       "held_one": "{{count}} cilindro propio",
       "held_other": "{{count}} cilindros propios",
-      "notFoundTitle": "No encontramos ese contrato",
-      "notFoundText": "Revisa el número en el correo que recibiste al contratar. Si no lo encuentras,",
       "notActiveTitle": "Este contrato no está activo",
       "notActiveText": "Mientras esté suspendido no se pueden hacer compras. Para resolverlo,",
       "errorTitle": "No hemos podido comprobar el contrato",
       "errorText": "Inténtalo de nuevo en unos minutos. Si sigue sin funcionar,",
-      "noContract": "¿Aún no tienes contrato?"
-    },
-    "samples": {
-      "title": "Contratos de ejemplo (demostración)",
-      "text": "Pulsa uno para probar cada caso:",
-      "empty": "Familia sin cilindros",
-      "twoCylinders": "Familia con 2 cilindros (ya no puede comprar cilindros nuevos)",
-      "business": "Negocio con 3 cilindros",
-      "suspended": "Contrato suspendido",
-      "unknown": "Contrato que no existe"
+      "choose": "Elige el contrato para el que compras:",
+      "noneTitle": "Aún no tienes contratos en tu cuenta",
+      "noneText": "Para comprar, contrata el servicio con la sesión iniciada o añade a tu cuenta un contrato que ya tengas.",
+      "addExisting": "Añadir un contrato que ya tengo",
+      "missing": "¿No ves tu contrato?"
     },
     "services": {
       "newCylinderHint_one": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
@@ -924,6 +924,18 @@
       "pay": "Pagar {{total}}",
       "paySoon": "El pago en línea estará disponible próximamente",
       "seller": "Vende y factura ENERGY & COMGAS SRL (República Dominicana). Entrega COMGAS SURL en Cuba."
+    },
+    "collector": {
+      "title": "¿Quién recoge el pedido?",
+      "holder": "El titular del contrato",
+      "holderText": "{{name}}, presentando su carné de identidad.",
+      "other": "Otra persona",
+      "otherText": "Por ejemplo, un familiar. Presentará el carné que indiques aquí.",
+      "fullName": "Nombre y apellidos de quien recoge",
+      "nationalId": "Carné de identidad de quien recoge",
+      "nationalIdHint": "11 dígitos. Se comprobará en el punto de entrega.",
+      "unconfirmedTitle": "Confirma tu correo para poder pagar",
+      "unconfirmedText": "Abre el enlace que te enviamos al crear la cuenta. Hasta entonces no se pueden hacer pedidos."
     }
   },
   "legalDocument": {
@@ -984,7 +996,12 @@
   },
   "privacyPage": {
     "title": "Política de privacidad",
-    "tableHeaders": ["Si eres…", "Datos", "Para qué", "Por qué podemos"],
+    "tableHeaders": [
+      "Si eres…",
+      "Datos",
+      "Para qué",
+      "Por qué podemos"
+    ],
     "table": [
       [
         "Titular del contrato",
@@ -1076,7 +1093,10 @@
   },
   "termsPage": {
     "title": "Condiciones del servicio y de venta",
-    "partsTitle": ["Condiciones del contrato de servicio", "Condiciones de venta"],
+    "partsTitle": [
+      "Condiciones del contrato de servicio",
+      "Condiciones de venta"
+    ],
     "service": [
       {
         "title": "Partes",
@@ -1134,7 +1154,9 @@
     "sale": [
       {
         "title": "Vendedor",
-        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."]
+        "text": [
+          "ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."
+        ]
       },
       {
         "title": "Productos y precios",
@@ -1168,7 +1190,9 @@
       },
       {
         "title": "Cancelaciones y reembolsos",
-        "text": ["[[política de cancelaciones y reembolsos, por definir con el cliente]]"]
+        "text": [
+          "[[política de cancelaciones y reembolsos, por definir con el cliente]]"
+        ]
       },
       {
         "title": "Reclamaciones",
@@ -1355,7 +1379,11 @@
       "lineTotal": "Importe",
       "total": "Total",
       "timeline": "Historial",
-      "event": "Novedad"
+      "event": "Novedad",
+      "pickupPerson": "Quién recoge",
+      "collectedBy": "Recoge",
+      "collectedByHolder": "El titular del contrato",
+      "collectedByOther": "Una persona autorizada"
     }
   },
   "signupPage": {
@@ -1412,5 +1440,13 @@
         "generic": "Algo ha fallado. Inténtalo de nuevo."
       }
     }
+  },
+  "myOrders": {
+    "title": "Mis pedidos",
+    "empty": "Todavía no has hecho ningún pedido.",
+    "buy": "Hacer un pedido",
+    "items_one": "{{count}} artículo",
+    "items_other": "{{count}} artículos",
+    "back": "Volver a mis pedidos"
   }
 }

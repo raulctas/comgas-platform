@@ -67,6 +67,8 @@ export interface ManagedOrder {
   provinceName: string;
   holder: { fullName: string; nationalId: string; phone: string; email: string; address: string };
   payer: { fullName: string; email: string; phone: string | null; countryId: string };
+  /** Quién recoge: el titular o la persona autorizada en el pedido (con su carné completo). */
+  pickupPerson: { fullName: string; nationalId: string; isHolder: boolean };
   pickupPoint: { name: string; address: string; municipalityName: string } | null;
   lines: ManagedOrderLine[];
   subtotal: Money;

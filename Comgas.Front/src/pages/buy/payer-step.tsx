@@ -4,37 +4,53 @@ import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
+import { countryOptions } from 'constants/countries';
 import { routes } from 'constants/routes';
-import { PayerForm, payerSchema, translateError } from 'libs/validation';
+import { PurchaseForm, purchaseSchema, translateError } from 'libs/validation';
+import type { CurrentUser } from 'queries/accounts';
 
 import styles from './buy.module.css';
-import { countryOptions } from 'constants/countries';
 
 interface PayerStepProps {
   /** Total ya formateado, para el botón. */
   totalText: string;
+  /** Titular del contrato, enmascarado, para la opción «recoge el titular». */
+  holderMaskedName: string;
+  /** Quien compra: sus datos rellenan los del pagador, que se pueden cambiar. */
+  user: CurrentUser;
 }
 
-const EMPTY: PayerForm = { fullName: '', email: '', phone: '', countryId: '', acceptsTerms: false };
-
 /**
- * Paso 4: quién paga (puede ser otra persona) y aceptación de las condiciones de
- * venta. En la fase 1 el botón Pagar se ve, desactivado: el pago llegará más adelante.
+ * Paso 4: quién paga (por defecto, quien tiene la cuenta), quién recoge (el titular o
+ * una persona autorizada, con su carné) y las condiciones de venta. El botón Pagar se
+ * ve, desactivado: el pago llegará más adelante.
  */
-export const PayerStep = ({ totalText }: PayerStepProps) => {
+export const PayerStep = ({ totalText, holderMaskedName, user }: PayerStepProps) => {
   const { t, i18n } = useTranslation();
   const {
     register,
+    watch,
     formState: { errors },
-  } = useForm<PayerForm>({
-    resolver: zodResolver(payerSchema),
-    defaultValues: EMPTY,
+  } = useForm<PurchaseForm>({
+    resolver: zodResolver(purchaseSchema),
+    defaultValues: {
+      fullName: user.fullName,
+      email: user.email,
+      phone: '',
+      countryId: '',
+      acceptsTerms: false,
+      pickupMode: 'holder',
+      pickupFullName: '',
+      pickupNationalId: '',
+    },
     mode: 'onTouched',
   });
+  const pickupMode = watch('pickupMode');
 
   return (
     <form className={styles.payer} noValidate onSubmit={(event) => event.preventDefault()}>
@@ -72,6 +88,47 @@ export const PayerStep = ({ totalText }: PayerStepProps) => {
         error={translateError(t, errors.countryId)}
         {...register('countryId')}
       />
+
+      <fieldset className={styles.points}>
+        <legend className={styles.pickupLegend}>{t('buyPage.collector.title')}</legend>
+        <label className={styles.point}>
+          <input type="radio" value="holder" {...register('pickupMode')} />
+          <span className={styles.pointBody}>
+            <span className={styles.pointName}>{t('buyPage.collector.holder')}</span>
+            <span className={styles.pointLine}>
+              {t('buyPage.collector.holderText', { name: holderMaskedName })}
+            </span>
+          </span>
+        </label>
+        <label className={styles.point}>
+          <input type="radio" value="other" {...register('pickupMode')} />
+          <span className={styles.pointBody}>
+            <span className={styles.pointName}>{t('buyPage.collector.other')}</span>
+            <span className={styles.pointLine}>{t('buyPage.collector.otherText')}</span>
+          </span>
+        </label>
+      </fieldset>
+      {pickupMode === 'other' && (
+        <div className={styles.row}>
+          <TextField
+            label={t('buyPage.collector.fullName')}
+            autoComplete="off"
+            required
+            error={translateError(t, errors.pickupFullName)}
+            {...register('pickupFullName')}
+          />
+          <TextField
+            label={t('buyPage.collector.nationalId')}
+            hint={t('buyPage.collector.nationalIdHint')}
+            inputMode="numeric"
+            autoComplete="off"
+            required
+            error={translateError(t, errors.pickupNationalId)}
+            {...register('pickupNationalId')}
+          />
+        </div>
+      )}
+
       <CheckboxField
         label={
           <Trans
@@ -82,6 +139,12 @@ export const PayerStep = ({ totalText }: PayerStepProps) => {
         error={translateError(t, errors.acceptsTerms)}
         {...register('acceptsTerms')}
       />
+
+      {!user.isEmailConfirmed && (
+        <Alert variant="warning" title={t('buyPage.collector.unconfirmedTitle')}>
+          {t('buyPage.collector.unconfirmedText')}
+        </Alert>
+      )}
 
       <div className={styles.pay}>
         <Button

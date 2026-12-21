@@ -30,12 +30,11 @@ const HELP: AccountMenuGroup = {
 };
 
 /**
- * Menú «Mi cuenta» según el rol. Las opciones sin destino aún no están hechas: los pedidos del
- * cliente se enlazan aquí cuando lleguen.
+ * Menú «Mi cuenta» según el rol. Una opción sin destino se muestra como «Próximamente».
  */
 const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
   Customer: [
-    { key: 'orders', items: [{ labelKey: 'myOrders' }] },
+    { key: 'orders', items: [{ labelKey: 'myOrders', to: routes.myOrders }] },
     { key: 'contract', items: [{ labelKey: 'myContract', to: routes.accountContracts }] },
     ACCOUNT,
     HELP,

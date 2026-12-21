@@ -39,6 +39,8 @@ const Signup = lazyPage(() => import('pages/signup'), 'Signup');
 const ConfirmEmail = lazyPage(() => import('pages/confirm-email'), 'ConfirmEmail');
 const Account = lazyPage(() => import('pages/account'), 'Account');
 const AccountContracts = lazyPage(() => import('pages/account-contracts'), 'AccountContracts');
+const MyOrders = lazyPage(() => import('pages/my-orders'), 'MyOrders');
+const MyOrder = lazyPage(() => import('pages/my-orders'), 'MyOrder');
 const ManagedOrders = lazyPage(() => import('pages/managed-orders'), 'ManagedOrders');
 const ManagedOrder = lazyPage(() => import('pages/managed-orders'), 'ManagedOrder');
 const LegalNotice = lazyPage(() => import('pages/legal-document'), 'LegalNotice');
@@ -105,6 +107,8 @@ export const routes = (
       <Route path={routePaths.account} element={<Account />} />
       <Route path={routePaths.accountOrders} element={<ManagedOrders />} />
       <Route path={routePaths.accountContracts} element={<AccountContracts />} />
+      <Route path={routePaths.myOrders} element={<MyOrders />} />
+      <Route path="/account/my-orders/:reservationCode" element={<MyOrder />} />
       <Route path="/account/orders/:reservationCode" element={<ManagedOrder />} />
       <Route path="*" element={<NotFound />} />
     </Route>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
@@ -19,11 +19,17 @@ const LOGIN_ERRORS = [
   'InvalidTwoFactorCode',
 ];
 
+/** Solo rutas de la propia web (/buy), nunca otra dirección (//otro.sitio o https://…). */
+const safeNext = (next: string | null) =>
+  next && next.startsWith('/') && !next.startsWith('//') ? next : null;
+
 /** /login: acceso (pagadores con cuenta y gestores, con el código del doble factor). */
 export const Login = () => {
   const { t } = useTranslation();
   usePageTitle(t('loginPage.title'));
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = safeNext(searchParams.get('next'));
   const login = useLogin();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,9 +49,10 @@ export const Login = () => {
           login.mutate(
             { email: email.trim(), password, twoFactorCode: code || undefined },
             {
-              // Con sesión se sigue en la web; un administrador sin doble factor va a activarlo.
+              // Con sesión se vuelve a donde se venía (?next=) o a la portada; un administrador
+              // sin doble factor va a activarlo.
               onSuccess: (user) =>
-                navigate(user.twoFactorSetupRequired ? routes.account : routes.home, {
+                navigate(user.twoFactorSetupRequired ? routes.account : next ?? routes.home, {
                   replace: true,
                 }),
             },

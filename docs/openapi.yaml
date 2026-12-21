@@ -295,8 +295,9 @@ paths:
     get:
       tags: [Contracts]
       operationId: getContractPurchaseOptions
-      summary: Lo que puede comprar un contrato (anónimo, 30 por hora e IP)
-      security: []
+      summary: Lo que puede comprar un contrato de la cuenta del cliente (30 por hora e IP)
+      description: 'Rol: Customer. Un contrato de otra cuenta, o de ninguna, responde 404 ContractNotFound, igual que uno que no existe.'
+      security: [session: []]
       parameters:
         - $ref: '#/components/parameters/ContractNumber'
       responses:
@@ -305,6 +306,8 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ContractPurchaseOptionsDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
@@ -411,8 +414,9 @@ paths:
     post:
       tags: [Orders]
       operationId: placeOrder
-      summary: Crea el pedido de un contrato (anónimo o Customer, 20 por hora e IP)
-      security: [xsrf: [], {session: [], xsrf: []}]
+      summary: Crea el pedido de un contrato de la cuenta (Customer, 20 por hora e IP)
+      description: 'Rol: Customer. 400 EmailNotConfirmed si el correo de la cuenta no está confirmado; 404 ContractNotFound si el contrato no es de la cuenta. Sin pickup, recoge el titular.'
+      security: [{session: [], xsrf: []}]
       requestBody:
         required: true
         content:
@@ -425,12 +429,14 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/PlacedOrderDto'}
         '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
     get:
       tags: [Orders]
       operationId: getOrdersByCustomer
-      description: 'Rol: Customer. Pedidos hechos con la cuenta. 403 EmailNotConfirmed si el correo de la cuenta no está confirmado.'
+      description: 'Rol: Customer. Pedidos hechos con la cuenta, del más reciente al más antiguo.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/PageIndex'
@@ -438,9 +444,6 @@ paths:
         - name: status
           in: query
           schema: {$ref: '#/components/schemas/OrderStatus'}
-        - name: sortBy
-          in: query
-          schema: {type: string, enum: [createdAt, total], default: createdAt}
       responses:
         '200':
           description: Página de pedidos
@@ -2000,6 +2003,12 @@ components:
       properties:
         productId: {$ref: '#/components/schemas/Guid'}
         itemsQuantity: {type: integer, minimum: 1, maximum: 10, description: provisional}
+    PickupPersonInput:
+      type: object
+      required: [fullName, nationalId]
+      properties:
+        fullName: {type: string, minLength: 2, maxLength: 120}
+        nationalId: {type: string, pattern: '^[0-9]{11}$', description: Carné de identidad}
     PayerInput:
       type: object
       required: [fullName, email, countryId]
@@ -2020,6 +2029,11 @@ components:
           maxItems: 3
           items: {$ref: '#/components/schemas/OrderLineInput'}
         payer: {$ref: '#/components/schemas/PayerInput'}
+        pickup:
+          description: Persona autorizada a recoger en lugar del titular; null, recoge el titular
+          oneOf:
+            - $ref: '#/components/schemas/PickupPersonInput'
+            - type: 'null'
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
         acceptsTerms: {type: boolean, const: true}
         idempotencyKey: {$ref: '#/components/schemas/Guid'}
@@ -2080,6 +2094,7 @@ components:
         - pickupPoint
         - hasPickupCode
         - payer
+        - pickupPerson
         - lines
         - subtotal
         - total
@@ -2111,6 +2126,14 @@ components:
           properties:
             fullName: {type: string}
             emailMasked: {type: string}
+        pickupPerson:
+          type: object
+          required: [fullName, nationalIdMasked, isHolder]
+          description: Quién recoge; si es el titular, con el nombre enmascarado
+          properties:
+            fullName: {type: string}
+            nationalIdMasked: {type: string}
+            isHolder: {type: boolean}
         lines:
           type: array
           items: {$ref: '#/components/schemas/OrderLineDto'}
@@ -2251,7 +2274,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/OrderDetailDto'
         - type: object
-          required: [contractId, holder, fullPayer, rowVersion]
+          required: [contractId, holder, fullPayer, fullPickupPerson, rowVersion]
           properties:
             contractId: {$ref: '#/components/schemas/Guid'}
             holder:
@@ -2276,6 +2299,14 @@ components:
                   oneOf:
                     - $ref: '#/components/schemas/Guid'
                     - type: 'null'
+            fullPickupPerson:
+              type: object
+              required: [fullName, nationalId, isHolder]
+              description: Quién recoge, con el carné completo para cotejarlo en la entrega
+              properties:
+                fullName: {type: string}
+                nationalId: {type: string}
+                isHolder: {type: boolean}
             rowVersion: {type: integer}
     ContactAttemptDto:
       type: object

@@ -146,10 +146,17 @@ const createMockContract = (body: unknown): MockResponse => {
 const MOCK_SESSION_KEY = 'comgas.mock-session';
 const hasMockSession = () => sessionStorage.getItem(MOCK_SESSION_KEY) === DEMO_CUSTOMER.userId;
 
+/** Abre la sesión del cliente de ejemplo sin pasar por el acceso (para las pruebas). */
+export const signInMockCustomer = () =>
+  sessionStorage.setItem(MOCK_SESSION_KEY, DEMO_CUSTOMER.userId);
+
 /** POST ~/sessions simulado: solo entra el cliente de ejemplo. */
 const mockLogin = (body: unknown): MockResponse => {
   const input = body as Partial<{ email: string; password: string }>;
-  if (input.email?.trim().toLowerCase() !== DEMO_CUSTOMER_EMAIL || input.password !== DEMO_CUSTOMER_PASSWORD) {
+  if (
+    input.email?.trim().toLowerCase() !== DEMO_CUSTOMER_EMAIL ||
+    input.password !== DEMO_CUSTOMER_PASSWORD
+  ) {
     return problem(401, 'InvalidCredentials');
   }
   sessionStorage.setItem(MOCK_SESSION_KEY, DEMO_CUSTOMER.userId);

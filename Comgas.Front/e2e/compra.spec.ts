@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { loginAsCustomer, signIn } from './sesion';
+
 test.describe('compra', () => {
   test('portada → producto → comprar hasta Pagar', async ({ page }) => {
     await page.goto('/');
@@ -21,9 +23,14 @@ test.describe('compra', () => {
     // A partir de aquí, todo dentro del contenido (la cabecera también tiene «Buscar» y «Comprar»).
     const main = page.getByRole('main');
 
-    // 1. Contrato con 2 cilindros (de ejemplo).
-    await main.getByRole('textbox', { name: /Número de contrato/ }).fill('CG-2027-000102-5');
-    await main.getByRole('button', { name: 'Buscar' }).click();
+    // Sin sesión pide entrar, y después vuelve a la compra con la recarga marcada.
+    await expect(main.getByText('Inicia sesión para comprar')).toBeVisible();
+    await main.getByRole('link', { name: 'Iniciar sesión' }).click();
+    await signIn(page);
+    await expect(page).toHaveURL(/\/buy\?product=recarga-10kg$/);
+
+    // 1. Contrato de la cuenta con 2 cilindros.
+    await main.getByRole('radio', { name: /CG-2027-000102-5/ }).check();
     await expect(main.getByText('Y. Rodríguez L. · Abreus, Cienfuegos')).toBeVisible();
     await main.getByRole('button', { name: 'Sí, continuar' }).click();
 
@@ -39,9 +46,9 @@ test.describe('compra', () => {
     await expect(main.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
     await main.getByRole('button', { name: 'Continuar' }).click();
 
-    // 4. Pagador y Pagar, que en la fase 1 está desactivado.
-    await main.getByRole('textbox', { name: /Nombre/ }).fill('Lucía Rodríguez');
-    await main.getByRole('textbox', { name: /Correo/ }).fill('lucia@example.com');
+    // 4. Pagador (con los datos de la cuenta), quién recoge y Pagar, aún desactivado.
+    await expect(main.getByRole('textbox', { name: /Correo/ })).toHaveValue('cliente@example.com');
+    await expect(main.getByRole('radio', { name: /El titular del contrato/ })).toBeChecked();
     await main.getByRole('combobox', { name: /País/ }).selectOption('ES');
     await main.getByRole('checkbox', { name: /condiciones de venta/ }).check();
 
@@ -52,8 +59,8 @@ test.describe('compra', () => {
   });
 
   test('un contrato suspendido no puede comprar', async ({ page }) => {
-    await page.goto('/buy');
-    await page.getByRole('button', { name: /CG-2027-000104-1/ }).click();
+    await loginAsCustomer(page);
+    await page.getByRole('radio', { name: /CG-2027-000104-1/ }).check();
 
     await expect(page.getByText('Este contrato no está activo')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sí, continuar' })).toHaveCount(0);

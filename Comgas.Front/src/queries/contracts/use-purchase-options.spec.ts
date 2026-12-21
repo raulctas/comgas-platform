@@ -1,5 +1,6 @@
 import { waitFor } from '@testing-library/react';
 
+import { signInMockCustomer } from 'libs/api/mock/mock-routes';
 import { renderHookWithProviders } from 'test/test-utils';
 
 import { usePurchaseOptions } from './use-purchase-options';
@@ -11,6 +12,13 @@ const optionsOf = async (contractNumber: string) => {
 };
 
 describe('usePurchaseOptions', () => {
+  beforeEach(() => signInMockCustomer());
+
+  it('sin sesión: 401', async () => {
+    sessionStorage.clear();
+    expect((await optionsOf('CG-2027-000101-7')).error).toMatchObject({ status: 401 });
+  });
+
   it('familia sin cilindros: dos cilindros nuevos, ninguna recarga', async () => {
     const { data } = await optionsOf('CG-2027-000101-7');
 

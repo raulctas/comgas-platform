@@ -46,9 +46,10 @@ public sealed class TestManagedOrdersApi
         var detail = await Json(await manager.GetAsync(Relative($"management/orders/{first!.ToLowerInvariant()}")), HttpStatusCode.OK);
         Assert.AreEqual(first, detail.GetProperty("reservationCode").GetString());
         Assert.AreEqual("85010112345", detail.GetProperty("holder").GetProperty("nationalId").GetString());
-        Assert.IsTrue(detail.GetProperty("pickupPerson").GetProperty("isHolder").GetBoolean());
-        Assert.AreEqual("85010112345", detail.GetProperty("pickupPerson").GetProperty("nationalId").GetString());
-        Assert.AreEqual(holder, detail.GetProperty("pickupPerson").GetProperty("fullName").GetString());
+        Assert.IsTrue(detail.GetProperty("fullPickupPerson").GetProperty("isHolder").GetBoolean());
+        Assert.AreEqual("85010112345", detail.GetProperty("fullPickupPerson").GetProperty("nationalId").GetString());
+        Assert.AreEqual(holder, detail.GetProperty("fullPickupPerson").GetProperty("fullName").GetString());
+        Assert.AreEqual("*******2345", detail.GetProperty("pickupPerson").GetProperty("nationalIdMasked").GetString());
         Assert.AreEqual("Calle 1 # 23", detail.GetProperty("holder").GetProperty("address").GetString());
         Assert.AreEqual("ana@example.com", detail.GetProperty("fullPayer").GetProperty("email").GetString());
         Assert.AreEqual(1, detail.GetProperty("lines").GetArrayLength());

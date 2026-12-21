@@ -227,7 +227,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Lo que puede comprar un contrato (anónimo, 30 por hora e IP) */
+    /**
+     * Lo que puede comprar un contrato de la cuenta del cliente (30 por hora e IP)
+     * @description Rol: Customer. Un contrato de otra cuenta, o de ninguna, responde 404 ContractNotFound, igual que uno que no existe.
+     */
     get: operations['getContractPurchaseOptions'];
     put?: never;
     post?: never;
@@ -341,10 +344,13 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Customer. Pedidos hechos con la cuenta. 403 EmailNotConfirmed si el correo de la cuenta no está confirmado. */
+    /** @description Rol: Customer. Pedidos hechos con la cuenta, del más reciente al más antiguo. */
     get: operations['getOrdersByCustomer'];
     put?: never;
-    /** Crea el pedido de un contrato (anónimo o Customer, 20 por hora e IP) */
+    /**
+     * Crea el pedido de un contrato de la cuenta (Customer, 20 por hora e IP)
+     * @description Rol: Customer. 400 EmailNotConfirmed si el correo de la cuenta no está confirmado; 404 ContractNotFound si el contrato no es de la cuenta. Sin pickup, recoge el titular.
+     */
     post: operations['placeOrder'];
     delete?: never;
     options?: never;
@@ -1461,6 +1467,11 @@ export interface components {
       /** @description provisional */
       itemsQuantity: number;
     };
+    PickupPersonInput: {
+      fullName: string;
+      /** @description Carné de identidad */
+      nationalId: string;
+    };
     PayerInput: {
       fullName: string;
       /** Format: email */
@@ -1473,6 +1484,8 @@ export interface components {
       pickupPointId: components['schemas']['Guid'];
       lines: components['schemas']['OrderLineInput'][];
       payer: components['schemas']['PayerInput'];
+      /** @description Persona autorizada a recoger en lugar del titular; null, recoge el titular */
+      pickup?: components['schemas']['PickupPersonInput'] | null;
       languageCode: components['schemas']['LanguageCode'];
       /** @constant */
       acceptsTerms: true;
@@ -1547,6 +1560,12 @@ export interface components {
       payer: {
         fullName: string;
         emailMasked: string;
+      };
+      /** @description Quién recoge; si es el titular, con el nombre enmascarado */
+      pickupPerson: {
+        fullName: string;
+        nationalIdMasked: string;
+        isHolder: boolean;
       };
       lines: components['schemas']['OrderLineDto'][];
       subtotal: components['schemas']['Money'];
@@ -1661,6 +1680,12 @@ export interface components {
         phone?: string | null;
         countryId: string;
         customerUserId?: components['schemas']['Guid'] | null;
+      };
+      /** @description Quién recoge, con el carné completo para cotejarlo en la entrega */
+      fullPickupPerson: {
+        fullName: string;
+        nationalId: string;
+        isHolder: boolean;
       };
       rowVersion: number;
     };
@@ -2437,6 +2462,8 @@ export interface operations {
           'application/json': components['schemas']['ContractPurchaseOptionsDto'];
         };
       };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
       409: components['responses']['Conflict'];
       429: components['responses']['TooManyRequests'];
@@ -2579,7 +2606,6 @@ export interface operations {
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
         status?: components['schemas']['OrderStatus'];
-        sortBy?: 'createdAt' | 'total';
       };
       header?: never;
       path?: never;
@@ -2623,6 +2649,8 @@ export interface operations {
         };
       };
       400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
       409: components['responses']['Conflict'];
     };

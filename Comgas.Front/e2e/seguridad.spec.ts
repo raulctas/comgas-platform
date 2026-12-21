@@ -1,5 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 
+import { loginAsCustomer } from './sesion';
+
 /**
  * La web cumple la política de seguridad de contenido de Nginx (deploy/server/
  * configure-site.sh): ningún script, estilo, fuente o conexión fuera de lo
@@ -57,8 +59,8 @@ test('ninguna página incumple la política de seguridad de contenido', async ({
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
-  await page.goto('/buy');
-  await page.getByRole('button', { name: /CG-2027-000101-7/ }).click();
+  await loginAsCustomer(page);
+  await page.getByRole('radio', { name: /CG-2027-000101-7/ }).check();
   await page.getByRole('button', { name: 'Sí, continuar' }).click();
   await expect(page.getByRole('region', { name: /Qué necesitas/ })).toBeVisible();
 
