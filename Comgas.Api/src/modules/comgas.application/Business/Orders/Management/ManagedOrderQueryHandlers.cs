@@ -54,6 +54,9 @@ public sealed partial class GetManagedOrderByReservationCodeQueryHandler(
             detail.PickupPoint,
             detail.HasPickupCode,
             detail.Payer,
+            order.IsCollectedByHolder
+                ? new ManagedOrderPickupPersonDto(order.Holder.FullName, order.Holder.NationalId, true)
+                : new ManagedOrderPickupPersonDto(order.PickupFullName!, order.PickupNationalId!, false),
             detail.Lines,
             detail.Subtotal,
             detail.Total,

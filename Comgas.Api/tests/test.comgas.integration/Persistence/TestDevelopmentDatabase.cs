@@ -31,6 +31,19 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
         Assert.AreEqual(11, await PickupPointCount("comgas_development_all"));
         Assert.AreEqual(1, await Count("comgas_development_all", "SELECT COUNT(*) AS Value FROM Users WHERE Email = 'admin@comgas.example' AND ID_Account_Role = 3"));
         Assert.AreEqual(1, await Count("comgas_development_all", "SELECT COUNT(*) AS Value FROM OutboxEmails WHERE Recipient_Email = 'admin@comgas.example'"));
+        const string Customer = "SELECT COUNT(*) AS Value FROM Users WHERE Email = 'cliente@example.com' AND ID_Account_Role = 1 AND Is_Email_Confirmed = 1";
+        const string Owned = "SELECT COUNT(*) AS Value FROM Contracts c JOIN Users u ON u.ID_User = c.ID_User_Owner WHERE u.Email = 'cliente@example.com'";
+        Assert.AreEqual(1, await Count("comgas_development_all", Customer));
+        Assert.AreEqual(4, await Count("comgas_development_all", Owned));
+
+        // Cargarlo otra vez no duplica el cliente ni cambia de dueño los contratos.
+        await using (var scope = provider.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetServices<IDevelopmentData>().OfType<DevelopmentCustomer>().Single().LoadAsync(CancellationToken);
+        }
+
+        Assert.AreEqual(1, await Count("comgas_development_all", Customer));
+        Assert.AreEqual(4, await Count("comgas_development_all", Owned));
     }
 
     [TestMethod]

@@ -60,6 +60,14 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     /// <summary>Si compró con la cuenta opcional.</summary>
     public Guid? CustomerUserId { get; private set; }
 
+    /// <summary>Nombre de la persona autorizada a recoger el pedido. Null: lo recoge el titular.</summary>
+    public string? PickupFullName { get; private set; }
+
+    /// <summary>Carné de identidad de la persona autorizada. Null: lo recoge el titular.</summary>
+    public string? PickupNationalId { get; private set; }
+
+    public bool IsCollectedByHolder => PickupNationalId is null;
+
     public string AccessTokenHash { get; private set; }
 
     public OrderStatus Status { get; private set; }
@@ -110,7 +118,8 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         string? languageCode,
         string termsVersion,
         Guid idempotencyKey,
-        Guid? customerUserId)
+        Guid? customerUserId,
+        (string FullName, string NationalId)? authorizedPickup = null)
     {
         ArgumentNullException.ThrowIfNull(reservationCode);
         ArgumentNullException.ThrowIfNull(contract);
@@ -154,6 +163,13 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
         var accessToken = OrderAccessToken.Generate();
         var order = new Order(reservationCode, contract, pickupPoint, payer, accessToken.Hash, languageCode, termsVersion, idempotencyKey, customerUserId);
+        if (authorizedPickup is { } person)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(person.FullName);
+            order.PickupFullName = person.FullName.Trim();
+            order.PickupNationalId = new NationalId(person.NationalId.Trim()).Value;
+        }
+
         order._lines.AddRange(lines.Select(line => new OrderLine(order.Id, line.Product, line.Quantity)));
         var pricing = OrderPricingCalculator.Calculate(order._lines, lines.First().Product.Price.CurrencyId);
         order.Subtotal = pricing.Subtotal;

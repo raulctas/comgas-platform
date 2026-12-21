@@ -20,7 +20,7 @@ public sealed class TestContractsApi
     [TestMethod]
     public async Task AFamilyContractsAndCanThenBuy()
     {
-        using var client = await WithToken();
+        using var client = await Factory.CreateCustomerClient();
         var form = Form(Guid.CreateVersion7());
 
         using var created = await client.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), form);
@@ -80,7 +80,7 @@ public sealed class TestContractsApi
     [TestMethod]
     public async Task OnlyActiveContractsCanBuy()
     {
-        using var client = await WithToken();
+        using var client = await Factory.CreateCustomerClient();
         var created = await Json(await client.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), Form(Guid.CreateVersion7())), HttpStatusCode.Created);
         var number = created.GetProperty("contractNumber").GetString()!;
         await using (var database = Database())

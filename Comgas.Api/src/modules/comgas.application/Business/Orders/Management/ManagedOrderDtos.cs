@@ -26,6 +26,9 @@ public sealed record ManagedOrderSummaryPageDto(int PageIndex, int TotalCount, i
 /// <summary>Titular completo: para cotejar el carné en la entrega y contactar si no recoge.</summary>
 public sealed record ManagedOrderHolderDto(string HolderFullName, string NationalId, string Phone, string Email, string Address);
 
+/// <summary>Quién recoge, con el carné completo para cotejarlo en la entrega.</summary>
+public sealed record ManagedOrderPickupPersonDto(string FullName, string NationalId, bool IsHolder);
+
 public sealed record ManagedOrderPayerDto(string FullName, string Email, string? Phone, string CountryId, Guid? CustomerUserId);
 
 /// <summary>Ficha completa del pedido para el gestor: lo que ve el pagador más los datos sin enmascarar.</summary>
@@ -42,6 +45,7 @@ public sealed record ManagedOrderDetailDto(
     PickupPointDto? PickupPoint,
     bool HasPickupCode,
     OrderPayerDto Payer,
+    ManagedOrderPickupPersonDto PickupPerson,
     IReadOnlyList<OrderLineDto> Lines,
     MoneyDto Subtotal,
     MoneyDto Total,

@@ -98,6 +98,7 @@ export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
   { method: 'POST', pattern: /^\/contracts$/ },
   { method: 'GET', pattern: /^\/contracts\/[\w-]+\/purchase-options$/ },
   { method: 'POST', pattern: /^\/orders$/ },
+  { method: 'GET', pattern: /^\/orders(\/[\w-]+)?$/ },
   { method: 'POST', pattern: /^\/sessions$/ },
   { method: 'DELETE', pattern: /^\/sessions\/current$/ },
   { method: 'GET', pattern: /^\/accounts\/me$/ },

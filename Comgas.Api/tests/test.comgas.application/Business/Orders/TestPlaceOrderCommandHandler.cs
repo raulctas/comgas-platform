@@ -14,6 +14,7 @@ using Comgas.Domain.Locations;
 using Comgas.Domain.Orders;
 using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Products;
+using Comgas.Domain.Users;
 using Microsoft.Extensions.Options;
 using Moq;
 
@@ -32,6 +33,7 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         Guid.CreateVersion7());
 
     private readonly PickupPoint _point;
+    private readonly User _customer = User.RegisterCustomer("lucia@example.com", "Lucía", "hash", null, "ES", "es", "2026-12", DateTime.UtcNow);
 
     public TestPlaceOrderCommandHandler()
     {
@@ -41,7 +43,10 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         Fixture.Inject(Options.Create(new ContractOptions()));
         Fixture.Inject(new OrderDetailMapper(GetMock<ICatalogReadRepository>().Object));
         GetMock<IOrderRepository>();
-        GetMock<IUserContextProvider>();
+        _customer.MarkEmailConfirmed();
+        _contract.AssignTo(_customer.Id);
+        GetMock<IUserContextProvider>().Setup(users => users.GetRequiredUserId()).Returns(_customer.Id);
+        GetMock<IUserRepository>().Setup(repository => repository.GetById(_customer.Id, CancellationToken)).ReturnsAsync(_customer);
         GetMock<IContractRepository>().Setup(repository => repository.FindByNumber(_contract.Number, CancellationToken)).ReturnsAsync(_contract);
         GetMock<IPickupPointRepository>().Setup(repository => repository.FindById(_point.Id, CancellationToken)).ReturnsAsync(_point);
         GetMock<IProductRepository>().Setup(repository => repository.FindById(_cylinder.Id, CancellationToken)).ReturnsAsync(_cylinder);
@@ -60,7 +65,40 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         Assert.IsTrue(inserted.AcceptsAccessToken(placed.AccessToken));
         Assert.AreEqual(210m, placed.Total.Amount);
         Assert.AreEqual(_point.Id, _contract.PreferredPickupPointId);
+        Assert.AreEqual(_customer.Id, inserted.CustomerUserId);
+        Assert.IsTrue(inserted.IsCollectedByHolder);
+        Assert.IsTrue(placed.Order.PickupPerson.IsHolder);
+        Assert.AreEqual("*******2345", placed.Order.PickupPerson.NationalIdMasked);
         VerifyCommitted();
+    }
+
+    [TestMethod]
+    public async Task HandleKeepsTheAuthorizedPickupPerson()
+    {
+        Order? inserted = null;
+        GetMock<IOrderRepository>().Setup(repository => repository.Insert(It.IsAny<Order>())).Callback<Order>(order => inserted = order);
+
+        var placed = await Sut.Handle(Command() with { Pickup = new PickupPersonInput { FullName = " Pedro Gómez ", NationalId = "90010154321" } }, CancellationToken);
+
+        Assert.AreEqual("Pedro Gómez", inserted!.PickupFullName);
+        Assert.AreEqual("90010154321", inserted.PickupNationalId);
+        Assert.AreEqual(new OrderPickupPersonDto("Pedro Gómez", "*******4321", false), placed.Order.PickupPerson);
+    }
+
+    [TestMethod]
+    public async Task HandleRequiresAConfirmedEmailAndAContractOfTheAccount()
+    {
+        var other = User.RegisterCustomer("otro@example.com", "Otro", "hash", null, "ES", "es", "2026-12", DateTime.UtcNow);
+        GetMock<IUserRepository>().Setup(repository => repository.GetById(other.Id, CancellationToken)).ReturnsAsync(other);
+        GetMock<IUserContextProvider>().Setup(users => users.GetRequiredUserId()).Returns(other.Id);
+
+        var unconfirmed = await Assert.ThrowsExceptionAsync<ComgasException>(() => Sut.Handle(Command(), CancellationToken));
+        other.MarkEmailConfirmed();
+        var notMine = await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command(), CancellationToken));
+
+        Assert.AreEqual(ComgasErrors.EmailNotConfirmed, unconfirmed.ErrorType);
+        Assert.AreEqual(ComgasErrors.ContractNotFound, notMine.ErrorType);
+        VerifyNotCommitted();
     }
 
     [TestMethod]

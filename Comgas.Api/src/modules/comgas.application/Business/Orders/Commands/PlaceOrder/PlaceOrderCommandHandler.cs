@@ -10,6 +10,7 @@ using Comgas.Domain.Cylinders;
 using Comgas.Domain.Orders;
 using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Products;
+using Comgas.Domain.Users;
 using Microsoft.Extensions.Options;
 
 namespace Comgas.Application.Business.Orders.Commands.PlaceOrder;
@@ -25,6 +26,7 @@ public sealed class PlaceOrderCommandHandler(
     IPickupPointRepository pickupPoints,
     IProductRepository products,
     ICylinderRepository cylinders,
+    IUserRepository accounts,
     IUserContextProvider users,
     OrderDetailMapper mapper,
     IOptions<ContractOptions> options) : CommandHandler<PlaceOrderCommand, PlacedOrderDto>(unitOfWork)
@@ -32,10 +34,18 @@ public sealed class PlaceOrderCommandHandler(
     public override async Task<PlacedOrderDto> Handle(PlaceOrderCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
+        var userId = users.GetRequiredUserId();
+        var account = await accounts.GetById(userId, cancellationToken);
+        if (!account.IsEmailConfirmed)
+        {
+            throw new ComgasException(ComgasErrors.EmailNotConfirmed, "Confirm the account email before buying.");
+        }
+
+        // Un contrato de otra cuenta, o de ninguna, se trata como desconocido: no se revela que existe.
         var contract = ContractNumber.TryParse(command.ContractNumber, out var number)
             ? await contracts.FindByNumber(number, cancellationToken)
             : null;
-        if (contract is null)
+        if (contract is null || contract.OwnerUserId != userId)
         {
             throw new NotFoundException("Contract", command.ContractNumber, ComgasErrors.ContractNotFound);
         }
@@ -68,7 +78,8 @@ public sealed class PlaceOrderCommandHandler(
             command.LanguageCode,
             options.Value.TermsVersion,
             command.IdempotencyKey,
-            users.UserId);
+            userId,
+            command.Pickup is { } pickup ? (pickup.FullName, pickup.NationalId) : null);
         orders.Insert(order);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await Placed(order, contract, accessToken.Value, cancellationToken);

@@ -3,7 +3,10 @@ using Comgas.BuildingBlocks.Application.Messaging;
 
 namespace Comgas.Application.Business.Orders.Commands.PlaceOrder;
 
-/// <summary>POST ~/orders (HU-06): con el número de contrato, las líneas, el punto y quién paga.</summary>
+/// <summary>
+/// POST ~/orders (HU-06): solo un cliente con el correo confirmado y un contrato de su cuenta. Con las líneas, el punto,
+/// quién paga y, si no recoge el titular, quién recoge.
+/// </summary>
 public sealed record PlaceOrderCommand : Command<PlacedOrderDto>, IValidatableObject
 {
     [Required]
@@ -18,6 +21,9 @@ public sealed record PlaceOrderCommand : Command<PlacedOrderDto>, IValidatableOb
 
     [Required]
     public PayerInput Payer { get; init; } = new();
+
+    /// <summary>Persona autorizada a recoger. Sin ella, recoge el titular del contrato.</summary>
+    public PickupPersonInput? Pickup { get; init; }
 
     [Required]
     [RegularExpression("^(es|en)$")]
@@ -71,4 +77,15 @@ public sealed record PayerInput
     [Required]
     [StringLength(2, MinimumLength = 2)]
     public string CountryId { get; init; } = string.Empty;
+}
+
+public sealed record PickupPersonInput
+{
+    [Required]
+    [StringLength(120, MinimumLength = 2)]
+    public string FullName { get; init; } = string.Empty;
+
+    [Required]
+    [RegularExpression("^[0-9]{11}$")]
+    public string NationalId { get; init; } = string.Empty;
 }

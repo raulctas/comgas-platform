@@ -49,6 +49,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IPickupPointRepository, PickupPointRepository>();
         services.AddScoped<ICatalogReadRepository, CatalogReadRepository>();
         services.AddScoped<IManagedOrderReadRepository, ManagedOrderReadRepository>();
+        services.AddScoped<ICustomerOrderReadRepository, CustomerOrderReadRepository>();
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<IContractRepository, ContractRepository>();
         services.AddScoped<IContractNumberSequence, ContractNumberSequence>();

@@ -12,6 +12,9 @@ public sealed record OrderContractDto(string ContractNumber, string HolderMasked
 
 public sealed record OrderPayerDto(string FullName, string EmailMasked);
 
+/// <summary>Quién recoge: el titular o la persona autorizada en la compra, con el carné enmascarado.</summary>
+public sealed record OrderPickupPersonDto(string FullName, string NationalIdMasked, bool IsHolder);
+
 /// <summary>Lo que ve el pagador de su pedido (GET ~/orders/{código} y respuesta de la compra).</summary>
 public sealed record OrderDetailDto(
     string ReservationCode,
@@ -26,6 +29,7 @@ public sealed record OrderDetailDto(
     PickupPointDto? PickupPoint,
     bool HasPickupCode,
     OrderPayerDto Payer,
+    OrderPickupPersonDto PickupPerson,
     IReadOnlyList<OrderLineDto> Lines,
     MoneyDto Subtotal,
     MoneyDto Total,
