@@ -160,6 +160,41 @@
   color: var(--color-text-muted);
 }
 
+/* Clientes y gestores */
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.contact a,
+.contracts a {
+  color: var(--color-primary);
+}
+
+.contracts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contracts,
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 /* Ficha */
 .back {
   display: inline-flex;
@@ -175,6 +210,69 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+}
+
+/* Datos, productos e historial; al lado, el estado y las notas. En móvil, el estado va antes. */
+.layout,
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.statusArea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Un pedido terminado no tiene estado que cambiar. */
+.statusArea:empty {
+  display: none;
+}
+
+.placedAt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.data {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-8);
+}
+
+.data h3 {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-md);
+}
+
+.compact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.compact div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.compact dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: inherit;
+}
+
+.compact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.compact a {
+  color: var(--color-primary);
 }
 
 .sections {
@@ -338,5 +436,30 @@
 
   .details dt {
     flex: 0 0 9rem;
+  }
+
+  .data {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dataMain {
+    grid-row: span 2;
+  }
+}
+
+@media (width >= 1024px) {
+  .layout {
+    grid-template: auto 1fr / minmax(0, 1fr) 20rem;
+  }
+
+  .main {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    align-content: start;
+  }
+
+  .statusArea,
+  .side {
+    grid-column: 2;
   }
 }

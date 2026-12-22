@@ -1,4 +1,5 @@
 using Comgas.Application.Business.Accounts;
+using Comgas.Application.Business.Accounts.Management;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Host.Controllers;
 using Comgas.BuildingBlocks.Host.Security;
@@ -7,10 +8,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Comgas.Host.Controllers.Management;
 
-/// <summary>Alta y baja de gestores (administración).</summary>
+/// <summary>Listado, alta y baja de gestores (administración).</summary>
 [Authorize(Policy = AuthorizationPolicies.Administration)]
 public sealed class StaffMembersController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {
+    [HttpGet("~/management/staff-members")]
+    public Task<IReadOnlyList<StaffMemberDto>> GetAll(CancellationToken cancellationToken) =>
+        QuerySender.Send(new GetStaffMembersQuery(), cancellationToken);
+
     /// <summary>Crea el gestor y le envía la invitación (staff.invite).</summary>
     [HttpPost("~/management/staff-members")]
     [ProducesResponseType(StatusCodes.Status201Created)]

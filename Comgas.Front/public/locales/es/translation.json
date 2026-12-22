@@ -1264,7 +1264,8 @@
       "orders": "Pedidos",
       "contract": "Contrato",
       "account": "Mi cuenta",
-      "help": "¿Necesitas ayuda?"
+      "help": "¿Necesitas ayuda?",
+      "customers": "Personas"
     },
     "items": {
       "profile": "Mis datos",
@@ -1275,7 +1276,10 @@
       "contact": "Contacto",
       "faq": "Preguntas frecuentes",
       "complaints": "Quejas y sugerencias",
-      "dashboard": "Inicio"
+      "dashboard": "Inicio",
+      "myCustomers": "Mis clientes",
+      "allCustomers": "Clientes",
+      "managers": "Gestores"
     }
   },
   "accountPage": {
@@ -1346,8 +1350,6 @@
       "pickupFrom": "Se puede recoger desde",
       "deliveredAt": "Entregado el",
       "cancelledAt": "Cancelado el",
-      "notCollected": "Sin recoger",
-      "yes": "Sí, más de 72 horas",
       "holder": "Titular del contrato",
       "contract": "Contrato",
       "name": "Nombre",
@@ -1370,7 +1372,13 @@
       "collectedBy": "Recoge",
       "collectedByHolder": "El titular del contrato",
       "collectedByOther": "Una persona autorizada",
-      "by": "por {{name}}"
+      "by": "por {{name}}",
+      "data": "Datos del pedido",
+      "pickup": "Recogida",
+      "point": "Punto",
+      "from": "Desde",
+      "idShort": "Carné",
+      "emailShort": "Correo"
     },
     "notCollected": "Sin recoger",
     "pickupFrom": "Se puede recoger desde el {{date}}",
@@ -1486,5 +1494,39 @@
     "allCollected": "No hay pedidos sin recoger.",
     "noOrders": "Todavía no hay pedidos.",
     "viewNotCollected": "Ver todos los que están sin recoger"
+  },
+  "customers": {
+    "mine": "Mis clientes",
+    "all": "Clientes",
+    "search": "Buscar por nombre, correo, teléfono o contrato",
+    "loading": "Cargando los clientes…",
+    "error": "No se han podido cargar los clientes. Inténtalo de nuevo.",
+    "empty": "Todavía no hay clientes.",
+    "notFound": "No hay clientes con esa búsqueda.",
+    "clear": "Quitar la búsqueda",
+    "count_one": "{{count}} cliente",
+    "count_other": "{{count}} clientes",
+    "noContract": "Sin contrato",
+    "inactiveContract": "Contrato no activo",
+    "noAccount": "Sin cuenta en la web",
+    "unconfirmed": "Correo sin confirmar",
+    "noOrders": "Sin pedidos",
+    "orders_one": "{{count}} pedido",
+    "orders_other": "{{count}} pedidos",
+    "openOrders_one": "{{count}} abierto",
+    "openOrders_other": "{{count}} abiertos"
+  },
+  "managers": {
+    "title": "Gestores",
+    "loading": "Cargando los gestores…",
+    "error": "No se han podido cargar los gestores. Inténtalo de nuevo.",
+    "empty": "Todavía no hay gestores.",
+    "lastLogin": "Último acceso: {{date}}",
+    "neverLoggedIn": "Todavía no ha entrado",
+    "status": {
+      "Active": "Activo",
+      "Pending": "Invitación pendiente",
+      "Inactive": "De baja"
+    }
   }
 }

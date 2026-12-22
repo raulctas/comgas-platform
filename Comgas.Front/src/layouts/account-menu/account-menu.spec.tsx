@@ -60,6 +60,11 @@ describe('AccountMenu', () => {
     );
     expect(screen.getByRole('link', { name: 'Mis datos' })).toHaveAttribute('href', '/account');
     expect(screen.queryByRole('heading', { name: '¿Necesitas ayuda?' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mis clientes' })).toHaveAttribute(
+      'href',
+      '/account/customers',
+    );
+    expect(screen.queryByRole('link', { name: 'Gestores' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Contrato' })).not.toBeInTheDocument();
 
     await user.keyboard('{Escape}');
@@ -67,7 +72,7 @@ describe('AccountMenu', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('un cliente ve sus pedidos y su contrato; un administrador, lo mismo que el gestor', async () => {
+  it('un cliente ve sus pedidos y su contrato; un administrador, también los gestores', async () => {
     const user = userEvent.setup();
     const get = vi
       .spyOn(apiClient, 'get')
@@ -91,6 +96,14 @@ describe('AccountMenu', () => {
     await user.click(await screen.findByRole('button', { name: /Menú de la cuenta/ }));
     expect(screen.getByRole('link', { name: 'Pedidos abiertos' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Historial de pedidos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Clientes' })).toHaveAttribute(
+      'href',
+      '/account/customers',
+    );
+    expect(screen.getByRole('link', { name: 'Gestores' })).toHaveAttribute(
+      'href',
+      '/account/managers',
+    );
     expect(screen.getByRole('heading', { name: 'Mi cuenta', level: 3 })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '¿Necesitas ayuda?' })).not.toBeInTheDocument();
   });

@@ -39,6 +39,13 @@ export const routes = {
   accountOrdersHistory: '/account/orders?tab=history',
   /** Pedidos abiertos en un estado, o sin recoger (NotCollected). */
   accountOrdersByStatus: (status: string) => `/account/orders?status=${status}`,
+  /** Los pedidos de un contrato, en la pestaña de los abiertos o en la del historial. */
+  accountOrdersOfContract: (contractNumber: string, isOpen: boolean) =>
+    `/account/orders?${isOpen ? '' : 'tab=history&'}search=${contractNumber}`,
+  /** Clientes: los del gestor o, para el administrador, todos. */
+  accountCustomers: '/account/customers',
+  /** Gestores (solo administradores). */
+  accountManagers: '/account/managers',
   accountOrder: (reservationCode: string) => `/account/orders/${reservationCode}`,
   myOrders: '/account/my-orders',
   myOrder: (reservationCode: string) => `/account/my-orders/${reservationCode}`,

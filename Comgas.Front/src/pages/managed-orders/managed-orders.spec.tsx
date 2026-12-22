@@ -361,8 +361,11 @@ describe('ManagedOrder', () => {
     expect(screen.getByText('España')).toBeInTheDocument();
     expect(screen.getByText('Luis Gómez Pérez')).toBeInTheDocument();
     expect(screen.getByText('90020212345')).toBeInTheDocument();
-    expect(screen.getByText('Una persona autorizada')).toBeInTheDocument();
-    expect(screen.getByText('Sí, más de 72 horas')).toBeInTheDocument();
+    expect(screen.getByText('Luis Gómez Pérez')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '+53 5 123 4567' })).toHaveAttribute(
+      'href',
+      'tel:+5351234567',
+    );
     expect(screen.getByText('COMGAS Cruces')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Cilindro nuevo con gas' })).toBeInTheDocument();
     // La nota sale en su apartado, no en el historial.
@@ -476,6 +479,24 @@ describe('ManagedOrder', () => {
       notes.getAllByRole('listitem').map((item) => item.querySelector('p')?.textContent),
     ).toEqual(['No contesta', 'Llamado']);
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('si recoge el titular no repite sus datos, y marca el que nadie ha recogido', async () => {
+    mockApi(manager, () => ({
+      ...detail,
+      status: 'ReadyForPickup',
+      isNotCollected: true,
+      fullPickupPerson: {
+        fullName: 'María Pérez García',
+        nationalId: '85010112345',
+        isHolder: true,
+      },
+    }));
+    renderAt('/account/orders/ABCDEFGHJK');
+
+    expect(await screen.findByText('El titular del contrato')).toBeInTheDocument();
+    expect(screen.getAllByText('85010112345')).toHaveLength(1);
+    expect(screen.getByText('Sin recoger')).toBeInTheDocument();
   });
 
   it('avisa si el pedido no existe', async () => {

@@ -34,6 +34,7 @@ tags:
   - name: Complaints
   - name: Management - Orders
   - name: Management - Contracts
+  - name: Management - Customers
   - name: Management - Invoices
   - name: Management - Complaints
   - name: Administration
@@ -1327,6 +1328,26 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/InvoiceIssuerDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/customers:
+    get:
+      tags: [Management - Customers]
+      operationId: getCustomers
+      description: 'Rol: Manager o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo.'
+      security: [session: []]
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/PageIndex'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de clientes
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerSummaryPageDto'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
@@ -2694,15 +2715,44 @@ components:
           properties:
             rowVersion: {type: integer}
       description: Los pedidos ya pagados conservan su punto
+    CustomerContractDto:
+      type: object
+      required: [contractNumber, status, municipalityName, ordersQuantity, openOrdersQuantity]
+      properties:
+        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        status: {$ref: '#/components/schemas/ContractStatus'}
+        municipalityName: {type: string}
+        ordersQuantity: {type: integer}
+        openOrdersQuantity: {type: integer}
+    CustomerSummaryDto:
+      type: object
+      required: [customerId, hasAccount, isEmailConfirmed, fullName, email, contracts]
+      properties:
+        customerId: {$ref: '#/components/schemas/Guid'}
+        hasAccount: {type: boolean, description: 'false: titular de un contrato que no está en ninguna cuenta'}
+        isEmailConfirmed: {type: boolean}
+        fullName: {type: string}
+        email: {type: string}
+        phone: {type: [string, 'null'], description: El de la cuenta o, si no tiene, el de su primer contrato}
+        contracts: {type: array, items: {$ref: '#/components/schemas/CustomerContractDto'}}
+    CustomerSummaryPageDto:
+      type: object
+      required: [pageIndex, totalCount, totalPages, items]
+      properties:
+        pageIndex: {type: integer}
+        totalCount: {type: integer}
+        totalPages: {type: integer}
+        items: {type: array, items: {$ref: '#/components/schemas/CustomerSummaryDto'}}
     StaffMemberDto:
       type: object
-      required: [userId, email, fullName, role, isActive, isTwoFactorEnabled]
+      required: [userId, email, fullName, role, isActive, isInvitationPending, isTwoFactorEnabled]
       properties:
         userId: {$ref: '#/components/schemas/Guid'}
         email: {type: string}
         fullName: {type: string}
-        role: {type: string, enum: [Manager, Admin]}
+        role: {type: string, enum: [Manager, Administrator]}
         isActive: {type: boolean}
+        isInvitationPending: {type: boolean, description: Todavía no ha creado su contraseña}
         isTwoFactorEnabled: {type: boolean}
         lastLoginAt: {type: [string, 'null'], format: date-time}
     InviteStaffMemberCommand:
