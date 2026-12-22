@@ -1226,9 +1226,6 @@
     "invalid": "Ha caducado o ya se usó. Pide uno nuevo.",
     "backToLogin": "Volver al acceso"
   },
-  "staffLayout": {
-    "nav": "Gestión"
-  },
   "accountLayout": {
     "backToSite": "Volver a la web",
     "benefitsLabel": "Nuestros servicios",
@@ -1398,7 +1395,17 @@
       "confirm": "Confirmar el cambio",
       "cancel": "Cancelar",
       "conflict": "El pedido ha cambiado mientras lo mirabas. Revisa cómo está ahora y vuelve a intentarlo.",
-      "error": "No se ha podido cambiar el estado. Inténtalo de nuevo."
+      "error": "No se ha podido cambiar el estado. Inténtalo de nuevo.",
+      "unpaid": "Este pedido está pendiente de pago. Podrás cambiar su estado cuando se pague.",
+      "open": "Cambiar el estado del pedido de {{name}}",
+      "done": "El pedido {{code}} ha pasado a «{{status}}»."
+    },
+    "notes": {
+      "title": "Notas internas",
+      "label": "Nueva nota",
+      "hint": "Por ejemplo: «Llamé y no contesta». Solo la ve el equipo de COMGAS.",
+      "save": "Guardar la nota",
+      "error": "No se ha podido guardar la nota. Inténtalo de nuevo."
     }
   },
   "signupPage": {

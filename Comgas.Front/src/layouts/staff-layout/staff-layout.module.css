@@ -1,4 +1,4 @@
-/* Gestores y administradores: cabecera con sus dos apartados, contenido y pie mínimo. */
+/* Gestores y administradores: cabecera, contenido y pie mínimo. */
 .skipLink {
   position: absolute;
   top: var(--space-2);
@@ -30,47 +30,12 @@
 .bar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
   max-width: var(--container-max-width);
   min-height: var(--space-16);
   margin: 0 auto;
   padding: 0 var(--container-padding);
-}
-
-.nav {
-  display: flex;
-  flex: 1;
-  align-self: stretch;
-  gap: var(--space-4);
-}
-
-/* La sección actual se marca con una línea naranja en el borde inferior de la cabecera. */
-.nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height-md);
-  border-top: 3px solid transparent;
-  border-bottom: 3px solid transparent;
-  color: var(--color-text-on-primary-muted);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color var(--transition-fast);
-}
-
-.nav svg {
-  width: 1.25em;
-  height: 1.25em;
-}
-
-.nav a:hover,
-.nav a[aria-current='page'] {
-  color: var(--color-text-on-primary);
-}
-
-.nav a[aria-current='page'] {
-  border-bottom-color: var(--color-accent);
 }
 
 .main {
@@ -93,14 +58,4 @@
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
-}
-
-@media (width >= 768px) {
-  .bar {
-    gap: var(--space-8);
-  }
-
-  .nav {
-    gap: var(--space-6);
-  }
 }

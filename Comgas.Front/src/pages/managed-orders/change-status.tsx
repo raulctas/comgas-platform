@@ -4,7 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { TextareaField } from 'components/textarea-field';
-import type { ManagedOrder, OrderTargetStatus } from 'interfaces/managed-orders';
+import type {
+  ManagedOrder,
+  ManagedOrderSummary,
+  OrderTargetStatus,
+} from 'interfaces/managed-orders';
 import { ApiError } from 'libs/api/api-error';
 import { useChangeOrderStatus } from 'queries/managed-orders';
 
@@ -13,11 +17,20 @@ import styles from './managed-orders.module.css';
 /** El límite de la API. */
 const NOTE_MAX_LENGTH = 500;
 
+type ChangeStatusProps = {
+  order: ManagedOrder | ManagedOrderSummary;
+  onChanged?: (status: OrderTargetStatus) => void;
+  /** Otra persona lo cambió antes. */
+  onConflict?: () => void;
+  /** Si se indica, también se puede cerrar antes de elegir un estado. */
+  onCancel?: () => void;
+};
+
 /**
  * Los estados a los que puede pasar el pedido. Cada cambio se confirma, porque no siempre se puede
  * deshacer; al entrar en una incidencia y al salir de ella hay que explicar por qué.
  */
-export const ChangeStatus = ({ order }: { order: ManagedOrder }) => {
+export const ChangeStatusForm = ({ order, onChanged, onConflict, onCancel }: ChangeStatusProps) => {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState<OrderTargetStatus | null>(null);
   const [note, setNote] = useState('');
@@ -26,37 +39,38 @@ export const ChangeStatus = ({ order }: { order: ManagedOrder }) => {
   const target = chosen && order.allowedStatuses.includes(chosen) ? chosen : null;
   const needsNote = target === 'Incident' || order.status === 'Incident';
 
-  if (order.allowedStatuses.length === 0 && !change.isError) {
-    return null;
-  }
-
   const choose = (status: OrderTargetStatus | null) => {
     setChosen(status);
     setNote('');
     change.reset();
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (target) {
-      change.mutate(
-        { targetStatus: target, note: note.trim() || null, rowVersion: order.rowVersion },
-        { onSuccess: () => choose(null) },
-      );
+    if (!target) {
+      return;
+    }
+    // Con mutateAsync se avisa aunque el pedido ya no esté en la lista filtrada al terminar.
+    try {
+      await change.mutateAsync({
+        targetStatus: target,
+        note: note.trim() || null,
+        rowVersion: order.rowVersion,
+      });
+      choose(null);
+      onChanged?.(target);
+    } catch (error) {
+      if (ApiError.from(error).status === 409) {
+        onConflict?.();
+      }
     }
   };
 
   return (
-    <section className={styles.card} aria-labelledby="change-status">
-      <h2 id="change-status">{t('managedOrders.changeStatus.title')}</h2>
-      {change.isError && (
-        <Alert variant="error">
-          {t(
-            ApiError.from(change.error).status === 409
-              ? 'managedOrders.changeStatus.conflict'
-              : 'managedOrders.changeStatus.error',
-          )}
-        </Alert>
+    <>
+      {/* El conflicto lo cuenta la página, porque el pedido puede salir de la lista. */}
+      {change.isError && ApiError.from(change.error).status !== 409 && (
+        <Alert variant="error">{t('managedOrders.changeStatus.error')}</Alert>
       )}
       {target ? (
         <form className={styles.changeForm} onSubmit={submit}>
@@ -95,8 +109,13 @@ export const ChangeStatus = ({ order }: { order: ManagedOrder }) => {
               {t(`managedOrders.changeStatus.to.${status}`)}
             </Button>
           ))}
+          {onCancel && (
+            <Button variant="ghost" onClick={onCancel}>
+              {t('managedOrders.changeStatus.cancel')}
+            </Button>
+          )}
         </div>
       )}
-    </section>
+    </>
   );
 };

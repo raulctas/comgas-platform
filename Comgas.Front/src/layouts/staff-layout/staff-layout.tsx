@@ -1,7 +1,6 @@
 import { Suspense, useEffect } from 'react';
-import { LayoutDashboard, Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 
 import { BrandLogo } from 'components/brand-logo';
 import { LanguageSelector } from 'components/language-selector';
@@ -14,9 +13,8 @@ import styles from './staff-layout.module.css';
 const MAIN_CONTENT_ID = 'main-content';
 
 /**
- * Estructura de los gestores y administradores: el resumen y los pedidos en la barra, y sus datos
- * en el menú de la cuenta, sin el menú, el
- * buscador, la compra ni el pie de la web pública.
+ * Estructura de los gestores y administradores, sin el menú, el buscador, la compra ni el pie de la
+ * web pública. El logotipo lleva al inicio y el menú de la cuenta, a los pedidos y a sus datos.
  */
 export const StaffLayout = () => {
   const { t } = useTranslation();
@@ -35,16 +33,6 @@ export const StaffLayout = () => {
       <header className={styles.header}>
         <div className={styles.bar}>
           <BrandLogo tone="dark" compact to={routes.accountDashboard} />
-          <nav className={styles.nav} aria-label={t('staffLayout.nav')}>
-            <NavLink to={routes.accountDashboard}>
-              <LayoutDashboard aria-hidden="true" />
-              {t('staffDashboard.nav')}
-            </NavLink>
-            <NavLink to={routes.accountOrders}>
-              <Package aria-hidden="true" />
-              {t('managedOrders.title')}
-            </NavLink>
-          </nav>
           <AccountMenu />
         </div>
       </header>

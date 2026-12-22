@@ -223,6 +223,17 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         }
     }
 
+    /// <summary>Apunta algo sobre el pedido sin cambiarlo. Solo lo ve el equipo de COMGAS.</summary>
+    public void AddNote(string note)
+    {
+        if (string.IsNullOrWhiteSpace(note))
+        {
+            throw new ComgasException(ComgasErrors.NoteRequired, "The note is empty.");
+        }
+
+        _events.Add(OrderEvent.InternalNote(Id, note.Trim()));
+    }
+
     public bool AcceptsAccessToken(string? token) => OrderAccessToken.Matches(token, AccessTokenHash);
 
     public override void Delete() =>
@@ -301,6 +312,9 @@ public sealed class OrderEvent : Entity
 
     internal static OrderEvent StatusChanged(Guid orderId, OrderStatus? from, OrderStatus to, bool isVisibleToPayer, string? note = null) =>
         new(orderId, OrderEventType.StatusChanged, from, to, note, isVisibleToPayer);
+
+    internal static OrderEvent InternalNote(Guid orderId, string note) =>
+        new(orderId, OrderEventType.Note, null, null, note, isVisibleToPayer: false);
 }
 
 /// <summary>Subtotal y total a partir de las líneas. No hay gastos de entrega: el titular recoge en el punto.</summary>

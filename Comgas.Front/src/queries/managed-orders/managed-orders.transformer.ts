@@ -19,6 +19,8 @@ export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): Man
     productsSummary: item.productsSummary,
     total: toMoney(item.total),
     isNotCollected: item.isNotCollected,
+    allowedStatuses: item.allowedStatuses,
+    rowVersion: item.rowVersion,
   })),
 });
 
@@ -76,6 +78,7 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
   total: toMoney(dto.total),
   timeline: dto.timeline.map((event) => ({
     occurredAt: event.occurredAt,
+    isNote: event.type === 'Note',
     status: event.status ?? null,
     note: event.note ?? null,
     author: event.createdByName ?? null,

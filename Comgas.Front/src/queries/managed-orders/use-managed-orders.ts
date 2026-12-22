@@ -136,3 +136,18 @@ export const useChangeOrderStatus = (reservationCode: string) => {
     onSettled: () => client.invalidateQueries({ queryKey: ['management', 'orders'] }),
   });
 };
+
+/** POST ~/management/orders/{código}/notes: solo cambia la ficha; el listado no enseña las notas. */
+export const useAddOrderNote = (reservationCode: string) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (note: string) => {
+      const { data } = await apiClient.post<Schemas['ManagedOrderDetailDto']>(
+        `/management/orders/${encodeURIComponent(reservationCode)}/notes`,
+        { note } satisfies Schemas['AddOrderNoteCommand'],
+      );
+      return toManagedOrder(data);
+    },
+    onSuccess: (order) => client.setQueryData(detailKey(reservationCode), order),
+  });
+};

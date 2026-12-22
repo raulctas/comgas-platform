@@ -126,6 +126,20 @@ public sealed class TestOrder
     }
 
     [TestMethod]
+    public void InternalNotesAreKeptInAnyStatusAndHiddenFromThePayer()
+    {
+        var order = InStatus(OrderStatus.Delivered);
+
+        order.AddNote(" Llamé y no contesta ");
+
+        Assert.AreEqual(OrderStatus.Delivered, order.Status);
+        Assert.AreEqual(OrderEventType.Note, order.Events[^1].Type);
+        Assert.AreEqual("Llamé y no contesta", order.Events[^1].Note);
+        Assert.IsFalse(order.Events[^1].IsVisibleToPayer);
+        Assert.AreEqual(ComgasErrors.NoteRequired, Error(() => order.AddNote(" ")));
+    }
+
+    [TestMethod]
     public void OrdersAreNeverDeleted()
     {
         var (order, _) = Order.Place(ReservationCode.Generate(), Contract(), Point(Cylinder), [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), Guid.CreateVersion7());

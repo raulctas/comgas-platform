@@ -1226,9 +1226,6 @@
     "invalid": "It has expired or was already used. Ask for a new one.",
     "backToLogin": "Back to log in"
   },
-  "staffLayout": {
-    "nav": "Management"
-  },
   "accountLayout": {
     "backToSite": "Back to the website",
     "benefitsLabel": "Our services",
@@ -1398,7 +1395,17 @@
       "confirm": "Confirm the change",
       "cancel": "Cancel",
       "conflict": "The order changed while you were looking at it. Check how it is now and try again.",
-      "error": "We couldn't change the status. Please try again."
+      "error": "We couldn't change the status. Please try again.",
+      "unpaid": "This order is awaiting payment. You can change its status once it is paid.",
+      "open": "Change the status of the order for {{name}}",
+      "done": "Order {{code}} is now “{{status}}”."
+    },
+    "notes": {
+      "title": "Internal notes",
+      "label": "New note",
+      "hint": "For example: “I called, no answer”. Only the COMGAS team can see it.",
+      "save": "Save the note",
+      "error": "We couldn't save the note. Please try again."
     }
   },
   "signupPage": {

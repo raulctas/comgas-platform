@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
@@ -8,13 +9,16 @@ import { formatDateTime, formatMoney } from 'libs/format';
 import styles from './managed-orders.module.css';
 import { OrderStatusBadge } from './order-status-badge';
 
-/** Un pedido en una lista del panel; lleva a su ficha. */
-export const OrderRow = ({ order }: { order: ManagedOrderSummary }) => {
+/** Un pedido en una lista del panel; lleva a su ficha. La acción, si hay, va debajo del enlace. */
+export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action?: ReactNode }) => {
   const { t, i18n } = useTranslation();
   const isReady = order.status === 'ReadyForPickup';
 
-  return (
-    <Link to={routes.accountOrder(order.reservationCode)} className={styles.row}>
+  const link = (
+    <Link
+      to={routes.accountOrder(order.reservationCode)}
+      className={action ? styles.rowLink : `${styles.rowLink} ${styles.row}`}
+    >
       <span className={styles.rowMain}>
         <span className={styles.holder}>{order.holderFullName}</span>
         <span className={styles.meta}>
@@ -47,5 +51,14 @@ export const OrderRow = ({ order }: { order: ManagedOrderSummary }) => {
         </time>
       </span>
     </Link>
+  );
+
+  return action ? (
+    <div className={styles.row}>
+      {link}
+      <div className={styles.rowAction}>{action}</div>
+    </div>
+  ) : (
+    link
   );
 };

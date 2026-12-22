@@ -858,7 +858,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: addOrderNote
-      description: 'Rol: Manager'
+      description: 'Rol: Manager o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -868,7 +868,7 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/AddOrderNoteCommand'}
       responses:
-        '201': {description: 'Nota añadida'}
+        '200': {$ref: '#/components/responses/ManagedOrder'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
@@ -2229,6 +2229,7 @@ components:
         - productsSummary
         - total
         - isNotCollected
+        - allowedStatuses
         - rowVersion
         - createdAt
       properties:
@@ -2245,6 +2246,10 @@ components:
         productsSummary: {type: string}
         total: {$ref: '#/components/schemas/Money'}
         isNotCollected: {type: boolean}
+        allowedStatuses:
+          type: array
+          description: A qué estados puede pasarlo ahora el gestor
+          items: {$ref: '#/components/schemas/OrderTargetStatus'}
         rowVersion: {type: integer}
     ManagedOrderSummaryPage:
       allOf:
@@ -2272,7 +2277,7 @@ components:
         providerReference: {type: [string, 'null']}
         completedAt: {type: [string, 'null'], format: date-time}
     ManagedOrderDetailDto:
-      description: Los intentos de contacto, las notas internas, los cobros y la factura se añadirán con sus tareas.
+      description: Los intentos de contacto, los cobros y la factura se añadirán con sus tareas.
       allOf:
         - $ref: '#/components/schemas/OrderDetailDto'
         - type: object
@@ -2446,10 +2451,9 @@ components:
         rowVersion: {type: integer}
     AddOrderNoteCommand:
       type: object
-      required: [note, isVisibleToPayer]
+      required: [note]
       properties:
         note: {type: string, minLength: 1, maxLength: 500}
-        isVisibleToPayer: {type: boolean}
     RefundOrderCommand:
       type: object
       required: [amount, reason, rowVersion]

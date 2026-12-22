@@ -50,6 +50,8 @@ export interface ManagedOrderSummary {
   productsSummary: string;
   total: Money;
   isNotCollected: boolean;
+  allowedStatuses: OrderTargetStatus[];
+  rowVersion: number;
 }
 
 export interface ManagedOrderPage {
@@ -68,6 +70,8 @@ export interface ManagedOrderLine {
 
 export interface ManagedOrderEvent {
   occurredAt: string;
+  /** Nota interna: la escribe el equipo sin cambiar el pedido. */
+  isNote: boolean;
   status: OrderStatus | null;
   note: string | null;
   /** Quién lo hizo. */
