@@ -114,6 +114,11 @@ public sealed class PickupPoint : AggregateRoot, IHasRowVersion
             throw new ComgasException(ComgasErrors.InvalidOpeningHours, "Each day has one opening time before its closing time.");
         }
 
+        if (OpeningHours.Select(day => new OpeningHours(day.WeekDay, day.OpensAt, day.ClosesAt)).SequenceEqual(hours.OrderBy(day => day.WeekDay)))
+        {
+            return;
+        }
+
         foreach (var current in _openingHours.Where(day => !day.Deleted))
         {
             current.Delete();

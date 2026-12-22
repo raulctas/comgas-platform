@@ -1258,18 +1258,28 @@ paths:
                 items: {$ref: '#/components/schemas/ManagedMunicipalityDto'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+  /management/municipalities:
+    get:
+      tags: [Administration]
+      operationId: getServedMunicipalities
+      description: 'Rol: Administrator. Municipios con servicio, donde se puede abrir un punto.'
+      security: [session: []]
+      responses:
+        '200':
+          description: Municipios
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/MunicipalityLocationDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /management/pickup-points:
     get:
       tags: [Administration]
       operationId: getManagedPickupPoints
-      description: 'Rol: Manager'
+      description: 'Rol: Administrator. Todos, también los cerrados.'
       security: [session: []]
-      parameters:
-        - $ref: '#/components/parameters/ProvinceIdQuery'
-        - $ref: '#/components/parameters/MunicipalityIdQuery'
-        - name: isActive
-          in: query
-          schema: {type: boolean}
       responses:
         '200':
           description: Todos los puntos
@@ -1283,7 +1293,7 @@ paths:
     post:
       tags: [Administration]
       operationId: createPickupPoint
-      description: 'Rol: Admin'
+      description: 'Rol: Administrator. Nace abierto; su código sale de la provincia y el municipio, que tiene que tener servicio.'
       security: [{session: [], xsrf: []}]
       requestBody:
         required: true
@@ -1305,7 +1315,7 @@ paths:
     put:
       tags: [Administration]
       operationId: updatePickupPoint
-      description: 'Rol: Admin'
+      description: 'Rol: Administrator. No cambia de municipio. Cerrado no se ofrece en compras nuevas; sus pedidos siguen.'
       security: [{session: [], xsrf: []}]
       parameters:
         - name: pickupPointId
@@ -2033,17 +2043,33 @@ components:
           items: {$ref: '#/components/schemas/Guid'}
         latitude: {type: [number, 'null']}
         longitude: {type: [number, 'null']}
+    MunicipalityLocationDto:
+      type: object
+      required: [municipalityId, municipalityName, provinceId, provinceName]
+      properties:
+        municipalityId: {$ref: '#/components/schemas/Guid'}
+        municipalityName: {type: string}
+        provinceId: {$ref: '#/components/schemas/Guid'}
+        provinceName: {type: string}
     ManagedPickupPointDto:
-      allOf:
-        - $ref: '#/components/schemas/PickupPointDto'
-        - type: object
-          required: [isActive, sortOrder, pendingPickupOrdersQuantity, notCollectedOrdersQuantity, rowVersion]
-          properties:
-            isActive: {type: boolean}
-            sortOrder: {type: integer}
-            pendingPickupOrdersQuantity: {type: integer}
-            notCollectedOrdersQuantity: {type: integer}
-            rowVersion: {type: integer}
+      type: object
+      required: [pickupPointId, code, name, municipalityId, municipalityName, provinceName, address, openingHours, availableProductIds, isProvisional, isActive, openOrdersQuantity, rowVersion]
+      properties:
+        pickupPointId: {$ref: '#/components/schemas/Guid'}
+        code: {type: string}
+        name: {type: string}
+        municipalityId: {$ref: '#/components/schemas/Guid'}
+        municipalityName: {type: string}
+        provinceName: {type: string}
+        address: {type: string}
+        directions: {type: [string, 'null']}
+        phone: {type: [string, 'null']}
+        openingHours: {type: array, items: {$ref: '#/components/schemas/OpeningHourDto'}}
+        availableProductIds: {type: array, items: {$ref: '#/components/schemas/Guid'}, description: También los productos que ahora no se venden}
+        isProvisional: {type: boolean}
+        isActive: {type: boolean}
+        openOrdersQuantity: {type: integer, description: Pedidos sin terminar}
+        rowVersion: {type: integer}
     DeliveryStatisticsDto:
       type: object
       required: [deliveredCylindersTotal, deliveredCylindersLastWeek]
@@ -2709,43 +2735,32 @@ components:
       properties:
         isActive: {type: boolean}
       description: Los días y los productos van en cada punto de entrega
-    PickupPointData:
+    PickupPointForm:
       type: object
-      required: [name, municipalityId, address, openingHours, availableProductIds, sortOrder, isActive]
+      required: [name, address, openingHours, availableProductIds, isProvisional]
       properties:
         name: {type: string, minLength: 2, maxLength: 120}
-        municipalityId: {$ref: '#/components/schemas/Guid'}
         address: {type: string, minLength: 5, maxLength: 250}
         directions: {type: [string, 'null'], maxLength: 500}
-        phone: {type: [string, 'null'], maxLength: 30}
-        openingHours:
-          type: array
-          minItems: 1
-          maxItems: 7
-          items: {$ref: '#/components/schemas/OpeningHourDto'}
-        availableProductIds:
-          type: array
-          minItems: 1
-          items: {$ref: '#/components/schemas/Guid'}
-        latitude: {type: [number, 'null']}
-        longitude: {type: [number, 'null']}
-        sortOrder: {type: integer}
-        isActive: {type: boolean}
+        phone: {type: [string, 'null'], maxLength: 20}
+        openingHours: {type: array, minItems: 1, maxItems: 7, items: {$ref: '#/components/schemas/OpeningHourDto'}}
+        availableProductIds: {type: array, minItems: 1, items: {$ref: '#/components/schemas/Guid'}}
+        isProvisional: {type: boolean}
     CreatePickupPointCommand:
       allOf:
-        - $ref: '#/components/schemas/PickupPointData'
+        - $ref: '#/components/schemas/PickupPointForm'
         - type: object
-          required: [code]
+          required: [municipalityId]
           properties:
-            code: {type: string, pattern: '^[A-Z0-9-]{3,12}$'}
+            municipalityId: {$ref: '#/components/schemas/Guid'}
     UpdatePickupPointCommand:
       allOf:
-        - $ref: '#/components/schemas/PickupPointData'
+        - $ref: '#/components/schemas/PickupPointForm'
         - type: object
-          required: [rowVersion]
+          required: [isActive, rowVersion]
           properties:
+            isActive: {type: boolean}
             rowVersion: {type: integer}
-      description: Los pedidos ya pagados conservan su punto
     CustomerContractDto:
       type: object
       required: [contractNumber, status, municipalityName, ordersQuantity, openOrdersQuantity]

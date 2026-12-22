@@ -48,6 +48,10 @@ export const routes = {
   accountManagers: '/account/managers',
   /** Productos y precios (solo administradores). */
   accountProducts: '/account/products',
+  /** Puntos de entrega (solo administradores). */
+  accountPickupPoints: '/account/pickup-points',
+  accountPickupPointNew: '/account/pickup-points/new',
+  accountPickupPoint: (pickupPointId: string) => `/account/pickup-points/${pickupPointId}`,
   accountOrder: (reservationCode: string) => `/account/orders/${reservationCode}`,
   myOrders: '/account/my-orders',
   myOrder: (reservationCode: string) => `/account/my-orders/${reservationCode}`,

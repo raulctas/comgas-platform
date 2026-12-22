@@ -976,6 +976,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/management/municipalities': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: Administrator. Municipios con servicio, donde se puede abrir un punto. */
+    get: operations['getServedMunicipalities'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/management/pickup-points': {
     parameters: {
       query?: never;
@@ -983,10 +1000,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager */
+    /** @description Rol: Administrator. Todos, también los cerrados. */
     get: operations['getManagedPickupPoints'];
     put?: never;
-    /** @description Rol: Admin */
+    /** @description Rol: Administrator. Nace abierto; su código sale de la provincia y el municipio, que tiene que tener servicio. */
     post: operations['createPickupPoint'];
     delete?: never;
     options?: never;
@@ -1002,7 +1019,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** @description Rol: Admin */
+    /** @description Rol: Administrator. No cambia de municipio. Cerrado no se ofrece en compras nuevas; sus pedidos siguen. */
     put: operations['updatePickupPoint'];
     post?: never;
     delete?: never;
@@ -1500,11 +1517,29 @@ export interface components {
       latitude?: number | null;
       longitude?: number | null;
     };
-    ManagedPickupPointDto: components['schemas']['PickupPointDto'] & {
+    MunicipalityLocationDto: {
+      municipalityId: components['schemas']['Guid'];
+      municipalityName: string;
+      provinceId: components['schemas']['Guid'];
+      provinceName: string;
+    };
+    ManagedPickupPointDto: {
+      pickupPointId: components['schemas']['Guid'];
+      code: string;
+      name: string;
+      municipalityId: components['schemas']['Guid'];
+      municipalityName: string;
+      provinceName: string;
+      address: string;
+      directions?: string | null;
+      phone?: string | null;
+      openingHours: components['schemas']['OpeningHourDto'][];
+      /** @description También los productos que ahora no se venden */
+      availableProductIds: components['schemas']['Guid'][];
+      isProvisional: boolean;
       isActive: boolean;
-      sortOrder: number;
-      pendingPickupOrdersQuantity: number;
-      notCollectedOrdersQuantity: number;
+      /** @description Pedidos sin terminar */
+      openOrdersQuantity: number;
       rowVersion: number;
     };
     DeliveryStatisticsDto: {
@@ -1987,24 +2022,20 @@ export interface components {
     UpdateMunicipalityCoverageCommand: {
       isActive: boolean;
     };
-    PickupPointData: {
+    PickupPointForm: {
       name: string;
-      municipalityId: components['schemas']['Guid'];
       address: string;
       directions?: string | null;
       phone?: string | null;
       openingHours: components['schemas']['OpeningHourDto'][];
       availableProductIds: components['schemas']['Guid'][];
-      latitude?: number | null;
-      longitude?: number | null;
-      sortOrder: number;
+      isProvisional: boolean;
+    };
+    CreatePickupPointCommand: components['schemas']['PickupPointForm'] & {
+      municipalityId: components['schemas']['Guid'];
+    };
+    UpdatePickupPointCommand: components['schemas']['PickupPointForm'] & {
       isActive: boolean;
-    };
-    CreatePickupPointCommand: components['schemas']['PickupPointData'] & {
-      code: string;
-    };
-    /** @description Los pedidos ya pagados conservan su punto */
-    UpdatePickupPointCommand: components['schemas']['PickupPointData'] & {
       rowVersion: number;
     };
     CustomerContractDto: {
@@ -3706,13 +3737,31 @@ export interface operations {
       403: components['responses']['Forbidden'];
     };
   };
+  getServedMunicipalities: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Municipios */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MunicipalityLocationDto'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
   getManagedPickupPoints: {
     parameters: {
-      query?: {
-        provinceId?: components['parameters']['ProvinceIdQuery'];
-        municipalityId?: components['parameters']['MunicipalityIdQuery'];
-        isActive?: boolean;
-      };
+      query?: never;
       header?: never;
       path?: never;
       cookie?: never;

@@ -2,6 +2,7 @@ using System.Globalization;
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Catalog.Management;
 using Comgas.Domain.Locations;
+using Comgas.Domain.Orders;
 using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Products;
 using Comgas.Domain.Users;
@@ -47,6 +48,50 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
 
         static MoneyDto? Amount(decimal? amount, string? currencyId) => amount is { } value ? new MoneyDto(value, currencyId!) : null;
     }
+
+    public async Task<IReadOnlyList<ManagedPickupPointDto>> GetManagedPickupPoints(Guid? pickupPointId, CancellationToken cancellationToken)
+    {
+        var rows = await (
+            from point in context.Set<PickupPoint>().AsNoTracking()
+            join municipality in context.Set<Municipality>().AsNoTracking() on point.MunicipalityId equals municipality.Id
+            join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id
+            where pickupPointId == null || point.Id == pickupPointId
+            orderby point.SortOrder, point.Name
+            select new { Point = point, MunicipalityName = municipality.Name, ProvinceName = province.Name }).ToListAsync(cancellationToken);
+        var ids = rows.Select(row => row.Point.Id).ToList();
+        var hours = await context.Set<PickupPointOpeningHour>().AsNoTracking().Where(day => ids.Contains(day.PickupPointId))
+            .OrderBy(day => day.WeekDay).ToListAsync(cancellationToken);
+        var products = await context.Set<PickupPointProduct>().AsNoTracking().Where(product => ids.Contains(product.PickupPointId)).ToListAsync(cancellationToken);
+        var openOrders = await context.Set<Order>().AsNoTracking()
+            .Where(order => ids.Contains(order.PickupPointId) && !PeopleReadRepository.ClosedStatuses.Contains(order.Status))
+            .GroupBy(order => order.PickupPointId)
+            .Select(group => new { PickupPointId = group.Key, Quantity = group.Count() })
+            .ToDictionaryAsync(item => item.PickupPointId, item => item.Quantity, cancellationToken);
+        return [.. rows.Select(row => new ManagedPickupPointDto(
+            row.Point.Id,
+            row.Point.Code,
+            row.Point.Name,
+            row.Point.MunicipalityId,
+            row.MunicipalityName,
+            row.ProvinceName,
+            row.Point.Address,
+            row.Point.Directions,
+            row.Point.Phone,
+            [.. hours.Where(day => day.PickupPointId == row.Point.Id).Select(day => new OpeningHourDto(day.WeekDay, Time(day.OpensAt), Time(day.ClosesAt)))],
+            [.. products.Where(product => product.PickupPointId == row.Point.Id).Select(product => product.ProductId)],
+            row.Point.IsProvisional,
+            row.Point.IsActive,
+            openOrders.GetValueOrDefault(row.Point.Id),
+            row.Point.RowVersion))];
+    }
+
+    public async Task<IReadOnlyList<MunicipalityLocationDto>> GetServedMunicipalities(CancellationToken cancellationToken) =>
+        await (
+            from municipality in context.Set<Municipality>().AsNoTracking()
+            join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id
+            where municipality.IsActive
+            orderby province.Name, municipality.Name
+            select new MunicipalityLocationDto(municipality.Id, municipality.Name, province.Id, province.Name)).ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<ProvinceDto>> GetProvinces(CancellationToken cancellationToken)
     {
