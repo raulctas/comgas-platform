@@ -1,4 +1,5 @@
 using Comgas.Application.Business.Accounts;
+using Comgas.Application.Business.Orders.Management;
 using Comgas.Application.Business.Security;
 using Comgas.Domain.Users;
 using Comgas.Infrastructure.Accounts;
@@ -42,6 +43,8 @@ public static class AccountServiceCollectionExtensions
         services.AddScoped<ManagerInvitation>();
         services.AddScoped<ManualEmailConfirmation>();
         services.AddScoped<ManualTwoFactorReset>();
+        services.AddScoped<SampleOrders>();
+        services.AddScoped<ManagedOrderDetailMapper>();
         return services;
     }
 }

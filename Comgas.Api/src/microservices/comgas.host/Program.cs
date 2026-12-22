@@ -19,8 +19,11 @@ using Serilog;
 //                                        confirma a mano el correo de un cliente (mientras no haya correo)
 //   comgas.host disable-two-factor --email <correo>
 //                                        quita el doble factor de una cuenta, que vuelve a entrar solo con su contraseña
+//   comgas.host create-sample-orders [--email <correo>]
+//                                        crea pedidos de ejemplo (nunca en producción); con --email, también dos de ese cliente
+//   comgas.host delete-sample-orders     borra los pedidos y los contratos de ejemplo
 var command = args.Length > 0 ? args[0] : null;
-var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager" or "confirm-email" or "disable-two-factor";
+var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager" or "confirm-email" or "disable-two-factor" or "create-sample-orders" or "delete-sample-orders";
 var builder = WebApplication.CreateBuilder(maintenance ? [] : args);
 
 // Logs según la sección Serilog de appsettings: consola y un fichero por día, con CorrelationId y UserId.
@@ -124,6 +127,24 @@ if (command == "confirm-email")
     {
         var confirmed = await scope.ServiceProvider.GetRequiredService<ManualEmailConfirmation>().ConfirmAsync(email, CancellationToken.None);
         Console.WriteLine(confirmed ? "Correo confirmado." : "El correo ya estaba confirmado.");
+        return 0;
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.Error.WriteLine(exception.Message);
+        return 2;
+    }
+}
+
+if (command is "create-sample-orders" or "delete-sample-orders")
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var samples = scope.ServiceProvider.GetRequiredService<SampleOrders>();
+    try
+    {
+        Console.WriteLine(command == "create-sample-orders"
+            ? $"Pedidos de ejemplo creados: {await samples.CreateAsync(Option("--email"), CancellationToken.None)}."
+            : $"Pedidos de ejemplo borrados: {await samples.DeleteAsync(CancellationToken.None)}.");
         return 0;
     }
     catch (InvalidOperationException exception)

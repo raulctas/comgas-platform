@@ -18,6 +18,8 @@ public static class ComgasErrors
     public static readonly ComgasErrorType InvalidPhoneNumber = new(nameof(InvalidPhoneNumber));
     public static readonly ComgasErrorType OrderWithoutLines = new(nameof(OrderWithoutLines));
     public static readonly ComgasErrorType OrderCurrencyMismatch = new(nameof(OrderCurrencyMismatch));
+    public static readonly ComgasErrorType OrderInvalidStatusTransition = new(nameof(OrderInvalidStatusTransition));
+    public static readonly ComgasErrorType NoteRequired = new(nameof(NoteRequired));
     public static readonly ComgasErrorType PickupPointNotActive = new(nameof(PickupPointNotActive));
     public static readonly ComgasErrorType PickupPointNotFound = new(nameof(PickupPointNotFound));
     public static readonly ComgasErrorType ProductNotAvailableAtPickupPoint = new(nameof(ProductNotAvailableAtPickupPoint));

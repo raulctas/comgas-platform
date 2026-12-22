@@ -81,6 +81,51 @@ public sealed class TestOrder
     }
 
     [TestMethod]
+    public void TheManagerMovesAPaidOrderToTheWarehouseAndToThePickupPoint()
+    {
+        var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
+        var order = InStatus(OrderStatus.Paid);
+
+        order.ChangeStatus(OrderStatus.InWarehouse, " ", at);
+        Assert.IsNull(order.PickupAvailableFrom);
+        order.ChangeStatus(OrderStatus.ReadyForPickup, null, at);
+        Assert.AreEqual(at, order.PickupAvailableFrom);
+        order.ChangeStatus(OrderStatus.Incident, " Cilindro golpeado ", at.AddDays(1));
+        order.ChangeStatus(OrderStatus.ReadyForPickup, "Cambiado", at.AddDays(2));
+
+        Assert.AreEqual(OrderStatus.ReadyForPickup, order.Status);
+        Assert.AreEqual(at, order.PickupAvailableFrom, "Se puede recoger desde la primera vez.");
+        CollectionAssert.AreEqual(new[] { null, null, "Cilindro golpeado", "Cambiado" }, order.Events.Skip(1).Select(item => item.Note).ToArray());
+        Assert.AreEqual(OrderStatus.Incident, order.Events[^1].StatusFrom);
+        Assert.AreEqual(OrderStatus.ReadyForPickup, order.Events[^1].StatusTo);
+    }
+
+    [TestMethod]
+    [DataRow(OrderStatus.Placed, "")]
+    [DataRow(OrderStatus.Paid, "InWarehouse,Incident")]
+    [DataRow(OrderStatus.InWarehouse, "ReadyForPickup,Incident")]
+    [DataRow(OrderStatus.ReadyForPickup, "Incident")]
+    [DataRow(OrderStatus.Incident, "InWarehouse,ReadyForPickup")]
+    [DataRow(OrderStatus.Delivered, "")]
+    [DataRow(OrderStatus.Cancelled, "")]
+    [DataRow(OrderStatus.Refunded, "")]
+    public void OnlyTheAllowedStatusChangesAreAccepted(OrderStatus from, string allowed)
+    {
+        Assert.AreEqual(allowed, string.Join(',', InStatus(from).AllowedStatuses));
+        foreach (var target in Enum.GetValues<OrderStatus>().Except(InStatus(from).AllowedStatuses))
+        {
+            Assert.AreEqual(ComgasErrors.OrderInvalidStatusTransition, Error(() => InStatus(from).ChangeStatus(target, "nota", DateTime.UtcNow)));
+        }
+    }
+
+    [TestMethod]
+    public void AnIncidentIsExplainedWhenItStartsAndWhenItEnds()
+    {
+        Assert.AreEqual(ComgasErrors.NoteRequired, Error(() => InStatus(OrderStatus.Paid).ChangeStatus(OrderStatus.Incident, null, DateTime.UtcNow)));
+        Assert.AreEqual(ComgasErrors.NoteRequired, Error(() => InStatus(OrderStatus.Incident).ChangeStatus(OrderStatus.InWarehouse, " ", DateTime.UtcNow)));
+    }
+
+    [TestMethod]
     public void OrdersAreNeverDeleted()
     {
         var (order, _) = Order.Place(ReservationCode.Generate(), Contract(), Point(Cylinder), [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), Guid.CreateVersion7());
@@ -126,6 +171,14 @@ public sealed class TestOrder
         Assert.AreEqual(ComgasErrors.CylinderHeldByAnotherContract, notHeld.ErrorType);
         Assert.ThrowsException<ArgumentOutOfRangeException>(() => Comgas.Domain.Cylinders.Cylinder.Register("X", 9, 12));
         Assert.ThrowsException<ArgumentOutOfRangeException>(() => Comgas.Domain.Cylinders.Cylinder.Register("X", 10, 31));
+    }
+
+    /// <summary>El pago y la entrega todavía no están en el dominio: el estado de partida se pone a mano.</summary>
+    private static Order InStatus(OrderStatus status)
+    {
+        var (order, _) = Order.Place(ReservationCode.Generate(), Contract(), Point(Cylinder), [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null);
+        typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(order, status);
+        return order;
     }
 
     // Acepta también las subclases (ConflictException…), que ThrowsException rechaza.

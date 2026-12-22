@@ -1,4 +1,4 @@
-import type { ManagedOrder, ManagedOrderPage } from 'interfaces/managed-orders';
+import type { ManagedOrder, ManagedOrderPage, OrderStatusCount } from 'interfaces/managed-orders';
 import type { Schemas } from 'libs/api/schemas';
 import { toMoney } from 'queries/catalog/catalog.transformer';
 
@@ -11,6 +11,7 @@ export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): Man
     status: item.status,
     createdAt: item.createdAt,
     paidAt: item.paidAt ?? null,
+    pickupAvailableFrom: item.pickupAvailableFrom ?? null,
     contractNumber: item.contractNumber,
     holderFullName: item.holderFullName,
     holderPhone: item.holderPhone,
@@ -20,6 +21,13 @@ export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): Man
     isNotCollected: item.isNotCollected,
   })),
 });
+
+export const toOrderStatusCounts = (dto: Schemas['OrderStatusCountDto'][]): OrderStatusCount[] =>
+  dto.map((item) => ({
+    status: item.status,
+    orders: item.ordersQuantity,
+    notCollected: item.notCollectedQuantity,
+  }));
 
 export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOrder => ({
   reservationCode: dto.reservationCode,
@@ -70,5 +78,8 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     occurredAt: event.occurredAt,
     status: event.status ?? null,
     note: event.note ?? null,
+    author: event.createdByName ?? null,
   })),
+  allowedStatuses: dto.allowedStatuses,
+  rowVersion: dto.rowVersion,
 });

@@ -25,6 +25,9 @@ public sealed record GetOrdersByFiltersQuery : Query<ManagedOrderSummaryPageDto>
     [StringLength(60)]
     public string? Search { get; init; }
 
+    /// <summary>True: solo los que llevan más de 72 horas sin recoger; false: solo los demás.</summary>
+    public bool? IsNotCollected { get; init; }
+
     [Range(0, int.MaxValue)]
     public int PageIndex { get; init; }
 
@@ -35,6 +38,9 @@ public sealed record GetOrdersByFiltersQuery : Query<ManagedOrderSummaryPageDto>
 
     public SortDirection SortDirection { get; init; } = SortDirection.Desc;
 }
+
+/// <summary>GET ~/management/orders/status-counts: cuántos pedidos hay en cada estado (solo los estados con pedidos).</summary>
+public sealed record GetOrderStatusCountsQuery : Query<IReadOnlyList<OrderStatusCountDto>>;
 
 /// <summary>GET ~/management/orders/{código}: ficha completa del pedido.</summary>
 public sealed record GetManagedOrderByReservationCodeQuery(string ReservationCode) : Query<ManagedOrderDetailDto>;

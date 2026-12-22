@@ -1,0 +1,128 @@
+import { screen, within } from '@testing-library/react';
+import { Route, Routes } from 'react-router-dom';
+
+import { apiClient } from 'libs/api/api-client';
+import { ApiError } from 'libs/api/api-error';
+import { axe } from 'test/axe';
+import { renderWithProviders } from 'test/test-utils';
+
+import { StaffDashboard } from './staff-dashboard';
+
+const manager = {
+  userId: 'u-1',
+  email: 'perucho@comgas.example',
+  fullName: 'Perucho Pérez',
+  role: 'Manager',
+  isTwoFactorEnabled: false,
+  twoFactorSetupRequired: false,
+  languageCode: 'es',
+};
+
+const order = (code: string, status: string, holder: string, isNotCollected = false) => ({
+  reservationCode: code,
+  status,
+  createdAt: '2026-12-20T18:05:00Z',
+  contractNumber: 'CG-2026-000123-4',
+  segment: 'Family',
+  holderFullName: holder,
+  holderPhone: '+5355000001',
+  pickupPointName: 'COMGAS Cruces',
+  productsSummary: '1 × Recarga',
+  total: { amount: 39, currencyId: 'USD' },
+  isNotCollected,
+  rowVersion: 1,
+});
+
+const page = (items: unknown[]) => ({
+  pageIndex: 0,
+  totalCount: items.length,
+  totalPages: 1,
+  items,
+});
+
+type Data = { counts: unknown; latest: unknown[]; notCollected: unknown[] };
+
+const renderDashboard = (user: object, data: Data | null) => {
+  const get = vi.spyOn(apiClient, 'get').mockImplementation(async (url: string, config?) => {
+    if (url === '/accounts/me') return { data: user };
+    if (!data) throw new ApiError(500);
+    if (url === '/management/orders/status-counts') return { data: data.counts };
+    return {
+      data: page(
+        (config?.params as { isNotCollected?: boolean }).isNotCollected
+          ? data.notCollected
+          : data.latest,
+      ),
+    };
+  });
+  const result = renderWithProviders(
+    <Routes>
+      <Route path="/account/dashboard" element={<StaffDashboard />} />
+      <Route path="/account" element={<h1>Mi cuenta</h1>} />
+    </Routes>,
+    { route: '/account/dashboard' },
+  );
+  return { ...result, get };
+};
+
+describe('StaffDashboard', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('resume los pedidos, enlaza cada estado y muestra los últimos y los que nadie ha recogido', async () => {
+    const { container, get } = renderDashboard(manager, {
+      counts: [
+        { status: 'Placed', ordersQuantity: 2, notCollectedQuantity: 0 },
+        { status: 'ReadyForPickup', ordersQuantity: 4, notCollectedQuantity: 1 },
+        { status: 'Delivered', ordersQuantity: 3, notCollectedQuantity: 1 },
+      ],
+      latest: [order('ABCDEFGHJK', 'Placed', 'María Pérez García')],
+      notCollected: [order('KJHGFEDCBA', 'ReadyForPickup', 'Rosa Gómez Pérez', true)],
+    });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hola, Perucho' })).toBeVisible();
+    const summary = within(await screen.findByRole('region', { name: 'Pedidos por estado' }));
+    expect(summary.getByText('Pedidos abiertos').nextSibling).toHaveTextContent('6');
+    expect(summary.getByText('Pedidos en total').nextSibling).toHaveTextContent('9');
+    expect(summary.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      '2Pendiente de pago',
+      '0Pagado',
+      '0En almacén',
+      '4Listo para recoger',
+      '0Incidencia',
+      '1Sin recoger',
+    ]);
+    expect(summary.getByRole('link', { name: /Sin recoger/ })).toHaveAttribute(
+      'href',
+      '/account/orders?status=NotCollected',
+    );
+
+    const latest = within(screen.getByRole('region', { name: 'Últimos pedidos' }));
+    expect(await latest.findByRole('link', { name: /María Pérez García/ })).toHaveAttribute(
+      'href',
+      '/account/orders/ABCDEFGHJK',
+    );
+    const late = within(screen.getByRole('region', { name: 'Sin recoger' }));
+    expect(await late.findByRole('link', { name: /Rosa Gómez Pérez/ })).toBeInTheDocument();
+    expect(get).toHaveBeenCalledWith(
+      '/management/orders',
+      expect.objectContaining({ params: expect.objectContaining({ pageSize: 5 }) }),
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('sin pedidos lo dice, y si falla avisa', async () => {
+    const { unmount } = renderDashboard(manager, { counts: [], latest: [], notCollected: [] });
+    expect(await screen.findByText('Todavía no hay pedidos.')).toBeInTheDocument();
+    expect(await screen.findByText('No hay pedidos sin recoger.')).toBeInTheDocument();
+    unmount();
+    vi.restoreAllMocks();
+
+    renderDashboard(manager, null);
+    expect(await screen.findByText(/No se ha podido cargar el resumen/)).toBeInTheDocument();
+  });
+
+  it('un cliente no lo ve', async () => {
+    renderDashboard({ ...manager, role: 'Customer' }, null);
+    expect(await screen.findByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument();
+  });
+});

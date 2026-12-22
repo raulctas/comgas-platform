@@ -42,6 +42,7 @@ const Account = lazyPage(() => import('pages/account'), 'Account');
 const AccountContracts = lazyPage(() => import('pages/account-contracts'), 'AccountContracts');
 const MyOrders = lazyPage(() => import('pages/my-orders'), 'MyOrders');
 const MyOrder = lazyPage(() => import('pages/my-orders'), 'MyOrder');
+const StaffDashboard = lazyPage(() => import('pages/staff-dashboard'), 'StaffDashboard');
 const ManagedOrders = lazyPage(() => import('pages/managed-orders'), 'ManagedOrders');
 const ManagedOrder = lazyPage(() => import('pages/managed-orders'), 'ManagedOrder');
 const LegalNotice = lazyPage(() => import('pages/legal-document'), 'LegalNotice');
@@ -110,6 +111,7 @@ export const routes = (
     {/* Mi cuenta: dentro de la web para el cliente; aparte para gestores y administradores. */}
     <Route element={<AccountAreaLayout />}>
       <Route path={routePaths.account} element={<Account />} />
+      <Route path={routePaths.accountDashboard} element={<StaffDashboard />} />
       <Route path={routePaths.accountOrders} element={<ManagedOrders />} />
       <Route path={routePaths.accountContracts} element={<AccountContracts />} />
       <Route path={routePaths.myOrders} element={<MyOrders />} />

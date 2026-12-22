@@ -1277,7 +1277,8 @@
       "orderHistory": "Historial de pedidos",
       "contact": "Contacto",
       "faq": "Preguntas frecuentes",
-      "complaints": "Quejas y sugerencias"
+      "complaints": "Quejas y sugerencias",
+      "dashboard": "Inicio"
     }
   },
   "accountPage": {
@@ -1329,7 +1330,8 @@
     "error": "No se han podido cargar los pedidos. Inténtalo de nuevo.",
     "empty": {
       "open": "No hay pedidos abiertos.",
-      "history": "Todavía no hay pedidos terminados."
+      "history": "Todavía no hay pedidos terminados.",
+      "filtered": "No hay pedidos con esos filtros."
     },
     "count_one": "{{count}} pedido",
     "count_other": "{{count}} pedidos",
@@ -1370,7 +1372,33 @@
       "pickupPerson": "Quién recoge",
       "collectedBy": "Recoge",
       "collectedByHolder": "El titular del contrato",
-      "collectedByOther": "Una persona autorizada"
+      "collectedByOther": "Una persona autorizada",
+      "by": "por {{name}}"
+    },
+    "notCollected": "Sin recoger",
+    "pickupFrom": "Se puede recoger desde el {{date}}",
+    "filters": {
+      "search": "Buscar por código, contrato, nombre o teléfono",
+      "submit": "Buscar",
+      "status": "Estado",
+      "all": "Todos los estados",
+      "clear": "Quitar los filtros"
+    },
+    "changeStatus": {
+      "title": "Cambiar el estado",
+      "to": {
+        "InWarehouse": "Pasar a En almacén",
+        "ReadyForPickup": "Marcar como Listo para recoger",
+        "Incident": "Avisar de una incidencia"
+      },
+      "confirmText": "El pedido pasará de «{{from}}» a «{{to}}».",
+      "reason": "Motivo",
+      "note": "Nota (opcional)",
+      "noteHint": "Solo la ve el equipo de COMGAS.",
+      "confirm": "Confirmar el cambio",
+      "cancel": "Cancelar",
+      "conflict": "El pedido ha cambiado mientras lo mirabas. Revisa cómo está ahora y vuelve a intentarlo.",
+      "error": "No se ha podido cambiar el estado. Inténtalo de nuevo."
     }
   },
   "signupPage": {
@@ -1435,5 +1463,21 @@
     "items_one": "{{count}} artículo",
     "items_other": "{{count}} artículos",
     "back": "Volver a mis pedidos"
+  },
+  "staffDashboard": {
+    "nav": "Inicio",
+    "title": "Hola, {{name}}",
+    "lead": "Así están los pedidos ahora mismo.",
+    "status": "Pedidos por estado",
+    "open": "Pedidos abiertos",
+    "total": "Pedidos en total",
+    "error": "No se ha podido cargar el resumen. Inténtalo de nuevo.",
+    "latest": "Últimos pedidos",
+    "viewAll": "Ver los pedidos abiertos",
+    "notCollected": "Sin recoger",
+    "notCollectedLead": "Más de 72 horas listos en el punto de entrega. Conviene llamar.",
+    "allCollected": "No hay pedidos sin recoger.",
+    "noOrders": "Todavía no hay pedidos.",
+    "viewNotCollected": "Ver todos los que están sin recoger"
   }
 }

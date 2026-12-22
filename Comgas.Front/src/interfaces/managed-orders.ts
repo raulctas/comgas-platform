@@ -11,6 +11,9 @@ export type OrderStatus =
   | 'Cancelled'
   | 'Refunded';
 
+/** Estados a los que puede pasar un pedido el gestor. */
+export type OrderTargetStatus = Extract<OrderStatus, 'InWarehouse' | 'ReadyForPickup' | 'Incident'>;
+
 /** Pestañas del listado: abiertos (en curso) e historial (terminados). */
 export type OrdersTab = 'open' | 'history';
 
@@ -19,11 +22,27 @@ export const ORDER_STATUSES_BY_TAB: Record<OrdersTab, OrderStatus[]> = {
   history: ['Delivered', 'Cancelled', 'Refunded'],
 };
 
+/** Filtro del listado: un estado de la pestaña o, entre los abiertos, los que nadie ha recogido. */
+export type OrdersFilter = OrderStatus | 'NotCollected';
+
+export const ORDER_FILTERS_BY_TAB: Record<OrdersTab, OrdersFilter[]> = {
+  open: [...ORDER_STATUSES_BY_TAB.open, 'NotCollected'],
+  history: ORDER_STATUSES_BY_TAB.history,
+};
+
+export interface OrderStatusCount {
+  status: OrderStatus;
+  orders: number;
+  /** Los que llevan más de 72 horas sin recoger. */
+  notCollected: number;
+}
+
 export interface ManagedOrderSummary {
   reservationCode: string;
   status: OrderStatus;
   createdAt: string;
   paidAt: string | null;
+  pickupAvailableFrom: string | null;
   contractNumber: string;
   holderFullName: string;
   holderPhone: string;
@@ -51,6 +70,8 @@ export interface ManagedOrderEvent {
   occurredAt: string;
   status: OrderStatus | null;
   note: string | null;
+  /** Quién lo hizo. */
+  author: string | null;
 }
 
 export interface ManagedOrder {
@@ -74,4 +95,8 @@ export interface ManagedOrder {
   subtotal: Money;
   total: Money;
   timeline: ManagedOrderEvent[];
+  /** A qué estados puede pasarlo ahora el gestor. */
+  allowedStatuses: OrderTargetStatus[];
+  /** Versión que se está viendo: la API rechaza el cambio si otra persona lo modificó después. */
+  rowVersion: number;
 }

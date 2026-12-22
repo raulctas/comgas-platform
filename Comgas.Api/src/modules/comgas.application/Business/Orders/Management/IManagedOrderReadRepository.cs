@@ -6,4 +6,6 @@ namespace Comgas.Application.Business.Orders.Management;
 public interface IManagedOrderReadRepository : IReadOnlyRepository
 {
     Task<ManagedOrderSummaryPageDto> GetPage(GetOrdersByFiltersQuery filter, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(CancellationToken cancellationToken);
 }

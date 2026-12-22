@@ -1,0 +1,160 @@
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+
+import { Alert } from 'components/alert';
+import { PageLoader } from 'components/page-loader';
+import { routes } from 'constants/routes';
+import { usePageTitle } from 'hooks/use-page-title';
+import { ORDER_STATUSES_BY_TAB, type OrderStatus } from 'interfaces/managed-orders';
+import { OrderRow, StaffOnly } from 'pages/managed-orders';
+import { useCurrentUser } from 'queries/accounts';
+import {
+  useLatestOrders,
+  useNotCollectedOrders,
+  useOrderStatusCounts,
+} from 'queries/managed-orders';
+
+import styles from './staff-dashboard.module.css';
+
+/** Cuántos pedidos hay: en total, abiertos y en cada estado abierto. Cada estado lleva a su listado. */
+const Summary = () => {
+  const { t } = useTranslation();
+  const counts = useOrderStatusCounts();
+
+  if (counts.isPending) {
+    return <PageLoader label={t('managedOrders.loading')} />;
+  }
+  if (counts.isError) {
+    return <Alert variant="error">{t('staffDashboard.error')}</Alert>;
+  }
+
+  const find = (status: OrderStatus) => counts.data.find((item) => item.status === status);
+  const sum = (items: { orders: number }[]) =>
+    items.reduce((total, item) => total + item.orders, 0);
+  const notCollected = find('ReadyForPickup')?.notCollected ?? 0;
+  const open = counts.data.filter(({ status }) => ORDER_STATUSES_BY_TAB.open.includes(status));
+  const cards = [
+    ...ORDER_STATUSES_BY_TAB.open.map((status) => ({
+      key: status as string,
+      label: t(`orderStatus.${status}`),
+      value: find(status)?.orders ?? 0,
+      isProblem: status === 'Incident',
+    })),
+    {
+      key: 'NotCollected',
+      label: t('staffDashboard.notCollected'),
+      value: notCollected,
+      isProblem: true,
+    },
+  ];
+
+  return (
+    <section aria-labelledby="dashboard-status" className={styles.section}>
+      <h2 id="dashboard-status">{t('staffDashboard.status')}</h2>
+      <dl className={styles.totals}>
+        <div>
+          <dt>{t('staffDashboard.open')}</dt>
+          <dd>{sum(open)}</dd>
+        </div>
+        <div>
+          <dt>{t('staffDashboard.total')}</dt>
+          <dd>{sum(counts.data)}</dd>
+        </div>
+      </dl>
+      <ul className={styles.cards}>
+        {cards.map(({ key, label, value, isProblem }) => (
+          <li key={key}>
+            <Link
+              to={routes.accountOrdersByStatus(key)}
+              className={`${styles.card} ${isProblem && value > 0 ? styles.problem : ''}`}
+            >
+              <span className={styles.value}>{value}</span>
+              <span>{label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+type OrdersSectionProps = {
+  id: string;
+  title: string;
+  lead?: string;
+  empty: string;
+  link: string;
+  linkText: string;
+  orders: ReturnType<typeof useLatestOrders>;
+};
+
+const OrdersSection = ({ id, title, lead, empty, link, linkText, orders }: OrdersSectionProps) => {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby={id} className={styles.section}>
+      <h2 id={id}>{title}</h2>
+      {lead && <p className={styles.lead}>{lead}</p>}
+      {orders.isPending && <PageLoader label={t('managedOrders.loading')} />}
+      {orders.isError && <Alert variant="error">{t('managedOrders.error')}</Alert>}
+      {orders.data?.items.length === 0 && <p className={styles.empty}>{empty}</p>}
+      {orders.data && orders.data.items.length > 0 && (
+        <>
+          <ul className={styles.orders}>
+            {orders.data.items.map((order) => (
+              <li key={order.reservationCode}>
+                <OrderRow order={order} />
+              </li>
+            ))}
+          </ul>
+          <Link to={link} className={styles.more}>
+            {linkText}
+          </Link>
+        </>
+      )}
+    </section>
+  );
+};
+
+const Dashboard = () => {
+  const { t } = useTranslation();
+  const user = useCurrentUser();
+  const latest = useLatestOrders();
+  const notCollected = useNotCollectedOrders();
+  usePageTitle(t('staffDashboard.nav'));
+
+  return (
+    <div className={styles.page}>
+      <header>
+        <h1>{t('staffDashboard.title', { name: user.data?.fullName.split(' ')[0] })}</h1>
+        <p className={styles.lead}>{t('staffDashboard.lead')}</p>
+      </header>
+      <Summary />
+      <div className={styles.columns}>
+        <OrdersSection
+          id="dashboard-latest"
+          title={t('staffDashboard.latest')}
+          empty={t('staffDashboard.noOrders')}
+          link={routes.accountOrders}
+          linkText={t('staffDashboard.viewAll')}
+          orders={latest}
+        />
+        <OrdersSection
+          id="dashboard-not-collected"
+          title={t('staffDashboard.notCollected')}
+          lead={t('staffDashboard.notCollectedLead')}
+          empty={t('staffDashboard.allCollected')}
+          link={routes.accountOrdersByStatus('NotCollected')}
+          linkText={t('staffDashboard.viewNotCollected')}
+          orders={notCollected}
+        />
+      </div>
+    </div>
+  );
+};
+
+/** /account/dashboard: inicio de gestores y administradores, con el resumen de los pedidos. */
+export const StaffDashboard = () => (
+  <StaffOnly>
+    <Dashboard />
+  </StaffOnly>
+);

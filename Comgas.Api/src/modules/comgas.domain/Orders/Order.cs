@@ -14,6 +14,17 @@ namespace Comgas.Domain.Orders;
 /// </summary>
 public sealed class Order : AggregateRoot, IHasRowVersion
 {
+    /// <summary>
+    /// Los cambios que hace el gestor. Pagar, entregar, cancelar y reembolsar tienen sus propias reglas y no pasan por aquí.
+    /// </summary>
+    private static readonly Dictionary<OrderStatus, OrderStatus[]> ManualTransitions = new()
+    {
+        [OrderStatus.Paid] = [OrderStatus.InWarehouse, OrderStatus.Incident],
+        [OrderStatus.InWarehouse] = [OrderStatus.ReadyForPickup, OrderStatus.Incident],
+        [OrderStatus.ReadyForPickup] = [OrderStatus.Incident],
+        [OrderStatus.Incident] = [OrderStatus.InWarehouse, OrderStatus.ReadyForPickup],
+    };
+
     private readonly List<OrderLine> _lines = [];
     private readonly List<OrderEvent> _events = [];
 
@@ -103,6 +114,9 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     public IReadOnlyList<OrderEvent> Events => _events;
 
+    /// <summary>A qué estados puede pasarlo ahora el gestor.</summary>
+    public IReadOnlyList<OrderStatus> AllowedStatuses => ManualTransitions.GetValueOrDefault(Status, []);
+
     /// <summary>
     /// Crea el pedido en Placed. Reglas: al menos una línea; misma divisa; contrato activo; punto activo, en un municipio
     /// con servicio, que ofrece todos los productos; cilindros nuevos hasta el límite del contrato; recargas como mucho
@@ -178,6 +192,35 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         order._events.Add(OrderEvent.StatusChanged(order.Id, null, OrderStatus.Placed, isVisibleToPayer: true));
         contract.PreferPickupPoint(pickupPoint.Id);
         return (order, accessToken);
+    }
+
+    /// <summary>
+    /// Cambio de estado del gestor, según <see cref="AllowedStatuses"/>; si no toca, OrderInvalidStatusTransition (409). Al
+    /// entrar en Incident y al salir hace falta explicar por qué (NoteRequired). El primer paso a ReadyForPickup fija desde
+    /// cuándo se puede recoger, si no lo fijó el pago.
+    /// </summary>
+    public void ChangeStatus(OrderStatus target, string? note, DateTime at)
+    {
+        if (!AllowedStatuses.Contains(target))
+        {
+            throw new ConflictException(
+                ComgasErrors.OrderInvalidStatusTransition,
+                $"The order cannot go from {Status} to {target}.",
+                new Dictionary<string, object?> { ["from"] = Status.ToString(), ["to"] = target.ToString() });
+        }
+
+        var reason = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        if (reason is null && (target == OrderStatus.Incident || Status == OrderStatus.Incident))
+        {
+            throw new ComgasException(ComgasErrors.NoteRequired, "Explain the incident or how it was solved.");
+        }
+
+        _events.Add(OrderEvent.StatusChanged(Id, Status, target, isVisibleToPayer: true, reason));
+        Status = target;
+        if (target == OrderStatus.ReadyForPickup)
+        {
+            PickupAvailableFrom ??= at;
+        }
     }
 
     public bool AcceptsAccessToken(string? token) => OrderAccessToken.Matches(token, AccessTokenHash);

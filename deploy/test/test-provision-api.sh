@@ -164,6 +164,17 @@ check "doble factor: queda sin clave" "0	NULL" \
 check "doble factor: quitarlo dos veces no cambia nada" "no tenía el doble factor" \
   "$(run_in comgas-api-release disable-two-factor test perucho@comgas.example 2>&1 || true)"
 check "deploy no puede quitar el doble factor" "0" "$(run_in sudo -l -U deploy | grep -c disable-two-factor || true)"
+check "pedidos de ejemplo: creados" "Pedidos de ejemplo creados: 13." \
+  "$(run_in comgas-api-release create-sample-orders test 2>&1 || true)"
+check "pedidos de ejemplo: borrados" "Pedidos de ejemplo borrados: 13." \
+  "$(run_in comgas-api-release delete-sample-orders test 2>&1 || true)"
+check "pedidos de ejemplo: no queda ninguno" "0	0" \
+  "$(run_in mysql -N -e 'SELECT (SELECT COUNT(*) FROM comgas_test.Orders), (SELECT COUNT(*) FROM comgas_test.Contracts)')"
+check "pedidos de ejemplo: con el correo de un cliente sin contrato, no" "no customer with that email" \
+  "$(run_in comgas-api-release create-sample-orders test cliente@comgas.example 2>&1 || true)"
+check "pedidos de ejemplo: nunca en producción" "solo existen en test" \
+  "$(run_in comgas-api-release create-sample-orders production 2>&1 || true)"
+check "deploy no puede crear pedidos de ejemplo" "0" "$(run_in sudo -l -U deploy | grep -c sample-orders || true)"
 
 out="$(upload "$published" 20261220130000-bbbbbbb)"
 check "segunda versión: activa" "release=20261220130000-bbbbbbb" "$out"

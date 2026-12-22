@@ -31,10 +31,14 @@ export const routes = {
   admin: '/admin',
   /** Mi cuenta: datos del usuario y, según su rol, sus menús. */
   account: '/account',
+  /** Inicio de gestores y administradores: resumen de los pedidos. */
+  accountDashboard: '/account/dashboard',
   /** Pedidos del panel (gestores): pestañas abiertos (?tab=open) e historial (?tab=history). */
   accountOrders: '/account/orders',
   accountContracts: '/account/contracts',
   accountOrdersHistory: '/account/orders?tab=history',
+  /** Pedidos abiertos en un estado, o sin recoger (NotCollected). */
+  accountOrdersByStatus: (status: string) => `/account/orders?status=${status}`,
   accountOrder: (reservationCode: string) => `/account/orders/${reservationCode}`,
   myOrders: '/account/my-orders',
   myOrder: (reservationCode: string) => `/account/my-orders/${reservationCode}`,

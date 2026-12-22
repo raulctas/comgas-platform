@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
@@ -87,9 +87,16 @@ const detail = {
   expectedReturnedCylindersQuantity: 0,
   timeline: [
     { occurredAt: '2026-12-20T18:05:00Z', type: 'StatusChanged', status: 'Placed', note: null },
-    { occurredAt: '2026-12-20T19:00:00Z', type: 'Note', status: null, note: 'Llamado' },
+    {
+      occurredAt: '2026-12-20T19:00:00Z',
+      type: 'Note',
+      status: null,
+      note: 'Llamado',
+      createdByName: 'Perucho Pérez',
+    },
   ],
   canRetryPayment: true,
+  allowedStatuses: [],
   contractId: 'c-1',
   holder: {
     holderFullName: 'María Pérez García',
@@ -196,6 +203,62 @@ describe('ManagedOrders', () => {
     );
   });
 
+  it('busca y filtra por estado, y quita los filtros', async () => {
+    const user = userEvent.setup();
+    const get = mockApi(manager, () => page([]));
+    renderAt('/account/orders?page=2');
+    const lastParams = () => (get.mock.lastCall?.[1] as { params: Record<string, unknown> }).params;
+
+    await user.type(await screen.findByRole('searchbox', { name: /Buscar por código/ }), ' María ');
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByText('No hay pedidos con esos filtros.')).toBeInTheDocument();
+    expect(lastParams()).toMatchObject({ search: 'María', pageIndex: 0 });
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Estado' }), 'En almacén');
+    await waitFor(() =>
+      expect(lastParams()).toMatchObject({ search: 'María', statuses: ['InWarehouse'] }),
+    );
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Estado' }), 'Sin recoger');
+    await waitFor(() =>
+      expect(lastParams()).toMatchObject({ statuses: ['ReadyForPickup'], isNotCollected: true }),
+    );
+
+    // Al cambiar de pestaña se conserva la búsqueda, pero no el estado.
+    await user.click(screen.getByRole('tab', { name: 'Historial de pedidos' }));
+    await waitFor(() =>
+      expect(lastParams()).toMatchObject({
+        search: 'María',
+        statuses: ['Delivered', 'Cancelled', 'Refunded'],
+      }),
+    );
+    expect(screen.getByRole('combobox', { name: 'Estado' })).toHaveValue('');
+
+    await user.click(await screen.findByRole('button', { name: 'Quitar los filtros' }));
+    expect(await screen.findByText('Todavía no hay pedidos terminados.')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: /Buscar por código/ })).toHaveValue('');
+  });
+
+  it('muestra el teléfono, el punto y desde cuándo se recoge, y marca los que nadie ha recogido', async () => {
+    const late = {
+      pickupAvailableFrom: '2026-12-21T14:00:00Z',
+      isNotCollected: true,
+    };
+    mockApi(manager, () =>
+      page([
+        { ...summary('ABCDEFGHJK', 'ReadyForPickup', 'María Pérez García'), ...late },
+        { ...summary('KJHGFEDCBA', 'Delivered', 'Rosa Gómez Pérez'), ...late },
+      ]),
+    );
+    renderAt('/account/orders');
+
+    const waiting = within(await screen.findByRole('link', { name: /María Pérez García/ }));
+    expect(waiting.getByText('+53 5 123 4567 · COMGAS Cruces')).toBeInTheDocument();
+    expect(waiting.getByText(/Se puede recoger desde el 21 dic 2026/)).toBeInTheDocument();
+    expect(waiting.getByText('Sin recoger')).toBeInTheDocument();
+    const delivered = within(screen.getByRole('link', { name: /Rosa Gómez Pérez/ }));
+    expect(delivered.queryByText('Sin recoger')).not.toBeInTheDocument();
+  });
+
   it('avisa si no se pueden cargar', async () => {
     vi.spyOn(apiClient, 'get').mockImplementation(async (url: string) => {
       if (url === '/accounts/me') return { data: manager };
@@ -247,11 +310,77 @@ describe('ManagedOrder', () => {
     expect(screen.getByText('COMGAS Cruces')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Cilindro nuevo con gas' })).toBeInTheDocument();
     expect(screen.getByText(/Novedad — Llamado/)).toBeInTheDocument();
+    expect(screen.getByText('por Perucho Pérez')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Cambiar el estado' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a los pedidos' })).toHaveAttribute(
       'href',
       '/account/orders',
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('cambia el estado con confirmación, y una incidencia pide el motivo', async () => {
+    const user = userEvent.setup();
+    let current = { ...detail, status: 'Paid', allowedStatuses: ['InWarehouse', 'Incident'] };
+    mockApi(manager, () => current);
+    const post = vi.spyOn(apiClient, 'post').mockImplementation(async () => {
+      current = { ...current, status: 'Incident', allowedStatuses: ['InWarehouse'], rowVersion: 2 };
+      return { data: current };
+    });
+    const { container } = renderAt('/account/orders/ABCDEFGHJK');
+
+    await user.click(await screen.findByRole('button', { name: 'Pasar a En almacén' }));
+    expect(screen.getByText('El pedido pasará de «Pagado» a «En almacén».')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar el cambio' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(post).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Avisar de una incidencia' }));
+    expect(screen.getByRole('button', { name: 'Confirmar el cambio' })).toBeDisabled();
+    await user.type(screen.getByRole('textbox', { name: /Motivo/ }), ' Cilindro golpeado ');
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+
+    expect(await screen.findByText('Incidencia')).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/management/orders/ABCDEFGHJK/status-changes', {
+      targetStatus: 'Incident',
+      note: 'Cilindro golpeado',
+      rowVersion: 1,
+    });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [409, 'El pedido ha cambiado mientras lo mirabas'],
+    [500, 'No se ha podido cambiar el estado'],
+  ])('si el cambio falla con %i, lo explica', async (status, message) => {
+    const user = userEvent.setup();
+    mockApi(manager, () => ({ ...detail, status: 'Paid', allowedStatuses: ['InWarehouse'] }));
+    vi.spyOn(apiClient, 'post').mockRejectedValue(new ApiError(status));
+    renderAt('/account/orders/ABCDEFGHJK');
+
+    await user.click(await screen.findByRole('button', { name: 'Pasar a En almacén' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  });
+
+  it('si otra persona lo cambió antes, muestra cómo está ahora y sigue avisando', async () => {
+    const user = userEvent.setup();
+    let current: object = { ...detail, status: 'Paid', allowedStatuses: ['InWarehouse'] };
+    mockApi(manager, () => current);
+    vi.spyOn(apiClient, 'post').mockImplementation(async () => {
+      current = { ...detail, status: 'Delivered', allowedStatuses: [], rowVersion: 2 };
+      throw new ApiError(409);
+    });
+    renderAt('/account/orders/ABCDEFGHJK');
+
+    await user.click(await screen.findByRole('button', { name: 'Pasar a En almacén' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+
+    expect(await screen.findByText('Entregado')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('El pedido ha cambiado');
+    expect(screen.queryByRole('button', { name: 'Confirmar el cambio' })).not.toBeInTheDocument();
   });
 
   it('avisa si el pedido no existe', async () => {

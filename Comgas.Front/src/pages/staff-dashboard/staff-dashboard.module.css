@@ -1,0 +1,128 @@
+/* Inicio de gestores y administradores: resumen, últimos pedidos y pedidos sin recoger. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: var(--space-8) var(--container-padding) var(--space-12);
+}
+
+.page h1 {
+  font-size: var(--font-size-3xl);
+}
+
+.page h2 {
+  font-size: var(--font-size-xl);
+}
+
+.lead,
+.empty {
+  color: var(--color-text-muted);
+}
+
+.page h1 + .lead {
+  margin-top: var(--space-2);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  margin: 0;
+}
+
+.totals div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.totals dt {
+  color: var(--color-text-muted);
+}
+
+.totals dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.cards,
+.orders {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.value {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.problem {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.more {
+  align-self: flex-start;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (width >= 768px) {
+  .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (width >= 1024px) {
+  .cards {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}

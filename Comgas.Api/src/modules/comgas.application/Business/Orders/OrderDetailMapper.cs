@@ -40,8 +40,9 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog)
             new MoneyDto(order.Subtotal.Amount, currency),
             new MoneyDto(order.Total.Amount, currency),
             order.ExpectedReturnedCylindersQuantity,
+            // Sin la nota: el motivo de un cambio de estado es para el equipo de COMGAS.
             [.. order.Events.Where(item => item.IsVisibleToPayer).OrderBy(item => item.CreatedAt)
-                .Select(item => new TimelineEventDto(item.CreatedAt, item.Type.ToString(), item.StatusTo, item.Note))],
+                .Select(item => new TimelineEventDto(item.CreatedAt, item.Type.ToString(), item.StatusTo, null))],
             order.Status == OrderStatus.Placed);
     }
 }

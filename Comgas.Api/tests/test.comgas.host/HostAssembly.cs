@@ -20,8 +20,14 @@ public sealed class HostAssembly
     public static async Task StartDatabase(TestContext context)
     {
         await IntegrationTesterBase.StartDatabaseAsync();
+        await PrepareDatabase(HostDatabase.Value);
+    }
+
+    /// <summary>Crea y migra una base de datos con los datos de arranque.</summary>
+    public static async Task PrepareDatabase(string connectionString)
+    {
         var options = new DbContextOptionsBuilder<ComgasDbContext>();
-        options.UseComgasMySql(HostDatabase.Value);
+        options.UseComgasMySql(connectionString);
         await using var database = new ComgasDbContext(options.Options);
         await database.Database.MigrateAsync();
 

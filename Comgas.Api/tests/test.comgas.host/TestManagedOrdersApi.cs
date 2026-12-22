@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Comgas.Host.Tests;
 
@@ -81,6 +82,80 @@ public sealed class TestManagedOrdersApi
     }
 
     [TestMethod]
+    public async Task TheSummaryCountsOrdersByStatusAndTheListFindsTheOnesNotCollected()
+    {
+        // Con su propia base de datos: los demás tests crean pedidos a la vez.
+        var database = HostDatabase.For("comgas_host_samples");
+        await HostAssembly.PrepareDatabase(database);
+        await using var factory = new ComgasApiFactory(database);
+        using var manager = await SignedIn("Manager", factory);
+
+        async Task<Dictionary<string, (int Orders, int NotCollected)>> Counts() =>
+            (await Json(await manager.GetAsync(Relative("management/orders/status-counts")), HttpStatusCode.OK)).EnumerateArray().ToDictionary(
+                item => item.GetProperty("status").GetString()!,
+                item => (item.GetProperty("ordersQuantity").GetInt32(), item.GetProperty("notCollectedQuantity").GetInt32()));
+
+        async Task<List<bool>> Found(bool isNotCollected) =>
+            [.. (await Json(await manager.GetAsync(Relative($"management/orders?statuses=ReadyForPickup&isNotCollected={isNotCollected}")), HttpStatusCode.OK))
+                .GetProperty("items").EnumerateArray().Select(item => item.GetProperty("isNotCollected").GetBoolean())];
+
+        Assert.AreEqual(0, (await Counts()).Count);
+        await using var scope = factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<SampleOrders>().CreateAsync(null, CancellationToken.None);
+
+        var counts = await Counts();
+        Assert.AreEqual(8, counts.Count);
+        Assert.AreEqual((2, 0), counts["Placed"]);
+        Assert.AreEqual((4, 2), counts["ReadyForPickup"]);
+        Assert.AreEqual((1, 0), counts["Incident"]);
+        CollectionAssert.AreEqual(new[] { true, true }, await Found(true));
+        CollectionAssert.AreEqual(new[] { false, false }, await Found(false));
+    }
+
+    [TestMethod]
+    public async Task AManagerChangesTheStatusAndTheOrderKeepsWhoDidItAndWhy()
+    {
+        var database = HostDatabase.For("comgas_host_status_changes");
+        await HostAssembly.PrepareDatabase(database);
+        await using var factory = new ComgasApiFactory(database);
+        await using var scope = factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<SampleOrders>().CreateAsync(null, CancellationToken.None);
+        using var manager = await SignedIn("Manager", factory);
+        await ComgasApiFactory.RefreshToken(manager);
+        var page = await Json(await manager.GetAsync(Relative("management/orders?statuses=Paid")), HttpStatusCode.OK);
+        var code = page.GetProperty("items")[0].GetProperty("reservationCode").GetString();
+
+        async Task<JsonElement> Change(object form, HttpStatusCode expected, string? reservationCode = null) =>
+            await Json(await manager.PostAsJsonAsync(Relative($"management/orders/{reservationCode ?? code}/status-changes"), form), expected);
+
+        var order = await Json(await manager.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK);
+        CollectionAssert.AreEqual(new[] { "InWarehouse", "Incident" }, order.GetProperty("allowedStatuses").EnumerateArray().Select(item => item.GetString()).ToArray());
+        var version = order.GetProperty("rowVersion").GetInt32();
+
+        var moved = await Change(new { TargetStatus = "InWarehouse", RowVersion = version }, HttpStatusCode.OK);
+        Assert.AreEqual("InWarehouse", moved.GetProperty("status").GetString());
+        Assert.AreEqual(version + 1, moved.GetProperty("rowVersion").GetInt32());
+
+        var stale = await Change(new { TargetStatus = "ReadyForPickup", RowVersion = version }, HttpStatusCode.Conflict);
+        Assert.AreEqual("ConcurrentUpdate", stale.GetProperty("code").GetString());
+        var skipped = await Change(new { TargetStatus = "Delivered", RowVersion = version + 1 }, HttpStatusCode.Conflict);
+        Assert.AreEqual("OrderInvalidStatusTransition", skipped.GetProperty("code").GetString());
+        var unexplained = await Change(new { TargetStatus = "Incident", RowVersion = version + 1 }, HttpStatusCode.BadRequest);
+        Assert.AreEqual("NoteRequired", unexplained.GetProperty("code").GetString());
+        var empty = await Change(new { }, HttpStatusCode.BadRequest);
+        Assert.AreEqual("Validation", empty.GetProperty("code").GetString());
+        await Change(new { TargetStatus = "InWarehouse", RowVersion = 0 }, HttpStatusCode.NotFound, "ZZZZZZZZZZ");
+        await Change(new { TargetStatus = "InWarehouse", RowVersion = 0 }, HttpStatusCode.NotFound, "no-es-un-codigo");
+
+        await Change(new { TargetStatus = "Incident", Note = "Cilindro golpeado", RowVersion = version + 1 }, HttpStatusCode.OK);
+        var saved = await Json(await manager.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK);
+        Assert.AreEqual("Incident", saved.GetProperty("status").GetString());
+        var last = saved.GetProperty("timeline").EnumerateArray().Last();
+        Assert.AreEqual("Cilindro golpeado", last.GetProperty("note").GetString());
+        Assert.AreEqual("Probe", last.GetProperty("createdByName").GetString());
+    }
+
+    [TestMethod]
     public async Task OnlyManagementSessionsMaySeeOrders()
     {
         using var anonymous = Factory.CreateHttpsClient();
@@ -89,6 +164,9 @@ public sealed class TestManagedOrdersApi
 
         using var withoutSession = await anonymous.GetAsync(Relative("management/orders"));
         using var asCustomer = await customer.GetAsync(Relative("management/orders"));
+        using var countsAsCustomer = await customer.GetAsync(Relative("management/orders/status-counts"));
+        await ComgasApiFactory.RefreshToken(customer);
+        using var changeAsCustomer = await customer.PostAsJsonAsync(Relative("management/orders/ABCDEFGHJK/status-changes"), new { TargetStatus = "InWarehouse", RowVersion = 0 });
         using var detailAsCustomer = await customer.GetAsync(Relative("management/orders/ABCDEFGHJK"));
         using var unknown = await manager.GetAsync(Relative("management/orders/ABCDEFGHJK"));
         using var malformed = await manager.GetAsync(Relative("management/orders/no-es-un-codigo"));
@@ -96,6 +174,8 @@ public sealed class TestManagedOrdersApi
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, withoutSession.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, asCustomer.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, countsAsCustomer.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, changeAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, detailAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, malformed.StatusCode);
@@ -147,9 +227,9 @@ public sealed class TestManagedOrdersApi
         return products.EnumerateArray().Single(product => product.GetProperty("slug").GetString() == slug).GetProperty("productId").GetGuid();
     }
 
-    private static async Task<HttpClient> SignedIn(string role)
+    private static async Task<HttpClient> SignedIn(string role, ComgasApiFactory? factory = null)
     {
-        var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
+        var client = (factory ?? Factory).CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
         using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}"));
         return client;
     }
