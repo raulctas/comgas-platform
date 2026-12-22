@@ -1346,8 +1346,6 @@
       "pickupFrom": "Can be collected from",
       "deliveredAt": "Delivered on",
       "cancelledAt": "Cancelled on",
-      "notCollected": "Not collected",
-      "yes": "Yes, more than 72 hours",
       "holder": "Contract holder",
       "contract": "Contract",
       "name": "Name",
@@ -1370,7 +1368,13 @@
       "collectedBy": "Collected by",
       "collectedByHolder": "The contract holder",
       "collectedByOther": "An authorised person",
-      "by": "by {{name}}"
+      "by": "by {{name}}",
+      "data": "Order details",
+      "pickup": "Pickup",
+      "point": "Point",
+      "from": "From",
+      "idShort": "ID card",
+      "emailShort": "Email"
     },
     "notCollected": "Not collected",
     "pickupFrom": "Ready for pickup since {{date}}",

@@ -1346,8 +1346,6 @@
       "pickupFrom": "Se puede recoger desde",
       "deliveredAt": "Entregado el",
       "cancelledAt": "Cancelado el",
-      "notCollected": "Sin recoger",
-      "yes": "Sí, más de 72 horas",
       "holder": "Titular del contrato",
       "contract": "Contrato",
       "name": "Nombre",
@@ -1370,7 +1368,13 @@
       "collectedBy": "Recoge",
       "collectedByHolder": "El titular del contrato",
       "collectedByOther": "Una persona autorizada",
-      "by": "por {{name}}"
+      "by": "por {{name}}",
+      "data": "Datos del pedido",
+      "pickup": "Recogida",
+      "point": "Punto",
+      "from": "Desde",
+      "idShort": "Carné",
+      "emailShort": "Correo"
     },
     "notCollected": "Sin recoger",
     "pickupFrom": "Se puede recoger desde el {{date}}",
