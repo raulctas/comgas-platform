@@ -711,7 +711,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager */
+    /** @description Rol: Manager o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS. */
     post: operations['addOrderNote'];
     delete?: never;
     options?: never;
@@ -1668,7 +1668,7 @@ export interface components {
       /** Format: date-time */
       completedAt?: string | null;
     };
-    /** @description Los intentos de contacto, las notas internas, los cobros y la factura se añadirán con sus tareas. */
+    /** @description Los intentos de contacto, los cobros y la factura se añadirán con sus tareas. */
     ManagedOrderDetailDto: components['schemas']['OrderDetailDto'] & {
       contractId: components['schemas']['Guid'];
       /** @description Para cotejar el carné en la entrega y contactar si no recoge */
@@ -1796,7 +1796,6 @@ export interface components {
     };
     AddOrderNoteCommand: {
       note: string;
-      isVisibleToPayer: boolean;
     };
     RefundOrderCommand: {
       amount: number;
@@ -3186,13 +3185,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Nota añadida */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
+      200: components['responses']['ManagedOrder'];
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];

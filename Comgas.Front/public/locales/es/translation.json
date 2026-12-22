@@ -1399,6 +1399,13 @@
       "unpaid": "Este pedido está pendiente de pago. Podrás cambiar su estado cuando se pague.",
       "open": "Cambiar el estado del pedido de {{name}}",
       "done": "El pedido {{code}} ha pasado a «{{status}}»."
+    },
+    "notes": {
+      "title": "Notas internas",
+      "label": "Nueva nota",
+      "hint": "Por ejemplo: «Llamé y no contesta». Solo la ve el equipo de COMGAS.",
+      "save": "Guardar la nota",
+      "error": "No se ha podido guardar la nota. Inténtalo de nuevo."
     }
   },
   "signupPage": {

@@ -1399,6 +1399,13 @@
       "unpaid": "This order is awaiting payment. You can change its status once it is paid.",
       "open": "Change the status of the order for {{name}}",
       "done": "Order {{code}} is now “{{status}}”."
+    },
+    "notes": {
+      "title": "Internal notes",
+      "label": "New note",
+      "hint": "For example: “I called, no answer”. Only the COMGAS team can see it.",
+      "save": "Save the note",
+      "error": "We couldn't save the note. Please try again."
     }
   },
   "signupPage": {

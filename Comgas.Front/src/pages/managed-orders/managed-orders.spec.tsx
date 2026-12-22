@@ -365,8 +365,9 @@ describe('ManagedOrder', () => {
     expect(screen.getByText('Sí, más de 72 horas')).toBeInTheDocument();
     expect(screen.getByText('COMGAS Cruces')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Cilindro nuevo con gas' })).toBeInTheDocument();
-    expect(screen.getByText(/Novedad — Llamado/)).toBeInTheDocument();
-    expect(screen.getByText('por Perucho Pérez')).toBeInTheDocument();
+    // La nota sale en su apartado, no en el historial.
+    expect(screen.getByText('Llamado').closest('section')).toHaveAccessibleName('Notas internas');
+    expect(screen.getByText(/por Perucho Pérez/)).toBeInTheDocument();
     expect(screen.getByText(/Este pedido está pendiente de pago/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Cambiar el estado' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a los pedidos' })).toHaveAttribute(
@@ -404,7 +405,7 @@ describe('ManagedOrder', () => {
       note: 'Cilindro golpeado',
       rowVersion: 1,
     });
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /Motivo/ })).not.toBeInTheDocument();
   });
 
   it.each([
@@ -438,6 +439,43 @@ describe('ManagedOrder', () => {
     expect(await screen.findByText('Entregado')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('El pedido ha cambiado');
     expect(screen.queryByRole('button', { name: 'Confirmar el cambio' })).not.toBeInTheDocument();
+  });
+
+  it('guarda una nota interna sin cambiar el estado, y conserva el texto si falla', async () => {
+    const user = userEvent.setup();
+    mockApi(manager, () => detail);
+    const post = vi
+      .spyOn(apiClient, 'post')
+      .mockRejectedValueOnce(new ApiError(500))
+      .mockResolvedValue({
+        data: {
+          ...detail,
+          timeline: [
+            ...detail.timeline,
+            { occurredAt: '2026-12-21T10:00:00Z', type: 'Note', note: 'No contesta' },
+          ],
+        },
+      });
+    const { container } = renderAt('/account/orders/ABCDEFGHJK');
+
+    const field = await screen.findByRole('textbox', { name: 'Nueva nota' });
+    const save = screen.getByRole('button', { name: 'Guardar la nota' });
+    expect(save).toBeDisabled();
+    await user.type(field, ' No contesta ');
+    await user.click(save);
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se ha podido guardar la nota');
+    expect(field).toHaveValue(' No contesta ');
+
+    await user.click(save);
+    await waitFor(() => expect(field).toHaveValue(''));
+    expect(post).toHaveBeenLastCalledWith('/management/orders/ABCDEFGHJK/notes', {
+      note: 'No contesta',
+    });
+    const notes = within(screen.getByRole('region', { name: 'Notas internas' }));
+    expect(
+      notes.getAllByRole('listitem').map((item) => item.querySelector('p')?.textContent),
+    ).toEqual(['No contesta', 'Llamado']);
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it('avisa si el pedido no existe', async () => {

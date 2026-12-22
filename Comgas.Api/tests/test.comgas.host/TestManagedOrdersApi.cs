@@ -158,6 +158,38 @@ public sealed class TestManagedOrdersApi
     }
 
     [TestMethod]
+    public async Task AManagerAddsInternalNotesWithoutChangingTheOrder()
+    {
+        var database = HostDatabase.For("comgas_host_notes");
+        await HostAssembly.PrepareDatabase(database);
+        await using var factory = new ComgasApiFactory(database);
+        await using var scope = factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<SampleOrders>().CreateAsync(null, CancellationToken.None);
+        using var manager = await SignedIn("Manager", factory);
+        await ComgasApiFactory.RefreshToken(manager);
+        var page = await Json(await manager.GetAsync(Relative("management/orders?statuses=Placed")), HttpStatusCode.OK);
+        var summary = page.GetProperty("items")[0];
+        var code = summary.GetProperty("reservationCode").GetString();
+
+        async Task<JsonElement> Add(object form, HttpStatusCode expected, string? reservationCode = null) =>
+            await Json(await manager.PostAsJsonAsync(Relative($"management/orders/{reservationCode ?? code}/notes"), form), expected);
+
+        await Add(new { Note = "Llamé y no contesta" }, HttpStatusCode.OK);
+        Assert.AreEqual("Validation", (await Add(new { Note = " " }, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
+        Assert.AreEqual("Validation", (await Add(new { Note = new string('a', 501) }, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
+        await Add(new { Note = "Nota" }, HttpStatusCode.NotFound, "ZZZZZZZZZZ");
+        await Add(new { Note = "Nota" }, HttpStatusCode.NotFound, "no-es-un-codigo");
+
+        var saved = await Json(await manager.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK);
+        var last = saved.GetProperty("timeline").EnumerateArray().Last();
+        Assert.AreEqual("Note", last.GetProperty("type").GetString());
+        Assert.AreEqual("Llamé y no contesta", last.GetProperty("note").GetString());
+        Assert.AreEqual("Probe", last.GetProperty("createdByName").GetString());
+        Assert.AreEqual("Placed", saved.GetProperty("status").GetString());
+        Assert.AreEqual(summary.GetProperty("rowVersion").GetInt32(), saved.GetProperty("rowVersion").GetInt32(), "Una nota no invalida la ficha que otra persona tiene abierta.");
+    }
+
+    [TestMethod]
     public async Task OnlyManagementSessionsMaySeeOrders()
     {
         using var anonymous = Factory.CreateHttpsClient();
@@ -169,6 +201,7 @@ public sealed class TestManagedOrdersApi
         using var countsAsCustomer = await customer.GetAsync(Relative("management/orders/status-counts"));
         await ComgasApiFactory.RefreshToken(customer);
         using var changeAsCustomer = await customer.PostAsJsonAsync(Relative("management/orders/ABCDEFGHJK/status-changes"), new { TargetStatus = "InWarehouse", RowVersion = 0 });
+        using var noteAsCustomer = await customer.PostAsJsonAsync(Relative("management/orders/ABCDEFGHJK/notes"), new { Note = "Nota" });
         using var detailAsCustomer = await customer.GetAsync(Relative("management/orders/ABCDEFGHJK"));
         using var unknown = await manager.GetAsync(Relative("management/orders/ABCDEFGHJK"));
         using var malformed = await manager.GetAsync(Relative("management/orders/no-es-un-codigo"));
@@ -178,6 +211,7 @@ public sealed class TestManagedOrdersApi
         Assert.AreEqual(HttpStatusCode.Forbidden, asCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, countsAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, changeAsCustomer.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, noteAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, detailAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, malformed.StatusCode);

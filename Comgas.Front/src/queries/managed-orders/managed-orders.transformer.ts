@@ -78,6 +78,7 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
   total: toMoney(dto.total),
   timeline: dto.timeline.map((event) => ({
     occurredAt: event.occurredAt,
+    isNote: event.type === 'Note',
     status: event.status ?? null,
     note: event.note ?? null,
     author: event.createdByName ?? null,

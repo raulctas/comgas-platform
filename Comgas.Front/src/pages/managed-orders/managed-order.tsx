@@ -12,6 +12,7 @@ import { useManagedOrder } from 'queries/managed-orders';
 
 import { ChangeStatusForm } from './change-status';
 import styles from './managed-orders.module.css';
+import { OrderNotes } from './order-notes';
 import { OrderStatusBadge } from './order-status-badge';
 import { StaffOnly } from './staff-only';
 
@@ -30,6 +31,8 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const [conflict, setConflict] = useState(false);
   const date = (iso: string | null) => (iso ? formatDateTime(iso, i18n.language) : null);
   const money = formatMoney;
+  // Las notas tienen su propio apartado.
+  const history = order.data?.timeline.filter((event) => !event.isNote) ?? [];
 
   return (
     <div className={styles.page}>
@@ -60,6 +63,8 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
               />
             </section>
           )}
+
+          <OrderNotes order={order.data} />
 
           <div className={styles.sections}>
             <section className={styles.card}>
@@ -192,7 +197,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             <section className={`${styles.card} ${styles.wide}`}>
               <h2>{t('managedOrders.detail.timeline')}</h2>
               <ol className={styles.timeline}>
-                {order.data.timeline.map((event) => (
+                {history.map((event) => (
                   <li key={`${event.occurredAt}-${event.status ?? ''}`}>
                     <time dateTime={event.occurredAt}>{date(event.occurredAt)}</time>
                     <span>
