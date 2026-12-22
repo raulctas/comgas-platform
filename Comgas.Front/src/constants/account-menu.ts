@@ -11,7 +11,7 @@ export type AccountMenuItem = {
 
 export type AccountMenuGroup = {
   /** Clave de accountArea.groups; también elige el icono. */
-  key: 'orders' | 'contract' | 'account' | 'help';
+  key: 'orders' | 'customers' | 'contract' | 'account' | 'help';
   items: AccountMenuItem[];
 };
 
@@ -29,14 +29,30 @@ const HELP: AccountMenuGroup = {
   ],
 };
 
-/** Gestores y, por ahora, administradores: sus pedidos y sus datos, sin enlaces a la web pública. */
-const STAFF: AccountMenuGroup[] = [
+const STAFF_ORDERS: AccountMenuGroup = {
+  key: 'orders',
+  items: [
+    { labelKey: 'dashboard', to: routes.accountDashboard },
+    { labelKey: 'openOrders', to: routes.accountOrders },
+    { labelKey: 'orderHistory', to: routes.accountOrdersHistory },
+  ],
+};
+
+/** Sin enlaces a la web pública. */
+const MANAGER: AccountMenuGroup[] = [
+  STAFF_ORDERS,
+  { key: 'customers', items: [{ labelKey: 'myCustomers', to: routes.accountCustomers }] },
+  ACCOUNT,
+];
+
+/** Lo mismo que el gestor, con todos los clientes y los gestores. */
+const ADMINISTRATOR: AccountMenuGroup[] = [
+  STAFF_ORDERS,
   {
-    key: 'orders',
+    key: 'customers',
     items: [
-      { labelKey: 'dashboard', to: routes.accountDashboard },
-      { labelKey: 'openOrders', to: routes.accountOrders },
-      { labelKey: 'orderHistory', to: routes.accountOrdersHistory },
+      { labelKey: 'allCustomers', to: routes.accountCustomers },
+      { labelKey: 'managers', to: routes.accountManagers },
     ],
   },
   ACCOUNT,
@@ -52,8 +68,8 @@ const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
     ACCOUNT,
     HELP,
   ],
-  Manager: STAFF,
-  Administrator: STAFF,
+  Manager: MANAGER,
+  Administrator: ADMINISTRATOR,
 };
 
 export const accountMenuGroups = (role: UserRole): AccountMenuGroup[] => MENU_BY_ROLE[role];

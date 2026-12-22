@@ -1264,7 +1264,8 @@
       "orders": "Orders",
       "contract": "Contract",
       "account": "My account",
-      "help": "Need help?"
+      "help": "Need help?",
+      "customers": "People"
     },
     "items": {
       "profile": "My details",
@@ -1275,7 +1276,10 @@
       "contact": "Contact",
       "faq": "FAQ",
       "complaints": "Complaints and suggestions",
-      "dashboard": "Home"
+      "dashboard": "Home",
+      "myCustomers": "My customers",
+      "allCustomers": "Customers",
+      "managers": "Managers"
     }
   },
   "accountPage": {
@@ -1490,5 +1494,39 @@
     "allCollected": "There are no uncollected orders.",
     "noOrders": "There are no orders yet.",
     "viewNotCollected": "View all uncollected orders"
+  },
+  "customers": {
+    "mine": "My customers",
+    "all": "Customers",
+    "search": "Search by name, email, phone or contract",
+    "loading": "Loading the customers…",
+    "error": "We couldn't load the customers. Please try again.",
+    "empty": "There are no customers yet.",
+    "notFound": "No customers match that search.",
+    "clear": "Clear the search",
+    "count_one": "{{count}} customer",
+    "count_other": "{{count}} customers",
+    "noContract": "No contract",
+    "inactiveContract": "Contract not active",
+    "noAccount": "No account on the website",
+    "unconfirmed": "Email not confirmed",
+    "noOrders": "No orders",
+    "orders_one": "{{count}} order",
+    "orders_other": "{{count}} orders",
+    "openOrders_one": "{{count}} open",
+    "openOrders_other": "{{count}} open"
+  },
+  "managers": {
+    "title": "Managers",
+    "loading": "Loading the managers…",
+    "error": "We couldn't load the managers. Please try again.",
+    "empty": "There are no managers yet.",
+    "lastLogin": "Last sign-in: {{date}}",
+    "neverLoggedIn": "Hasn't signed in yet",
+    "status": {
+      "Active": "Active",
+      "Pending": "Invitation pending",
+      "Inactive": "Deactivated"
+    }
   }
 }

@@ -5,7 +5,14 @@ import { routes } from 'constants/routes';
 import { useCurrentUser } from 'queries/accounts';
 
 /** Solo para gestores y administradores: sin sesión, al acceso; con otro rol, a Mi cuenta. */
-export const StaffOnly = ({ children }: { children: ReactNode }) => {
+export const StaffOnly = ({
+  children,
+  administratorOnly = false,
+}: {
+  children: ReactNode;
+  /** Un gestor va a su inicio. */
+  administratorOnly?: boolean;
+}) => {
   const user = useCurrentUser();
 
   if (user.isPending) {
@@ -16,6 +23,9 @@ export const StaffOnly = ({ children }: { children: ReactNode }) => {
   }
   if (user.data.role === 'Customer' || user.data.twoFactorSetupRequired) {
     return <Navigate to={routes.account} replace />;
+  }
+  if (administratorOnly && user.data.role !== 'Administrator') {
+    return <Navigate to={routes.accountDashboard} replace />;
   }
   return children;
 };

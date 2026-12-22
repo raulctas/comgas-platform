@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Package, Search } from 'lucide-react';
+import { Package, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
@@ -20,6 +20,7 @@ import { useManagedOrders } from 'queries/managed-orders';
 import { ChangeStatusForm } from './change-status';
 import styles from './managed-orders.module.css';
 import { OrderRow } from './order-row';
+import { Pager } from './pager';
 import { StaffOnly } from './staff-only';
 
 const TABS: OrdersTab[] = ['open', 'history'];
@@ -178,32 +179,11 @@ const OrdersList = () => {
                 </li>
               ))}
             </ul>
-            {orders.data.totalPages > 1 && (
-              <nav className={styles.pager} aria-label={t('managedOrders.pages')}>
-                <Button
-                  variant="outline"
-                  iconStart={<ChevronLeft aria-hidden="true" />}
-                  disabled={pageIndex === 0}
-                  onClick={() => goTo({ page: pageIndex - 1 })}
-                >
-                  {t('managedOrders.previous')}
-                </Button>
-                <span>
-                  {t('managedOrders.page', {
-                    page: pageIndex + 1,
-                    total: orders.data.totalPages,
-                  })}
-                </span>
-                <Button
-                  variant="outline"
-                  iconEnd={<ChevronRight aria-hidden="true" />}
-                  disabled={pageIndex + 1 >= orders.data.totalPages}
-                  onClick={() => goTo({ page: pageIndex + 1 })}
-                >
-                  {t('managedOrders.next')}
-                </Button>
-              </nav>
-            )}
+            <Pager
+              pageIndex={pageIndex}
+              totalPages={orders.data.totalPages}
+              onChange={(page) => goTo({ page })}
+            />
           </>
         )}
       </div>

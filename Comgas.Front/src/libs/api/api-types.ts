@@ -1011,6 +1011,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/management/customers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: Manager o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo. */
+    get: operations['getCustomers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/management/staff-members': {
     parameters: {
       query?: never;
@@ -1959,13 +1976,39 @@ export interface components {
     UpdatePickupPointCommand: components['schemas']['PickupPointData'] & {
       rowVersion: number;
     };
+    CustomerContractDto: {
+      contractNumber: components['schemas']['ContractNumber'];
+      status: components['schemas']['ContractStatus'];
+      municipalityName: string;
+      ordersQuantity: number;
+      openOrdersQuantity: number;
+    };
+    CustomerSummaryDto: {
+      customerId: components['schemas']['Guid'];
+      /** @description false: titular de un contrato que no está en ninguna cuenta */
+      hasAccount: boolean;
+      isEmailConfirmed: boolean;
+      fullName: string;
+      email: string;
+      /** @description El de la cuenta o */
+      phone?: string | null;
+      contracts: components['schemas']['CustomerContractDto'][];
+    };
+    CustomerSummaryPageDto: {
+      pageIndex: number;
+      totalCount: number;
+      totalPages: number;
+      items: components['schemas']['CustomerSummaryDto'][];
+    };
     StaffMemberDto: {
       userId: components['schemas']['Guid'];
       email: string;
       fullName: string;
       /** @enum {string} */
-      role: 'Manager' | 'Admin';
+      role: 'Manager' | 'Administrator';
       isActive: boolean;
+      /** @description Todavía no ha creado su contraseña */
+      isInvitationPending: boolean;
       isTwoFactorEnabled: boolean;
       /** Format: date-time */
       lastLoginAt?: string | null;
@@ -3715,6 +3758,33 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['InvoiceIssuerDto'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
+  getCustomers: {
+    parameters: {
+      query?: {
+        search?: components['parameters']['Search'];
+        pageIndex?: components['parameters']['PageIndex'];
+        pageSize?: components['parameters']['PageSize'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Página de clientes */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CustomerSummaryPageDto'];
         };
       };
       400: components['responses']['BadRequest'];

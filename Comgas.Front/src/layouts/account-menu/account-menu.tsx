@@ -1,4 +1,13 @@
-import { CircleHelp, CircleUserRound, FileText, LogOut, Package, User, X } from 'lucide-react';
+import {
+  CircleHelp,
+  CircleUserRound,
+  FileText,
+  LogOut,
+  Package,
+  User,
+  Users,
+  X,
+} from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -11,6 +20,7 @@ import styles from './account-menu.module.css';
 
 const GROUP_ICONS: Record<AccountMenuGroup['key'], typeof Package> = {
   orders: Package,
+  customers: Users,
   contract: FileText,
   account: User,
   help: CircleHelp,

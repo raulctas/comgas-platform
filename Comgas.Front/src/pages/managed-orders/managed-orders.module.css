@@ -160,6 +160,41 @@
   color: var(--color-text-muted);
 }
 
+/* Clientes y gestores */
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.contact a,
+.contracts a {
+  color: var(--color-primary);
+}
+
+.contracts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contracts,
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 /* Ficha */
 .back {
   display: inline-flex;

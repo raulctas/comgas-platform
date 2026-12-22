@@ -39,6 +39,8 @@ const ResetPassword = lazyPage(() => import('pages/reset-password'), 'ResetPassw
 const Signup = lazyPage(() => import('pages/signup'), 'Signup');
 const ConfirmEmail = lazyPage(() => import('pages/confirm-email'), 'ConfirmEmail');
 const Account = lazyPage(() => import('pages/account'), 'Account');
+const Customers = lazyPage(() => import('pages/customers'), 'Customers');
+const Managers = lazyPage(() => import('pages/managers'), 'Managers');
 const AccountContracts = lazyPage(() => import('pages/account-contracts'), 'AccountContracts');
 const MyOrders = lazyPage(() => import('pages/my-orders'), 'MyOrders');
 const MyOrder = lazyPage(() => import('pages/my-orders'), 'MyOrder');
@@ -113,6 +115,8 @@ export const routes = (
       <Route path={routePaths.account} element={<Account />} />
       <Route path={routePaths.accountDashboard} element={<StaffDashboard />} />
       <Route path={routePaths.accountOrders} element={<ManagedOrders />} />
+      <Route path={routePaths.accountCustomers} element={<Customers />} />
+      <Route path={routePaths.accountManagers} element={<Managers />} />
       <Route path={routePaths.accountContracts} element={<AccountContracts />} />
       <Route path={routePaths.myOrders} element={<MyOrders />} />
       <Route path="/account/my-orders/:reservationCode" element={<MyOrder />} />
