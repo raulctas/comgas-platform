@@ -1,8 +1,10 @@
 import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 import { Spinner } from 'components/spinner';
+import { routes } from 'constants/routes';
+import { isStaff, useCurrentUser } from 'queries/accounts';
 
 import styles from './public-layout.module.css';
 import { SiteFooter } from './site-footer';
@@ -10,10 +12,14 @@ import { SiteHeader } from './site-header';
 
 export const MAIN_CONTENT_ID = 'main-content';
 
-/** Estructura de la zona pública: aviso de demostración, cabecera, contenido y pie. */
+/**
+ * Estructura de la zona pública: cabecera, contenido y pie. Es para visitantes y clientes: un
+ * gestor o un administrador con sesión va a sus pedidos.
+ */
 export const PublicLayout = () => {
   const { t } = useTranslation();
   const { pathname, hash } = useLocation();
+  const user = useCurrentUser();
 
   // Cada página nueva empieza arriba, salvo que el enlace apunte a una sección (#id).
   useEffect(() => {
@@ -24,6 +30,10 @@ export const PublicLayout = () => {
       window.scrollTo(0, 0);
     }
   }, [pathname, hash]);
+
+  if (isStaff(user.data)) {
+    return <Navigate to={routes.accountOrders} replace />;
+  }
 
   return (
     <>

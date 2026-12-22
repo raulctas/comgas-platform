@@ -22,6 +22,7 @@ const renderLogin = () =>
   renderWithProviders(
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/account/orders" element={<h1>Pedidos</h1>} />
       <Route path="/account" element={<h1>Mi cuenta</h1>} />
       <Route path="/" element={<h1>Inicio</h1>} />
     </Routes>,
@@ -36,7 +37,7 @@ const fillIn = async (user: ReturnType<typeof userEvent.setup>) => {
 describe('Login', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('un gestor entra y sigue en la web', async () => {
+  it('un gestor entra y va a sus pedidos', async () => {
     const user = userEvent.setup();
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: manager });
     renderLogin();
@@ -44,12 +45,30 @@ describe('Login', () => {
     await fillIn(user);
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Pedidos' })).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith('/sessions', {
       email: 'gestor@comgas.example',
       password: 'una contraseña larga',
       twoFactorCode: undefined,
     });
+  });
+
+  it('un administrador va a los pedidos y un cliente sigue en la web', async () => {
+    const user = userEvent.setup();
+    const post = vi
+      .spyOn(apiClient, 'post')
+      .mockResolvedValue({ data: { ...manager, role: 'Administrator' } });
+    const { unmount } = renderLogin();
+    await fillIn(user);
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('heading', { name: 'Pedidos' })).toBeInTheDocument();
+    unmount();
+
+    post.mockResolvedValue({ data: { ...manager, role: 'Customer' } });
+    renderLogin();
+    await fillIn(user);
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
   });
 
   it('un administrador sin doble factor va a Mi cuenta a activarlo', async () => {
@@ -82,7 +101,7 @@ describe('Login', () => {
     await user.type(code, '123456');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Pedidos' })).toBeInTheDocument();
     expect(post).toHaveBeenLastCalledWith(
       '/sessions',
       expect.objectContaining({ twoFactorCode: '123456' }),
