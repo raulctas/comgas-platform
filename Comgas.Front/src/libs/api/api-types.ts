@@ -609,7 +609,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager */
+    /** @description Rol: Manager o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual). */
     post: operations['changeOrderStatus'];
     delete?: never;
     options?: never;
@@ -1526,6 +1526,7 @@ export interface components {
       occurredAt: string;
       type: string;
       status?: components['schemas']['OrderStatus'] | null;
+      /** @description Solo en gestión */
       note?: string | null;
       /** @description Solo en gestión */
       createdByName?: string | null;
@@ -1665,7 +1666,7 @@ export interface components {
       /** Format: date-time */
       completedAt?: string | null;
     };
-    /** @description Los intentos de contacto, las notas internas, los cobros, la factura y los cambios de estado se añadirán con sus tareas. */
+    /** @description Los intentos de contacto, las notas internas, los cobros y la factura se añadirán con sus tareas. */
     ManagedOrderDetailDto: components['schemas']['OrderDetailDto'] & {
       contractId: components['schemas']['Guid'];
       /** @description Para cotejar el carné en la entrega y contactar si no recoge */
@@ -1689,6 +1690,8 @@ export interface components {
         nationalId: string;
         isHolder: boolean;
       };
+      /** @description A qué estados puede pasarlo ahora el gestor */
+      allowedStatuses: components['schemas']['OrderTargetStatus'][];
       rowVersion: number;
     };
     ContactAttemptDto: {
@@ -1699,10 +1702,14 @@ export interface components {
       note?: string | null;
       createdByName: string;
     };
+    /**
+     * @description Estados a los que pasa un pedido el gestor. Cancelled se añadirá con los reembolsos
+     * @enum {string}
+     */
+    OrderTargetStatus: 'InWarehouse' | 'ReadyForPickup' | 'Incident';
     ChangeOrderStatusCommand: {
-      /** @enum {string} */
-      targetStatus: 'InWarehouse' | 'ReadyForPickup' | 'Incident' | 'Cancelled';
-      /** @description Obligatoria al pasar a Incident o Cancelled y al salir de Incident */
+      targetStatus: components['schemas']['OrderTargetStatus'];
+      /** @description Obligatoria al pasar a Incident y al salir de Incident. Solo la ve el equipo de COMGAS */
       note?: string | null;
       rowVersion: number;
     };

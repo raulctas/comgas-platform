@@ -87,9 +87,16 @@ const detail = {
   expectedReturnedCylindersQuantity: 0,
   timeline: [
     { occurredAt: '2026-12-20T18:05:00Z', type: 'StatusChanged', status: 'Placed', note: null },
-    { occurredAt: '2026-12-20T19:00:00Z', type: 'Note', status: null, note: 'Llamado' },
+    {
+      occurredAt: '2026-12-20T19:00:00Z',
+      type: 'Note',
+      status: null,
+      note: 'Llamado',
+      createdByName: 'Perucho Pérez',
+    },
   ],
   canRetryPayment: true,
+  allowedStatuses: [],
   contractId: 'c-1',
   holder: {
     holderFullName: 'María Pérez García',
@@ -303,11 +310,77 @@ describe('ManagedOrder', () => {
     expect(screen.getByText('COMGAS Cruces')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Cilindro nuevo con gas' })).toBeInTheDocument();
     expect(screen.getByText(/Novedad — Llamado/)).toBeInTheDocument();
+    expect(screen.getByText('por Perucho Pérez')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Cambiar el estado' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a los pedidos' })).toHaveAttribute(
       'href',
       '/account/orders',
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('cambia el estado con confirmación, y una incidencia pide el motivo', async () => {
+    const user = userEvent.setup();
+    let current = { ...detail, status: 'Paid', allowedStatuses: ['InWarehouse', 'Incident'] };
+    mockApi(manager, () => current);
+    const post = vi.spyOn(apiClient, 'post').mockImplementation(async () => {
+      current = { ...current, status: 'Incident', allowedStatuses: ['InWarehouse'], rowVersion: 2 };
+      return { data: current };
+    });
+    const { container } = renderAt('/account/orders/ABCDEFGHJK');
+
+    await user.click(await screen.findByRole('button', { name: 'Pasar a En almacén' }));
+    expect(screen.getByText('El pedido pasará de «Pagado» a «En almacén».')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar el cambio' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(post).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Avisar de una incidencia' }));
+    expect(screen.getByRole('button', { name: 'Confirmar el cambio' })).toBeDisabled();
+    await user.type(screen.getByRole('textbox', { name: /Motivo/ }), ' Cilindro golpeado ');
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+
+    expect(await screen.findByText('Incidencia')).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/management/orders/ABCDEFGHJK/status-changes', {
+      targetStatus: 'Incident',
+      note: 'Cilindro golpeado',
+      rowVersion: 1,
+    });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [409, 'El pedido ha cambiado mientras lo mirabas'],
+    [500, 'No se ha podido cambiar el estado'],
+  ])('si el cambio falla con %i, lo explica', async (status, message) => {
+    const user = userEvent.setup();
+    mockApi(manager, () => ({ ...detail, status: 'Paid', allowedStatuses: ['InWarehouse'] }));
+    vi.spyOn(apiClient, 'post').mockRejectedValue(new ApiError(status));
+    renderAt('/account/orders/ABCDEFGHJK');
+
+    await user.click(await screen.findByRole('button', { name: 'Pasar a En almacén' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  });
+
+  it('si otra persona lo cambió antes, muestra cómo está ahora y sigue avisando', async () => {
+    const user = userEvent.setup();
+    let current: object = { ...detail, status: 'Paid', allowedStatuses: ['InWarehouse'] };
+    mockApi(manager, () => current);
+    vi.spyOn(apiClient, 'post').mockImplementation(async () => {
+      current = { ...detail, status: 'Delivered', allowedStatuses: [], rowVersion: 2 };
+      throw new ApiError(409);
+    });
+    renderAt('/account/orders/ABCDEFGHJK');
+
+    await user.click(await screen.findByRole('button', { name: 'Pasar a En almacén' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+
+    expect(await screen.findByText('Entregado')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('El pedido ha cambiado');
+    expect(screen.queryByRole('button', { name: 'Confirmar el cambio' })).not.toBeInTheDocument();
   });
 
   it('avisa si el pedido no existe', async () => {

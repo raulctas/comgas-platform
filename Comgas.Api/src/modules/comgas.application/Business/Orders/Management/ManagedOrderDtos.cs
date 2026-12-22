@@ -59,4 +59,5 @@ public sealed record ManagedOrderDetailDto(
     ManagedOrderHolderDto Holder,
     ManagedOrderPayerDto FullPayer,
     ManagedOrderPickupPersonDto FullPickupPerson,
+    IReadOnlyList<OrderStatus> AllowedStatuses,
     int RowVersion);

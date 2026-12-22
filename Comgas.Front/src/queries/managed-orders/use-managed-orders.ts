@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   ORDER_STATUSES_BY_TAB,
@@ -104,10 +104,12 @@ export const useOrderStatusCounts = () =>
     },
   });
 
+const detailKey = (reservationCode: string) => ['management', 'orders', 'detail', reservationCode];
+
 /** GET ~/management/orders/{código}: la ficha completa. */
 export const useManagedOrder = (reservationCode: string) =>
   useQuery({
-    queryKey: ['management', 'orders', 'detail', reservationCode],
+    queryKey: detailKey(reservationCode),
     queryFn: async () => {
       const { data } = await apiClient.get<Schemas['ManagedOrderDetailDto']>(
         `/management/orders/${encodeURIComponent(reservationCode)}`,
@@ -115,3 +117,22 @@ export const useManagedOrder = (reservationCode: string) =>
       return toManagedOrder(data);
     },
   });
+
+/**
+ * POST ~/management/orders/{código}/status-changes. Al terminar, bien o mal, se vuelven a pedir los
+ * pedidos: si otra persona lo cambió antes (409), así se ve cómo está ahora.
+ */
+export const useChangeOrderStatus = (reservationCode: string) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Schemas['ChangeOrderStatusCommand']) => {
+      const { data } = await apiClient.post<Schemas['ManagedOrderDetailDto']>(
+        `/management/orders/${encodeURIComponent(reservationCode)}/status-changes`,
+        input,
+      );
+      return toManagedOrder(data);
+    },
+    onSuccess: (order) => client.setQueryData(detailKey(reservationCode), order),
+    onSettled: () => client.invalidateQueries({ queryKey: ['management', 'orders'] }),
+  });
+};

@@ -170,6 +170,7 @@
 
 .sections {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -214,12 +215,13 @@
 
 .lines {
   width: 100%;
+  font-size: var(--font-size-sm);
   border-collapse: collapse;
 }
 
 .lines th,
 .lines td {
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-1);
   border-bottom: 1px solid var(--color-border);
   text-align: left;
 }
@@ -244,7 +246,29 @@
   font-size: var(--font-size-sm);
 }
 
+.author {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.changeForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 @media (width >= 768px) {
+  .lines {
+    font-size: inherit;
+  }
+
   .filters {
     grid-template-columns: 1fr 16rem;
   }

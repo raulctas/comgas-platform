@@ -1372,7 +1372,8 @@
       "pickupPerson": "Quién recoge",
       "collectedBy": "Recoge",
       "collectedByHolder": "El titular del contrato",
-      "collectedByOther": "Una persona autorizada"
+      "collectedByOther": "Una persona autorizada",
+      "by": "por {{name}}"
     },
     "notCollected": "Sin recoger",
     "pickupFrom": "Se puede recoger desde el {{date}}",
@@ -1382,6 +1383,22 @@
       "status": "Estado",
       "all": "Todos los estados",
       "clear": "Quitar los filtros"
+    },
+    "changeStatus": {
+      "title": "Cambiar el estado",
+      "to": {
+        "InWarehouse": "Pasar a En almacén",
+        "ReadyForPickup": "Marcar como Listo para recoger",
+        "Incident": "Avisar de una incidencia"
+      },
+      "confirmText": "El pedido pasará de «{{from}}» a «{{to}}».",
+      "reason": "Motivo",
+      "note": "Nota (opcional)",
+      "noteHint": "Solo la ve el equipo de COMGAS.",
+      "confirm": "Confirmar el cambio",
+      "cancel": "Cancelar",
+      "conflict": "El pedido ha cambiado mientras lo mirabas. Revisa cómo está ahora y vuelve a intentarlo.",
+      "error": "No se ha podido cambiar el estado. Inténtalo de nuevo."
     }
   },
   "signupPage": {

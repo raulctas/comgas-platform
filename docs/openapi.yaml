@@ -736,7 +736,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: changeOrderStatus
-      description: 'Rol: Manager'
+      description: 'Rol: Manager o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual).'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -2082,7 +2082,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/OrderStatus'
             - type: 'null'
-        note: {type: [string, 'null']}
+        note: {type: [string, 'null'], description: Solo en gestión}
         createdByName: {type: [string, 'null'], description: Solo en gestión}
     OrderDetailDto:
       type: object
@@ -2272,11 +2272,11 @@ components:
         providerReference: {type: [string, 'null']}
         completedAt: {type: [string, 'null'], format: date-time}
     ManagedOrderDetailDto:
-      description: Los intentos de contacto, las notas internas, los cobros, la factura y los cambios de estado se añadirán con sus tareas.
+      description: Los intentos de contacto, las notas internas, los cobros y la factura se añadirán con sus tareas.
       allOf:
         - $ref: '#/components/schemas/OrderDetailDto'
         - type: object
-          required: [contractId, holder, fullPayer, fullPickupPerson, rowVersion]
+          required: [contractId, holder, fullPayer, fullPickupPerson, allowedStatuses, rowVersion]
           properties:
             contractId: {$ref: '#/components/schemas/Guid'}
             holder:
@@ -2309,6 +2309,10 @@ components:
                 fullName: {type: string}
                 nationalId: {type: string}
                 isHolder: {type: boolean}
+            allowedStatuses:
+              type: array
+              description: A qué estados puede pasarlo ahora el gestor
+              items: {$ref: '#/components/schemas/OrderTargetStatus'}
             rowVersion: {type: integer}
     ContactAttemptDto:
       type: object
@@ -2319,12 +2323,16 @@ components:
         result: {$ref: '#/components/schemas/ContactResult'}
         note: {type: [string, 'null']}
         createdByName: {type: string}
+    OrderTargetStatus:
+      type: string
+      enum: [InWarehouse, ReadyForPickup, Incident]
+      description: Estados a los que pasa un pedido el gestor. Cancelled se añadirá con los reembolsos
     ChangeOrderStatusCommand:
       type: object
       required: [targetStatus, rowVersion]
       properties:
-        targetStatus: {type: string, enum: [InWarehouse, ReadyForPickup, Incident, Cancelled]}
-        note: {type: [string, 'null'], maxLength: 500, description: Obligatoria al pasar a Incident o Cancelled y al salir de Incident}
+        targetStatus: {$ref: '#/components/schemas/OrderTargetStatus'}
+        note: {type: [string, 'null'], maxLength: 500, description: Obligatoria al pasar a Incident y al salir de Incident. Solo la ve el equipo de COMGAS}
         rowVersion: {type: integer}
     ChangeOrdersStatusCommand:
       type: object

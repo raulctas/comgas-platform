@@ -1372,7 +1372,8 @@
       "pickupPerson": "Who collects",
       "collectedBy": "Collected by",
       "collectedByHolder": "The contract holder",
-      "collectedByOther": "An authorised person"
+      "collectedByOther": "An authorised person",
+      "by": "by {{name}}"
     },
     "notCollected": "Not collected",
     "pickupFrom": "Ready for pickup since {{date}}",
@@ -1382,6 +1383,22 @@
       "status": "Status",
       "all": "All statuses",
       "clear": "Clear filters"
+    },
+    "changeStatus": {
+      "title": "Change the status",
+      "to": {
+        "InWarehouse": "Move to In warehouse",
+        "ReadyForPickup": "Mark as Ready for pickup",
+        "Incident": "Report an incident"
+      },
+      "confirmText": "The order will go from “{{from}}” to “{{to}}”.",
+      "reason": "Reason",
+      "note": "Note (optional)",
+      "noteHint": "Only the COMGAS team can see it.",
+      "confirm": "Confirm the change",
+      "cancel": "Cancel",
+      "conflict": "The order changed while you were looking at it. Check how it is now and try again.",
+      "error": "We couldn't change the status. Please try again."
     }
   },
   "signupPage": {

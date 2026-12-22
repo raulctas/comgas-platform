@@ -9,6 +9,7 @@ import { usePageTitle } from 'hooks/use-page-title';
 import { formatDateTime, formatMoney } from 'libs/format';
 import { useManagedOrder } from 'queries/managed-orders';
 
+import { ChangeStatus } from './change-status';
 import styles from './managed-orders.module.css';
 import { OrderStatusBadge } from './order-status-badge';
 import { StaffOnly } from './staff-only';
@@ -42,6 +43,8 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             <h1>{t('managedOrders.detail.title', { code: order.data.reservationCode })}</h1>
             <OrderStatusBadge status={order.data.status} />
           </header>
+
+          <ChangeStatus order={order.data} />
 
           <div className={styles.sections}>
             <section className={styles.card}>
@@ -183,6 +186,11 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                         : t('managedOrders.detail.event')}
                       {event.note ? ` — ${event.note}` : ''}
                     </span>
+                    {event.author && (
+                      <span className={styles.author}>
+                        {t('managedOrders.detail.by', { name: event.author })}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ol>

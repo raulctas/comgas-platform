@@ -78,5 +78,8 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     occurredAt: event.occurredAt,
     status: event.status ?? null,
     note: event.note ?? null,
+    author: event.createdByName ?? null,
   })),
+  allowedStatuses: dto.allowedStatuses,
+  rowVersion: dto.rowVersion,
 });
