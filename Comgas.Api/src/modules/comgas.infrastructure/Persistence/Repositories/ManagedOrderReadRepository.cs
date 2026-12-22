@@ -71,6 +71,7 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context) : IManag
             string.Join(", ", lines.Where(line => line.OrderId == row.Order.Id).Select(line => $"{line.ItemsQuantity} × {line.ProductName}")),
             new MoneyDto(row.Order.Total.Amount, row.Order.Total.CurrencyId),
             row.Order.NotCollectedAt is not null,
+            row.Order.AllowedStatuses,
             row.Order.RowVersion)).ToList();
         return new ManagedOrderSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
     }

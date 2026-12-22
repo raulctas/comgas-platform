@@ -74,12 +74,8 @@ describe('qué ve cada rol', () => {
       const { container } = renderAs(role, paths.accountOrders);
       expect(await heading('Pedidos')).toBeInTheDocument();
 
-      const nav = within(screen.getByRole('navigation', { name: 'Gestión' }));
-      expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
-        'Inicio',
-        'Pedidos',
-      ]);
-      expect(nav.getByRole('link', { name: 'Pedidos' })).toHaveAttribute('aria-current', 'page');
+      // En la cabecera, solo el logotipo y la cuenta: los apartados están en el menú de la cuenta.
+      expect(within(screen.getByRole('banner')).getAllByRole('link')).toHaveLength(1);
       expect(screen.getByRole('link', { name: /COMGAS/ })).toHaveAttribute(
         'href',
         paths.accountDashboard,
@@ -89,12 +85,10 @@ describe('qué ve cada rol', () => {
       expect(screen.queryByRole('button', { name: 'Buscar en la web' })).not.toBeInTheDocument();
       expect(await axe(container)).toHaveNoViolations();
 
-      // Sus datos están en el menú de la cuenta, no en la barra.
       await user.click(screen.getByRole('button', { name: 'Menú de la cuenta de Perucho Pérez' }));
       await user.click(screen.getByRole('link', { name: 'Mis datos' }));
       expect(await heading('Mi cuenta')).toBeInTheDocument();
       expect(screen.getAllByText('perucho@comgas.example')[0]).toBeInTheDocument();
-      expect(nav.getByRole('link', { name: 'Pedidos' })).not.toHaveAttribute('aria-current');
     });
   });
 
@@ -107,7 +101,6 @@ describe('qué ve cada rol', () => {
     renderAs('Customer', paths.myOrders);
     expect(await heading('Mis pedidos')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Menú' })).toBeInTheDocument();
-    expect(screen.queryByRole('navigation', { name: 'Gestión' })).not.toBeInTheDocument();
   });
 
   it('sin sesión, los pedidos del gestor piden entrar', async () => {

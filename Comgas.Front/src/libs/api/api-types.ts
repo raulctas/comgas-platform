@@ -1647,6 +1647,8 @@ export interface components {
       productsSummary: string;
       total: components['schemas']['Money'];
       isNotCollected: boolean;
+      /** @description A qué estados puede pasarlo ahora el gestor */
+      allowedStatuses: components['schemas']['OrderTargetStatus'][];
       rowVersion: number;
     };
     ManagedOrderSummaryPage: components['schemas']['PageBase'] & {

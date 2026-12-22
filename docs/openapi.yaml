@@ -2229,6 +2229,7 @@ components:
         - productsSummary
         - total
         - isNotCollected
+        - allowedStatuses
         - rowVersion
         - createdAt
       properties:
@@ -2245,6 +2246,10 @@ components:
         productsSummary: {type: string}
         total: {$ref: '#/components/schemas/Money'}
         isNotCollected: {type: boolean}
+        allowedStatuses:
+          type: array
+          description: A qué estados puede pasarlo ahora el gestor
+          items: {$ref: '#/components/schemas/OrderTargetStatus'}
         rowVersion: {type: integer}
     ManagedOrderSummaryPage:
       allOf:

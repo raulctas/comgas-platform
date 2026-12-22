@@ -64,15 +64,24 @@
 }
 
 .row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
+}
+
+.rowLink {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   color: var(--color-text);
   text-decoration: none;
+}
+
+.rowAction {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .row:hover {
@@ -278,7 +287,7 @@
     align-items: end;
   }
 
-  .row {
+  .rowLink {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;

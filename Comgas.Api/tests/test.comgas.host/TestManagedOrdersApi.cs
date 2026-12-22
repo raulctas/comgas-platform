@@ -125,6 +125,8 @@ public sealed class TestManagedOrdersApi
         var page = await Json(await manager.GetAsync(Relative("management/orders?statuses=Paid")), HttpStatusCode.OK);
         var code = page.GetProperty("items")[0].GetProperty("reservationCode").GetString();
 
+        CollectionAssert.AreEqual(new[] { "InWarehouse", "Incident" }, page.GetProperty("items")[0].GetProperty("allowedStatuses").EnumerateArray().Select(item => item.GetString()).ToArray(), "También en el listado.");
+
         async Task<JsonElement> Change(object form, HttpStatusCode expected, string? reservationCode = null) =>
             await Json(await manager.PostAsJsonAsync(Relative($"management/orders/{reservationCode ?? code}/status-changes"), form), expected);
 

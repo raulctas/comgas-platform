@@ -19,6 +19,8 @@ export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): Man
     productsSummary: item.productsSummary,
     total: toMoney(item.total),
     isNotCollected: item.isNotCollected,
+    allowedStatuses: item.allowedStatuses,
+    rowVersion: item.rowVersion,
   })),
 });
 

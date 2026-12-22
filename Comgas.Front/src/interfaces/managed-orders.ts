@@ -50,6 +50,8 @@ export interface ManagedOrderSummary {
   productsSummary: string;
   total: Money;
   isNotCollected: boolean;
+  allowedStatuses: OrderTargetStatus[];
+  rowVersion: number;
 }
 
 export interface ManagedOrderPage {

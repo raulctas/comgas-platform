@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Package, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -9,9 +10,14 @@ import { PageLoader } from 'components/page-loader';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { usePageTitle } from 'hooks/use-page-title';
-import { ORDER_FILTERS_BY_TAB, type OrdersTab } from 'interfaces/managed-orders';
+import {
+  type ManagedOrderSummary,
+  ORDER_FILTERS_BY_TAB,
+  type OrdersTab,
+} from 'interfaces/managed-orders';
 import { useManagedOrders } from 'queries/managed-orders';
 
+import { ChangeStatusForm } from './change-status';
 import styles from './managed-orders.module.css';
 import { OrderRow } from './order-row';
 import { StaffOnly } from './staff-only';
@@ -31,6 +37,9 @@ const OrdersList = () => {
   const isFiltered = Boolean(filter || search);
   const orders = useManagedOrders({ tab, filter, search, pageIndex });
   usePageTitle(t(`managedOrders.tabs.${tab}`));
+  /** El pedido al que se le está cambiando el estado, y cómo fue el último cambio. */
+  const [openCode, setOpenCode] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ variant: 'success' | 'error'; text: string } | null>(null);
 
   /** Cambia lo que se indique y conserva lo demás; salvo al pasar de página, vuelve a la primera. */
   const goTo = (next: { tab?: OrdersTab; filter?: string; search?: string; page?: number }) => {
@@ -45,6 +54,39 @@ const OrdersList = () => {
     Object.entries(values).forEach(([key, value]) => value && query.set(key, value));
     setParams(query);
   };
+
+  const changeStatus = (order: ManagedOrderSummary) =>
+    openCode === order.reservationCode ? (
+      <ChangeStatusForm
+        order={order}
+        onCancel={() => setOpenCode(null)}
+        onChanged={(status) => {
+          setOpenCode(null);
+          setNotice({
+            variant: 'success',
+            text: t('managedOrders.changeStatus.done', {
+              code: order.reservationCode,
+              status: t(`orderStatus.${status}`),
+            }),
+          });
+        }}
+        onConflict={() => {
+          setOpenCode(null);
+          setNotice({ variant: 'error', text: t('managedOrders.changeStatus.conflict') });
+        }}
+      />
+    ) : (
+      <Button
+        variant="outline"
+        aria-label={t('managedOrders.changeStatus.open', { name: order.holderFullName })}
+        onClick={() => {
+          setOpenCode(order.reservationCode);
+          setNotice(null);
+        }}
+      >
+        {t('managedOrders.changeStatus.title')}
+      </Button>
+    );
 
   return (
     <div className={styles.page}>
@@ -103,6 +145,8 @@ const OrdersList = () => {
         />
       </form>
 
+      {notice && <Alert variant={notice.variant}>{notice.text}</Alert>}
+
       <div id="orders-panel" role="tabpanel" aria-labelledby={`orders-tab-${tab}`}>
         {orders.isPending && <PageLoader label={t('managedOrders.loading')} />}
         {orders.isError && <Alert variant="error">{t('managedOrders.error')}</Alert>}
@@ -127,7 +171,10 @@ const OrdersList = () => {
             <ul className={styles.list}>
               {orders.data.items.map((order) => (
                 <li key={order.reservationCode}>
-                  <OrderRow order={order} />
+                  <OrderRow
+                    order={order}
+                    action={order.allowedStatuses.length > 0 && changeStatus(order)}
+                  />
                 </li>
               ))}
             </ul>

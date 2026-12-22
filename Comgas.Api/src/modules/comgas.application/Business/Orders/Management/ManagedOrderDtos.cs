@@ -19,6 +19,7 @@ public sealed record ManagedOrderSummaryDto(
     string ProductsSummary,
     MoneyDto Total,
     bool IsNotCollected,
+    IReadOnlyList<OrderStatus> AllowedStatuses,
     int RowVersion);
 
 public sealed record ManagedOrderSummaryPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<ManagedOrderSummaryDto> Items);

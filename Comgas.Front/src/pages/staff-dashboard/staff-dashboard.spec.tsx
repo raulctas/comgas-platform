@@ -30,6 +30,7 @@ const order = (code: string, status: string, holder: string, isNotCollected = fa
   productsSummary: '1 × Recarga',
   total: { amount: 39, currencyId: 'USD' },
   isNotCollected,
+  allowedStatuses: [],
   rowVersion: 1,
 });
 

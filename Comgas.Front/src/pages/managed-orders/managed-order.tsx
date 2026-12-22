@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
@@ -9,7 +10,7 @@ import { usePageTitle } from 'hooks/use-page-title';
 import { formatDateTime, formatMoney } from 'libs/format';
 import { useManagedOrder } from 'queries/managed-orders';
 
-import { ChangeStatus } from './change-status';
+import { ChangeStatusForm } from './change-status';
 import styles from './managed-orders.module.css';
 import { OrderStatusBadge } from './order-status-badge';
 import { StaffOnly } from './staff-only';
@@ -26,6 +27,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const { t, i18n } = useTranslation();
   usePageTitle(t('managedOrders.detail.title', { code: reservationCode }));
   const order = useManagedOrder(reservationCode);
+  const [conflict, setConflict] = useState(false);
   const date = (iso: string | null) => (iso ? formatDateTime(iso, i18n.language) : null);
   const money = formatMoney;
 
@@ -44,7 +46,20 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             <OrderStatusBadge status={order.data.status} />
           </header>
 
-          <ChangeStatus order={order.data} />
+          {order.data.status === 'Placed' && (
+            <Alert variant="info">{t('managedOrders.changeStatus.unpaid')}</Alert>
+          )}
+          {conflict && <Alert variant="error">{t('managedOrders.changeStatus.conflict')}</Alert>}
+          {order.data.allowedStatuses.length > 0 && (
+            <section className={styles.card} aria-labelledby="change-status">
+              <h2 id="change-status">{t('managedOrders.changeStatus.title')}</h2>
+              <ChangeStatusForm
+                order={order.data}
+                onChanged={() => setConflict(false)}
+                onConflict={() => setConflict(true)}
+              />
+            </section>
+          )}
 
           <div className={styles.sections}>
             <section className={styles.card}>

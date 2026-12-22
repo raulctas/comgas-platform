@@ -34,6 +34,7 @@ const summary = (code: string, status: string, holder: string) => ({
   productsSummary: '1 × Cilindro nuevo con 10 kg de GLP',
   total: { amount: 105, currencyId: 'USD' },
   isNotCollected: false,
+  allowedStatuses: [] as string[],
   rowVersion: 1,
 });
 
@@ -259,6 +260,61 @@ describe('ManagedOrders', () => {
     expect(delivered.queryByText('Sin recoger')).not.toBeInTheDocument();
   });
 
+  it('cambia el estado desde la lista y lo confirma aunque el pedido ya no esté en el filtro', async () => {
+    const user = userEvent.setup();
+    const paid = {
+      ...summary('ABCDEFGHJK', 'Paid', 'María Pérez García'),
+      allowedStatuses: ['InWarehouse', 'Incident'],
+      rowVersion: 4,
+    };
+    let items: unknown[] = [paid, summary('KJHGFEDCBA', 'Placed', 'Rosa Gómez Pérez')];
+    mockApi(manager, () => page(items));
+    const post = vi.spyOn(apiClient, 'post').mockImplementation(async () => {
+      items = [];
+      return { data: { ...detail, status: 'InWarehouse' } };
+    });
+    const { container } = renderAt('/account/orders?status=Paid');
+
+    // Solo el pedido que admite cambios tiene botón.
+    const open = await screen.findByRole('button', { name: /^Cambiar el estado/ });
+    expect(open).toHaveAccessibleName('Cambiar el estado del pedido de María Pérez García');
+    await user.click(open);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await user.click(screen.getByRole('button', { name: /^Cambiar el estado/ }));
+    await user.click(screen.getByRole('button', { name: 'Pasar a En almacén' }));
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+
+    expect(
+      await screen.findByText('El pedido ABCDEFGHJK ha pasado a «En almacén».'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /María Pérez García/ })).not.toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/management/orders/ABCDEFGHJK/status-changes', {
+      targetStatus: 'InWarehouse',
+      note: null,
+      rowVersion: 4,
+    });
+  });
+
+  it('en la lista también avisa si otra persona lo cambió antes', async () => {
+    const user = userEvent.setup();
+    let items: unknown[] = [
+      { ...summary('ABCDEFGHJK', 'Paid', 'María Pérez García'), allowedStatuses: ['InWarehouse'] },
+    ];
+    mockApi(manager, () => page(items));
+    vi.spyOn(apiClient, 'post').mockImplementation(async () => {
+      items = [];
+      throw new ApiError(409);
+    });
+    renderAt('/account/orders?status=Paid');
+
+    await user.click(await screen.findByRole('button', { name: /^Cambiar el estado/ }));
+    await user.click(screen.getByRole('button', { name: 'Pasar a En almacén' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El pedido ha cambiado');
+  });
+
   it('avisa si no se pueden cargar', async () => {
     vi.spyOn(apiClient, 'get').mockImplementation(async (url: string) => {
       if (url === '/accounts/me') return { data: manager };
@@ -311,6 +367,7 @@ describe('ManagedOrder', () => {
     expect(screen.getByRole('cell', { name: 'Cilindro nuevo con gas' })).toBeInTheDocument();
     expect(screen.getByText(/Novedad — Llamado/)).toBeInTheDocument();
     expect(screen.getByText('por Perucho Pérez')).toBeInTheDocument();
+    expect(screen.getByText(/Este pedido está pendiente de pago/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Cambiar el estado' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a los pedidos' })).toHaveAttribute(
       'href',
