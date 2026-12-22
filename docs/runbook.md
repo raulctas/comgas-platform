@@ -105,6 +105,16 @@ sudo comgas-set-demo-password --delete cliente
 Puede haber varios usuarios. La contraseña no aparece en la línea de órdenes ni en el
 historial. Pásala al cliente por un canal distinto del que uses para enviarle la dirección.
 
+Para quitar la contraseña solo en pruebas (la web y la API quedan abiertas a cualquiera que
+tenga la dirección, pero con `noindex`):
+
+```bash
+sudo comgas-configure-site --environment test --domain energycomgas.com --public
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Para volver a ponerla, lo mismo sin `--public`. Producción no cambia.
+
 ## 5. HTTPS
 
 Con el DNS ya apuntando al VPS:
@@ -202,7 +212,7 @@ sudo comgas-configure-site --environment production --domain energycomgas.com --
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-El entorno de pruebas sigue con contraseña. La API va en el mismo dominio (`/api/`), así
+El entorno de pruebas no cambia con esto (apartado 4). La API va en el mismo dominio (`/api/`), así
 que la CSP no necesita ningún cambio.
 
 ## 10. La API en el VPS

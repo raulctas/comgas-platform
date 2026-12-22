@@ -164,7 +164,11 @@ rm -f /etc/nginx/sites-enabled/default
 # Hasta que haya contraseña, la demostración responde 401 a todo.
 [[ -f /etc/nginx/comgas-demo.htpasswd ]] || install -m 640 -o root -g www-data /dev/null /etc/nginx/comgas-demo.htpasswd
 for environment in test production; do
-  /usr/local/sbin/comgas-configure-site --environment "$environment" --domain "$domain"
+  site="/etc/nginx/sites-available/comgas-${environment}.conf"
+  extra=()
+  # Al repetirlo, respeta un sitio que ya no pide contraseña.
+  if [[ -f "$site" ]] && ! grep -q "auth_basic_user_file" "$site"; then extra=(--public); fi
+  /usr/local/sbin/comgas-configure-site --environment "$environment" --domain "$domain" "${extra[@]}"
 done
 # Página mientras no haya ninguna versión desplegada.
 for environment in test production; do
