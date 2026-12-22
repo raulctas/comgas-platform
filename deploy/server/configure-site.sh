@@ -15,6 +15,7 @@
 #   - /api/ hacia la API del entorno en 127.0.0.1 (F2-06), si existe su configuración
 #     (/etc/comgas/api-<entorno>.env, de provision-api.sh) o se indica --api-port.
 #   - Mientras sea demostración: usuario y contraseña, y X-Robots-Tag noindex.
+#     Pruebas lleva siempre noindex, también sin contraseña (--public).
 #   - Si ya existe el certificado de Let's Encrypt, HTTPS y redirección desde HTTP;
 #     si no, solo HTTP (para poder pedir el certificado).
 #
@@ -38,12 +39,12 @@ ipv6="true"
 [[ -e /proc/net/if_inet6 ]] || ipv6="false" # máquina sin IPv6: Nginx no arrancaría con [::]
 
 usage() {
-  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
   cat <<'EOF'
 Opciones:
   --environment test|production   Entorno (obligatorio)
   --domain DOMINIO                Dominio sin www (obligatorio)
-  --public                        Quita la contraseña y el noindex (lanzamiento)
+  --public                        Quita la contraseña y, en producción, el noindex
   --connect-src "URL ..."         Orígenes extra para connect-src de la CSP
                                   (la API va en el propio dominio, en /api/)
   --api-port PUERTO               Puerto local de la API (por defecto, el de
@@ -99,6 +100,10 @@ if [[ -n "$api_port" && ! "$api_port" =~ ^[0-9]+$ ]]; then
   exit 2
 fi
 
+# El entorno de pruebas no debe salir nunca en los buscadores, aunque no pida contraseña.
+noindex="$demo"
+[[ "$environment" == "test" ]] && noindex="true"
+
 site_file="${nginx_dir}/sites-available/comgas-${environment}.conf"
 snippets_dir="${nginx_dir}/snippets"
 mkdir -p "${nginx_dir}/sites-available" "${nginx_dir}/sites-enabled" "$snippets_dir"
@@ -120,8 +125,8 @@ headers_file="${snippets_dir}/comgas-headers-${environment}.conf"
   echo "add_header Referrer-Policy \"strict-origin-when-cross-origin\" always;"
   echo "add_header X-Frame-Options \"DENY\" always;"
   echo "add_header Permissions-Policy \"camera=(self), microphone=(), geolocation=()\" always;"
-  if [[ "$demo" == "true" ]]; then
-    echo "# Demostración: que no la indexen los buscadores."
+  if [[ "$noindex" == "true" ]]; then
+    echo "# Demostración o pruebas: que no la indexen los buscadores."
     echo "add_header X-Robots-Tag \"noindex, nofollow, noarchive\" always;"
   fi
 } >"$headers_file"
@@ -288,4 +293,4 @@ EOF
 
 ln -sfn "../sites-available/comgas-${environment}.conf" "${nginx_dir}/sites-enabled/comgas-${environment}.conf"
 
-echo "Nginx (${environment}): ${site_file} ($([[ "$has_cert" == "true" ]] && echo HTTPS || echo 'solo HTTP, sin certificado'); $([[ "$demo" == "true" ]] && echo 'demostración con contraseña y noindex' || echo 'pública'); $([[ -n "$api_port" ]] && echo "/api/ hacia 127.0.0.1:${api_port}" || echo 'sin API'))."
+echo "Nginx (${environment}): ${site_file} ($([[ "$has_cert" == "true" ]] && echo HTTPS || echo 'solo HTTP, sin certificado'); $([[ "$demo" == "true" ]] && echo 'con contraseña' || echo 'sin contraseña'), $([[ "$noindex" == "true" ]] && echo 'noindex' || echo 'indexable'); $([[ -n "$api_port" ]] && echo "/api/ hacia 127.0.0.1:${api_port}" || echo 'sin API'))."

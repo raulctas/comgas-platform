@@ -227,6 +227,10 @@ else
   h="$(headers https "www.${domain}" /)"
   check "público: sin contraseña" "200" "$h"
   check_absent "público: sin noindex" "X-Robots-Tag" "$h"
+  h="$(headers https "test.${domain}" /)"
+  check "pruebas sin contraseña: 200" "200" "$h"
+  check "pruebas sin contraseña: sigue con noindex" "X-Robots-Tag: noindex, nofollow, noarchive" "$h"
+  check "pruebas sin contraseña: la API responde" "200" "$(status https "test.${domain}" /api/health)"
 fi
 
 if ((failures > 0)); then
