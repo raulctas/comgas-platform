@@ -61,6 +61,28 @@ public sealed class TestCatalog
     }
 
     [TestMethod]
+    public void ProductsRecordEachRealChange()
+    {
+        var product = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2);
+
+        product.UpdatePrice(Money.Dollars(39));
+        product.Activate();
+        Assert.AreEqual(0, product.Changes.Count, "Guardar lo mismo no es un cambio.");
+
+        product.UpdatePrice(Money.Dollars(42));
+        product.Deactivate();
+        var (price, availability) = (product.Changes[0], product.Changes[1]);
+
+        Assert.AreEqual(2, product.Changes.Count);
+        Assert.AreEqual(product.Id, price.ProductId);
+        Assert.AreEqual((39m, 42m, "USD"), (price.PriceFromAmount, price.PriceToAmount, price.CurrencyId));
+        Assert.IsNull(price.IsActiveTo);
+        Assert.IsFalse(availability.IsActiveTo);
+        Assert.IsNull(availability.PriceToAmount);
+        Assert.ThrowsException<ComgasException>(price.Delete);
+    }
+
+    [TestMethod]
     public void ProductsAndMunicipalitiesCanBeSwitchedOnAndOff()
     {
         var product = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2);

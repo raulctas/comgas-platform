@@ -1,3 +1,4 @@
+using Comgas.Application.Business.Catalog.Management;
 using Comgas.BuildingBlocks.Domain.Persistence;
 
 namespace Comgas.Application.Business.Catalog;
@@ -8,6 +9,12 @@ public interface ICatalogReadRepository : IReadOnlyRepository
     Task<IReadOnlyList<ProductDto>> GetActiveProducts(CancellationToken cancellationToken);
 
     Task<ProductDto?> FindActiveProductBySlug(string slug, CancellationToken cancellationToken);
+
+    /// <summary>También los que no se venden, para el panel.</summary>
+    Task<IReadOnlyList<ManagedProductDto>> GetManagedProducts(CancellationToken cancellationToken);
+
+    /// <summary>Los últimos cambios de precio y disponibilidad, del más reciente al más antiguo.</summary>
+    Task<IReadOnlyList<ProductChangeDto>> GetProductChanges(int maxChanges, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ProvinceDto>> GetProvinces(CancellationToken cancellationToken);
 

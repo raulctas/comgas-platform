@@ -1,10 +1,11 @@
-import { ArrowRight, CircleCheck, Clock, FileText, QrCode } from 'lucide-react';
+import { ArrowRight, CircleCheck, Clock, FileText, PackageX, QrCode } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Breadcrumbs } from 'components/breadcrumbs';
 import { Button, ButtonLink } from 'components/button';
+import { EmptyState } from 'components/empty-state';
 import { ProductCard } from 'components/product-card';
 import { ProductImage } from 'components/product-image';
 import { Spinner } from 'components/spinner';
@@ -26,6 +27,18 @@ export const ProductDetail = () => {
   usePageTitle(product ? t(`${key}.name`) : null);
 
   if (isError && 'isNotFound' in error && error.isNotFound) {
+    // Lo conocemos, pero el administrador ha dejado de venderlo por ahora.
+    if (slug && i18n.exists(`${key}.name`)) {
+      return (
+        <div className={styles.page}>
+          <EmptyState
+            icon={<PackageX />}
+            title={t('productDetail.notOnSale', { name: t(`${key}.name`) })}
+            action={<ButtonLink to={routes.products}>{t('productDetail.seeOthers')}</ButtonLink>}
+          />
+        </div>
+      );
+    }
     return <NotFound />;
   }
 

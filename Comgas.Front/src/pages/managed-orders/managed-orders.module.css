@@ -195,6 +195,30 @@
   font-size: var(--font-size-sm);
 }
 
+/* Productos */
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.product h2 {
+  font-size: var(--font-size-lg);
+}
+
+.productsLead {
+  margin-bottom: var(--space-4);
+}
+
+.productChanges {
+  margin-top: var(--space-6);
+}
+
+.productChanges h2 {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-xl);
+}
+
 /* Ficha */
 .back {
   display: inline-flex;

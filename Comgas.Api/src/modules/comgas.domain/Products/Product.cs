@@ -5,10 +5,11 @@ using Comgas.Domain.Common;
 namespace Comgas.Domain.Products;
 
 /// <summary>Lo que se vende: cilindro nuevo con gas, recarga o módulo de instalación.</summary>
-public sealed class Product : AggregateRoot
+public sealed class Product : AggregateRoot, IHasRowVersion
 {
     public const int SlugMaxLength = 60;
     public const int NameMaxLength = 120;
+    private readonly List<ProductChange> _changes = [];
 
     /// <summary>Para EF Core.</summary>
     private Product()
@@ -45,6 +46,11 @@ public sealed class Product : AggregateRoot
 
     public bool IsActive { get; private set; }
 
+    /// <summary>Los cambios hechos con este objeto; el historial completo se lee con ICatalogReadRepository.</summary>
+    public IReadOnlyList<ProductChange> Changes => _changes;
+
+    public int RowVersion { get; private set; }
+
     /// <summary>El pedido entrega un cilindro nuevo al titular.</summary>
     public bool IncludesCylinder => Type == ProductType.NewCylinderWithGas;
 
@@ -63,12 +69,30 @@ public sealed class Product : AggregateRoot
     public void UpdatePrice(Money price)
     {
         CheckPrice(price);
+        if (price == Price)
+        {
+            return;
+        }
+
+        _changes.Add(ProductChange.OfPrice(Id, Price, price));
         Price = price;
     }
 
-    public void Activate() => IsActive = true;
+    public void Activate() => SetActive(true);
 
-    public void Deactivate() => IsActive = false;
+    /// <summary>Se deja de vender sin borrarlo: los pedidos ya hechos no cambian.</summary>
+    public void Deactivate() => SetActive(false);
+
+    private void SetActive(bool isActive)
+    {
+        if (isActive == IsActive)
+        {
+            return;
+        }
+
+        _changes.Add(ProductChange.OfAvailability(Id, isActive));
+        IsActive = isActive;
+    }
 
     private static void CheckPrice(Money price)
     {

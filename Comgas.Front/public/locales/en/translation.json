@@ -259,7 +259,9 @@
       "how": "Show the QR code you receive by email and the contract holder’s ID card.",
       "invoice": "The electronic invoice arrives by email once the DGII accepts it."
     },
-    "othersTitle": "Other services"
+    "othersTitle": "Other services",
+    "notOnSale": "{{name}}: not on sale right now",
+    "seeOthers": "See the other services"
   },
   "pickupPointsPage": {
     "title": "Pickup points",
@@ -1117,7 +1119,7 @@
       {
         "title": "The cylinders",
         "text": [
-          "The cylinder bought with the first order (USD 105) becomes the holder’s property when handed over. For each refill (USD 39, gas only), the holder hands in their empty cylinder and receives a full one of the same type, which becomes theirs; the empty one handed in becomes the company’s. Each cylinder has a number recorded on the contract."
+          "The cylinder bought with the first order becomes the holder’s property when handed over. For each refill (only the gas is charged), the holder hands in their empty cylinder and receives a full one of the same type, which becomes theirs; the empty one handed in becomes the company’s. Each cylinder has a number recorded on the contract."
         ]
       },
       {
@@ -1147,7 +1149,7 @@
       {
         "title": "Products and prices",
         "text": [
-          "New cylinder with 10 kg of LPG: USD 105. 10 kg refill: USD 39. Gas service installation kit: USD 20 per kit. Prices [[include taxes or not, according to the accountant]] and availability at the pickup point. The USD 105 cylinder belongs to the customer; the refill charges only for the gas. The applicable price is the one shown at payment."
+          "We sell the new cylinder with 10 kg of LPG, the 10 kg refill and the gas service installation kit, which is charged per kit. Prices, in US dollars (USD), are those shown on the website at any given time; they [[include taxes or not, according to the accountant]] and availability at the pickup point. The new cylinder belongs to the customer; the refill charges only for the gas. The applicable price is the one shown at payment."
         ]
       },
       {
@@ -1265,7 +1267,8 @@
       "contract": "Contract",
       "account": "My account",
       "help": "Need help?",
-      "customers": "People"
+      "customers": "People",
+      "catalog": "Catalogue"
     },
     "items": {
       "profile": "My details",
@@ -1279,7 +1282,8 @@
       "dashboard": "Home",
       "myCustomers": "My customers",
       "allCustomers": "Customers",
-      "managers": "Managers"
+      "managers": "Managers",
+      "products": "Products and prices"
     }
   },
   "accountPage": {
@@ -1528,5 +1532,41 @@
       "Pending": "Invitation pending",
       "Inactive": "Deactivated"
     }
+  },
+  "managedProducts": {
+    "title": "Products",
+    "lead": "Changes show on the website within a few minutes. Orders already placed keep their price.",
+    "loading": "Loading the products…",
+    "error": "We couldn't load the products. Please try again.",
+    "onSale": "On sale",
+    "notOnSale": "Not on sale",
+    "changePrice": "Change the price",
+    "changePriceOf": "Change the price of {{name}}",
+    "stop": "Stop selling",
+    "stopOf": "Stop selling {{name}}",
+    "resume": "Sell again",
+    "resumeOf": "Sell {{name}} again",
+    "newPrice": "New price ({{currency}})",
+    "invalidPrice": "Enter a price between 0.01 and 10000, with no thousands separator and at most two decimals.",
+    "samePrice": "That is already the price.",
+    "cancel": "Cancel",
+    "saved": "Saved.",
+    "conflict": "Someone else changed this product first. You now see how it stands; change it again if needed.",
+    "saveError": "We couldn't save it. Please try again.",
+    "confirm": {
+      "price": "{{name}} will go from {{from}} to {{to}}.",
+      "stop": "{{name}} will no longer show on the website and nobody will be able to buy it. You can sell it again at any time.",
+      "resume": "{{name}} will show on the website again and customers will be able to buy it.",
+      "submit": "Confirm the change"
+    },
+    "changes": {
+      "title": "Change log",
+      "empty": "There are no changes yet.",
+      "error": "We couldn't load the change log.",
+      "price": "from {{from}} to {{to}}",
+      "stopped": "no longer on sale",
+      "resumed": "back on sale"
+    },
+    "continue": "Continue"
   }
 }

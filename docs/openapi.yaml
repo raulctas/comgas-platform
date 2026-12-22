@@ -1168,11 +1168,28 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
 
+  /management/products/changes:
+    get:
+      tags: [Administration]
+      operationId: getProductChanges
+      description: 'Rol: Administrator. Los últimos 50 cambios de precio y disponibilidad, del más reciente al más antiguo.'
+      security: [session: []]
+      responses:
+        '200':
+          description: Cambios
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/ProductChangeDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
   /management/products/{productId}:
     put:
       tags: [Administration]
       operationId: updateProduct
-      description: 'Rol: Admin. Slug, tipo y peso no cambian.'
+      description: 'Rol: Administrator. Precio y si se vende; los pedidos ya hechos guardan su precio. 409 (ConcurrentUpdate) si alguien lo cambió después de leer rowVersion.'
       security: [{session: [], xsrf: []}]
       parameters:
         - name: productId
@@ -1189,11 +1206,12 @@ paths:
           description: Producto actualizado
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ProductDto'}
+              schema: {$ref: '#/components/schemas/ManagedProductDto'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
 
   /management/municipalities/{municipalityId}/coverage:
     put:
@@ -1937,14 +1955,29 @@ components:
         weightKilograms: {type: [number, 'null']}
         price: {$ref: '#/components/schemas/Money'}
     ManagedProductDto:
-      allOf:
-        - $ref: '#/components/schemas/ProductDto'
-        - type: object
-          required: [name, sortOrder, isActive]
-          properties:
-            name: {type: string}
-            sortOrder: {type: integer}
-            isActive: {type: boolean}
+      type: object
+      required: [productId, slug, name, price, isActive, rowVersion]
+      properties:
+        productId: {$ref: '#/components/schemas/Guid'}
+        slug: {type: string}
+        name: {type: string}
+        price: {$ref: '#/components/schemas/Money'}
+        isActive: {type: boolean, description: 'false: no se vende, pero no se borra'}
+        rowVersion: {type: integer}
+    ProductChangeDto:
+      type: object
+      description: Cambia el precio (priceFrom y priceTo) o si se vende (isActiveTo)
+      required: [productChangeId, productSlug, changedAt]
+      properties:
+        productChangeId: {$ref: '#/components/schemas/Guid'}
+        productSlug: {type: string}
+        changedAt: {type: string, format: date-time}
+        authorName: {type: [string, 'null']}
+        priceFrom:
+          oneOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
+        priceTo:
+          oneOf: [{$ref: '#/components/schemas/Money'}, {type: 'null'}]
+        isActiveTo: {type: [boolean, 'null']}
     ProvinceDto:
       type: object
       required: [provinceId, name, hasCoverage]
@@ -2665,13 +2698,11 @@ components:
         isActive: {type: boolean}
     UpdateProductCommand:
       type: object
-      required: [name, price, currencyId, sortOrder, isActive]
+      required: [price, isActive, rowVersion]
       properties:
-        name: {type: string, maxLength: 100}
-        price: {type: number, minimum: 0.01, maximum: 10000}
-        currencyId: {type: string, minLength: 3, maxLength: 3}
-        sortOrder: {type: integer}
+        price: {type: number, minimum: 0.01, maximum: 10000, description: En la divisa que ya tiene el producto}
         isActive: {type: boolean}
+        rowVersion: {type: integer}
     UpdateMunicipalityCoverageCommand:
       type: object
       required: [isActive]

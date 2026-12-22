@@ -46,6 +46,8 @@ export const routes = {
   accountCustomers: '/account/customers',
   /** Gestores (solo administradores). */
   accountManagers: '/account/managers',
+  /** Productos y precios (solo administradores). */
+  accountProducts: '/account/products',
   accountOrder: (reservationCode: string) => `/account/orders/${reservationCode}`,
   myOrders: '/account/my-orders',
   myOrder: (reservationCode: string) => `/account/my-orders/${reservationCode}`,

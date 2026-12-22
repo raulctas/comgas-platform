@@ -2,6 +2,8 @@ import { screen, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 
 import { axe } from 'test/axe';
+import { apiClient } from 'libs/api/api-client';
+import { ApiError } from 'libs/api/api-error';
 import { renderWithProviders } from 'test/test-utils';
 
 import { ProductDetail } from './product-detail';
@@ -60,6 +62,21 @@ describe('ProductDetail', () => {
       await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' }),
     ).toBeInTheDocument();
     expect(document.title).toBe('Página no encontrada · COMGAS');
+  });
+
+  it('un servicio que ya no se vende lo dice y lleva a los otros', async () => {
+    vi.spyOn(apiClient, 'get').mockImplementation(async (url: string) => {
+      if (url === '/products') return { data: [] };
+      throw new ApiError(404);
+    });
+    renderDetail('recarga-10kg');
+
+    expect(await screen.findByText(/ahora mismo no está a la venta/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver los otros servicios' })).toHaveAttribute(
+      'href',
+      '/products',
+    );
+    vi.restoreAllMocks();
   });
 
   it('se traduce al inglés', async () => {
