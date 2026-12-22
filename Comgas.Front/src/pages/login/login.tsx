@@ -8,7 +8,7 @@ import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { ApiError } from 'libs/api/api-error';
-import { useLogin } from 'queries/accounts';
+import { isStaff, useLogin } from 'queries/accounts';
 
 import styles from './account-page.module.css';
 
@@ -49,12 +49,12 @@ export const Login = () => {
           login.mutate(
             { email: email.trim(), password, twoFactorCode: code || undefined },
             {
-              // Con sesión se vuelve a donde se venía (?next=) o a la portada; un administrador
-              // sin doble factor va a activarlo.
-              onSuccess: (user) =>
-                navigate(user.twoFactorSetupRequired ? routes.account : next ?? routes.home, {
-                  replace: true,
-                }),
+              // Un cliente vuelve a donde venía (?next=) o a la portada; un gestor o un
+              // administrador va a sus pedidos, y si le falta el doble factor, a activarlo.
+              onSuccess: (user) => {
+                const home = isStaff(user) ? routes.accountOrders : next ?? routes.home;
+                navigate(user.twoFactorSetupRequired ? routes.account : home, { replace: true });
+              },
             },
           );
         }}

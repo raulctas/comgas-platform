@@ -2,6 +2,7 @@ import { ComponentType, lazy } from 'react';
 import { matchPath, Navigate, Route } from 'react-router-dom';
 
 import { routes as routePaths } from 'constants/routes';
+import { AccountAreaLayout } from 'layouts/account-area-layout';
 import { AccountLayout } from 'layouts/account-layout';
 import { PublicLayout } from 'layouts/public-layout';
 import { Buy } from 'pages/buy';
@@ -104,13 +105,16 @@ export const routes = (
       <Route path={routePaths.legal} element={<LegalNotice />} />
       <Route path={routePaths.privacy} element={<PrivacyPolicy />} />
       <Route path={routePaths.terms} element={<Terms />} />
+      <Route path="*" element={<NotFound />} />
+    </Route>
+    {/* Mi cuenta: dentro de la web para el cliente; aparte para gestores y administradores. */}
+    <Route element={<AccountAreaLayout />}>
       <Route path={routePaths.account} element={<Account />} />
       <Route path={routePaths.accountOrders} element={<ManagedOrders />} />
       <Route path={routePaths.accountContracts} element={<AccountContracts />} />
       <Route path={routePaths.myOrders} element={<MyOrders />} />
       <Route path="/account/my-orders/:reservationCode" element={<MyOrder />} />
       <Route path="/account/orders/:reservationCode" element={<ManagedOrder />} />
-      <Route path="*" element={<NotFound />} />
     </Route>
     {/* Acceso: sin la cabecera ni el pie de la web pública. */}
     <Route element={<AccountLayout />}>

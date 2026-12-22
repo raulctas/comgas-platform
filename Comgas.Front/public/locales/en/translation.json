@@ -1226,6 +1226,9 @@
     "invalid": "It has expired or was already used. Ask for a new one.",
     "backToLogin": "Back to log in"
   },
+  "staffLayout": {
+    "nav": "Management"
+  },
   "accountLayout": {
     "backToSite": "Back to the website",
     "benefitsLabel": "Our services",

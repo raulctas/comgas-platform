@@ -15,6 +15,10 @@ export interface CurrentUser {
   isEmailConfirmed: boolean;
 }
 
+/** Gestores y administradores: no usan la web pública, solo sus pedidos y sus datos. */
+export const isStaff = (user: CurrentUser | null | undefined) =>
+  user?.role === 'Manager' || user?.role === 'Administrator';
+
 export interface RegisterCustomerInput {
   email: string;
   password: string;

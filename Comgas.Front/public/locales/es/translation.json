@@ -1226,6 +1226,9 @@
     "invalid": "Ha caducado o ya se usó. Pide uno nuevo.",
     "backToLogin": "Volver al acceso"
   },
+  "staffLayout": {
+    "nav": "Gestión"
+  },
   "accountLayout": {
     "backToSite": "Volver a la web",
     "benefitsLabel": "Nuestros servicios",

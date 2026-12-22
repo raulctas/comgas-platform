@@ -29,6 +29,18 @@ const HELP: AccountMenuGroup = {
   ],
 };
 
+/** Gestores y, por ahora, administradores: sus pedidos y sus datos, sin enlaces a la web pública. */
+const STAFF: AccountMenuGroup[] = [
+  {
+    key: 'orders',
+    items: [
+      { labelKey: 'openOrders', to: routes.accountOrders },
+      { labelKey: 'orderHistory', to: routes.accountOrdersHistory },
+    ],
+  },
+  ACCOUNT,
+];
+
 /**
  * Menú «Mi cuenta» según el rol. Una opción sin destino se muestra como «Próximamente».
  */
@@ -39,18 +51,8 @@ const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
     ACCOUNT,
     HELP,
   ],
-  Manager: [
-    {
-      key: 'orders',
-      items: [
-        { labelKey: 'openOrders', to: routes.accountOrders },
-        { labelKey: 'orderHistory', to: routes.accountOrdersHistory },
-      ],
-    },
-    ACCOUNT,
-    HELP,
-  ],
-  Administrator: [ACCOUNT],
+  Manager: STAFF,
+  Administrator: STAFF,
 };
 
 export const accountMenuGroups = (role: UserRole): AccountMenuGroup[] => MENU_BY_ROLE[role];

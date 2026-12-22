@@ -1,4 +1,4 @@
-/* Pedidos del panel: listado con pestañas y ficha del pedido, dentro de la web pública. */
+/* Pedidos del panel: listado con pestañas y ficha del pedido, con la estructura de gestores. */
 .page {
   display: flex;
   flex-direction: column;

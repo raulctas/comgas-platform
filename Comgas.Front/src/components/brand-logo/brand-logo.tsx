@@ -13,18 +13,25 @@ interface BrandLogoProps {
   compact?: boolean;
   /** `lg`: más grande, donde el logotipo es el protagonista (página de acceso). */
   size?: 'md' | 'lg';
+  /** Destino; por defecto, la portada. */
+  to?: string;
 }
 
 /**
  * Emblema del logotipo del cliente y nombre de la marca. El logotipo es provisional
- * (llegará uno nuevo con los mismos colores). Enlaza a la portada.
+ * (llegará uno nuevo con los mismos colores). Enlaza a la portada o al inicio de cada usuario.
  */
-export const BrandLogo = ({ tone = 'light', compact = false, size = 'md' }: BrandLogoProps) => {
+export const BrandLogo = ({
+  tone = 'light',
+  compact = false,
+  size = 'md',
+  to = routes.home,
+}: BrandLogoProps) => {
   const { t } = useTranslation();
 
   return (
     <Link
-      to={routes.home}
+      to={to}
       className={`${styles.logo} ${styles[tone]} ${size === 'lg' ? styles.large : ''} ${compact ? styles.compact : ''}`}
     >
       <img

@@ -55,7 +55,7 @@ describe('AccountMenu', () => {
       '/account/orders?tab=history',
     );
     expect(screen.getByRole('link', { name: 'Mis datos' })).toHaveAttribute('href', '/account');
-    expect(screen.getByRole('link', { name: 'Contacto' })).toHaveAttribute('href', '/contact');
+    expect(screen.queryByRole('heading', { name: '¿Necesitas ayuda?' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Contrato' })).not.toBeInTheDocument();
 
     await user.keyboard('{Escape}');
@@ -63,7 +63,7 @@ describe('AccountMenu', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('un cliente ve sus pedidos y su contrato; un administrador, solo su cuenta y la ayuda', async () => {
+  it('un cliente ve sus pedidos y su contrato; un administrador, lo mismo que el gestor', async () => {
     const user = userEvent.setup();
     const get = vi
       .spyOn(apiClient, 'get')
@@ -79,12 +79,14 @@ describe('AccountMenu', () => {
       'href',
       '/account/contracts',
     );
+    expect(screen.getByRole('link', { name: 'Contacto' })).toHaveAttribute('href', '/contact');
     unmount();
 
     get.mockResolvedValue({ data: { ...manager, role: 'Administrator' } });
     renderWithProviders(<AccountMenu />);
     await user.click(await screen.findByRole('button', { name: /Menú de la cuenta/ }));
-    expect(screen.queryByRole('heading', { name: 'Pedidos' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Pedidos abiertos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Historial de pedidos' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Mi cuenta', level: 3 })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: '¿Necesitas ayuda?' })).not.toBeInTheDocument();
   });
