@@ -48,6 +48,8 @@ export const routes = {
   accountManagers: '/account/managers',
   /** Productos y precios (solo administradores). */
   accountProducts: '/account/products',
+  /** Municipios con servicio (solo administradores). */
+  accountMunicipalities: '/account/municipalities',
   /** Puntos de entrega (solo administradores). */
   accountPickupPoints: '/account/pickup-points',
   accountPickupPointNew: '/account/pickup-points/new',

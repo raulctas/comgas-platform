@@ -1284,7 +1284,8 @@
       "allCustomers": "Customers",
       "managers": "Managers",
       "products": "Products and prices",
-      "pickupPoints": "Pickup points"
+      "pickupPoints": "Pickup points",
+      "municipalities": "Municipalities with service"
     }
   },
   "accountPage": {
@@ -1630,6 +1631,32 @@
       "hours": "On each open day, the closing time must be later than the opening time.",
       "products": "Tick at least one product.",
       "review": "Check the highlighted fields."
-    }
+    },
+    "noService": "Municipality without service"
+  },
+  "managedMunicipalities": {
+    "title": "Municipalities with service",
+    "lead": "Customers can sign up in municipalities with service that have at least one open pickup point. Changes show on the website within a few minutes.",
+    "loading": "Loading the municipalities…",
+    "error": "We couldn't load the municipalities. Please try again.",
+    "saveError": "We couldn't save it. Please try again.",
+    "count_one": "{{count}} municipality with service",
+    "count_other": "{{count}} municipalities with service",
+    "addTitle": "Offer service in another municipality",
+    "province": "Province",
+    "chooseProvince": "Choose a province",
+    "add": "Offer service",
+    "added": "{{name}} now has service and customers can sign up.",
+    "addedWithoutPoint": "{{name}} now has service. Add a pickup point so customers can sign up.",
+    "served": "Open for sign-ups",
+    "missingPoint": "Needs an open point",
+    "openPoints_one": "{{count}} open point",
+    "openPoints_other": "{{count}} open points",
+    "contracts_one": "{{count}} contract",
+    "contracts_other": "{{count}} contracts",
+    "addPointIn": "Add a point in {{name}}",
+    "remove": "Stop service",
+    "removeOf": "Stop service in {{name}}",
+    "confirmRemove": "Customers won't be able to sign up in {{name}} and its pickup points will no longer show on the website. Existing contracts and orders go ahead. You can offer service again at any time."
   }
 }

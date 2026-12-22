@@ -1217,7 +1217,7 @@ paths:
     put:
       tags: [Administration]
       operationId: updateMunicipalityCoverage
-      description: 'Rol: Admin. Activa o desactiva el municipio; días y productos van en cada punto.'
+      description: 'Rol: Administrator. Da o quita el servicio. Sin él no se contrata y sus puntos no salen en la web; los contratos y pedidos que ya hay siguen.'
       security: [{session: [], xsrf: []}]
       parameters:
         - name: municipalityId
@@ -1234,20 +1234,18 @@ paths:
           description: Cobertura actualizada
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/MunicipalityDto'}
+              schema: {$ref: '#/components/schemas/ManagedMunicipalityDto'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
 
-  /management/provinces/{provinceId}/municipalities:
+  /management/municipalities:
     get:
       tags: [Administration]
-      operationId: getManagedMunicipalitiesByProvinceId
-      description: 'Rol: Admin. Incluye los inactivos.'
+      operationId: getManagedMunicipalities
+      description: 'Rol: Administrator. Todos los municipios de Cuba, por provincia, con o sin servicio.'
       security: [session: []]
-      parameters:
-        - $ref: '#/components/parameters/ProvinceId'
       responses:
         '200':
           description: Municipios
@@ -1256,22 +1254,6 @@ paths:
               schema:
                 type: array
                 items: {$ref: '#/components/schemas/ManagedMunicipalityDto'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-  /management/municipalities:
-    get:
-      tags: [Administration]
-      operationId: getServedMunicipalities
-      description: 'Rol: Administrator. Municipios con servicio, donde se puede abrir un punto.'
-      security: [session: []]
-      responses:
-        '200':
-          description: Municipios
-          content:
-            application/json:
-              schema:
-                type: array
-                items: {$ref: '#/components/schemas/MunicipalityLocationDto'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
   /management/pickup-points:
@@ -2008,12 +1990,16 @@ components:
         hasCoverage: {type: boolean, description: true si tiene al menos un punto de entrega activo}
         pickupPointsQuantity: {type: integer, minimum: 0}
     ManagedMunicipalityDto:
-      allOf:
-        - $ref: '#/components/schemas/MunicipalityDto'
-        - type: object
-          required: [isActive]
-          properties:
-            isActive: {type: boolean}
+      type: object
+      required: [municipalityId, municipalityName, provinceId, provinceName, isActive, openPickupPointsQuantity, contractsQuantity]
+      properties:
+        municipalityId: {$ref: '#/components/schemas/Guid'}
+        municipalityName: {type: string}
+        provinceId: {$ref: '#/components/schemas/Guid'}
+        provinceName: {type: string}
+        isActive: {type: boolean, description: Tiene servicio; para contratar hace falta además un punto abierto}
+        openPickupPointsQuantity: {type: integer}
+        contractsQuantity: {type: integer}
     OpeningHourDto:
       type: object
       required: [weekDay, opensAt, closesAt]
@@ -2043,17 +2029,9 @@ components:
           items: {$ref: '#/components/schemas/Guid'}
         latitude: {type: [number, 'null']}
         longitude: {type: [number, 'null']}
-    MunicipalityLocationDto:
-      type: object
-      required: [municipalityId, municipalityName, provinceId, provinceName]
-      properties:
-        municipalityId: {$ref: '#/components/schemas/Guid'}
-        municipalityName: {type: string}
-        provinceId: {$ref: '#/components/schemas/Guid'}
-        provinceName: {type: string}
     ManagedPickupPointDto:
       type: object
-      required: [pickupPointId, code, name, municipalityId, municipalityName, provinceName, address, openingHours, availableProductIds, isProvisional, isActive, openOrdersQuantity, rowVersion]
+      required: [pickupPointId, code, name, municipalityId, municipalityName, provinceName, address, openingHours, availableProductIds, isProvisional, isActive, isMunicipalityActive, openOrdersQuantity, rowVersion]
       properties:
         pickupPointId: {$ref: '#/components/schemas/Guid'}
         code: {type: string}
@@ -2068,6 +2046,7 @@ components:
         availableProductIds: {type: array, items: {$ref: '#/components/schemas/Guid'}, description: También los productos que ahora no se venden}
         isProvisional: {type: boolean}
         isActive: {type: boolean}
+        isMunicipalityActive: {type: boolean, description: 'false: el municipio no tiene servicio y el punto no sale en la web'}
         openOrdersQuantity: {type: integer, description: Pedidos sin terminar}
         rowVersion: {type: integer}
     DeliveryStatisticsDto:

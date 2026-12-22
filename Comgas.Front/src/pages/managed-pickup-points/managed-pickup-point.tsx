@@ -5,7 +5,7 @@ import { Alert } from 'components/alert';
 import { PageLoader } from 'components/page-loader';
 import { usePageTitle } from 'hooks/use-page-title';
 import { StaffOnly } from 'pages/managed-orders';
-import { useManagedPickupPoints, useServedMunicipalities } from 'queries/managed-pickup-points';
+import { useManagedMunicipalities, useManagedPickupPoints } from 'queries/managed-pickup-points';
 import { useManagedProducts } from 'queries/managed-products';
 
 import { PickupPointForm } from './pickup-point-form';
@@ -17,16 +17,18 @@ const PointPage = () => {
   const { pickupPointId } = useParams();
   const isNew = !pickupPointId;
   const points = useManagedPickupPoints();
-  const municipalities = useServedMunicipalities(isNew);
+  const municipalities = useManagedMunicipalities(isNew);
   const products = useManagedProducts();
   const point = points.data?.find(({ id }) => id === pickupPointId);
   const title = isNew ? t('managedPoints.newTitle') : point?.name ?? t('managedPoints.title');
   usePageTitle(title);
 
   const isError = products.isError || (isNew ? municipalities.isError : points.isError);
+  const isLoaded = isNew
+    ? municipalities.data && municipalities.isFetchedAfterMount
+    : points.data && points.isFetchedAfterMount;
   // Los datos guardados de antes pueden ser viejos: se espera a los de ahora.
-  const isReady =
-    products.data && (isNew ? municipalities.data : points.data && points.isFetchedAfterMount);
+  const isReady = products.data && isLoaded;
 
   return (
     <div className={styles.page}>
@@ -40,7 +42,7 @@ const PointPage = () => {
         <PickupPointForm
           key={point?.id}
           point={point}
-          municipalities={municipalities.data ?? []}
+          municipalities={municipalities.data?.filter(({ isActive }) => isActive) ?? []}
           products={products.data ?? []}
         />
       )}

@@ -56,7 +56,10 @@ public sealed class TestManagedPickupPointsApi
 
         // Aunque su único punto esté cerrado, el municipio tiene servicio y admite otro.
         var served = (await Json(await admin.GetAsync(Relative("management/municipalities")), HttpStatusCode.OK)).EnumerateArray().ToList();
-        Assert.IsTrue(served.Any(item => item.GetProperty("municipalityId").GetGuid() == municipalityId));
+        Assert.AreEqual(168, served.Count);
+        var lajas = served.Single(item => item.GetProperty("municipalityId").GetGuid() == municipalityId);
+        Assert.IsTrue(lajas.GetProperty("isActive").GetBoolean());
+        Assert.AreEqual(0, lajas.GetProperty("openPickupPointsQuantity").GetInt32());
         foreach (var code in new[] { "CIE-LAJ", "CIE-LAJ-2" })
         {
             var created = await Json(await admin.PostAsJsonAsync(Relative("management/pickup-points"), NewPoint(municipalityId, products)), HttpStatusCode.Created);
@@ -66,6 +69,24 @@ public sealed class TestManagedPickupPointsApi
 
         Assert.AreEqual(2, (await OnTheWeb(municipalityId)).Count);
         Assert.AreEqual("CIE-LAJ-2", (await Points())[^1].GetProperty("code").GetString(), "Los nuevos, al final.");
+
+        // Sin servicio, sus puntos abiertos dejan de salir; al devolverlo, vuelven.
+        async Task<JsonElement> Coverage(Guid id, bool isActive) =>
+            await Json(await admin.PutAsJsonAsync(Relative($"management/municipalities/{id}/coverage"), new { isActive }), HttpStatusCode.OK);
+
+        var stopped = await Coverage(municipalityId, false);
+        Assert.IsFalse(stopped.GetProperty("isActive").GetBoolean());
+        Assert.AreEqual(2, stopped.GetProperty("openPickupPointsQuantity").GetInt32());
+        Assert.AreEqual(0, (await OnTheWeb(municipalityId)).Count);
+        Assert.IsFalse((await Points())[^1].GetProperty("isMunicipalityActive").GetBoolean());
+        Assert.IsTrue((await Coverage(municipalityId, true)).GetProperty("isActive").GetBoolean());
+        Assert.AreEqual(2, (await OnTheWeb(municipalityId)).Count);
+
+        // Un municipio nuevo: con el servicio ya admite un punto.
+        var newMunicipality = CubaDivision.MunicipalityId(1, 1);
+        Assert.AreEqual(0, (await Coverage(newMunicipality, true)).GetProperty("contractsQuantity").GetInt32());
+        await Json(await admin.PostAsJsonAsync(Relative("management/pickup-points"), NewPoint(newMunicipality, products)), HttpStatusCode.Created);
+        Assert.AreEqual(1, (await OnTheWeb(newMunicipality)).Count);
     }
 
     [TestMethod]
@@ -80,6 +101,12 @@ public sealed class TestManagedPickupPointsApi
             Assert.AreEqual(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(Relative(path))).StatusCode);
             Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.GetAsync(Relative(path))).StatusCode);
         }
+
+        async Task<HttpStatusCode> Coverage(HttpClient client, Guid id, object body) =>
+            (await client.PutAsJsonAsync(Relative($"management/municipalities/{id}/coverage"), body)).StatusCode;
+        Assert.AreEqual(HttpStatusCode.Forbidden, await Coverage(manager, CubaDivision.MunicipalityId(1, 1), new { isActive = true }));
+        Assert.AreEqual(HttpStatusCode.BadRequest, await Coverage(admin, CubaDivision.MunicipalityId(1, 1), new { }));
+        Assert.AreEqual(HttpStatusCode.NotFound, await Coverage(admin, Guid.CreateVersion7(), new { isActive = true }));
 
         var points = await Json(await admin.GetAsync(Relative("management/pickup-points")), HttpStatusCode.OK);
         var point = points.EnumerateArray().First();

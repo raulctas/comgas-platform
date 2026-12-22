@@ -2,17 +2,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { queryKeys } from 'constants/query-keys';
 import type { OpeningHour } from 'interfaces/catalog';
-import type { ManagedPickupPoint, ServedMunicipality } from 'interfaces/managed-pickup-points';
+import type { ManagedMunicipality, ManagedPickupPoint } from 'interfaces/managed-pickup-points';
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
 import { capitalize } from 'libs/format';
 import { toPickupPoint } from 'queries/pickup-points/pickup-points.transformer';
 
 const POINTS_KEY = ['management', 'pickup-points'];
+const MUNICIPALITIES_KEY = ['management', 'municipalities'];
 
 const toManagedPickupPoint = (dto: Schemas['ManagedPickupPointDto']): ManagedPickupPoint => ({
   ...toPickupPoint(dto),
   isActive: dto.isActive,
+  isMunicipalityActive: dto.isMunicipalityActive,
   openOrders: dto.openOrdersQuantity,
   rowVersion: dto.rowVersion,
 });
@@ -55,32 +57,37 @@ export const useManagedPickupPoints = () =>
     staleTime: 0,
   });
 
-/** GET ~/management/municipalities: dónde se puede abrir un punto. */
-export const useServedMunicipalities = (enabled: boolean) =>
+/** GET ~/management/municipalities: todos los de Cuba, con o sin servicio. */
+export const useManagedMunicipalities = (enabled = true) =>
   useQuery({
-    queryKey: ['management', 'municipalities'],
+    queryKey: MUNICIPALITIES_KEY,
     queryFn: async () => {
-      const { data } = await apiClient.get<Schemas['MunicipalityLocationDto'][]>(
+      const { data } = await apiClient.get<Schemas['ManagedMunicipalityDto'][]>(
         '/management/municipalities',
       );
       return data.map(
-        (dto): ServedMunicipality => ({
+        (dto): ManagedMunicipality => ({
           id: dto.municipalityId,
           name: dto.municipalityName,
+          provinceId: dto.provinceId,
           provinceName: dto.provinceName,
+          isActive: dto.isActive,
+          openPoints: dto.openPickupPointsQuantity,
+          contracts: dto.contractsQuantity,
         }),
       );
     },
     enabled,
+    staleTime: 0,
   });
 
-/** Al terminar, bien o mal, se vuelven a pedir los puntos, también los de la web pública. */
+/** Al terminar, bien o mal, se vuelven a pedir los puntos y los municipios, también los de la web pública. */
 const useRefresh = () => {
   const client = useQueryClient();
   return () =>
     Promise.all(
-      [POINTS_KEY, queryKeys.pickupPoints.all, queryKeys.coverage.all].map((queryKey) =>
-        client.invalidateQueries({ queryKey }),
+      [POINTS_KEY, MUNICIPALITIES_KEY, queryKeys.pickupPoints.all, queryKeys.coverage.all].map(
+        (queryKey) => client.invalidateQueries({ queryKey }),
       ),
     );
 };
@@ -113,6 +120,17 @@ export const useUpdatePickupPoint = (pickupPointId: string) =>
         isActive,
         rowVersion,
       } satisfies Schemas['UpdatePickupPointCommand']);
+    },
+    onSettled: useRefresh(),
+  });
+
+/** PUT ~/management/municipalities/{id}/coverage: da o quita el servicio. */
+export const useUpdateCoverage = () =>
+  useMutation({
+    mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
+      await apiClient.put(`/management/municipalities/${id}/coverage`, {
+        isActive,
+      } satisfies Schemas['UpdateMunicipalityCoverageCommand']);
     },
     onSettled: useRefresh(),
   });

@@ -950,25 +950,8 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** @description Rol: Admin. Activa o desactiva el municipio; días y productos van en cada punto. */
+    /** @description Rol: Administrator. Da o quita el servicio. Sin él no se contrata y sus puntos no salen en la web; los contratos y pedidos que ya hay siguen. */
     put: operations['updateMunicipalityCoverage'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/management/provinces/{provinceId}/municipalities': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** @description Rol: Admin. Incluye los inactivos. */
-    get: operations['getManagedMunicipalitiesByProvinceId'];
-    put?: never;
     post?: never;
     delete?: never;
     options?: never;
@@ -983,8 +966,8 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Administrator. Municipios con servicio, donde se puede abrir un punto. */
-    get: operations['getServedMunicipalities'];
+    /** @description Rol: Administrator. Todos los municipios de Cuba, por provincia, con o sin servicio. */
+    get: operations['getManagedMunicipalities'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1490,8 +1473,15 @@ export interface components {
       hasCoverage: boolean;
       pickupPointsQuantity: number;
     };
-    ManagedMunicipalityDto: components['schemas']['MunicipalityDto'] & {
+    ManagedMunicipalityDto: {
+      municipalityId: components['schemas']['Guid'];
+      municipalityName: string;
+      provinceId: components['schemas']['Guid'];
+      provinceName: string;
+      /** @description Tiene servicio; para contratar hace falta además un punto abierto */
       isActive: boolean;
+      openPickupPointsQuantity: number;
+      contractsQuantity: number;
     };
     /** @description Hora de Cuba; un día ausente = cerrado */
     OpeningHourDto: {
@@ -1517,12 +1507,6 @@ export interface components {
       latitude?: number | null;
       longitude?: number | null;
     };
-    MunicipalityLocationDto: {
-      municipalityId: components['schemas']['Guid'];
-      municipalityName: string;
-      provinceId: components['schemas']['Guid'];
-      provinceName: string;
-    };
     ManagedPickupPointDto: {
       pickupPointId: components['schemas']['Guid'];
       code: string;
@@ -1538,6 +1522,8 @@ export interface components {
       availableProductIds: components['schemas']['Guid'][];
       isProvisional: boolean;
       isActive: boolean;
+      /** @description false: el municipio no tiene servicio y el punto no sale en la web */
+      isMunicipalityActive: boolean;
       /** @description Pedidos sin terminar */
       openOrdersQuantity: number;
       rowVersion: number;
@@ -3704,7 +3690,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['MunicipalityDto'];
+          'application/json': components['schemas']['ManagedMunicipalityDto'];
         };
       };
       400: components['responses']['BadRequest'];
@@ -3713,31 +3699,7 @@ export interface operations {
       404: components['responses']['NotFound'];
     };
   };
-  getManagedMunicipalitiesByProvinceId: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        provinceId: components['parameters']['ProvinceId'];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Municipios */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ManagedMunicipalityDto'][];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      403: components['responses']['Forbidden'];
-    };
-  };
-  getServedMunicipalities: {
+  getManagedMunicipalities: {
     parameters: {
       query?: never;
       header?: never;
@@ -3752,7 +3714,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['MunicipalityLocationDto'][];
+          'application/json': components['schemas']['ManagedMunicipalityDto'][];
         };
       };
       401: components['responses']['Unauthorized'];

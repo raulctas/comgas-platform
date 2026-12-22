@@ -45,7 +45,7 @@ const MANAGER: AccountMenuGroup[] = [
   ACCOUNT,
 ];
 
-/** Lo mismo que el gestor, con todos los clientes, los gestores, los precios y los puntos de entrega. */
+/** Lo mismo que el gestor, con todos los clientes, los gestores, los precios, los puntos de entrega y los municipios. */
 const ADMINISTRATOR: AccountMenuGroup[] = [
   STAFF_ORDERS,
   {
@@ -60,6 +60,7 @@ const ADMINISTRATOR: AccountMenuGroup[] = [
     items: [
       { labelKey: 'products', to: routes.accountProducts },
       { labelKey: 'pickupPoints', to: routes.accountPickupPoints },
+      { labelKey: 'municipalities', to: routes.accountMunicipalities },
     ],
   },
   ACCOUNT,

@@ -1,4 +1,3 @@
-using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Catalog.Management;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Host.Controllers;
@@ -15,10 +14,6 @@ public sealed class ManagedPickupPointsController(ICommandSender commandSender, 
     [HttpGet("~/management/pickup-points")]
     public Task<IReadOnlyList<ManagedPickupPointDto>> GetAll(CancellationToken cancellationToken) =>
         QuerySender.Send(new GetManagedPickupPointsQuery(), cancellationToken);
-
-    [HttpGet("~/management/municipalities")]
-    public Task<IReadOnlyList<MunicipalityLocationDto>> GetServedMunicipalities(CancellationToken cancellationToken) =>
-        QuerySender.Send(new GetServedMunicipalitiesQuery(), cancellationToken);
 
     [HttpPost("~/management/pickup-points")]
     [ProducesResponseType<ManagedPickupPointDto>(StatusCodes.Status201Created)]

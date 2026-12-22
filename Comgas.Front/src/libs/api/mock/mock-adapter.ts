@@ -111,6 +111,7 @@ export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
   { method: 'POST', pattern: /^\/accounts\/email-confirmations(\/resend)?$/ },
   { method: 'GET', pattern: /^\/management\/orders(\/[\w-]+)?$/ },
   { method: 'GET', pattern: /^\/management\/(customers|staff-members|municipalities)$/ },
+  { method: 'PUT', pattern: /^\/management\/municipalities\/[\w-]+\/coverage$/ },
   { method: 'GET', pattern: /^\/management\/pickup-points$/ },
   { method: 'POST', pattern: /^\/management\/pickup-points$/ },
   { method: 'PUT', pattern: /^\/management\/pickup-points\/[\w-]+$/ },

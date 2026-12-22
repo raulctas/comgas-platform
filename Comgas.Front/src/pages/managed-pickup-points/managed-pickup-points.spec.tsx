@@ -26,6 +26,7 @@ const lajas = {
   availableProductIds: ['p-2', 'p-3'],
   isProvisional: true,
   isActive: true,
+  isMunicipalityActive: true,
   openOrdersQuantity: 2,
   rowVersion: 7,
 };
@@ -64,6 +65,18 @@ const mockApi = ({
             municipalityName: 'Lajas',
             provinceId: 'pr-1',
             provinceName: 'Cienfuegos',
+            isActive: true,
+            openPickupPointsQuantity: 1,
+            contractsQuantity: 0,
+          },
+          {
+            municipalityId: 'm-9',
+            municipalityName: 'Viñales',
+            provinceId: 'pr-9',
+            provinceName: 'Pinar del Río',
+            isActive: false,
+            openPickupPointsQuantity: 0,
+            contractsQuantity: 0,
           },
         ],
       };
@@ -241,6 +254,7 @@ describe('ManagedPickupPoints', () => {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
 
+    expect(screen.queryByRole('option', { name: /Viñales/ })).not.toBeInTheDocument();
     await user.selectOptions(screen.getByRole('combobox', { name: /Municipio/ }), 'm-1');
     await user.type(field(/Nombre/), 'COMGAS Centro');
     await user.type(field(/Dirección/), 'Calle Nueva # 1');
@@ -281,6 +295,18 @@ describe('ManagedPickupPoints', () => {
     });
     renderPage();
     expect(await screen.findByRole('alert')).toHaveTextContent('No se han podido cargar');
+  });
+
+  it('avisa de un punto abierto en un municipio sin servicio', async () => {
+    mockApi({ points: () => [{ ...lajas, isMunicipalityActive: false }] });
+    renderPage();
+    expect(await screen.findByText('Municipio sin servicio')).toBeInTheDocument();
+  });
+
+  it('trae elegido el municipio al que se acaba de dar servicio', async () => {
+    mockApi();
+    renderPage('/account/pickup-points/new?municipality=m-1');
+    expect(await screen.findByRole('combobox', { name: /Municipio/ })).toHaveValue('m-1');
   });
 
   it('un gestor no entra: va a su inicio', async () => {

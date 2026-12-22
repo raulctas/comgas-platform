@@ -1,6 +1,7 @@
 using System.Globalization;
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Catalog.Management;
+using Comgas.Domain.Contracts;
 using Comgas.Domain.Locations;
 using Comgas.Domain.Orders;
 using Comgas.Domain.PickupPoints;
@@ -57,7 +58,7 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
             join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id
             where pickupPointId == null || point.Id == pickupPointId
             orderby point.SortOrder, point.Name
-            select new { Point = point, MunicipalityName = municipality.Name, ProvinceName = province.Name }).ToListAsync(cancellationToken);
+            select new { Point = point, MunicipalityName = municipality.Name, IsMunicipalityActive = municipality.IsActive, ProvinceName = province.Name }).ToListAsync(cancellationToken);
         var ids = rows.Select(row => row.Point.Id).ToList();
         var hours = await context.Set<PickupPointOpeningHour>().AsNoTracking().Where(day => ids.Contains(day.PickupPointId))
             .OrderBy(day => day.WeekDay).ToListAsync(cancellationToken);
@@ -81,17 +82,25 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
             [.. products.Where(product => product.PickupPointId == row.Point.Id).Select(product => product.ProductId)],
             row.Point.IsProvisional,
             row.Point.IsActive,
+            row.IsMunicipalityActive,
             openOrders.GetValueOrDefault(row.Point.Id),
             row.Point.RowVersion))];
     }
 
-    public async Task<IReadOnlyList<MunicipalityLocationDto>> GetServedMunicipalities(CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<ManagedMunicipalityDto>> GetManagedMunicipalities(Guid? municipalityId, CancellationToken cancellationToken) =>
         await (
             from municipality in context.Set<Municipality>().AsNoTracking()
             join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id
-            where municipality.IsActive
+            where municipalityId == null || municipality.Id == municipalityId
             orderby province.Name, municipality.Name
-            select new MunicipalityLocationDto(municipality.Id, municipality.Name, province.Id, province.Name)).ToListAsync(cancellationToken);
+            select new ManagedMunicipalityDto(
+                municipality.Id,
+                municipality.Name,
+                province.Id,
+                province.Name,
+                municipality.IsActive,
+                context.Set<PickupPoint>().Count(point => point.MunicipalityId == municipality.Id && point.IsActive),
+                context.Set<Contract>().Count(contract => contract.MunicipalityId == municipality.Id))).ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<ProvinceDto>> GetProvinces(CancellationToken cancellationToken)
     {
@@ -129,6 +138,7 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
     {
         var points = await context.Set<PickupPoint>().AsNoTracking()
             .Where(point => point.MunicipalityId == municipalityId && point.IsActive)
+            .Where(point => context.Set<Municipality>().Any(municipality => municipality.Id == point.MunicipalityId && municipality.IsActive))
             .OrderBy(point => point.SortOrder).ThenBy(point => point.Name)
             .Select(point => point.Id)
             .ToListAsync(cancellationToken);

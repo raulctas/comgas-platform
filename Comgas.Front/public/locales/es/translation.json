@@ -1284,7 +1284,8 @@
       "allCustomers": "Clientes",
       "managers": "Gestores",
       "products": "Productos y precios",
-      "pickupPoints": "Puntos de entrega"
+      "pickupPoints": "Puntos de entrega",
+      "municipalities": "Municipios con servicio"
     }
   },
   "accountPage": {
@@ -1630,6 +1631,32 @@
       "hours": "En cada día que abre, la hora de cierre tiene que ser posterior a la de apertura.",
       "products": "Marca al menos un producto.",
       "review": "Revisa los campos marcados."
-    }
+    },
+    "noService": "Municipio sin servicio"
+  },
+  "managedMunicipalities": {
+    "title": "Municipios con servicio",
+    "lead": "Los clientes pueden contratar en los municipios con servicio que tengan al menos un punto de entrega abierto. Los cambios se ven en la web en unos minutos.",
+    "loading": "Cargando los municipios…",
+    "error": "No se han podido cargar los municipios. Inténtalo de nuevo.",
+    "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+    "count_one": "{{count}} municipio con servicio",
+    "count_other": "{{count}} municipios con servicio",
+    "addTitle": "Dar servicio en otro municipio",
+    "province": "Provincia",
+    "chooseProvince": "Elige una provincia",
+    "add": "Dar servicio",
+    "added": "{{name}} ya tiene servicio y se puede contratar.",
+    "addedWithoutPoint": "{{name}} ya tiene servicio. Para que se pueda contratar, añade un punto de entrega.",
+    "served": "Se puede contratar",
+    "missingPoint": "Falta un punto abierto",
+    "openPoints_one": "{{count}} punto abierto",
+    "openPoints_other": "{{count}} puntos abiertos",
+    "contracts_one": "{{count}} contrato",
+    "contracts_other": "{{count}} contratos",
+    "addPointIn": "Añadir un punto en {{name}}",
+    "remove": "Quitar el servicio",
+    "removeOf": "Quitar el servicio en {{name}}",
+    "confirmRemove": "En {{name}} no se podrá contratar y sus puntos de entrega dejarán de verse en la web. Los contratos y los pedidos que ya hay siguen adelante. Podrás volver a dar servicio cuando quieras."
   }
 }
