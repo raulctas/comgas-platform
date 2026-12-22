@@ -1,8 +1,10 @@
 using System.Globalization;
 using Comgas.Application.Business.Catalog;
+using Comgas.Application.Business.Catalog.Management;
 using Comgas.Domain.Locations;
 using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Products;
+using Comgas.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Comgas.Infrastructure.Persistence.Repositories;
@@ -19,6 +21,32 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
         ActiveProducts().Where(product => product.Slug == slug)
             .Select(product => new ProductDto(product.Id, product.Slug, product.Type, product.WeightKilograms, new MoneyDto(product.Price.Amount, product.Price.CurrencyId)))
             .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<ManagedProductDto>> GetManagedProducts(CancellationToken cancellationToken) =>
+        await context.Set<Product>().AsNoTracking().OrderBy(product => product.SortOrder).ThenBy(product => product.Slug)
+            .Select(product => new ManagedProductDto(product.Id, product.Slug, product.Name, new MoneyDto(product.Price.Amount, product.Price.CurrencyId), product.IsActive, product.RowVersion))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<ProductChangeDto>> GetProductChanges(int maxChanges, CancellationToken cancellationToken)
+    {
+        var rows = await (
+            from change in context.Set<ProductChange>().AsNoTracking()
+            join product in context.Set<Product>().AsNoTracking() on change.ProductId equals product.Id
+            join user in context.Set<User>().AsNoTracking() on change.CreatedBy equals (Guid?)user.Id into authors
+            from author in authors.DefaultIfEmpty()
+            orderby change.CreatedAt descending, change.Id descending
+            select new { Change = change, product.Slug, AuthorName = author!.FullName }).Take(maxChanges).ToListAsync(cancellationToken);
+        return [.. rows.Select(row => new ProductChangeDto(
+            row.Change.Id,
+            row.Slug,
+            row.Change.CreatedAt,
+            row.AuthorName,
+            Amount(row.Change.PriceFromAmount, row.Change.CurrencyId),
+            Amount(row.Change.PriceToAmount, row.Change.CurrencyId),
+            row.Change.IsActiveTo))];
+
+        static MoneyDto? Amount(decimal? amount, string? currencyId) => amount is { } value ? new MoneyDto(value, currencyId!) : null;
+    }
 
     public async Task<IReadOnlyList<ProvinceDto>> GetProvinces(CancellationToken cancellationToken)
     {

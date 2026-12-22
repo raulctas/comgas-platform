@@ -4,6 +4,7 @@ import {
   FileText,
   LogOut,
   Package,
+  Tag,
   User,
   Users,
   X,
@@ -21,6 +22,7 @@ import styles from './account-menu.module.css';
 const GROUP_ICONS: Record<AccountMenuGroup['key'], typeof Package> = {
   orders: Package,
   customers: Users,
+  catalog: Tag,
   contract: FileText,
   account: User,
   help: CircleHelp,

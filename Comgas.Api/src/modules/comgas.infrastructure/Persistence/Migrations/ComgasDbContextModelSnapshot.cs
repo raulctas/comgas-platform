@@ -3810,6 +3810,11 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(120)")
                         .HasColumnName("Product_Name");
 
+                    b.Property<int>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("Row_Version");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -3865,6 +3870,76 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UK_Products_Slug_Active_Unique_Marker");
 
                     b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Products.ProductChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Product_Change");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<string>("CurrencyId")
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("ID_Currency")
+                        .IsFixedLength();
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<bool?>("IsActiveTo")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Is_Active_To");
+
+                    b.Property<decimal?>("PriceFromAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("Price_From_Amount");
+
+                    b.Property<decimal?>("PriceToAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("Price_To_Amount");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Product");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.HasKey("Id")
+                        .HasName("PK_ProductChanges");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IDX_ProductChanges_Created_At");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("IDX_ProductChanges_ID_Product");
+
+                    b.ToTable("ProductChanges");
                 });
 
             modelBuilder.Entity("Comgas.Domain.Users.User", b =>
@@ -4327,6 +4402,16 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasConstraintName("FK_Products_ProductTypes");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Products.ProductChange", b =>
+                {
+                    b.HasOne("Comgas.Domain.Products.Product", null)
+                        .WithMany("Changes")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ProductChanges_Products");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Users.User", b =>
                 {
                     b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Users.AccountRole>", null)
@@ -4359,6 +4444,11 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.Navigation("OpeningHours");
 
                     b.Navigation("_availableProducts");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Products.Product", b =>
+                {
+                    b.Navigation("Changes");
                 });
 #pragma warning restore 612, 618
         }

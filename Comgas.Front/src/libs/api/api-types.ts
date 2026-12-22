@@ -908,6 +908,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/management/products/changes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: Administrator. Los últimos 50 cambios de precio y disponibilidad, del más reciente al más antiguo. */
+    get: operations['getProductChanges'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/management/products/{productId}': {
     parameters: {
       query?: never;
@@ -916,7 +933,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** @description Rol: Admin. Slug, tipo y peso no cambian. */
+    /** @description Rol: Administrator. Precio y si se vende; los pedidos ya hechos guardan su precio. 409 (ConcurrentUpdate) si alguien lo cambió después de leer rowVersion. */
     put: operations['updateProduct'];
     post?: never;
     delete?: never;
@@ -1424,10 +1441,25 @@ export interface components {
       weightKilograms?: number | null;
       price: components['schemas']['Money'];
     };
-    ManagedProductDto: components['schemas']['ProductDto'] & {
+    ManagedProductDto: {
+      productId: components['schemas']['Guid'];
+      slug: string;
       name: string;
-      sortOrder: number;
+      price: components['schemas']['Money'];
+      /** @description false: no se vende, pero no se borra */
       isActive: boolean;
+      rowVersion: number;
+    };
+    /** @description Cambia el precio (priceFrom y priceTo) o si se vende (isActiveTo) */
+    ProductChangeDto: {
+      productChangeId: components['schemas']['Guid'];
+      productSlug: string;
+      /** Format: date-time */
+      changedAt: string;
+      authorName?: string | null;
+      priceFrom?: components['schemas']['Money'] | null;
+      priceTo?: components['schemas']['Money'] | null;
+      isActiveTo?: boolean | null;
     };
     ProvinceDto: {
       provinceId: components['schemas']['Guid'];
@@ -1946,11 +1978,10 @@ export interface components {
       isActive: boolean;
     };
     UpdateProductCommand: {
-      name: string;
+      /** @description En la divisa que ya tiene el producto */
       price: number;
-      currencyId: string;
-      sortOrder: number;
       isActive: boolean;
+      rowVersion: number;
     };
     /** @description Los días y los productos van en cada punto de entrega */
     UpdateMunicipalityCoverageCommand: {
@@ -3568,6 +3599,28 @@ export interface operations {
       409: components['responses']['Conflict'];
     };
   };
+  getProductChanges: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cambios */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProductChangeDto'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
   updateProduct: {
     parameters: {
       query?: never;
@@ -3589,13 +3642,14 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ProductDto'];
+          'application/json': components['schemas']['ManagedProductDto'];
         };
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
     };
   };
   updateMunicipalityCoverage: {

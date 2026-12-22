@@ -259,7 +259,9 @@
       "how": "Show the QR code you receive by email and the contract holder’s ID card.",
       "invoice": "The electronic invoice arrives by email once the DGII accepts it."
     },
-    "othersTitle": "Other services"
+    "othersTitle": "Other services",
+    "notOnSale": "{{name}}: not on sale right now",
+    "seeOthers": "See the other services"
   },
   "pickupPointsPage": {
     "title": "Pickup points",
@@ -1265,7 +1267,8 @@
       "contract": "Contract",
       "account": "My account",
       "help": "Need help?",
-      "customers": "People"
+      "customers": "People",
+      "catalog": "Catalogue"
     },
     "items": {
       "profile": "My details",
@@ -1279,7 +1282,8 @@
       "dashboard": "Home",
       "myCustomers": "My customers",
       "allCustomers": "Customers",
-      "managers": "Managers"
+      "managers": "Managers",
+      "products": "Products and prices"
     }
   },
   "accountPage": {
@@ -1528,5 +1532,41 @@
       "Pending": "Invitation pending",
       "Inactive": "Deactivated"
     }
+  },
+  "managedProducts": {
+    "title": "Products",
+    "lead": "Changes show on the website within a few minutes. Orders already placed keep their price.",
+    "loading": "Loading the products…",
+    "error": "We couldn't load the products. Please try again.",
+    "onSale": "On sale",
+    "notOnSale": "Not on sale",
+    "changePrice": "Change the price",
+    "changePriceOf": "Change the price of {{name}}",
+    "stop": "Stop selling",
+    "stopOf": "Stop selling {{name}}",
+    "resume": "Sell again",
+    "resumeOf": "Sell {{name}} again",
+    "newPrice": "New price ({{currency}})",
+    "invalidPrice": "Enter a price between 0.01 and 10000, with no thousands separator and at most two decimals.",
+    "samePrice": "That is already the price.",
+    "cancel": "Cancel",
+    "saved": "Saved.",
+    "conflict": "Someone else changed this product first. You now see how it stands; change it again if needed.",
+    "saveError": "We couldn't save it. Please try again.",
+    "confirm": {
+      "price": "{{name}} will go from {{from}} to {{to}}.",
+      "stop": "{{name}} will no longer show on the website and nobody will be able to buy it. You can sell it again at any time.",
+      "resume": "{{name}} will show on the website again and customers will be able to buy it.",
+      "submit": "Confirm the change"
+    },
+    "changes": {
+      "title": "Change log",
+      "empty": "There are no changes yet.",
+      "error": "We couldn't load the change log.",
+      "price": "from {{from}} to {{to}}",
+      "stopped": "no longer on sale",
+      "resumed": "back on sale"
+    },
+    "continue": "Continue"
   }
 }

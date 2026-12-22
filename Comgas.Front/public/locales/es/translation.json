@@ -259,7 +259,9 @@
       "how": "Presentas el código QR que te llega por correo y el carné del titular del contrato.",
       "invoice": "La factura electrónica te llega por correo cuando la acepta la DGII."
     },
-    "othersTitle": "Otros servicios"
+    "othersTitle": "Otros servicios",
+    "notOnSale": "{{name}}: ahora mismo no está a la venta",
+    "seeOthers": "Ver los otros servicios"
   },
   "pickupPointsPage": {
     "title": "Puntos de entrega",
@@ -1265,7 +1267,8 @@
       "contract": "Contrato",
       "account": "Mi cuenta",
       "help": "¿Necesitas ayuda?",
-      "customers": "Personas"
+      "customers": "Personas",
+      "catalog": "Catálogo"
     },
     "items": {
       "profile": "Mis datos",
@@ -1279,7 +1282,8 @@
       "dashboard": "Inicio",
       "myCustomers": "Mis clientes",
       "allCustomers": "Clientes",
-      "managers": "Gestores"
+      "managers": "Gestores",
+      "products": "Productos y precios"
     }
   },
   "accountPage": {
@@ -1528,5 +1532,41 @@
       "Pending": "Invitación pendiente",
       "Inactive": "De baja"
     }
+  },
+  "managedProducts": {
+    "title": "Productos",
+    "lead": "Los cambios se ven en la web en unos minutos. Los pedidos ya hechos conservan su precio.",
+    "loading": "Cargando los productos…",
+    "error": "No se han podido cargar los productos. Inténtalo de nuevo.",
+    "onSale": "En venta",
+    "notOnSale": "No se vende",
+    "changePrice": "Cambiar el precio",
+    "changePriceOf": "Cambiar el precio de {{name}}",
+    "stop": "Dejar de vender",
+    "stopOf": "Dejar de vender {{name}}",
+    "resume": "Volver a vender",
+    "resumeOf": "Volver a vender {{name}}",
+    "newPrice": "Precio nuevo ({{currency}})",
+    "invalidPrice": "Escribe un precio entre 0,01 y 10000, sin separar los miles y con dos decimales como máximo.",
+    "samePrice": "Ese es el precio que ya tiene.",
+    "cancel": "Cancelar",
+    "saved": "Guardado.",
+    "conflict": "Otra persona cambió este producto antes. Ya ves cómo está ahora; si hace falta, vuelve a cambiarlo.",
+    "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+    "confirm": {
+      "price": "{{name}} pasará de {{from}} a {{to}}.",
+      "stop": "{{name}} dejará de verse en la web y no se podrá comprar. Podrás volver a venderlo cuando quieras.",
+      "resume": "{{name}} volverá a verse en la web y se podrá comprar.",
+      "submit": "Confirmar el cambio"
+    },
+    "changes": {
+      "title": "Registro de cambios",
+      "empty": "Todavía no hay cambios.",
+      "error": "No se ha podido cargar el registro de cambios.",
+      "price": "de {{from}} a {{to}}",
+      "stopped": "dejó de venderse",
+      "resumed": "volvió a venderse"
+    },
+    "continue": "Continuar"
   }
 }
