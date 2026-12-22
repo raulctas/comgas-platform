@@ -736,23 +736,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/management/contracts': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** @description Rol: Manager */
-    get: operations['getContractsByFilters'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/management/contracts/{contractNumber}': {
     parameters: {
       query?: never;
@@ -760,9 +743,9 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager. Cada lectura queda en ManagementReadAudits. */
+    /** @description Rol: Manager. Se busca en ~/management/customers. */
     get: operations['getManagedContractByNumber'];
-    /** @description Rol: Manager */
+    /** @description Rol: Manager. Corrige los datos con una nota; el tipo de contrato no cambia y los pedidos ya hechos conservan los suyos. */
     put: operations['updateContract'];
     post?: never;
     delete?: never;
@@ -780,7 +763,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager */
+    /** @description Rol: Manager. Suspende o reactiva, con el motivo. Suspendido no puede comprar; sus pedidos siguen. */
     post: operations['changeContractStatus'];
     delete?: never;
     options?: never;
@@ -1872,48 +1855,72 @@ export interface components {
       reason: string;
       rowVersion: number;
     };
-    ManagedContractSummaryDto: {
+    ContractChangeDto: {
+      contractChangeId: components['schemas']['Guid'];
+      /** Format: date-time */
+      changedAt: string;
+      authorName?: string | null;
+      statusTo?: components['schemas']['ContractStatus'] | null;
+      changedFields: (
+        | 'HolderFullName'
+        | 'NationalId'
+        | 'Phone'
+        | 'Email'
+        | 'MunicipalityId'
+        | 'Address'
+        | 'BusinessType'
+        | 'BusinessName'
+        | 'TaxId'
+        | 'LanguageCode'
+      )[];
+      note: string;
+    };
+    ManagedContractDto: {
       contractNumber: components['schemas']['ContractNumber'];
+      status: components['schemas']['ContractStatus'];
       segment: components['schemas']['CustomerSegment'];
       businessType?: components['schemas']['BusinessType'] | null;
-      holderFullName: string;
       businessName?: string | null;
+      taxId?: string | null;
+      holderFullName: string;
+      nationalId: string;
+      phone: string;
+      email: string;
+      provinceId: components['schemas']['Guid'];
+      provinceName: string;
+      municipalityId: components['schemas']['Guid'];
       municipalityName: string;
-      status: components['schemas']['ContractStatus'];
-      heldCylindersQuantity: number;
-      ordersQuantity: number;
+      address: string;
+      languageCode: components['schemas']['LanguageCode'];
       /** Format: date-time */
       createdAt: string;
-    };
-    ManagedContractSummaryPage: components['schemas']['PageBase'] & {
-      items: components['schemas']['ManagedContractSummaryDto'][];
-    };
-    ManagedContractDetailDto: components['schemas']['ContractData'] & {
-      contractNumber: components['schemas']['ContractNumber'];
-      status: components['schemas']['ContractStatus'];
-      /** Format: date-time */
-      anonymizedAt?: string | null;
-      statusHistory: {
-        /** Format: date-time */
-        occurredAt: string;
-        status: components['schemas']['ContractStatus'];
-        reason?: string | null;
-        createdByName: string;
-      }[];
-      heldCylinders: {
-        serialNumber: string;
-        /** Format: date-time */
-        assignedAt: string;
-      }[];
-      lastOrders: components['schemas']['OrderSummaryDto'][];
+      /** @description La cuenta que lo tiene; null si no está en ninguna */
+      accountEmail?: string | null;
+      heldCylindersQuantity: number;
+      ordersQuantity: number;
+      openOrdersQuantity: number;
+      /** @description El más reciente primero */
+      changes: components['schemas']['ContractChangeDto'][];
       rowVersion: number;
     };
-    UpdateContractCommand: components['schemas']['ContractData'] & {
+    UpdateContractCommand: {
+      businessType?: components['schemas']['BusinessType'] | null;
+      businessName?: string | null;
+      taxId?: string | null;
+      holderFullName: string;
+      nationalId: string;
+      phone: string;
+      /** Format: email */
+      email: string;
+      municipalityId: components['schemas']['Guid'];
+      address: string;
+      languageCode: components['schemas']['LanguageCode'];
       note: string;
       rowVersion: number;
     };
     ChangeContractStatusCommand: {
-      targetStatus: components['schemas']['ContractStatus'];
+      /** @enum {string} */
+      targetStatus: 'Active' | 'Suspended';
       reason: string;
       rowVersion: number;
     };
@@ -2176,7 +2183,7 @@ export interface components {
         [name: string]: unknown;
       };
       content: {
-        'application/json': components['schemas']['ManagedContractDetailDto'];
+        'application/json': components['schemas']['ManagedContractDto'];
       };
     };
   };
@@ -3304,38 +3311,6 @@ export interface operations {
       403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
       409: components['responses']['Conflict'];
-    };
-  };
-  getContractsByFilters: {
-    parameters: {
-      query?: {
-        segment?: components['schemas']['CustomerSegment'];
-        businessType?: components['schemas']['BusinessType'];
-        statuses?: components['schemas']['ContractStatus'][];
-        provinceId?: components['parameters']['ProvinceIdQuery'];
-        municipalityId?: components['parameters']['MunicipalityIdQuery'];
-        search?: components['parameters']['Search'];
-        pageIndex?: components['parameters']['PageIndex'];
-        pageSize?: components['parameters']['PageSize'];
-        sortBy?: 'createdAt' | 'contractNumber';
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Página de contratos */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ManagedContractSummaryPage'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      403: components['responses']['Forbidden'];
     };
   };
   getManagedContractByNumber: {

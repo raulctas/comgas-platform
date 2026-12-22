@@ -1148,6 +1148,71 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.ToTable("Contracts");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Contracts.ContractChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Contract_Change");
+
+                    b.Property<string>("ChangedFields")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("Changed_Fields");
+
+                    b.Property<Guid>("ContractId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Contract");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("Note");
+
+                    b.Property<byte?>("StatusTo")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Contract_Status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.HasKey("Id")
+                        .HasName("PK_ContractChanges");
+
+                    b.HasIndex("ContractId")
+                        .HasDatabaseName("IDX_ContractChanges_ID_Contract");
+
+                    b.HasIndex("StatusTo")
+                        .HasDatabaseName("IDX_ContractChanges_ID_Contract_Status");
+
+                    b.ToTable("ContractChanges");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Cylinders.Cylinder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4236,6 +4301,22 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasConstraintName("FK_Contracts_ContractStatuses");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Contracts.ContractChange", b =>
+                {
+                    b.HasOne("Comgas.Domain.Contracts.Contract", null)
+                        .WithMany("Changes")
+                        .HasForeignKey("ContractId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ContractChanges_Contracts");
+
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.ContractStatus>", null)
+                        .WithMany()
+                        .HasForeignKey("StatusTo")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_ContractChanges_ContractStatuses");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Cylinders.Cylinder", b =>
                 {
                     b.HasOne("Comgas.Domain.Contracts.Contract", null)
@@ -4430,6 +4511,11 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_UserSessions_Users");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Contracts.Contract", b =>
+                {
+                    b.Navigation("Changes");
                 });
 
             modelBuilder.Entity("Comgas.Domain.Orders.Order", b =>

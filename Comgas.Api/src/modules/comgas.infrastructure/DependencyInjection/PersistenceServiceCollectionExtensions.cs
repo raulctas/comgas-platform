@@ -1,6 +1,7 @@
 using Comgas.Application.Business.Accounts.Management;
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Contracts;
+using Comgas.Application.Business.Contracts.Management;
 using Comgas.Application.Business.Orders;
 using Comgas.Application.Business.Orders.Management;
 using Comgas.BuildingBlocks.Domain.Persistence;
@@ -51,6 +52,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ICatalogReadRepository, CatalogReadRepository>();
         services.AddScoped<IManagedOrderReadRepository, ManagedOrderReadRepository>();
         services.AddScoped<IPeopleReadRepository, PeopleReadRepository>();
+        services.AddScoped<IManagedContractReadRepository, ManagedContractReadRepository>();
         services.AddScoped<ICustomerOrderReadRepository, CustomerOrderReadRepository>();
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<IContractRepository, ContractRepository>();

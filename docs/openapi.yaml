@@ -898,46 +898,11 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
 
   # ---------------------------------------------------------------- Gestión de contratos
-  /management/contracts:
-    get:
-      tags: [Management - Contracts]
-      operationId: getContractsByFilters
-      description: 'Rol: Manager'
-      security: [session: []]
-      parameters:
-        - name: segment
-          in: query
-          schema: {$ref: '#/components/schemas/CustomerSegment'}
-        - name: businessType
-          in: query
-          schema: {$ref: '#/components/schemas/BusinessType'}
-        - name: statuses
-          in: query
-          schema:
-            type: array
-            items: {$ref: '#/components/schemas/ContractStatus'}
-        - $ref: '#/components/parameters/ProvinceIdQuery'
-        - $ref: '#/components/parameters/MunicipalityIdQuery'
-        - $ref: '#/components/parameters/Search'
-        - $ref: '#/components/parameters/PageIndex'
-        - $ref: '#/components/parameters/PageSize'
-        - name: sortBy
-          in: query
-          schema: {type: string, enum: [createdAt, contractNumber], default: createdAt}
-      responses:
-        '200':
-          description: Página de contratos
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ManagedContractSummaryPage'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-
   /management/contracts/{contractNumber}:
     get:
       tags: [Management - Contracts]
       operationId: getManagedContractByNumber
-      description: 'Rol: Manager. Cada lectura queda en ManagementReadAudits.'
+      description: 'Rol: Manager. Se busca en ~/management/customers.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/ContractNumber'
@@ -949,7 +914,7 @@ paths:
     put:
       tags: [Management - Contracts]
       operationId: updateContract
-      description: 'Rol: Manager'
+      description: 'Rol: Manager. Corrige los datos con una nota; el tipo de contrato no cambia y los pedidos ya hechos conservan los suyos.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ContractNumber'
@@ -970,7 +935,7 @@ paths:
     post:
       tags: [Management - Contracts]
       operationId: changeContractStatus
-      description: 'Rol: Manager'
+      description: 'Rol: Manager. Suspende o reactiva, con el motivo. Suspendido no puede comprar; sus pedidos siguen.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ContractNumber'
@@ -1602,7 +1567,7 @@ components:
       description: Ficha del contrato
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/ManagedContractDetailDto'}
+          schema: {$ref: '#/components/schemas/ManagedContractDto'}
 
   schemas:
     # ------------------------------------------------------------ Tipos básicos
@@ -2522,77 +2487,76 @@ components:
         rowVersion: {type: integer}
 
     # ------------------------------------------------------------ Gestión de contratos
-    ManagedContractSummaryDto:
+    ContractChangeDto:
       type: object
-      required: [contractNumber, segment, holderFullName, municipalityName, status, heldCylindersQuantity, ordersQuantity, createdAt]
+      required: [contractChangeId, changedAt, changedFields, note]
+      properties:
+        contractChangeId: {$ref: '#/components/schemas/Guid'}
+        changedAt: {type: string, format: date-time}
+        authorName: {type: [string, 'null']}
+        statusTo:
+          oneOf:
+            - $ref: '#/components/schemas/ContractStatus'
+            - type: 'null'
+        changedFields:
+          type: array
+          items: {type: string, enum: [HolderFullName, NationalId, Phone, Email, MunicipalityId, Address, BusinessType, BusinessName, TaxId, LanguageCode]}
+        note: {type: string}
+    ManagedContractDto:
+      type: object
+      required: [contractNumber, status, segment, holderFullName, nationalId, phone, email, provinceId, provinceName, municipalityId, municipalityName, address, languageCode, createdAt, heldCylindersQuantity, ordersQuantity, openOrdersQuantity, changes, rowVersion]
       properties:
         contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        status: {$ref: '#/components/schemas/ContractStatus'}
         segment: {$ref: '#/components/schemas/CustomerSegment'}
         businessType:
           oneOf:
             - $ref: '#/components/schemas/BusinessType'
             - type: 'null'
-        holderFullName: {type: string}
         businessName: {type: [string, 'null']}
+        taxId: {type: [string, 'null']}
+        holderFullName: {type: string}
+        nationalId: {type: string}
+        phone: {type: string}
+        email: {type: string}
+        provinceId: {$ref: '#/components/schemas/Guid'}
+        provinceName: {type: string}
+        municipalityId: {$ref: '#/components/schemas/Guid'}
         municipalityName: {type: string}
-        status: {$ref: '#/components/schemas/ContractStatus'}
+        address: {type: string}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+        createdAt: {type: string, format: date-time}
+        accountEmail: {type: [string, 'null'], description: La cuenta que lo tiene; null si no está en ninguna}
         heldCylindersQuantity: {type: integer}
         ordersQuantity: {type: integer}
-        createdAt: {type: string, format: date-time}
-    ManagedContractSummaryPage:
-      allOf:
-        - $ref: '#/components/schemas/PageBase'
-        - type: object
-          required: [items]
-          properties:
-            items:
-              type: array
-              items: {$ref: '#/components/schemas/ManagedContractSummaryDto'}
-    ManagedContractDetailDto:
-      allOf:
-        - $ref: '#/components/schemas/ContractData'
-        - type: object
-          required: [contractNumber, status, statusHistory, heldCylinders, lastOrders, rowVersion]
-          properties:
-            contractNumber: {$ref: '#/components/schemas/ContractNumber'}
-            status: {$ref: '#/components/schemas/ContractStatus'}
-            anonymizedAt: {type: [string, 'null'], format: date-time}
-            statusHistory:
-              type: array
-              items:
-                type: object
-                required: [occurredAt, status, createdByName]
-                properties:
-                  occurredAt: {type: string, format: date-time}
-                  status: {$ref: '#/components/schemas/ContractStatus'}
-                  reason: {type: [string, 'null']}
-                  createdByName: {type: string}
-            heldCylinders:
-              type: array
-              items:
-                type: object
-                required: [serialNumber, assignedAt]
-                properties:
-                  serialNumber: {type: string}
-                  assignedAt: {type: string, format: date-time}
-            lastOrders:
-              type: array
-              items: {$ref: '#/components/schemas/OrderSummaryDto'}
-            rowVersion: {type: integer}
+        openOrdersQuantity: {type: integer}
+        changes: {type: array, items: {$ref: '#/components/schemas/ContractChangeDto'}, description: El más reciente primero}
+        rowVersion: {type: integer}
     UpdateContractCommand:
-      allOf:
-        - $ref: '#/components/schemas/ContractData'
-        - type: object
-          required: [note, rowVersion]
-          properties:
-            note: {type: string, maxLength: 500}
-            rowVersion: {type: integer}
+      type: object
+      required: [holderFullName, nationalId, phone, email, municipalityId, address, languageCode, note, rowVersion]
+      properties:
+        businessType:
+          oneOf:
+            - $ref: '#/components/schemas/BusinessType'
+            - type: 'null'
+        businessName: {type: [string, 'null'], minLength: 2, maxLength: 150}
+        taxId: {type: [string, 'null'], maxLength: 20}
+        holderFullName: {type: string, minLength: 2, maxLength: 120}
+        nationalId: {type: string, pattern: '^[0-9]{11}$'}
+        phone: {type: string, maxLength: 30}
+        email: {type: string, format: email, maxLength: 254}
+        municipalityId: {$ref: '#/components/schemas/Guid'}
+        address: {type: string, minLength: 5, maxLength: 250}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+        note: {type: string, minLength: 1, maxLength: 500}
+        rowVersion: {type: integer}
     ChangeContractStatusCommand:
       type: object
       required: [targetStatus, reason, rowVersion]
       properties:
-        targetStatus: {$ref: '#/components/schemas/ContractStatus'}
-        reason: {type: string, maxLength: 500}
+        targetStatus: {type: string, enum: [Active, Suspended]}
+        reason: {type: string, minLength: 1, maxLength: 500}
         rowVersion: {type: integer}
     AnonymizeContractCommand:
       type: object

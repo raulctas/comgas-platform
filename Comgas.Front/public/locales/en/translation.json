@@ -1658,5 +1658,56 @@
     "remove": "Stop service",
     "removeOf": "Stop service in {{name}}",
     "confirmRemove": "Customers won't be able to sign up in {{name}} and its pickup points will no longer show on the website. Existing contracts and orders go ahead. You can offer service again at any time."
+  },
+  "managedContract": {
+    "title": "Contract {{number}}",
+    "back": "Back to customers",
+    "loading": "Loading the contract…",
+    "error": "We couldn't load the contract. Please try again.",
+    "notFound": "This contract doesn't exist.",
+    "data": "Contract details",
+    "edit": "Correct the details",
+    "saved": "Details corrected.",
+    "account": "Account",
+    "cylinders": "Cylinders",
+    "orders": "Orders",
+    "changes": "Changes",
+    "noChanges": "Nothing has been changed from the panel yet.",
+    "formHint": "Existing orders keep the details they had.",
+    "note": "Reason for the correction",
+    "noteHint": "The customer won't see it. For example: \"Called to change the phone number\".",
+    "conflict": "Someone else changed this contract first. You now see how it stands; try again if needed.",
+    "formConflict": "Someone else changed this contract while you were correcting it. Cancel and open the form again to see how it stands.",
+    "saveError": "We couldn't save it. Please try again.",
+    "status": {
+      "title": "Status",
+      "Active": "This contract can be used to buy.",
+      "Suspended": "This contract can't be used to buy until it is reactivated.",
+      "terminated": "The contract has ended and can no longer be changed.",
+      "suspend": "Suspend the contract",
+      "reactivate": "Reactivate the contract",
+      "suspendConfirm": "This contract won't be usable for buying. Its existing orders go ahead.",
+      "reactivateConfirm": "This contract will be usable for buying again.",
+      "reason": "Reason",
+      "reasonRequired": "Enter the reason."
+    },
+    "changedTo": {
+      "Active": "Reactivated",
+      "Suspended": "Suspended",
+      "Terminated": "Ended"
+    },
+    "corrected": "Corrected: {{fields}}",
+    "fields": {
+      "HolderFullName": "name",
+      "NationalId": "ID card",
+      "Phone": "phone",
+      "Email": "email",
+      "MunicipalityId": "municipality",
+      "Address": "address",
+      "BusinessType": "business type",
+      "BusinessName": "business name",
+      "TaxId": "tax ID",
+      "LanguageCode": "language"
+    }
   }
 }

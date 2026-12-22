@@ -1658,5 +1658,56 @@
     "remove": "Quitar el servicio",
     "removeOf": "Quitar el servicio en {{name}}",
     "confirmRemove": "En {{name}} no se podrá contratar y sus puntos de entrega dejarán de verse en la web. Los contratos y los pedidos que ya hay siguen adelante. Podrás volver a dar servicio cuando quieras."
+  },
+  "managedContract": {
+    "title": "Contrato {{number}}",
+    "back": "Volver a los clientes",
+    "loading": "Cargando el contrato…",
+    "error": "No se ha podido cargar el contrato. Inténtalo de nuevo.",
+    "notFound": "Este contrato no existe.",
+    "data": "Datos del contrato",
+    "edit": "Corregir los datos",
+    "saved": "Datos corregidos.",
+    "account": "Cuenta",
+    "cylinders": "Cilindros",
+    "orders": "Pedidos",
+    "changes": "Cambios",
+    "noChanges": "Todavía no se ha cambiado nada desde el panel.",
+    "formHint": "Los pedidos ya hechos conservan los datos que tenían.",
+    "note": "Motivo de la corrección",
+    "noteHint": "El cliente no lo ve. Por ejemplo: «Llamó para cambiar el teléfono».",
+    "conflict": "Otra persona cambió este contrato antes. Ya ves cómo está ahora; si hace falta, vuelve a intentarlo.",
+    "formConflict": "Otra persona cambió este contrato mientras lo corregías. Cancela y vuelve a abrir el formulario para ver cómo está ahora.",
+    "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+    "status": {
+      "title": "Estado",
+      "Active": "Con este contrato se puede comprar.",
+      "Suspended": "Con este contrato no se puede comprar hasta que se reactive.",
+      "terminated": "El contrato está de baja y ya no se puede cambiar.",
+      "suspend": "Suspender el contrato",
+      "reactivate": "Reactivar el contrato",
+      "suspendConfirm": "No se podrá comprar con este contrato. Sus pedidos ya hechos siguen adelante.",
+      "reactivateConfirm": "Se podrá volver a comprar con este contrato.",
+      "reason": "Motivo",
+      "reasonRequired": "Escribe el motivo."
+    },
+    "changedTo": {
+      "Active": "Reactivado",
+      "Suspended": "Suspendido",
+      "Terminated": "De baja"
+    },
+    "corrected": "Corregido: {{fields}}",
+    "fields": {
+      "HolderFullName": "nombre",
+      "NationalId": "carné",
+      "Phone": "teléfono",
+      "Email": "correo",
+      "MunicipalityId": "municipio",
+      "Address": "dirección",
+      "BusinessType": "tipo de negocio",
+      "BusinessName": "nombre del negocio",
+      "TaxId": "NIT",
+      "LanguageCode": "idioma"
+    }
   }
 }
