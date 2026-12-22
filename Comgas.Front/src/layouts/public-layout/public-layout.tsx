@@ -14,7 +14,7 @@ export const MAIN_CONTENT_ID = 'main-content';
 
 /**
  * Estructura de la zona pública: cabecera, contenido y pie. Es para visitantes y clientes: un
- * gestor o un administrador con sesión va a sus pedidos.
+ * gestor o un administrador con sesión va a su inicio.
  */
 export const PublicLayout = () => {
   const { t } = useTranslation();
@@ -32,7 +32,7 @@ export const PublicLayout = () => {
   }, [pathname, hash]);
 
   if (isStaff(user.data)) {
-    return <Navigate to={routes.accountOrders} replace />;
+    return <Navigate to={routes.accountDashboard} replace />;
   }
 
   return (

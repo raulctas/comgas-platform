@@ -23,6 +23,9 @@ public sealed record ManagedOrderSummaryDto(
 
 public sealed record ManagedOrderSummaryPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<ManagedOrderSummaryDto> Items);
 
+/// <summary>Cuántos pedidos hay en un estado y cuántos de ellos llevan más de 72 horas sin recoger.</summary>
+public sealed record OrderStatusCountDto(OrderStatus Status, int OrdersQuantity, int NotCollectedQuantity);
+
 /// <summary>Titular completo: para cotejar el carné en la entrega y contactar si no recoge.</summary>
 public sealed record ManagedOrderHolderDto(string HolderFullName, string NationalId, string Phone, string Email, string Address);
 

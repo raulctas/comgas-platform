@@ -37,6 +37,16 @@
   color: var(--color-primary);
 }
 
+.filters {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.search {
+  display: grid;
+  gap: var(--space-3);
+}
+
 .count {
   margin: var(--space-4) 0 var(--space-2);
   color: var(--color-text-muted);
@@ -235,6 +245,15 @@
 }
 
 @media (width >= 768px) {
+  .filters {
+    grid-template-columns: 1fr 16rem;
+  }
+
+  .search {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
   .row {
     flex-direction: row;
     align-items: center;

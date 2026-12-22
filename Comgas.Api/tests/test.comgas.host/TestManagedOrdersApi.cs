@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Comgas.Host.Tests;
 
@@ -81,6 +82,37 @@ public sealed class TestManagedOrdersApi
     }
 
     [TestMethod]
+    public async Task TheSummaryCountsOrdersByStatusAndTheListFindsTheOnesNotCollected()
+    {
+        // Con su propia base de datos: los demás tests crean pedidos a la vez.
+        var database = HostDatabase.For("comgas_host_samples");
+        await HostAssembly.PrepareDatabase(database);
+        await using var factory = new ComgasApiFactory(database);
+        using var manager = await SignedIn("Manager", factory);
+
+        async Task<Dictionary<string, (int Orders, int NotCollected)>> Counts() =>
+            (await Json(await manager.GetAsync(Relative("management/orders/status-counts")), HttpStatusCode.OK)).EnumerateArray().ToDictionary(
+                item => item.GetProperty("status").GetString()!,
+                item => (item.GetProperty("ordersQuantity").GetInt32(), item.GetProperty("notCollectedQuantity").GetInt32()));
+
+        async Task<List<bool>> Found(bool isNotCollected) =>
+            [.. (await Json(await manager.GetAsync(Relative($"management/orders?statuses=ReadyForPickup&isNotCollected={isNotCollected}")), HttpStatusCode.OK))
+                .GetProperty("items").EnumerateArray().Select(item => item.GetProperty("isNotCollected").GetBoolean())];
+
+        Assert.AreEqual(0, (await Counts()).Count);
+        await using var scope = factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<SampleOrders>().CreateAsync(null, CancellationToken.None);
+
+        var counts = await Counts();
+        Assert.AreEqual(8, counts.Count);
+        Assert.AreEqual((2, 0), counts["Placed"]);
+        Assert.AreEqual((4, 2), counts["ReadyForPickup"]);
+        Assert.AreEqual((1, 0), counts["Incident"]);
+        CollectionAssert.AreEqual(new[] { true, true }, await Found(true));
+        CollectionAssert.AreEqual(new[] { false, false }, await Found(false));
+    }
+
+    [TestMethod]
     public async Task OnlyManagementSessionsMaySeeOrders()
     {
         using var anonymous = Factory.CreateHttpsClient();
@@ -89,6 +121,7 @@ public sealed class TestManagedOrdersApi
 
         using var withoutSession = await anonymous.GetAsync(Relative("management/orders"));
         using var asCustomer = await customer.GetAsync(Relative("management/orders"));
+        using var countsAsCustomer = await customer.GetAsync(Relative("management/orders/status-counts"));
         using var detailAsCustomer = await customer.GetAsync(Relative("management/orders/ABCDEFGHJK"));
         using var unknown = await manager.GetAsync(Relative("management/orders/ABCDEFGHJK"));
         using var malformed = await manager.GetAsync(Relative("management/orders/no-es-un-codigo"));
@@ -96,6 +129,7 @@ public sealed class TestManagedOrdersApi
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, withoutSession.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, asCustomer.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, countsAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, detailAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, malformed.StatusCode);
@@ -147,9 +181,9 @@ public sealed class TestManagedOrdersApi
         return products.EnumerateArray().Single(product => product.GetProperty("slug").GetString() == slug).GetProperty("productId").GetGuid();
     }
 
-    private static async Task<HttpClient> SignedIn(string role)
+    private static async Task<HttpClient> SignedIn(string role, ComgasApiFactory? factory = null)
     {
-        var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
+        var client = (factory ?? Factory).CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
         using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}"));
         return client;
     }

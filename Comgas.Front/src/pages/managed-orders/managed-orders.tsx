@@ -1,40 +1,48 @@
-import { ChevronLeft, ChevronRight, Package } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Package, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { EmptyState } from 'components/empty-state';
 import { PageLoader } from 'components/page-loader';
-import { routes } from 'constants/routes';
+import { SelectField } from 'components/select-field';
+import { TextField } from 'components/text-field';
 import { usePageTitle } from 'hooks/use-page-title';
-import type { OrdersTab } from 'interfaces/managed-orders';
-import { formatDateTime, formatMoney } from 'libs/format';
+import { ORDER_FILTERS_BY_TAB, type OrdersTab } from 'interfaces/managed-orders';
 import { useManagedOrders } from 'queries/managed-orders';
 
 import styles from './managed-orders.module.css';
-import { OrderStatusBadge } from './order-status-badge';
+import { OrderRow } from './order-row';
 import { StaffOnly } from './staff-only';
 
 const TABS: OrdersTab[] = ['open', 'history'];
 
+/** El límite de la API. */
+const SEARCH_MAX_LENGTH = 60;
+
 const OrdersList = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const tab: OrdersTab = params.get('tab') === 'history' ? 'history' : 'open';
   const pageIndex = Math.max(0, Number.parseInt(params.get('page') ?? '0', 10) || 0);
-  const orders = useManagedOrders(tab, pageIndex);
+  const filter = ORDER_FILTERS_BY_TAB[tab].find((item) => item === params.get('status'));
+  const search = (params.get('search') ?? '').trim().slice(0, SEARCH_MAX_LENGTH);
+  const isFiltered = Boolean(filter || search);
+  const orders = useManagedOrders({ tab, filter, search, pageIndex });
   usePageTitle(t(`managedOrders.tabs.${tab}`));
 
-  const goTo = (next: { tab?: OrdersTab; page?: number }) => {
+  /** Cambia lo que se indique y conserva lo demás; salvo al pasar de página, vuelve a la primera. */
+  const goTo = (next: { tab?: OrdersTab; filter?: string; search?: string; page?: number }) => {
     const query = new URLSearchParams();
-    const nextTab = next.tab ?? tab;
-    if (nextTab === 'history') {
-      query.set('tab', 'history');
-    }
-    if (next.page) {
-      query.set('page', String(next.page));
-    }
+    const values = {
+      tab: (next.tab ?? tab) === 'history' ? 'history' : '',
+      // Cada pestaña tiene sus estados: al cambiar de pestaña se quita el filtro.
+      status: next.filter ?? (next.tab ? '' : filter),
+      search: next.search ?? search,
+      page: next.page ? String(next.page) : '',
+    };
+    Object.entries(values).forEach(([key, value]) => value && query.set(key, value));
     setParams(query);
   };
 
@@ -51,18 +59,65 @@ const OrdersList = () => {
             aria-selected={item === tab}
             aria-controls="orders-panel"
             className={styles.tab}
-            onClick={() => goTo({ tab: item, page: 0 })}
+            onClick={() => goTo({ tab: item })}
           >
             {t(`managedOrders.tabs.${item}`)}
           </button>
         ))}
       </div>
 
+      <form
+        // Al limpiar los filtros o volver atrás, el campo muestra otra vez lo que dice la dirección.
+        key={search}
+        role="search"
+        className={styles.filters}
+        onSubmit={(event) => {
+          event.preventDefault();
+          goTo({ search: String(new FormData(event.currentTarget).get('search')).trim() });
+        }}
+      >
+        <div className={styles.search}>
+          <TextField
+            label={t('managedOrders.filters.search')}
+            type="search"
+            name="search"
+            maxLength={SEARCH_MAX_LENGTH}
+            defaultValue={search}
+          />
+          <Button type="submit" variant="outline" iconStart={<Search aria-hidden="true" />}>
+            {t('managedOrders.filters.submit')}
+          </Button>
+        </div>
+        <SelectField
+          label={t('managedOrders.filters.status')}
+          placeholder={t('managedOrders.filters.all')}
+          value={filter ?? ''}
+          options={ORDER_FILTERS_BY_TAB[tab].map((value) => ({
+            value,
+            label:
+              value === 'NotCollected'
+                ? t('managedOrders.notCollected')
+                : t(`orderStatus.${value}`),
+          }))}
+          onChange={(event) => goTo({ filter: event.target.value })}
+        />
+      </form>
+
       <div id="orders-panel" role="tabpanel" aria-labelledby={`orders-tab-${tab}`}>
         {orders.isPending && <PageLoader label={t('managedOrders.loading')} />}
         {orders.isError && <Alert variant="error">{t('managedOrders.error')}</Alert>}
         {orders.data && orders.data.items.length === 0 && (
-          <EmptyState icon={<Package />} title={t(`managedOrders.empty.${tab}`)} />
+          <EmptyState
+            icon={<Package />}
+            title={t(`managedOrders.empty.${isFiltered ? 'filtered' : tab}`)}
+            action={
+              isFiltered && (
+                <Button variant="outline" onClick={() => goTo({ filter: '', search: '' })}>
+                  {t('managedOrders.filters.clear')}
+                </Button>
+              )
+            }
+          />
         )}
         {orders.data && orders.data.items.length > 0 && (
           <>
@@ -72,24 +127,7 @@ const OrdersList = () => {
             <ul className={styles.list}>
               {orders.data.items.map((order) => (
                 <li key={order.reservationCode}>
-                  <Link to={routes.accountOrder(order.reservationCode)} className={styles.row}>
-                    <span className={styles.rowMain}>
-                      <span className={styles.holder}>{order.holderFullName}</span>
-                      <span className={styles.meta}>
-                        {order.reservationCode} · {order.contractNumber}
-                      </span>
-                      <span className={styles.meta}>{order.productsSummary}</span>
-                    </span>
-                    <span className={styles.rowSide}>
-                      <OrderStatusBadge status={order.status} />
-                      <span className={styles.total}>
-                        {formatMoney(order.total, i18n.language)}
-                      </span>
-                      <time className={styles.meta} dateTime={order.createdAt}>
-                        {formatDateTime(order.createdAt, i18n.language)}
-                      </time>
-                    </span>
-                  </Link>
+                  <OrderRow order={order} />
                 </li>
               ))}
             </ul>

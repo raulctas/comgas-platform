@@ -46,6 +46,10 @@ describe('AccountMenu', () => {
     expect(dialog).toHaveTextContent('perucho@comgas.example');
     expect(dialog).toHaveTextContent('Gestor');
     expect(screen.getByRole('heading', { name: 'Pedidos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute(
+      'href',
+      '/account/dashboard',
+    );
     expect(screen.getByRole('link', { name: 'Pedidos abiertos' })).toHaveAttribute(
       'href',
       '/account/orders',

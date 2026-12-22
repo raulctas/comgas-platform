@@ -15,6 +15,12 @@ public sealed class GetOrdersByFiltersQueryHandler(IManagedOrderReadRepository o
     }
 }
 
+public sealed class GetOrderStatusCountsQueryHandler(IManagedOrderReadRepository orders) : QueryHandler<GetOrderStatusCountsQuery, IReadOnlyList<OrderStatusCountDto>>
+{
+    public override Task<IReadOnlyList<OrderStatusCountDto>> Handle(GetOrderStatusCountsQuery query, CancellationToken cancellationToken) =>
+        orders.GetStatusCounts(cancellationToken);
+}
+
 /// <summary>
 /// La ficha trae el carné y el teléfono del titular: cada lectura queda en el registro de la API, con el usuario que la
 /// hace (lo añade el contexto de registro de la petición).

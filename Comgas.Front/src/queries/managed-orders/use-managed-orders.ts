@@ -1,34 +1,107 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import { ORDER_STATUSES_BY_TAB, type OrdersTab } from 'interfaces/managed-orders';
+import {
+  ORDER_STATUSES_BY_TAB,
+  type OrdersFilter,
+  type OrderStatus,
+  type OrdersTab,
+} from 'interfaces/managed-orders';
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
 
-import { toManagedOrder, toManagedOrderPage } from './managed-orders.transformer';
+import {
+  toManagedOrder,
+  toManagedOrderPage,
+  toOrderStatusCounts,
+} from './managed-orders.transformer';
 
 export const MANAGED_ORDERS_PAGE_SIZE = 20;
 
+/** Los que se muestran en cada lista del inicio. */
+export const DASHBOARD_ORDERS = 5;
+
+type OrdersParams = {
+  statuses?: OrderStatus[];
+  isNotCollected?: boolean;
+  search?: string;
+  pageIndex: number;
+  pageSize: number;
+  sortBy: 'CreatedAt' | 'PaidAt';
+  sortDirection: 'Asc' | 'Desc';
+};
+
+const getOrders = async (params: OrdersParams) => {
+  const { data } = await apiClient.get<Schemas['ManagedOrderSummaryPage']>('/management/orders', {
+    params,
+    paramsSerializer: { indexes: null },
+  });
+  return toManagedOrderPage(data);
+};
+
+export interface ManagedOrdersFilters {
+  tab: OrdersTab;
+  filter?: OrdersFilter;
+  search?: string;
+  pageIndex: number;
+}
+
 /** GET ~/management/orders: los pedidos de la pestaña, los más recientes primero. */
-export const useManagedOrders = (tab: OrdersTab, pageIndex: number) =>
+export const useManagedOrders = ({ tab, filter, search, pageIndex }: ManagedOrdersFilters) =>
   useQuery({
-    queryKey: ['management', 'orders', tab, pageIndex],
-    queryFn: async () => {
-      const { data } = await apiClient.get<Schemas['ManagedOrderSummaryPage']>(
-        '/management/orders',
-        {
-          params: {
-            statuses: ORDER_STATUSES_BY_TAB[tab],
-            pageIndex,
-            pageSize: MANAGED_ORDERS_PAGE_SIZE,
-            sortBy: 'CreatedAt',
-            sortDirection: 'Desc',
-          },
-          paramsSerializer: { indexes: null },
-        },
-      );
-      return toManagedOrderPage(data);
+    queryKey: ['management', 'orders', tab, filter ?? null, search ?? null, pageIndex],
+    queryFn: () => {
+      const status = filter === 'NotCollected' ? 'ReadyForPickup' : filter;
+      return getOrders({
+        statuses: status ? [status] : ORDER_STATUSES_BY_TAB[tab],
+        isNotCollected: filter === 'NotCollected' ? true : undefined,
+        search: search || undefined,
+        pageIndex,
+        pageSize: MANAGED_ORDERS_PAGE_SIZE,
+        sortBy: 'CreatedAt',
+        sortDirection: 'Desc',
+      });
     },
     placeholderData: keepPreviousData,
+  });
+
+/** Los últimos pedidos, en cualquier estado. */
+export const useLatestOrders = () =>
+  useQuery({
+    queryKey: ['management', 'orders', 'latest'],
+    queryFn: () =>
+      getOrders({
+        pageIndex: 0,
+        pageSize: DASHBOARD_ORDERS,
+        sortBy: 'CreatedAt',
+        sortDirection: 'Desc',
+      }),
+  });
+
+/** Los que llevan más de 72 horas sin recoger, primero los que se pagaron antes. */
+export const useNotCollectedOrders = () =>
+  useQuery({
+    queryKey: ['management', 'orders', 'not-collected'],
+    queryFn: () =>
+      getOrders({
+        statuses: ['ReadyForPickup'],
+        isNotCollected: true,
+        pageIndex: 0,
+        pageSize: DASHBOARD_ORDERS,
+        sortBy: 'PaidAt',
+        sortDirection: 'Asc',
+      }),
+  });
+
+/** GET ~/management/orders/status-counts: cuántos pedidos hay en cada estado. */
+export const useOrderStatusCounts = () =>
+  useQuery({
+    queryKey: ['management', 'orders', 'status-counts'],
+    queryFn: async () => {
+      const { data } = await apiClient.get<Schemas['OrderStatusCountDto'][]>(
+        '/management/orders/status-counts',
+      );
+      return toOrderStatusCounts(data);
+    },
   });
 
 /** GET ~/management/orders/{código}: la ficha completa. */

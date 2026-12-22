@@ -19,11 +19,27 @@ export const ORDER_STATUSES_BY_TAB: Record<OrdersTab, OrderStatus[]> = {
   history: ['Delivered', 'Cancelled', 'Refunded'],
 };
 
+/** Filtro del listado: un estado de la pestaña o, entre los abiertos, los que nadie ha recogido. */
+export type OrdersFilter = OrderStatus | 'NotCollected';
+
+export const ORDER_FILTERS_BY_TAB: Record<OrdersTab, OrdersFilter[]> = {
+  open: [...ORDER_STATUSES_BY_TAB.open, 'NotCollected'],
+  history: ORDER_STATUSES_BY_TAB.history,
+};
+
+export interface OrderStatusCount {
+  status: OrderStatus;
+  orders: number;
+  /** Los que llevan más de 72 horas sin recoger. */
+  notCollected: number;
+}
+
 export interface ManagedOrderSummary {
   reservationCode: string;
   status: OrderStatus;
   createdAt: string;
   paidAt: string | null;
+  pickupAvailableFrom: string | null;
   contractNumber: string;
   holderFullName: string;
   holderPhone: string;

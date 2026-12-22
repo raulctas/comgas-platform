@@ -15,9 +15,13 @@
 #   comgas-api-release disable-two-factor <entorno> <correo>
 #                                                      Quita el doble factor de una cuenta: vuelve a entrar
 #                                                      solo con su contraseña
+#   comgas-api-release create-sample-orders test [correo de un cliente]
+#   comgas-api-release delete-sample-orders test      Crea o borra pedidos de ejemplo, solo en pruebas; con el
+#                                                      correo, también dos de ese cliente
 #
 # Se ejecuta como root: el usuario deploy solo puede lanzarlo con sudo (provision-api.sh),
-# y create-admin, create-manager, confirm-email y disable-two-factor, ni eso.
+# y las órdenes de usuarios (create-admin, create-manager, confirm-email, disable-two-factor)
+# y de pedidos de ejemplo, ni eso.
 # Al activar:
 #   1. Comgas.Host migrate y Comgas.Host seed --reference-data, como el usuario comgas
 #      y con /etc/comgas/api-<entorno>.env. Si fallan, no cambia nada.
@@ -220,6 +224,20 @@ disable_two_factor() { # disable_two_factor <entorno> <correo>
     fail "${environment}: no se ha quitado el doble factor"
 }
 
+sample_orders() { # sample_orders <create-sample-orders|delete-sample-orders> <entorno> [correo]
+  local order="$1" environment="$2" email="${3:-}" dir current options=()
+  [[ "$environment" == test ]] || fail "los pedidos de ejemplo solo existen en test"
+  dir="$(env_dir "$environment")"
+  current="$(current_release "$dir")"
+  [[ -n "$current" ]] || fail "${environment} no tiene ninguna versión activa de la API"
+  if [[ -n "$email" ]]; then
+    [[ "$email" == *@*.* ]] || fail "el correo no es válido: '${email}'"
+    options=(--email "$email")
+  fi
+  maintenance "$environment" "${dir}/releases/${current}" "$order" "${options[@]}" ||
+    fail "${environment}: no se han cambiado los pedidos de ejemplo"
+}
+
 list() {
   local dir current
   check_environment "$1"
@@ -247,5 +265,13 @@ case "${1:-}" in
     [[ $# -eq 3 ]] || fail "uso: comgas-api-release disable-two-factor <entorno> <correo>"
     disable_two_factor "$2" "$3"
     ;;
-  *) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  create-sample-orders)
+    [[ $# -eq 2 || $# -eq 3 ]] || fail "uso: comgas-api-release create-sample-orders test [correo de un cliente]"
+    sample_orders "$1" "$2" "${3:-}"
+    ;;
+  delete-sample-orders)
+    [[ $# -eq 2 ]] || fail "uso: comgas-api-release delete-sample-orders test"
+    sample_orders "$1" "$2"
+    ;;
+  *) sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

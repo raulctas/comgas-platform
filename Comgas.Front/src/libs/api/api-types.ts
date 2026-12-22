@@ -522,7 +522,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager. Acepta los filtros de lugar y fecha de getOrdersByFilters. */
+    /** @description Rol: Manager o Administrator. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea. */
     get: operations['getOrderStatusCounts'];
     put?: never;
     post?: never;
@@ -1654,6 +1654,8 @@ export interface components {
     OrderStatusCountDto: {
       status: components['schemas']['OrderStatus'];
       ordersQuantity: number;
+      /** @description Los que llevan más de 72 horas sin recoger */
+      notCollectedQuantity: number;
     };
     PaymentDto: {
       kind: components['schemas']['PaymentKind'];
@@ -2857,6 +2859,8 @@ export interface operations {
       query?: {
         statuses?: components['parameters']['Statuses'];
         search?: components['parameters']['Search'];
+        /** @description true: solo los que llevan más de 72 horas sin recoger; false: solo los demás. */
+        isNotCollected?: boolean;
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
         sortBy?: 'CreatedAt' | 'PaidAt';
@@ -2884,10 +2888,7 @@ export interface operations {
   };
   getOrderStatusCounts: {
     parameters: {
-      query?: {
-        provinceId?: components['parameters']['ProvinceIdQuery'];
-        municipalityId?: components['parameters']['MunicipalityIdQuery'];
-      };
+      query?: never;
       header?: never;
       path?: never;
       cookie?: never;

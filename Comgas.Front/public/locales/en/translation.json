@@ -1277,7 +1277,8 @@
       "orderHistory": "Order history",
       "contact": "Contact",
       "faq": "FAQ",
-      "complaints": "Complaints and suggestions"
+      "complaints": "Complaints and suggestions",
+      "dashboard": "Home"
     }
   },
   "accountPage": {
@@ -1329,7 +1330,8 @@
     "error": "We couldn't load the orders. Please try again.",
     "empty": {
       "open": "There are no open orders.",
-      "history": "There are no finished orders yet."
+      "history": "There are no finished orders yet.",
+      "filtered": "No orders match those filters."
     },
     "count_one": "{{count}} order",
     "count_other": "{{count}} orders",
@@ -1371,6 +1373,15 @@
       "collectedBy": "Collected by",
       "collectedByHolder": "The contract holder",
       "collectedByOther": "An authorised person"
+    },
+    "notCollected": "Not collected",
+    "pickupFrom": "Ready for pickup since {{date}}",
+    "filters": {
+      "search": "Search by code, contract, name or phone",
+      "submit": "Search",
+      "status": "Status",
+      "all": "All statuses",
+      "clear": "Clear filters"
     }
   },
   "signupPage": {
@@ -1435,5 +1446,21 @@
     "items_one": "{{count}} item",
     "items_other": "{{count}} items",
     "back": "Back to my orders"
+  },
+  "staffDashboard": {
+    "nav": "Home",
+    "title": "Hello, {{name}}",
+    "lead": "This is where the orders stand right now.",
+    "status": "Orders by status",
+    "open": "Open orders",
+    "total": "Orders in total",
+    "error": "We couldn't load the summary. Please try again.",
+    "latest": "Latest orders",
+    "viewAll": "View open orders",
+    "notCollected": "Not collected",
+    "notCollectedLead": "Ready at the pickup point for more than 72 hours. Worth a call.",
+    "allCollected": "There are no uncollected orders.",
+    "noOrders": "There are no orders yet.",
+    "viewNotCollected": "View all uncollected orders"
   }
 }

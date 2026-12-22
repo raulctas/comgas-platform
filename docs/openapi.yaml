@@ -603,6 +603,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Statuses'
         - $ref: '#/components/parameters/Search'
+        - name: isNotCollected
+          in: query
+          description: 'true: solo los que llevan más de 72 horas sin recoger; false: solo los demás.'
+          schema: {type: boolean}
         - $ref: '#/components/parameters/PageIndex'
         - $ref: '#/components/parameters/PageSize'
         - name: sortBy
@@ -631,11 +635,8 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getOrderStatusCounts
-      description: 'Rol: Manager. Acepta los filtros de lugar y fecha de getOrdersByFilters.'
+      description: 'Rol: Manager o Administrator. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea.'
       security: [session: []]
-      parameters:
-        - $ref: '#/components/parameters/ProvinceIdQuery'
-        - $ref: '#/components/parameters/MunicipalityIdQuery'
       responses:
         '200':
           description: Recuento por estado
@@ -2256,10 +2257,11 @@ components:
               items: {$ref: '#/components/schemas/ManagedOrderSummaryDto'}
     OrderStatusCountDto:
       type: object
-      required: [status, ordersQuantity]
+      required: [status, ordersQuantity, notCollectedQuantity]
       properties:
         status: {$ref: '#/components/schemas/OrderStatus'}
         ordersQuantity: {type: integer}
+        notCollectedQuantity: {type: integer, description: Los que llevan más de 72 horas sin recoger}
     PaymentDto:
       type: object
       required: [kind, amount, status]

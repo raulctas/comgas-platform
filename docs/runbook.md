@@ -359,6 +359,20 @@ sudo comgas-api-release disable-two-factor test <correo>
 
 La cuenta vuelve a entrar solo con su contraseña. `deploy` no puede ejecutarlo.
 
+### Pedidos de ejemplo (solo pruebas)
+
+Mientras no haya pago, desde la web no se puede terminar un pedido. Para probar el panel del gestor:
+
+```bash
+sudo comgas-api-release create-sample-orders test                      # 13 pedidos, en todos los estados
+sudo comgas-api-release create-sample-orders test <correo del cliente>  # y dos más de ese cliente
+sudo comgas-api-release delete-sample-orders test                      # los borra
+```
+
+- Con el correo, el cliente tiene que tener un contrato activo en su cuenta; sus dos pedidos salen en «Mis pedidos».
+- Repetir `create-sample-orders` los sustituye, con fechas nuevas. Borrarlos no toca ningún otro pedido ni contrato.
+- En producción se niega. `deploy` no puede ejecutarlo.
+
 ### Copias de seguridad
 
 Cada día a las 07:30 UTC, `comgas-db-backup` copia las dos bases de datos en

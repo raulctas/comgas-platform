@@ -24,6 +24,11 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context) : IManag
             rows = rows.Where(row => statuses.Contains(row.Order.Status));
         }
 
+        if (filter.IsNotCollected is { } isNotCollected)
+        {
+            rows = rows.Where(row => (row.Order.NotCollectedAt != null) == isNotCollected);
+        }
+
         var search = filter.Search?.Trim();
         if (!string.IsNullOrEmpty(search))
         {
@@ -69,4 +74,11 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context) : IManag
             row.Order.RowVersion)).ToList();
         return new ManagedOrderSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
     }
+
+    public async Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(CancellationToken cancellationToken) =>
+        await context.Set<Order>().AsNoTracking()
+            .GroupBy(order => order.Status)
+            .OrderBy(group => group.Key)
+            .Select(group => new OrderStatusCountDto(group.Key, group.Count(), group.Count(order => order.NotCollectedAt != null)))
+            .ToListAsync(cancellationToken);
 }

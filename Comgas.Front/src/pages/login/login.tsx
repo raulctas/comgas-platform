@@ -50,9 +50,9 @@ export const Login = () => {
             { email: email.trim(), password, twoFactorCode: code || undefined },
             {
               // Un cliente vuelve a donde venía (?next=) o a la portada; un gestor o un
-              // administrador va a sus pedidos, y si le falta el doble factor, a activarlo.
+              // administrador va a su inicio, y si le falta el doble factor, a activarlo.
               onSuccess: (user) => {
-                const home = isStaff(user) ? routes.accountOrders : next ?? routes.home;
+                const home = isStaff(user) ? routes.accountDashboard : next ?? routes.home;
                 navigate(user.twoFactorSetupRequired ? routes.account : home, { replace: true });
               },
             },

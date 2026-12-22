@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
@@ -194,6 +194,62 @@ describe('ManagedOrders', () => {
       '/management/orders',
       expect.objectContaining({ params: expect.objectContaining({ pageIndex: 0 }) }),
     );
+  });
+
+  it('busca y filtra por estado, y quita los filtros', async () => {
+    const user = userEvent.setup();
+    const get = mockApi(manager, () => page([]));
+    renderAt('/account/orders?page=2');
+    const lastParams = () => (get.mock.lastCall?.[1] as { params: Record<string, unknown> }).params;
+
+    await user.type(await screen.findByRole('searchbox', { name: /Buscar por código/ }), ' María ');
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByText('No hay pedidos con esos filtros.')).toBeInTheDocument();
+    expect(lastParams()).toMatchObject({ search: 'María', pageIndex: 0 });
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Estado' }), 'En almacén');
+    await waitFor(() =>
+      expect(lastParams()).toMatchObject({ search: 'María', statuses: ['InWarehouse'] }),
+    );
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Estado' }), 'Sin recoger');
+    await waitFor(() =>
+      expect(lastParams()).toMatchObject({ statuses: ['ReadyForPickup'], isNotCollected: true }),
+    );
+
+    // Al cambiar de pestaña se conserva la búsqueda, pero no el estado.
+    await user.click(screen.getByRole('tab', { name: 'Historial de pedidos' }));
+    await waitFor(() =>
+      expect(lastParams()).toMatchObject({
+        search: 'María',
+        statuses: ['Delivered', 'Cancelled', 'Refunded'],
+      }),
+    );
+    expect(screen.getByRole('combobox', { name: 'Estado' })).toHaveValue('');
+
+    await user.click(await screen.findByRole('button', { name: 'Quitar los filtros' }));
+    expect(await screen.findByText('Todavía no hay pedidos terminados.')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: /Buscar por código/ })).toHaveValue('');
+  });
+
+  it('muestra el teléfono, el punto y desde cuándo se recoge, y marca los que nadie ha recogido', async () => {
+    const late = {
+      pickupAvailableFrom: '2026-12-21T14:00:00Z',
+      isNotCollected: true,
+    };
+    mockApi(manager, () =>
+      page([
+        { ...summary('ABCDEFGHJK', 'ReadyForPickup', 'María Pérez García'), ...late },
+        { ...summary('KJHGFEDCBA', 'Delivered', 'Rosa Gómez Pérez'), ...late },
+      ]),
+    );
+    renderAt('/account/orders');
+
+    const waiting = within(await screen.findByRole('link', { name: /María Pérez García/ }));
+    expect(waiting.getByText('+53 5 123 4567 · COMGAS Cruces')).toBeInTheDocument();
+    expect(waiting.getByText(/Se puede recoger desde el 21 dic 2026/)).toBeInTheDocument();
+    expect(waiting.getByText('Sin recoger')).toBeInTheDocument();
+    const delivered = within(screen.getByRole('link', { name: /Rosa Gómez Pérez/ }));
+    expect(delivered.queryByText('Sin recoger')).not.toBeInTheDocument();
   });
 
   it('avisa si no se pueden cargar', async () => {

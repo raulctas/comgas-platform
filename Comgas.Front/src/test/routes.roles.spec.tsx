@@ -33,6 +33,7 @@ const renderAs = (role: string | null, path: string) => {
       if (!role) throw new ApiError(401);
       return { data: account(role) };
     }
+    if (url === '/management/orders/status-counts') return { data: [] };
     return url === '/management/orders' || url === '/orders'
       ? { data: emptyPage }
       : original(url, config);
@@ -59,12 +60,12 @@ describe('qué ve cada rol', () => {
 
   describe.each(['Manager', 'Administrator'])('%s', (role) => {
     it.each([paths.home, paths.products, paths.buy, paths.contact, paths.legal, '/no-existe'])(
-      'en %s va a sus pedidos',
+      'en %s va a su inicio',
       async (path) => {
         const { router } = renderAs(role, path);
 
-        expect(await heading('Pedidos')).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe(paths.accountOrders);
+        expect(await heading('Hola, Perucho')).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe(paths.accountDashboard);
       },
     );
 
@@ -75,22 +76,24 @@ describe('qué ve cada rol', () => {
 
       const nav = within(screen.getByRole('navigation', { name: 'Gestión' }));
       expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
+        'Inicio',
         'Pedidos',
-        'Mis datos',
       ]);
       expect(nav.getByRole('link', { name: 'Pedidos' })).toHaveAttribute('aria-current', 'page');
       expect(screen.getByRole('link', { name: /COMGAS/ })).toHaveAttribute(
         'href',
-        paths.accountOrders,
+        paths.accountDashboard,
       );
       expect(screen.queryByRole('link', { name: 'Comprar' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Menú' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Buscar en la web' })).not.toBeInTheDocument();
       expect(await axe(container)).toHaveNoViolations();
 
-      await user.click(nav.getByRole('link', { name: 'Mis datos' }));
+      // Sus datos están en el menú de la cuenta, no en la barra.
+      await user.click(screen.getByRole('button', { name: 'Menú de la cuenta de Perucho Pérez' }));
+      await user.click(screen.getByRole('link', { name: 'Mis datos' }));
       expect(await heading('Mi cuenta')).toBeInTheDocument();
-      expect(screen.getByText('perucho@comgas.example')).toBeInTheDocument();
+      expect(screen.getAllByText('perucho@comgas.example')[0]).toBeInTheDocument();
       expect(nav.getByRole('link', { name: 'Pedidos' })).not.toHaveAttribute('aria-current');
     });
   });
