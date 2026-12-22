@@ -26,4 +26,9 @@ public sealed class PickupPointRepository(ComgasDbContext context) : EfRepositor
 
     public Task<PickupPoint?> FindByCode(string code, CancellationToken cancellationToken) =>
         Query.FirstOrDefaultAsync(point => point.Code == code, cancellationToken);
+
+    public async Task<int> NextSortOrder(CancellationToken cancellationToken) =>
+        (await Set.MaxAsync(point => (int?)point.SortOrder, cancellationToken) ?? 0) + 1;
+
+    public void MarkChanged(PickupPoint point) => context.Entry(point).State = EntityState.Modified;
 }

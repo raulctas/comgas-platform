@@ -42,6 +42,14 @@ const Account = lazyPage(() => import('pages/account'), 'Account');
 const Customers = lazyPage(() => import('pages/customers'), 'Customers');
 const Managers = lazyPage(() => import('pages/managers'), 'Managers');
 const ManagedProducts = lazyPage(() => import('pages/managed-products'), 'ManagedProducts');
+const ManagedPickupPoints = lazyPage(
+  () => import('pages/managed-pickup-points'),
+  'ManagedPickupPoints',
+);
+const ManagedPickupPoint = lazyPage(
+  () => import('pages/managed-pickup-points'),
+  'ManagedPickupPoint',
+);
 const AccountContracts = lazyPage(() => import('pages/account-contracts'), 'AccountContracts');
 const MyOrders = lazyPage(() => import('pages/my-orders'), 'MyOrders');
 const MyOrder = lazyPage(() => import('pages/my-orders'), 'MyOrder');
@@ -119,6 +127,12 @@ export const routes = (
       <Route path={routePaths.accountCustomers} element={<Customers />} />
       <Route path={routePaths.accountManagers} element={<Managers />} />
       <Route path={routePaths.accountProducts} element={<ManagedProducts />} />
+      <Route path={routePaths.accountPickupPoints} element={<ManagedPickupPoints />} />
+      <Route path={routePaths.accountPickupPointNew} element={<ManagedPickupPoint />} />
+      <Route
+        path={routePaths.accountPickupPoint(':pickupPointId')}
+        element={<ManagedPickupPoint />}
+      />
       <Route path={routePaths.accountContracts} element={<AccountContracts />} />
       <Route path={routePaths.myOrders} element={<MyOrders />} />
       <Route path="/account/my-orders/:reservationCode" element={<MyOrder />} />

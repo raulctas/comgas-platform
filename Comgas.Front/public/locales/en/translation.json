@@ -1283,7 +1283,8 @@
       "myCustomers": "My customers",
       "allCustomers": "Customers",
       "managers": "Managers",
-      "products": "Products and prices"
+      "products": "Products and prices",
+      "pickupPoints": "Pickup points"
     }
   },
   "accountPage": {
@@ -1568,5 +1569,67 @@
       "resumed": "back on sale"
     },
     "continue": "Continue"
+  },
+  "managedPoints": {
+    "title": "Pickup points",
+    "lead": "Changes show on the website within a few minutes.",
+    "add": "Add a point",
+    "newTitle": "New pickup point",
+    "loading": "Loading the pickup points…",
+    "error": "We couldn't load the pickup points. Please try again.",
+    "notFound": "This pickup point doesn't exist.",
+    "count_one": "{{count}} point",
+    "count_other": "{{count}} points",
+    "saved": "{{name}}: saved.",
+    "isOpen": "Open",
+    "isClosed": "Closed",
+    "openOrders_one": "{{count}} open order",
+    "openOrders_other": "{{count}} open orders",
+    "edit": "Edit",
+    "editOf": "Edit {{name}}",
+    "close": "Close the point",
+    "closeOf": "Close the point {{name}}",
+    "open": "Open again",
+    "openOf": "Open {{name}} again",
+    "cancel": "Cancel",
+    "save": "Save the changes",
+    "create": "Create the point",
+    "conflict": "Someone else changed this point first. You now see how it stands; try again if needed.",
+    "formConflict": "Someone else changed this point while you were editing it. Go back to the list and open it again to see how it stands.",
+    "saveError": "We couldn't save it. Please try again.",
+    "confirm": {
+      "close": "{{name}} will no longer show on the website or be offered for new purchases. You can open it again at any time.",
+      "open": "{{name}} will show on the website again and customers will be able to choose it.",
+      "pending_one": "It has {{count}} open order, which goes ahead.",
+      "pending_other": "It has {{count}} open orders, which go ahead.",
+      "submit": "Confirm"
+    },
+    "municipality": "Municipality",
+    "municipalityHint": "Only municipalities with service are listed. It can't be changed later.",
+    "chooseMunicipality": "Choose a municipality",
+    "name": "Name",
+    "address": "Address",
+    "directions": "How to get there",
+    "directionsHint": "For example, a nearby landmark.",
+    "phone": "Phone",
+    "hours": "Opening hours",
+    "hoursHint": "Tick the days it opens. Cuba time.",
+    "opensAt": "{{day}}: opens at",
+    "closesAt": "{{day}}: closes at",
+    "dayClosed": "Closed",
+    "products": "What can be picked up here",
+    "confirmed": "The details are confirmed",
+    "confirmedHint": "If unticked, the website says the address, opening hours and phone are provisional.",
+    "errors": {
+      "municipality": "Choose a municipality.",
+      "name": "Enter the name of the point.",
+      "address": "Enter the address.",
+      "pendingAddress": "Enter the real address before confirming the details.",
+      "phone": "Enter a valid phone number, for example +53 43 123456.",
+      "noDays": "Tick at least one day.",
+      "hours": "On each open day, the closing time must be later than the opening time.",
+      "products": "Tick at least one product.",
+      "review": "Check the highlighted fields."
+    }
   }
 }

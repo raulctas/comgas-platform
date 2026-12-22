@@ -1283,7 +1283,8 @@
       "myCustomers": "Mis clientes",
       "allCustomers": "Clientes",
       "managers": "Gestores",
-      "products": "Productos y precios"
+      "products": "Productos y precios",
+      "pickupPoints": "Puntos de entrega"
     }
   },
   "accountPage": {
@@ -1568,5 +1569,67 @@
       "resumed": "volvió a venderse"
     },
     "continue": "Continuar"
+  },
+  "managedPoints": {
+    "title": "Puntos de entrega",
+    "lead": "Los cambios se ven en la web en unos minutos.",
+    "add": "Añadir un punto",
+    "newTitle": "Punto de entrega nuevo",
+    "loading": "Cargando los puntos de entrega…",
+    "error": "No se han podido cargar los puntos de entrega. Inténtalo de nuevo.",
+    "notFound": "Este punto de entrega no existe.",
+    "count_one": "{{count}} punto",
+    "count_other": "{{count}} puntos",
+    "saved": "{{name}}: guardado.",
+    "isOpen": "Abierto",
+    "isClosed": "Cerrado",
+    "openOrders_one": "{{count}} pedido abierto",
+    "openOrders_other": "{{count}} pedidos abiertos",
+    "edit": "Editar",
+    "editOf": "Editar {{name}}",
+    "close": "Cerrar el punto",
+    "closeOf": "Cerrar el punto {{name}}",
+    "open": "Volver a abrir",
+    "openOf": "Volver a abrir {{name}}",
+    "cancel": "Cancelar",
+    "save": "Guardar los cambios",
+    "create": "Crear el punto",
+    "conflict": "Otra persona cambió este punto antes. Ya ves cómo está ahora; si hace falta, vuelve a intentarlo.",
+    "formConflict": "Otra persona cambió este punto mientras lo editabas. Vuelve a la lista y ábrelo otra vez para ver cómo está ahora.",
+    "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+    "confirm": {
+      "close": "{{name}} dejará de verse en la web y no se podrá elegir en compras nuevas. Podrás volver a abrirlo cuando quieras.",
+      "open": "{{name}} volverá a verse en la web y se podrá elegir al comprar.",
+      "pending_one": "Tiene {{count}} pedido abierto, que sigue adelante.",
+      "pending_other": "Tiene {{count}} pedidos abiertos, que siguen adelante.",
+      "submit": "Confirmar"
+    },
+    "municipality": "Municipio",
+    "municipalityHint": "Solo salen los municipios con servicio. Después no se puede cambiar.",
+    "chooseMunicipality": "Elige un municipio",
+    "name": "Nombre",
+    "address": "Dirección",
+    "directions": "Cómo llegar",
+    "directionsHint": "Por ejemplo, una referencia cercana.",
+    "phone": "Teléfono",
+    "hours": "Horario",
+    "hoursHint": "Marca los días que abre. Hora de Cuba.",
+    "opensAt": "{{day}}: abre a las",
+    "closesAt": "{{day}}: cierra a las",
+    "dayClosed": "Cerrado",
+    "products": "Qué se recoge aquí",
+    "confirmed": "Los datos están confirmados",
+    "confirmedHint": "Sin marcar, la web avisa de que la dirección, el horario y el teléfono son provisionales.",
+    "errors": {
+      "municipality": "Elige un municipio.",
+      "name": "Escribe el nombre del punto.",
+      "address": "Escribe la dirección.",
+      "pendingAddress": "Escribe la dirección real antes de confirmar los datos.",
+      "phone": "Escribe un teléfono válido, por ejemplo +53 43 123456.",
+      "noDays": "Marca al menos un día.",
+      "hours": "En cada día que abre, la hora de cierre tiene que ser posterior a la de apertura.",
+      "products": "Marca al menos un producto.",
+      "review": "Revisa los campos marcados."
+    }
   }
 }

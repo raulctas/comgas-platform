@@ -11,7 +11,7 @@ namespace Comgas.Infrastructure.Persistence.Repositories;
 public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadRepository
 {
     /// <summary>Una lista y no un array: EF no traduce Contains sobre un array (lo toma como ReadOnlySpan).</summary>
-    private static readonly List<OrderStatus> ClosedStatuses = [OrderStatus.Delivered, OrderStatus.Cancelled, OrderStatus.Refunded];
+    internal static readonly List<OrderStatus> ClosedStatuses = [OrderStatus.Delivered, OrderStatus.Cancelled, OrderStatus.Refunded];
 
     public async Task<CustomerSummaryPageDto> GetCustomers(GetCustomersQuery filter, CancellationToken cancellationToken)
     {

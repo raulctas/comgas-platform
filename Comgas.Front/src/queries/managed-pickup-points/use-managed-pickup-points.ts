@@ -1,0 +1,118 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { queryKeys } from 'constants/query-keys';
+import type { OpeningHour } from 'interfaces/catalog';
+import type { ManagedPickupPoint, ServedMunicipality } from 'interfaces/managed-pickup-points';
+import { apiClient } from 'libs/api/api-client';
+import type { Schemas } from 'libs/api/schemas';
+import { capitalize } from 'libs/format';
+import { toPickupPoint } from 'queries/pickup-points/pickup-points.transformer';
+
+const POINTS_KEY = ['management', 'pickup-points'];
+
+const toManagedPickupPoint = (dto: Schemas['ManagedPickupPointDto']): ManagedPickupPoint => ({
+  ...toPickupPoint(dto),
+  isActive: dto.isActive,
+  openOrders: dto.openOrdersQuantity,
+  rowVersion: dto.rowVersion,
+});
+
+/** Lo que se escribe de un punto. */
+export type PickupPointInput = {
+  name: string;
+  address: string;
+  directions: string | null;
+  phone: string | null;
+  openingHours: OpeningHour[];
+  productIds: string[];
+  isProvisional: boolean;
+};
+
+const toForm = (input: PickupPointInput): Schemas['PickupPointForm'] => ({
+  name: input.name,
+  address: input.address,
+  directions: input.directions,
+  phone: input.phone,
+  openingHours: input.openingHours.map((day) => ({
+    ...day,
+    weekDay: capitalize(day.weekDay, 'en') as Schemas['WeekDay'],
+  })),
+  availableProductIds: input.productIds,
+  isProvisional: input.isProvisional,
+});
+
+/** GET ~/management/pickup-points: todos, también los cerrados (solo administradores). */
+export const useManagedPickupPoints = () =>
+  useQuery({
+    queryKey: POINTS_KEY,
+    queryFn: async () => {
+      const { data } = await apiClient.get<Schemas['ManagedPickupPointDto'][]>(
+        '/management/pickup-points',
+      );
+      return data.map(toManagedPickupPoint);
+    },
+    // Al abrir un punto hace falta su versión actual.
+    staleTime: 0,
+  });
+
+/** GET ~/management/municipalities: dónde se puede abrir un punto. */
+export const useServedMunicipalities = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['management', 'municipalities'],
+    queryFn: async () => {
+      const { data } = await apiClient.get<Schemas['MunicipalityLocationDto'][]>(
+        '/management/municipalities',
+      );
+      return data.map(
+        (dto): ServedMunicipality => ({
+          id: dto.municipalityId,
+          name: dto.municipalityName,
+          provinceName: dto.provinceName,
+        }),
+      );
+    },
+    enabled,
+  });
+
+/** Al terminar, bien o mal, se vuelven a pedir los puntos, también los de la web pública. */
+const useRefresh = () => {
+  const client = useQueryClient();
+  return () =>
+    Promise.all(
+      [POINTS_KEY, queryKeys.pickupPoints.all, queryKeys.coverage.all].map((queryKey) =>
+        client.invalidateQueries({ queryKey }),
+      ),
+    );
+};
+
+/** POST ~/management/pickup-points. */
+export const useCreatePickupPoint = () =>
+  useMutation({
+    mutationFn: async ({
+      municipalityId,
+      ...input
+    }: PickupPointInput & { municipalityId: string }) => {
+      await apiClient.post('/management/pickup-points', {
+        ...toForm(input),
+        municipalityId,
+      } satisfies Schemas['CreatePickupPointCommand']);
+    },
+    onSettled: useRefresh(),
+  });
+
+/** PUT ~/management/pickup-points/{id}. 409 si otra persona lo cambió antes. */
+export const useUpdatePickupPoint = (pickupPointId: string) =>
+  useMutation({
+    mutationFn: async ({
+      isActive,
+      rowVersion,
+      ...input
+    }: PickupPointInput & { isActive: boolean; rowVersion: number }) => {
+      await apiClient.put(`/management/pickup-points/${pickupPointId}`, {
+        ...toForm(input),
+        isActive,
+        rowVersion,
+      } satisfies Schemas['UpdatePickupPointCommand']);
+    },
+    onSettled: useRefresh(),
+  });
