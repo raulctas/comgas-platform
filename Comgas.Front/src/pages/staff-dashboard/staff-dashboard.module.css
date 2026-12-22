@@ -13,10 +13,6 @@
   font-size: var(--font-size-3xl);
 }
 
-.page h1 + .lead {
-  margin-top: var(--space-2);
-}
-
 .page h2 {
   font-size: var(--font-size-xl);
 }
@@ -24,6 +20,10 @@
 .lead,
 .empty {
   color: var(--color-text-muted);
+}
+
+.page h1 + .lead {
+  margin-top: var(--space-2);
 }
 
 .section {
