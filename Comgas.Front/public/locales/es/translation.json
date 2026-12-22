@@ -1119,7 +1119,7 @@
       {
         "title": "Los cilindros",
         "text": [
-          "El cilindro comprado con el primer pedido (105 USD) pasa a ser propiedad del titular al entregárselo. En cada recarga (39 USD, solo el gas), el titular entrega su cilindro vacío y recibe otro lleno de las mismas características, que pasa a ser suyo; el vacío entregado pasa a ser de la empresa. Cada cilindro tiene un número que queda registrado en el contrato."
+          "El cilindro comprado con el primer pedido pasa a ser propiedad del titular al entregárselo. En cada recarga (se cobra solo el gas), el titular entrega su cilindro vacío y recibe otro lleno de las mismas características, que pasa a ser suyo; el vacío entregado pasa a ser de la empresa. Cada cilindro tiene un número que queda registrado en el contrato."
         ]
       },
       {
@@ -1149,7 +1149,7 @@
       {
         "title": "Productos y precios",
         "text": [
-          "Cilindro nuevo con 10 kg de GLP: 105 USD. Recarga de 10 kg: 39 USD. Módulo de instalación del servicio de gas: 20 USD por módulo. Los precios [[incluyen impuestos o no, según el contador]] y la puesta a disposición en el punto de entrega. El cilindro de 105 USD es del cliente; la recarga cobra solo el gas. El precio aplicable es el que se muestra al pagar."
+          "Vendemos el cilindro nuevo con 10 kg de GLP, la recarga de 10 kg y el módulo de instalación del servicio de gas, que se cobra por módulo. Los precios, en dólares estadounidenses (USD), son los que se muestran en la web en cada momento; [[incluyen impuestos o no, según el contador]] y la puesta a disposición en el punto de entrega. El cilindro nuevo es del cliente; la recarga cobra solo el gas. El precio aplicable es el que se muestra al pagar."
         ]
       },
       {
