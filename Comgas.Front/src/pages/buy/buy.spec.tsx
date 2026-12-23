@@ -54,7 +54,9 @@ describe('Buy', () => {
     withContracts([contract('CG-2027-000102-5'), contract('CG-2027-000104-1')]);
     await renderBuy('/buy?product=recarga-10kg', 'es', false);
 
-    expect(await screen.findByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1');
+    await waitFor(() =>
+      expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1'),
+    );
     expect(step(/Qué necesitas/)).toHaveAttribute('aria-current', 'step');
     expect(within(step(/Contrato/)).getByText('CG-2027-000102-5')).toBeInTheDocument();
 
@@ -277,7 +279,9 @@ describe('Buy', () => {
     await renderBuy('/buy?product=recarga-10kg');
     await useContract(user, 'CG-2027-000102-5');
 
-    expect(await screen.findByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1');
+    await waitFor(() =>
+      expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1'),
+    );
   });
 
   it('la compra en curso sobrevive a una recarga, sin datos del pagador', async () => {
