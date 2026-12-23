@@ -1,25 +1,32 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
-import { countryOptions } from 'constants/countries';
+import { residenceOptions } from 'constants/countries';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { ApiError } from 'libs/api/api-error';
+import { safeNext, withNext } from 'libs/next-path';
 import { useRegisterCustomer } from 'queries/accounts';
 
 import styles from '../login/account-page.module.css';
 
-/** /signup: alta de cliente. La API deja la sesión iniciada y envía el enlace para confirmar el correo. */
+/**
+ * /signup: alta de cliente. La API deja la sesión iniciada y envía el enlace para confirmar el
+ * correo. Después sigue donde estaba (?next=, la compra o el contrato) o va a Mi cuenta.
+ */
 export const Signup = () => {
   const { t, i18n } = useTranslation();
   usePageTitle(t('signupPage.title'));
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = safeNext(searchParams.get('next'));
+  const loginPath = withNext(routes.login, next);
   const register = useRegisterCustomer();
   const [form, setForm] = useState({
     fullName: '',
@@ -51,7 +58,7 @@ export const Signup = () => {
               languageCode: i18n.language.startsWith('en') ? 'en' : 'es',
               acceptsTerms: true,
             },
-            { onSuccess: () => navigate(routes.account, { replace: true }) },
+            { onSuccess: () => navigate(next ?? routes.account, { replace: true }) },
           );
         }}
       >
@@ -97,7 +104,7 @@ export const Signup = () => {
           label={t('signupPage.country')}
           placeholder={t('buyPage.payer.countryPlaceholder')}
           required
-          options={countryOptions(i18n.language)}
+          options={residenceOptions(i18n.language)}
           value={form.countryId}
           onChange={set('countryId')}
         />
@@ -119,7 +126,7 @@ export const Signup = () => {
           <Alert variant="error" title={t('signupPage.errorTitle')}>
             {isDuplicate ? (
               <>
-                {t('signupPage.duplicate')} <Link to={routes.login}>{t('loginPage.submit')}</Link>
+                {t('signupPage.duplicate')} <Link to={loginPath}>{t('loginPage.submit')}</Link>
               </>
             ) : (
               t('loginPage.error.generic')
@@ -131,7 +138,7 @@ export const Signup = () => {
         </Button>
       </form>
       <p className={styles.secondaryLink}>
-        {t('signupPage.haveAccount')} <Link to={routes.login}>{t('loginPage.submit')}</Link>
+        {t('signupPage.haveAccount')} <Link to={loginPath}>{t('loginPage.submit')}</Link>
       </p>
     </div>
   );

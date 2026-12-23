@@ -11,13 +11,13 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Comgas.Host.Controllers.Contracts;
 
 /// <summary>
-/// Alta de contratos (HU-03, HU-04: sin sesión, o con la de un cliente, que se queda el contrato) y comprobación antes
+/// Alta de contratos (HU-03, HU-04: con la sesión de un cliente, que se queda el contrato) y comprobación antes
 /// de comprar (HU-05: solo el cliente dueño del contrato).
 /// </summary>
 public sealed class ContractsController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {
     [HttpPost("~/contracts")]
-    [AllowAnonymous]
+    [Authorize(Roles = "Customer")]
     [EnableRateLimiting(RateLimitPolicies.PublicForms)]
     [ProducesResponseType<ContractCreatedDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(CreateContractCommand command, CancellationToken cancellationToken)

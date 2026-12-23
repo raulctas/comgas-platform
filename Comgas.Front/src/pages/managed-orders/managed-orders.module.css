@@ -435,6 +435,11 @@
   font-size: var(--font-size-sm);
 }
 
+/* En la lista: avanzar el pedido, llamar y apuntar la llamada. */
+.quickActions a {
+  white-space: nowrap;
+}
+
 .changeForm {
   display: flex;
   flex-direction: column;
@@ -453,7 +458,8 @@
   }
 
   .filters {
-    grid-template-columns: 1fr 16rem;
+    grid-template-columns: 1fr 12rem 14rem;
+    align-items: end;
   }
 
   .search {

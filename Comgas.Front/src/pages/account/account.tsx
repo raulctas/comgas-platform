@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
 
 import { routes } from 'constants/routes';
+import { Button } from 'components/button';
 import { usePageTitle } from 'hooks/use-page-title';
 import { useCurrentUser } from 'queries/accounts';
 
 import styles from './account.module.css';
+import { CustomerHome } from './customer-home';
 import { EmailConfirmationNotice } from './email-confirmation-notice';
+import { ProfileForm } from './profile-form';
 import { TwoFactorSetupCard } from './two-factor-setup-card';
 
 /**
@@ -17,6 +21,7 @@ export const Account = () => {
   const { t, i18n } = useTranslation();
   usePageTitle(t('accountArea.title'));
   const user = useCurrentUser();
+  const [isEditing, setIsEditing] = useState(false);
 
   if (user.isPending) {
     return null;
@@ -34,49 +39,82 @@ export const Account = () => {
     isTwoFactorEnabled,
     twoFactorSetupRequired,
     isEmailConfirmed,
+    phone,
+    countryId,
   } = user.data;
   const languageName = new Intl.DisplayNames([i18n.language], { type: 'language' }).of(
     languageCode,
   );
+
+  const isCustomer = role === 'Customer';
 
   return (
     <div className={styles.page}>
       <h1>{t('accountArea.title')}</h1>
       <p className={styles.lead}>{t('accountPage.hello', { name: fullName })}</p>
       {twoFactorSetupRequired && <TwoFactorSetupCard />}
-      {role === 'Customer' && !isEmailConfirmed && <EmailConfirmationNotice email={email} />}
+      {isCustomer && !isEmailConfirmed && <EmailConfirmationNotice email={email} />}
+      {isCustomer && <CustomerHome />}
       <section className={styles.card}>
         <h2>{t('accountPage.details.title')}</h2>
-        <dl className={styles.details}>
-          <div>
-            <dt>{t('accountPage.details.name')}</dt>
-            <dd>{fullName}</dd>
-          </div>
-          <div>
-            <dt>{t('accountPage.details.email')}</dt>
-            <dd>{email}</dd>
-          </div>
-          <div>
-            <dt>{t('accountPage.details.role')}</dt>
-            <dd>{t(`accountArea.roles.${role}`)}</dd>
-          </div>
-          <div>
-            <dt>{t('accountPage.details.language')}</dt>
-            <dd>{languageName}</dd>
-          </div>
-          {role !== 'Customer' && (
-            <div>
-              <dt>{t('accountPage.details.twoFactor')}</dt>
-              <dd>
-                {t(
-                  isTwoFactorEnabled
-                    ? 'accountPage.details.enabled'
-                    : 'accountPage.details.disabled',
-                )}
-              </dd>
-            </div>
-          )}
-        </dl>
+        {isEditing ? (
+          <ProfileForm user={user.data} onClose={() => setIsEditing(false)} />
+        ) : (
+          <>
+            <dl className={styles.details}>
+              <div>
+                <dt>{t('accountPage.details.name')}</dt>
+                <dd>{fullName}</dd>
+              </div>
+              <div>
+                <dt>{t('accountPage.details.email')}</dt>
+                <dd>{email}</dd>
+              </div>
+              {isCustomer ? (
+                <>
+                  <div>
+                    <dt>{t('signupPage.phone')}</dt>
+                    <dd>{phone || t('accountPage.details.none')}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('signupPage.country')}</dt>
+                    <dd>
+                      {countryId
+                        ? new Intl.DisplayNames([i18n.language], { type: 'region' }).of(countryId)
+                        : t('accountPage.details.none')}
+                    </dd>
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <dt>{t('accountPage.details.role')}</dt>
+                  <dd>{t(`accountArea.roles.${role}`)}</dd>
+                </div>
+              )}
+              <div>
+                <dt>{t('accountPage.details.language')}</dt>
+                <dd>{languageName}</dd>
+              </div>
+              {!isCustomer && (
+                <div>
+                  <dt>{t('accountPage.details.twoFactor')}</dt>
+                  <dd>
+                    {t(
+                      isTwoFactorEnabled
+                        ? 'accountPage.details.enabled'
+                        : 'accountPage.details.disabled',
+                    )}
+                  </dd>
+                </div>
+              )}
+            </dl>
+            {isCustomer && (
+              <Button variant="outline" onClick={() => setIsEditing(true)}>
+                {t('accountPage.details.edit')}
+              </Button>
+            )}
+          </>
+        )}
       </section>
     </div>
   );

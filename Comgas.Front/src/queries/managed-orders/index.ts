@@ -7,6 +7,7 @@ export {
   useManagedOrder,
   useManagedOrders,
   useNotCollectedOrders,
+  useOrderPickupPoints,
   useOrderStatusCounts,
   useRegisterContact,
 } from './use-managed-orders';

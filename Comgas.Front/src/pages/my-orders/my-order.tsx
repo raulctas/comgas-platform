@@ -4,14 +4,20 @@ import { Link, useParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { PageLoader } from 'components/page-loader';
+import { PickupPointCard } from 'components/pickup-point-card';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
+import type { OrderStatus } from 'interfaces/managed-orders';
 import { formatDateTime, formatMoney } from 'libs/format';
-import { useCustomerOrder } from 'queries/customer-orders';
+import { CustomerOrder, useCustomerOrder } from 'queries/customer-orders';
 
 import { CustomerOnly } from '../account-contracts/customer-only';
 import styles from '../managed-orders/managed-orders.module.css';
 import { OrderStatusBadge } from '../managed-orders/order-status-badge';
+import orderStyles from './my-order.module.css';
+import { OrderNext } from './order-next';
+import { OrderProgress } from './order-progress';
+import { RepeatOrderLink } from './repeat-order-link';
 
 const Row = ({ label, value }: { label: string; value: string | null }) =>
   value ? (
@@ -20,6 +26,29 @@ const Row = ({ label, value }: { label: string; value: string | null }) =>
       <dd>{value}</dd>
     </div>
   ) : null;
+
+/** Pedidos que aún hay que ir a recoger. */
+const TO_COLLECT: OrderStatus[] = ['Placed', 'Paid', 'InWarehouse', 'ReadyForPickup', 'Incident'];
+
+const WhatToBring = ({ order }: { order: CustomerOrder }) => {
+  const { t } = useTranslation();
+  const { pickupPerson, emptyCylinders, reservationCode } = order;
+
+  return (
+    <section className={styles.card}>
+      <h2>{t('myOrders.bring.title')}</h2>
+      <ul className={orderStyles.bring}>
+        <li>
+          {t(pickupPerson.isHolder ? 'myOrders.bring.holderId' : 'myOrders.bring.otherId', {
+            name: pickupPerson.fullName,
+          })}
+        </li>
+        <li>{t('myOrders.bring.code', { code: reservationCode })}</li>
+        {emptyCylinders > 0 && <li>{t('myOrders.bring.cylinders', { count: emptyCylinders })}</li>}
+      </ul>
+    </section>
+  );
+};
 
 const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const { t, i18n } = useTranslation();
@@ -42,74 +71,22 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             <OrderStatusBadge status={order.data.status} />
           </header>
 
+          <OrderNext order={order.data} />
+          <OrderProgress status={order.data.status} />
+          <div className={orderStyles.actions}>
+            <RepeatOrderLink order={order.data} />
+          </div>
+
           <div className={styles.sections}>
-            <section className={styles.card}>
-              <h2>{t('managedOrders.detail.order')}</h2>
-              <dl className={styles.details}>
-                <Row
-                  label={t('managedOrders.detail.createdAt')}
-                  value={date(order.data.createdAt)}
-                />
-                <Row label={t('managedOrders.detail.paidAt')} value={date(order.data.paidAt)} />
-                <Row
-                  label={t('managedOrders.detail.pickupFrom')}
-                  value={date(order.data.pickupAvailableFrom)}
-                />
-                <Row
-                  label={t('managedOrders.detail.deliveredAt')}
-                  value={date(order.data.deliveredAt)}
-                />
-                <Row
-                  label={t('managedOrders.detail.cancelledAt')}
-                  value={date(order.data.cancelledAt)}
-                />
-              </dl>
-            </section>
-
-            <section className={styles.card}>
-              <h2>{t('managedOrders.detail.holder')}</h2>
-              <dl className={styles.details}>
-                <Row label={t('managedOrders.detail.contract')} value={order.data.contractNumber} />
-                <Row label={t('managedOrders.detail.name')} value={order.data.holderMaskedName} />
-                <Row
-                  label={t('managedOrders.detail.address')}
-                  value={`${order.data.municipalityName} (${order.data.provinceName})`}
-                />
-              </dl>
-            </section>
-
-            <section className={styles.card}>
-              <h2>{t('managedOrders.detail.pickupPerson')}</h2>
-              <dl className={styles.details}>
-                <Row
-                  label={t('managedOrders.detail.name')}
-                  value={order.data.pickupPerson.fullName}
-                />
-                <Row
-                  label={t('managedOrders.detail.nationalId')}
-                  value={order.data.pickupPerson.nationalIdMasked}
-                />
-                <Row
-                  label={t('managedOrders.detail.collectedBy')}
-                  value={t(
-                    order.data.pickupPerson.isHolder
-                      ? 'managedOrders.detail.collectedByHolder'
-                      : 'managedOrders.detail.collectedByOther',
-                  )}
-                />
-              </dl>
-            </section>
-
-            <section className={styles.card}>
-              <h2>{t('managedOrders.detail.pickupPoint')}</h2>
-              {order.data.pickupPoint && (
-                <p>
-                  <strong>{order.data.pickupPoint.name}</strong>
-                  <br />
-                  {order.data.pickupPoint.address}, {order.data.pickupPoint.municipalityName}
-                </p>
-              )}
-            </section>
+            {order.data.pickupPoint && (
+              <section aria-labelledby="order-where">
+                <h2 id="order-where" className="visually-hidden">
+                  {t('managedOrders.detail.pickupPoint')}
+                </h2>
+                <PickupPointCard pickupPoint={order.data.pickupPoint} />
+              </section>
+            )}
+            {TO_COLLECT.includes(order.data.status) && <WhatToBring order={order.data} />}
 
             <section className={`${styles.card} ${styles.wide}`}>
               <h2>{t('managedOrders.detail.products')}</h2>
@@ -141,6 +118,39 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                   </tr>
                 </tfoot>
               </table>
+            </section>
+
+            <section className={`${styles.card} ${styles.wide}`}>
+              <h2>{t('managedOrders.detail.order')}</h2>
+              <dl className={styles.details}>
+                <Row
+                  label={t('managedOrders.detail.createdAt')}
+                  value={date(order.data.createdAt)}
+                />
+                <Row label={t('managedOrders.detail.paidAt')} value={date(order.data.paidAt)} />
+                <Row
+                  label={t('managedOrders.detail.pickupFrom')}
+                  value={date(order.data.pickupAvailableFrom)}
+                />
+                <Row
+                  label={t('managedOrders.detail.deliveredAt')}
+                  value={date(order.data.deliveredAt)}
+                />
+                <Row
+                  label={t('managedOrders.detail.cancelledAt')}
+                  value={date(order.data.cancelledAt)}
+                />
+                <Row label={t('managedOrders.detail.contract')} value={order.data.contractNumber} />
+                <Row label={t('managedOrders.detail.holder')} value={order.data.holderMaskedName} />
+                <Row
+                  label={t('managedOrders.detail.pickupPerson')}
+                  value={`${order.data.pickupPerson.fullName} (${order.data.pickupPerson.nationalIdMasked})`}
+                />
+                <Row
+                  label={t('managedOrders.detail.address')}
+                  value={`${order.data.municipalityName} (${order.data.provinceName})`}
+                />
+              </dl>
             </section>
 
             <section className={`${styles.card} ${styles.wide}`}>

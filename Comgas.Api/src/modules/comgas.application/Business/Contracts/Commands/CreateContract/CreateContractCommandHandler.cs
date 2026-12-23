@@ -13,8 +13,8 @@ namespace Comgas.Application.Business.Contracts.Commands.CreateContract;
 
 /// <summary>
 /// Comprueba que el municipio tiene servicio, crea el contrato activo con su número y lo guarda. Los correos al titular y
-/// a COMGAS SURL los dejan en cola los handlers de CreatedContractDomainEvent, en la misma transacción. Con la sesión de
-/// un cliente iniciada, el contrato queda ligado a su cuenta.
+/// a COMGAS SURL los dejan en cola los handlers de CreatedContractDomainEvent, en la misma transacción. El
+/// contrato queda en la cuenta del cliente que lo crea.
 /// </summary>
 public sealed class CreateContractCommandHandler(
     IUnitOfWork unitOfWork,
@@ -61,12 +61,7 @@ public sealed class CreateContractCommandHandler(
             command.LanguageCode);
         var number = await numbers.Next(clock.Today.Year, cancellationToken);
         var contract = Contract.Create(number, details, command.AcceptsTerms && command.AcceptsPrivacy, options.Value.TermsVersion, clock.UtcNow, command.IdempotencyKey);
-        if (currentUser.Role == UserRole.Customer)
-        {
-            // Con la sesión de cliente iniciada, el contrato queda en su cuenta.
-            contract.AssignTo(currentUser.GetRequiredUserId());
-        }
-
+        contract.AssignTo(currentUser.GetRequiredUserId());
         contracts.Insert(contract);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await Created(contract, cancellationToken);

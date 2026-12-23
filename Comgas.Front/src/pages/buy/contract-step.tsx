@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
-import { Button } from 'components/button';
+import { Button, ButtonLink } from 'components/button';
 import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
 import type { PurchaseOptions } from 'interfaces/catalog';
@@ -15,6 +15,8 @@ import styles from './buy.module.css';
 interface ContractStepProps {
   /** Los contratos de la cuenta (GET ~/accounts/me/contracts). */
   contracts: AccountContract[];
+  /** Servicio que se venía a comprar (?product=): se conserva al contratar. */
+  product?: string | null;
   contractNumber?: string;
   options?: PurchaseOptions;
   isLoading: boolean;
@@ -29,6 +31,7 @@ interface ContractStepProps {
  */
 export const ContractStep = ({
   contracts,
+  product,
   contractNumber,
   options,
   isLoading,
@@ -39,12 +42,22 @@ export const ContractStep = ({
   const { t } = useTranslation();
   const apiError = error instanceof ApiError ? error : null;
 
+  const contractPath = product
+    ? `${routes.contract}?product=${encodeURIComponent(product)}`
+    : routes.contract;
+
   if (contracts.length === 0) {
     return (
       <Alert variant="info" title={t('buyPage.contract.noneTitle')}>
-        {t('buyPage.contract.noneText')}{' '}
-        <Link to={routes.contract}>{t('accountContracts.contractNew')}</Link> ·{' '}
-        <Link to={routes.accountContracts}>{t('buyPage.contract.addExisting')}</Link>
+        <p>{t('buyPage.contract.noneText')}</p>
+        <div className={styles.accountActions}>
+          <ButtonLink to={contractPath} iconEnd={<ArrowRight aria-hidden="true" size={18} />}>
+            {t('accountContracts.contractNew')}
+          </ButtonLink>
+          <ButtonLink to={routes.accountContracts} variant="secondary">
+            {t('buyPage.contract.addExisting')}
+          </ButtonLink>
+        </div>
       </Alert>
     );
   }
@@ -130,7 +143,7 @@ export const ContractStep = ({
       <p className={styles.muted}>
         {t('buyPage.contract.missing')}{' '}
         <Link to={routes.accountContracts}>{t('buyPage.contract.addExisting')}</Link> ·{' '}
-        <Link to={routes.contract}>{t('accountContracts.contractNew')}</Link>
+        <Link to={contractPath}>{t('accountContracts.contractNew')}</Link>
       </p>
     </>
   );

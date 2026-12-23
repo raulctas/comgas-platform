@@ -24,7 +24,7 @@ test.describe('compra', () => {
     const main = page.getByRole('main');
 
     // Sin sesión pide entrar, y después vuelve a la compra con la recarga marcada.
-    await expect(main.getByText('Inicia sesión para comprar')).toBeVisible();
+    await expect(main.getByText('Crea tu cuenta o inicia sesión para comprar')).toBeVisible();
     await main.getByRole('link', { name: 'Iniciar sesión' }).click();
     await signIn(page);
     await expect(page).toHaveURL(/\/buy\?product=recarga-10kg$/);
@@ -49,7 +49,7 @@ test.describe('compra', () => {
     // 4. Pagador (con los datos de la cuenta), quién recoge y Pagar, aún desactivado.
     await expect(main.getByRole('textbox', { name: /Correo/ })).toHaveValue('cliente@example.com');
     await expect(main.getByRole('radio', { name: /El titular del contrato/ })).toBeChecked();
-    await main.getByRole('combobox', { name: /País/ }).selectOption('ES');
+    await expect(main.getByRole('combobox', { name: /País/ })).toHaveValue('ES');
     await main.getByRole('checkbox', { name: /condiciones de venta/ }).check();
 
     const pay = main.getByRole('button', { name: /Pagar 59/ });
@@ -64,5 +64,24 @@ test.describe('compra', () => {
 
     await expect(page.getByText('Este contrato no está activo')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sí, continuar' })).toHaveCount(0);
+  });
+
+  test('mis pedidos → repetir un pedido', async ({ page }) => {
+    await loginAsCustomer(page, '/account/my-orders');
+    const main = page.getByRole('main');
+    // Simulado, uno entregado; contra la API, el que está listo para recoger.
+    await main
+      .getByRole('listitem')
+      .filter({ hasText: /Entregado|Listo para recoger/ })
+      .getByRole('link')
+      .first()
+      .click();
+    const cells = main.getByRole('row').nth(1).getByRole('cell');
+    const product = await cells.nth(0).innerText();
+    const quantity = await cells.nth(1).innerText();
+    await main.getByRole('link', { name: /Repetir pedido/ }).click();
+
+    await expect(main.getByRole('group', { name: product })).toContainText(quantity);
+    await expect(main.getByRole('button', { name: 'Continuar' })).toBeEnabled();
   });
 });

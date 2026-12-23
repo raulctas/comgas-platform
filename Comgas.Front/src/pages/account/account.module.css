@@ -32,6 +32,26 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* Inicio del cliente: su último pedido, a todo lo ancho. */
+.home {
+  align-items: stretch;
+  max-width: none;
+}
+
+.home h2,
+.orderTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .card form {
   display: flex;
   flex-direction: column;

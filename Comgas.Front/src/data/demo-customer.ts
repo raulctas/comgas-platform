@@ -17,6 +17,8 @@ export const DEMO_CUSTOMER: CurrentUser = {
   twoFactorSetupRequired: false,
   languageCode: 'es',
   isEmailConfirmed: true,
+  phone: '+34 600 000 000',
+  countryId: 'ES',
 };
 
 /** Los contratos de ejemplo, tal como los devuelve GET ~/accounts/me/contracts. */

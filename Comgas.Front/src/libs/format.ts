@@ -108,3 +108,6 @@ export const maskName = (fullName: string) => {
   const second = rest.length > 0 ? ` ${rest[0].charAt(0).toLocaleUpperCase()}.` : '';
   return `${first.charAt(0).toLocaleUpperCase()}. ${firstSurname}${second}`;
 };
+
+/** Enlace para llamar a un número escrito con espacios o guiones. */
+export const phoneHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;

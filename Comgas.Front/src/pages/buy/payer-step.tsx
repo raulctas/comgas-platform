@@ -9,7 +9,7 @@ import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
-import { countryOptions } from 'constants/countries';
+import { countryOptions, payerCountry } from 'constants/countries';
 import { routes } from 'constants/routes';
 import { PurchaseForm, purchaseSchema, translateError } from 'libs/validation';
 import type { CurrentUser } from 'queries/accounts';
@@ -41,8 +41,8 @@ export const PayerStep = ({ totalText, holderMaskedName, user }: PayerStepProps)
     defaultValues: {
       fullName: user.fullName,
       email: user.email,
-      phone: '',
-      countryId: '',
+      phone: user.phone ?? '',
+      countryId: payerCountry(user.countryId),
       acceptsTerms: false,
       pickupMode: 'holder',
       pickupFullName: '',

@@ -10,6 +10,7 @@ import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import type { Customer, CustomerContract } from 'interfaces/people';
+import { phoneHref } from 'libs/format';
 import { Pager, StaffOnly } from 'pages/managed-orders';
 import { useCurrentUser } from 'queries/accounts';
 import { useCustomers } from 'queries/people';
@@ -50,9 +51,7 @@ const CustomerRow = ({ customer }: { customer: Customer }) => {
       <div className={styles.rowMain}>
         <strong className={styles.holder}>{customer.fullName}</strong>
         <span className={styles.contact}>
-          {customer.phone && (
-            <a href={`tel:${customer.phone.replace(/[^\d+]/g, '')}`}>{customer.phone}</a>
-          )}
+          {customer.phone && <a href={phoneHref(customer.phone)}>{customer.phone}</a>}
           <a href={`mailto:${customer.email}`}>{customer.email}</a>
         </span>
         {customer.contracts.length > 0 ? (

@@ -74,6 +74,35 @@ public sealed class RegisterCustomerCommandHandler(
     }
 }
 
+/// <summary>PUT ~/accounts/me/profile: el cliente corrige su nombre, su teléfono, su país o su idioma.</summary>
+public sealed record UpdateCustomerProfileCommand : Command<CurrentUserDto>
+{
+    [Required, StringLength(120, MinimumLength = 2)]
+    public required string FullName { get; init; }
+
+    [StringLength(User.PhoneMaxLength)]
+    public string? Phone { get; init; }
+
+    [Required, RegularExpression("^[A-Za-z]{2}$")]
+    public required string CountryId { get; init; }
+
+    [Required, RegularExpression("^(es|en)$")]
+    public required string LanguageCode { get; init; }
+}
+
+public sealed class UpdateCustomerProfileCommandHandler(IUnitOfWork unitOfWork, IUserRepository users, IUserContextProvider currentUser)
+    : CommandHandler<UpdateCustomerProfileCommand, CurrentUserDto>(unitOfWork)
+{
+    public override async Task<CurrentUserDto> Handle(UpdateCustomerProfileCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var user = await users.GetById(currentUser.GetRequiredUserId(), cancellationToken);
+        user.UpdateProfile(command.FullName, command.Phone, command.CountryId, command.LanguageCode);
+        await UnitOfWork.CommitAsync(cancellationToken);
+        return user.ToDto(setupRequired: false);
+    }
+}
+
 /// <summary>POST ~/accounts/email-confirmations: confirma el correo con el enlace recibido. Enlace caducado o usado: InvalidToken.</summary>
 public sealed record ConfirmEmailCommand : Command
 {

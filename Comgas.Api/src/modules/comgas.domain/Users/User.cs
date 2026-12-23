@@ -142,6 +142,18 @@ public sealed class User : AggregateRoot, IHasRowVersion
         return user;
     }
 
+    /// <summary>El cliente corrige sus datos. El correo no cambia: es con lo que entra y está confirmado.</summary>
+    public void UpdateProfile(string fullName, string? phone, string countryId, string languageCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(countryId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
+        FullName = fullName.Trim();
+        Phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
+        CountryId = countryId.Trim().ToUpperInvariant();
+        LanguageCode = languageCode;
+    }
+
     /// <summary>Token de un solo uso para confirmar el correo; devuelve el valor en claro (va en el enlace).</summary>
     public string IssueEmailConfirmationToken(DateTime expiresAt)
     {

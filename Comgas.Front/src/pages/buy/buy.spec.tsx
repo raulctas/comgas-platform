@@ -2,6 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
+import { DEMO_CUSTOMER_CONTRACTS } from 'data/demo-customer';
+import { DEMO_ORDER } from 'data/demo-orders';
+import { apiClient } from 'libs/api/api-client';
 import { signInMockCustomer } from 'libs/api/mock/mock-routes';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
@@ -18,7 +21,12 @@ const renderBuy = async (route = '/buy', language = 'es', waitForContracts = tru
     </Routes>,
     { route, language },
   );
-  await screen.findByRole('region', { name: language === 'es' ? /Contrato/ : /Contract/ });
+  // La primera vez se carga el flujo entero: con la máquina ocupada tarda más de un segundo.
+  await screen.findByRole(
+    'region',
+    { name: language === 'es' ? /Contrato/ : /Contract/ },
+    { timeout: 5000 },
+  );
   if (waitForContracts) {
     await screen.findByRole('radio', { name: /CG-2027-000101-7/ });
   }
@@ -32,7 +40,132 @@ const useContract = async (user: User, contractNumber: string) => {
   await user.click(await screen.findByRole('button', { name: 'Sí, continuar' }));
 };
 
+/** La cuenta tiene solo estos contratos; lo demás, como siempre. */
+const withContracts = (contracts: typeof DEMO_CUSTOMER_CONTRACTS) => {
+  const get = apiClient.get.bind(apiClient);
+  vi.spyOn(apiClient, 'get').mockImplementation(((url: string, config?: object) =>
+    url === '/accounts/me/contracts'
+      ? Promise.resolve({ data: contracts })
+      : get(url, config)) as typeof apiClient.get);
+};
+
+/** El pedido de ejemplo, con otros datos. */
+const withOrder = (order: typeof DEMO_ORDER) => {
+  const get = apiClient.get.bind(apiClient);
+  vi.spyOn(apiClient, 'get').mockImplementation(((url: string, config?: object) =>
+    url.startsWith('/orders/')
+      ? Promise.resolve({ data: order })
+      : get(url, config)) as typeof apiClient.get);
+};
+
+const contract = (number: string) =>
+  DEMO_CUSTOMER_CONTRACTS.find(({ contractNumber }) => contractNumber === number)!;
+
 describe('Buy', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('con un solo contrato que puede comprar empieza en los servicios, y se puede cambiar', async () => {
+    const user = userEvent.setup();
+    withContracts([contract('CG-2027-000102-5'), contract('CG-2027-000104-1')]);
+    await renderBuy('/buy?product=recarga-10kg', 'es', false);
+
+    await waitFor(() =>
+      expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1'),
+    );
+    expect(step(/Qué necesitas/)).toHaveAttribute('aria-current', 'step');
+    expect(within(step(/Contrato/)).getByText('CG-2027-000102-5')).toBeInTheDocument();
+
+    await user.click(within(step(/Contrato/)).getByRole('button', { name: /Cambiar/ }));
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+  });
+
+  it('repite un pedido: mismo contrato, servicios y punto, sin lo que hubiera a medias', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem(
+      'comgas.purchase',
+      JSON.stringify({ contractNumber: 'CG-2027-000103-3', lines: { x: 3 } }),
+    );
+    await renderBuy(`/buy?repeat=${DEMO_ORDER.reservationCode}`, 'es', false);
+
+    await waitFor(() =>
+      expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('2'),
+    );
+    expect(within(step(/Contrato/)).getByText('CG-2027-000102-5')).toBeInTheDocument();
+    expect(screen.queryByText(/No todo lo de aquel pedido/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(await screen.findByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
+  });
+
+  it('al repetir pone solo lo que el contrato puede comprar ahora, y lo dice', async () => {
+    withOrder({
+      ...DEMO_ORDER,
+      pickupPoint: null as never,
+      lines: [
+        { ...DEMO_ORDER.lines[0], itemsQuantity: 5 },
+        { ...DEMO_ORDER.lines[0], slug: 'cilindro-nuevo-10kg', itemsQuantity: 1 },
+        { ...DEMO_ORDER.lines[0], slug: 'retirado', itemsQuantity: 1 },
+      ],
+    });
+    await renderBuy(`/buy?repeat=${DEMO_ORDER.reservationCode}`, 'es', false);
+
+    expect(await screen.findByText(/No todo lo de aquel pedido/)).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('2');
+    expect(screen.getByRole('group', { name: 'Cilindro nuevo con gas' })).toHaveTextContent('0');
+  });
+
+  it('si el contrato del pedido ya no puede comprar, se elige otro y se empieza de cero', async () => {
+    const user = userEvent.setup();
+    withOrder({
+      ...DEMO_ORDER,
+      contract: { ...DEMO_ORDER.contract, contractNumber: 'CG-2027-000104-1' },
+    });
+    await renderBuy(`/buy?repeat=${DEMO_ORDER.reservationCode}`);
+
+    expect(step(/Contrato/)).toHaveAttribute('aria-current', 'step');
+    await useContract(user, 'CG-2027-000102-5');
+    expect(await screen.findByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('0');
+  });
+
+  it('si el pedido que se repite no es de la cuenta, se compra desde cero', async () => {
+    await renderBuy('/buy?repeat=ZZZZZZZZZZ');
+
+    expect(step(/Contrato/)).toHaveAttribute('aria-current', 'step');
+  });
+
+  it('un único contrato suspendido explica por qué no se puede comprar', async () => {
+    withContracts([contract('CG-2027-000104-1')]);
+    await renderBuy('/buy', 'es', false);
+
+    expect(await screen.findByText('Este contrato no está activo')).toBeInTheDocument();
+    expect(step(/Contrato/)).toHaveAttribute('aria-current', 'step');
+  });
+
+  it('sin contratos lleva a contratar sin perder el servicio elegido', async () => {
+    withContracts([]);
+    await renderBuy('/buy?product=recarga-10kg', 'es', false);
+
+    expect(await screen.findByText('Aún no tienes contratos en tu cuenta')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Contratar/ })).toHaveAttribute(
+      'href',
+      '/contract?product=recarga-10kg',
+    );
+  });
+
+  it('el contrato recién creado viene elegido, y lo guardado de otro no vale', async () => {
+    sessionStorage.setItem(
+      'comgas.purchase',
+      JSON.stringify({ contractNumber: 'CG-2027-000103-3', lines: { x: 3 } }),
+    );
+    await renderBuy('/buy?contract=CG-2027-000101-7', 'es', false);
+
+    expect(await screen.findByText('CG-2027-000101-7')).toBeInTheDocument();
+    expect(step(/Qué necesitas/)).toHaveAttribute('aria-current', 'step');
+    expect(JSON.parse(sessionStorage.getItem('comgas.purchase')!)).toMatchObject({
+      contractNumber: 'CG-2027-000101-7',
+      lines: {},
+    });
+  });
+
   beforeEach(() => signInMockCustomer());
 
   it('sin sesión pide entrar o crear una cuenta, y vuelve a la compra', async () => {
@@ -44,14 +177,16 @@ describe('Buy', () => {
       { route: '/buy?product=recarga-10kg' },
     );
 
-    expect(await screen.findByText('Inicia sesión para comprar')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Crea tu cuenta o inicia sesión para comprar'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute(
       'href',
       '/login?next=%2Fbuy%3Fproduct%3Drecarga-10kg',
     );
     expect(screen.getByRole('link', { name: 'Crear una cuenta' })).toHaveAttribute(
       'href',
-      '/signup',
+      '/signup?next=%2Fbuy%3Fproduct%3Drecarga-10kg',
     );
   });
 
@@ -187,6 +322,9 @@ describe('Buy', () => {
     await user.click(pickup.getByRole('button', { name: 'Continuar' }));
 
     const payer = within(step(/Quién paga/));
+    // Los datos de la cuenta ya vienen puestos.
+    expect(payer.getByRole('combobox', { name: /País/ })).toHaveValue('ES');
+    expect(payer.getByRole('textbox', { name: /Teléfono/ })).toHaveValue('+34 600 000 000');
     await user.type(payer.getByRole('textbox', { name: /Correo/ }), 'no-es-correo');
     await user.tab();
 
@@ -209,7 +347,9 @@ describe('Buy', () => {
     await renderBuy('/buy?product=recarga-10kg');
     await useContract(user, 'CG-2027-000102-5');
 
-    expect(await screen.findByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1');
+    await waitFor(() =>
+      expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1'),
+    );
   });
 
   it('la compra en curso sobrevive a una recarga, sin datos del pagador', async () => {

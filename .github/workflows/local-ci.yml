@@ -89,6 +89,12 @@ jobs:
           yarn install --frozen-lockfile --non-interactive
           yarn playwright install --with-deps chromium
 
+      # El cliente de ejemplo necesita un pedido que repetir.
+      - name: Pedidos de ejemplo
+        run: >
+          docker compose exec -T api dotnet run --no-build --no-launch-profile
+          --project src/microservices/comgas.host -- create-sample-orders --email cliente@example.com
+
       # F2-08: la web compilada en modo api, con /api hacia la API del compose y los datos de
       # desarrollo. Las rutas que la API todavía no sirve siguen simuladas.
       - name: Pruebas de extremo a extremo contra la API

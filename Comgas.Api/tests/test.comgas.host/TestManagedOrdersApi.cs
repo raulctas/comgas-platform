@@ -127,6 +127,19 @@ public sealed class TestManagedOrdersApi
         var called = others.Where(item => item.GetProperty("lastContact").ValueKind != JsonValueKind.Null).ToList();
         Assert.AreEqual("NoAnswer", called.Single().GetProperty("lastContact").GetProperty("result").GetString());
 
+        // Los puntos con pedidos, y cada pedido en el filtro del suyo.
+        var points = (await Json(await manager.GetAsync(Relative("management/orders/pickup-points")), HttpStatusCode.OK)).EnumerateArray().ToList();
+        Assert.IsTrue(points.Count > 1);
+        var inPoints = 0;
+        foreach (var point in points)
+        {
+            var found = await Items($"pickupPointId={point.GetProperty("pickupPointId").GetGuid()}&pageSize=50");
+            Assert.IsTrue(found.Count > 0 && found.All(item => item.GetProperty("pickupPointName").GetString() == point.GetProperty("name").GetString()));
+            inPoints += found.Count;
+        }
+
+        Assert.AreEqual(16, inPoints);
+
         // Lo que hace el worker: marca el que lleva más de 72 horas listo, y al repetirlo no queda ninguno.
         var sender = scope.ServiceProvider.GetRequiredService<ICommandSender>();
         Assert.AreEqual(1, (await sender.Send(new MarkUncollectedOrdersCommand(), CancellationToken.None)).Marked);

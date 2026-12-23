@@ -13,6 +13,7 @@ import { useCustomerOrders } from 'queries/customer-orders';
 
 import { CustomerOnly } from '../account-contracts/customer-only';
 import styles from '../managed-orders/managed-orders.module.css';
+import { RepeatOrderLink } from './repeat-order-link';
 import { OrderStatusBadge } from '../managed-orders/order-status-badge';
 
 const OrdersList = () => {
@@ -42,8 +43,8 @@ const OrdersList = () => {
           </p>
           <ul className={styles.list}>
             {orders.data.items.map((order) => (
-              <li key={order.reservationCode}>
-                <Link to={routes.myOrder(order.reservationCode)} className={styles.row}>
+              <li key={order.reservationCode} className={styles.row}>
+                <Link to={routes.myOrder(order.reservationCode)} className={styles.rowLink}>
                   <span className={styles.rowMain}>
                     <span className={styles.holder}>{order.reservationCode}</span>
                     <span className={styles.meta}>
@@ -61,6 +62,11 @@ const OrdersList = () => {
                     </time>
                   </span>
                 </Link>
+                {order.status === 'Delivered' && (
+                  <div className={styles.rowAction}>
+                    <RepeatOrderLink order={order} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -1,20 +1,19 @@
-import { LogIn, UserPlus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
-import { ButtonLink } from 'components/button';
 import { OrderSummary, OrderSummaryLine } from 'components/order-summary';
 import { PurchaseStep, PurchaseStepStatus } from 'components/purchase-step';
 import { Spinner } from 'components/spinner';
-import { routes } from 'constants/routes';
 import { formatMoney } from 'libs/format';
 import { loadPurchase, savePurchase } from 'libs/purchase-storage';
 import { AccountContract, useAccountContracts } from 'queries/account-contracts';
-import { CurrentUser, useCurrentUser } from 'queries/accounts';
+import { CurrentUser } from 'queries/accounts';
 import { usePurchaseOptions } from 'queries/contracts';
+import { CustomerOrder, useCustomerOrder } from 'queries/customer-orders';
 
+import { AccountGate } from '../account-gate';
 import styles from './buy.module.css';
 import { ContractStep } from './contract-step';
 import { PayerStep } from './payer-step';
@@ -23,6 +22,13 @@ import { ServicesStep } from './services-step';
 
 type Step = 1 | 2 | 3 | 4;
 
+interface PurchaseProps {
+  user: CurrentUser;
+  contracts: AccountContract[];
+  /** El pedido que se repite, si se viene de «Repetir pedido». */
+  repeated?: CustomerOrder;
+}
+
 /**
  * La compra exige la cuenta de un cliente: sin sesión, invita a entrar o a crear la
  * cuenta y vuelve aquí después; con la de un gestor, avisa. Se carga bajo demanda desde
@@ -30,47 +36,30 @@ type Step = 1 | 2 | 3 | 4;
  */
 export const BuyFlow = () => {
   const { t } = useTranslation();
-  const location = useLocation();
-  const user = useCurrentUser();
-  const contracts = useAccountContracts(user.data?.role === 'Customer');
 
-  if (user.isPending || (user.data?.role === 'Customer' && contracts.isPending)) {
+  return (
+    <AccountGate title={t('buyPage.account.title')} text={t('buyPage.account.text')}>
+      {(user) => <PurchaseLoader user={user} />}
+    </AccountGate>
+  );
+};
+
+/** Espera a los contratos de la cuenta: con uno solo, la compra empieza ya en los servicios. */
+const PurchaseLoader = ({ user }: { user: CurrentUser }) => {
+  const { t } = useTranslation();
+  const contracts = useAccountContracts();
+  // El pedido que se repite (?repeat=). Si no se puede leer, se compra desde cero.
+  const [searchParams] = useSearchParams();
+  const [repeatCode] = useState(searchParams.get('repeat'));
+  const repeated = useCustomerOrder(repeatCode ?? '', repeatCode !== null);
+
+  if (contracts.isPending || (repeatCode !== null && repeated.isPending)) {
     return <Spinner label={t('common.loading')} />;
   }
-
-  if (!user.data) {
-    const next = encodeURIComponent(`${location.pathname}${location.search}`);
-    return (
-      <Alert variant="info" title={t('buyPage.account.title')}>
-        <p>{t('buyPage.account.text')}</p>
-        <div className={styles.accountActions}>
-          <ButtonLink
-            to={`${routes.login}?next=${next}`}
-            iconStart={<LogIn aria-hidden="true" size={18} />}
-          >
-            {t('buyPage.account.login')}
-          </ButtonLink>
-          <ButtonLink
-            to={routes.signup}
-            variant="secondary"
-            iconStart={<UserPlus aria-hidden="true" size={18} />}
-          >
-            {t('buyPage.account.signup')}
-          </ButtonLink>
-        </div>
-      </Alert>
-    );
-  }
-
-  if (user.data.role !== 'Customer') {
-    return <Alert variant="warning">{t('buyPage.account.onlyCustomers')}</Alert>;
-  }
-
   if (contracts.isError) {
     return <Alert variant="error">{t('accountContracts.loadErrorTitle')}</Alert>;
   }
-
-  return <Purchase user={user.data} contracts={contracts.data ?? []} />;
+  return <Purchase user={user} contracts={contracts.data} repeated={repeated.data} />;
 };
 
 /**
@@ -78,19 +67,40 @@ export const BuyFlow = () => {
  * una recarga (sessionStorage); los datos del pagador, no. El pago aún no está
  * disponible.
  */
-const Purchase = ({ user, contracts }: { user: CurrentUser; contracts: AccountContract[] }) => {
+const Purchase = ({ user, contracts, repeated }: PurchaseProps) => {
   const { t, i18n } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const stored = useMemo(loadPurchase, []);
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Al repetir un pedido, lo que hubiera a medias no cuenta.
+  const saved = useMemo(() => (repeated ? null : loadPurchase()), [repeated]);
 
-  const [contractNumber, setContractNumber] = useState(stored?.contractNumber);
-  const [step, setStep] = useState<Step>(stored ? 2 : 1);
+  // Se parte del contrato recién creado (?contract=), del de la compra en curso o del único que
+  // puede comprar: así no hay que elegirlo. Un único contrato suspendido explica por qué no sirve.
+  const initial = useMemo(() => {
+    const active = contracts.filter(({ status }) => status === 'Active');
+    const wanted = [repeated?.contractNumber, searchParams.get('contract'), saved?.contractNumber];
+    const ready =
+      wanted.map((number) => active.find((item) => item.contractNumber === number)).find(Boolean) ??
+      // Un pedido se repite con su contrato: si ya no puede comprar, se elige otro a mano.
+      (active.length === 1 && !repeated ? active[0] : undefined);
+    return {
+      contractNumber: (ready ?? (contracts.length === 1 ? contracts[0] : undefined))
+        ?.contractNumber,
+      step: (ready ? 2 : 1) as Step,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al empezar
+  }, []);
+  // Lo elegido antes solo vale para el mismo contrato.
+  const stored = saved?.contractNumber === initial.contractNumber ? saved : null;
+
+  const [contractNumber, setContractNumber] = useState(initial.contractNumber);
+  const [step, setStep] = useState<Step>(initial.step);
   const [lines, setLines] = useState<Record<string, number>>(stored?.lines ?? {});
   const [pickupPoint, setPickupPoint] = useState<{ id: string; name: string } | undefined>(
     stored?.pickupPointId ? { id: stored.pickupPointId, name: '' } : undefined,
   );
   const options = usePurchaseOptions(contractNumber);
   const preselected = useRef(false);
+  const [isPartialRepeat, setIsPartialRepeat] = useState(false);
 
   // Si el contrato guardado ya no se puede usar (suspendido, por ejemplo), se vuelve al paso 1.
   useEffect(() => {
@@ -98,6 +108,33 @@ const Purchase = ({ user, contracts }: { user: CurrentUser; contracts: AccountCo
       setStep(1);
     }
   }, [options.isError, step]);
+
+  // Al repetir, lo mismo de entonces, hasta lo que hoy puede comprar el contrato, y el mismo punto.
+  useEffect(() => {
+    if (!options.data || !repeated || preselected.current) {
+      return;
+    }
+    preselected.current = true;
+    if (options.data.contractNumber === repeated.contractNumber) {
+      const wanted = repeated.lines.map(({ slug, quantity }) => {
+        const option = options.data.options.find((item) => item.slug === slug);
+        return { id: option?.productId, quantity, allowed: option?.maxQuantity ?? 0 };
+      });
+      setLines(
+        Object.fromEntries(
+          wanted.flatMap(({ id, quantity, allowed }) =>
+            id && allowed > 0 ? [[id, Math.min(quantity, allowed)]] : [],
+          ),
+        ),
+      );
+      setIsPartialRepeat(wanted.some(({ quantity, allowed }) => quantity > allowed));
+      if (repeated.pickupPoint) {
+        setPickupPoint({ id: repeated.pickupPoint.id, name: '' });
+      }
+    }
+    // Sin ?repeat=, una recarga conserva lo que se cambie desde aquí.
+    setSearchParams({}, { replace: true });
+  }, [options.data, repeated, setSearchParams]);
 
   // Desde la ficha de un servicio (?product=slug) llega marcado, si el contrato puede comprarlo.
   useEffect(() => {
@@ -170,6 +207,7 @@ const Purchase = ({ user, contracts }: { user: CurrentUser; contracts: AccountCo
           >
             <ContractStep
               contracts={contracts}
+              product={searchParams.get('product')}
               contractNumber={contractNumber}
               options={options.data}
               isLoading={options.isFetching}
@@ -180,6 +218,7 @@ const Purchase = ({ user, contracts }: { user: CurrentUser; contracts: AccountCo
                   return;
                 }
                 // Otro contrato: lo elegido antes ya no vale.
+                setIsPartialRepeat(false);
                 setLines({});
                 setPickupPoint(undefined);
                 preselected.current = false;
@@ -196,6 +235,8 @@ const Purchase = ({ user, contracts }: { user: CurrentUser; contracts: AccountCo
             summary={summaryLines.map(({ name, quantity }) => `${name} × ${quantity}`).join(' · ')}
             onChange={() => setStep(2)}
           >
+            {options.isPending && <Spinner label={t('buyPage.contract.loading')} />}
+            {isPartialRepeat && <Alert variant="info">{t('buyPage.services.partialRepeat')}</Alert>}
             {options.data && (
               <ServicesStep
                 options={options.data}

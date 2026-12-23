@@ -174,7 +174,10 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** @description Rol: Customer */
+    /**
+     * El cliente corrige sus datos; el correo no se cambia
+     * @description Rol: Customer
+     */
     put: operations['updateCustomerProfile'];
     post?: never;
     delete?: never;
@@ -210,8 +213,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Alta de contrato (anónimo, 5 por hora e IP)
-     * @description Deja en cola contract.created al titular y commercial.contract_created a la Dirección Comercial de COMGAS SURL.
+     * Alta de contrato en la cuenta del cliente (5 por hora e IP)
+     * @description Rol: Customer. El contrato queda en su cuenta. Deja en cola contract.created al titular y commercial.contract_created a la Dirección Comercial de COMGAS SURL.
      */
     post: operations['createContract'];
     delete?: never;
@@ -524,6 +527,23 @@ export interface paths {
     };
     /** @description Rol: Manager o Administrator. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea. */
     get: operations['getOrderStatusCounts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/orders/pickup-points': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: Manager o Administrator. Los puntos con algún pedido, también los cerrados, para filtrar el listado. */
+    get: operations['getOrderPickupPoints'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1352,6 +1372,10 @@ export interface components {
       /** @description Administrador sin doble factor cuando es obligatorio (Accounts:AdministratorsRequireTwoFactor); la sesión solo sirve para activarlo */
       twoFactorSetupRequired: boolean;
       isEmailConfirmed: boolean;
+      /** @description Del alta del cliente; los gestores no tienen */
+      phone?: string | null;
+      /** @description País del alta del cliente; los gestores no tienen */
+      countryId?: string | null;
     };
     UpdateCustomerProfileCommand: {
       fullName: string;
@@ -1720,6 +1744,10 @@ export interface components {
     };
     ManagedOrderSummaryPage: components['schemas']['PageBase'] & {
       items: components['schemas']['ManagedOrderSummaryDto'][];
+    };
+    OrderPickupPointDto: {
+      pickupPointId: components['schemas']['Guid'];
+      name: string;
     };
     OrderStatusCountDto: {
       status: components['schemas']['OrderStatus'];
@@ -2571,6 +2599,8 @@ export interface operations {
         };
       };
       400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
@@ -2990,6 +3020,8 @@ export interface operations {
       query?: {
         statuses?: components['parameters']['Statuses'];
         search?: components['parameters']['Search'];
+        /** @description Solo los que se recogen en este punto. */
+        pickupPointId?: components['schemas']['Guid'];
         /** @description true: solo los que llevan más de 72 horas sin recoger; false: solo los demás. */
         isNotCollected?: boolean;
         /** @description true: solo los atascados (más de 48 horas pagados o en almacén); false: solo los demás. */
@@ -3035,6 +3067,28 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['OrderStatusCountDto'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
+  getOrderPickupPoints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Puntos con pedidos, por nombre */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderPickupPointDto'][];
         };
       };
       401: components['responses']['Unauthorized'];

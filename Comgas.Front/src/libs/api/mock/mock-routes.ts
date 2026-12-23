@@ -7,6 +7,7 @@ import {
   DEMO_CUSTOMER_PASSWORD,
 } from 'data/demo-customer';
 import { MUNICIPALITIES, PROVINCES } from 'data/coverage';
+import { DEMO_ORDER, DEMO_ORDER_SUMMARY } from 'data/demo-orders';
 import { MockPickupPoint, PICKUP_POINTS } from 'data/pickup-points';
 import { PRODUCTS } from 'data/products';
 
@@ -186,12 +187,30 @@ export const MOCK_ROUTES: MockRoute[] = [
   {
     method: 'GET',
     pattern: /^\/orders$/,
-    handle: withSession(() => ok({ pageIndex: 0, totalCount: 0, totalPages: 0, items: [] })),
+    handle: withSession(() =>
+      ok({ pageIndex: 0, totalCount: 1, totalPages: 1, items: [DEMO_ORDER_SUMMARY] }),
+    ),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/orders\/(?<reservationCode>[\w-]+)$/,
+    handle: ({ params }) => {
+      if (!hasMockSession()) return problem(401);
+      return params.reservationCode === DEMO_ORDER.reservationCode
+        ? ok(DEMO_ORDER)
+        : problem(404, 'NotFound');
+    },
+  },
+  {
+    method: 'PUT',
+    pattern: /^\/accounts\/me\/profile$/,
+    handle: ({ body }) =>
+      hasMockSession() ? ok({ ...DEMO_CUSTOMER, ...(body as object) }) : problem(401),
   },
   {
     method: 'POST',
     pattern: /^\/contracts$/,
-    handle: ({ body }) => createMockContract(body),
+    handle: ({ body }) => (hasMockSession() ? createMockContract(body) : problem(401)),
   },
   {
     method: 'GET',

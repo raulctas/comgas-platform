@@ -2,8 +2,11 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
+import { DEMO_CUSTOMER, DEMO_CUSTOMER_CONTRACTS } from 'data/demo-customer';
+import { DEMO_ORDER, DEMO_ORDER_SUMMARY } from 'data/demo-orders';
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
+import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
 import { Account } from './account';
@@ -59,7 +62,7 @@ describe('Account', () => {
 
     expect(await screen.findByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument();
     expect(screen.getByText('clara@correo.example')).toBeInTheDocument();
-    expect(screen.getByText('Cliente')).toBeInTheDocument();
+    expect(screen.getAllByText('Sin indicar')).toHaveLength(2);
     expect(screen.getByText('español')).toBeInTheDocument();
     expect(screen.queryByText('Doble factor')).not.toBeInTheDocument();
   });
@@ -161,5 +164,120 @@ describe('Account', () => {
 
     expect(await screen.findByText(/No hemos podido generar la clave/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Generar la clave' })).toBeInTheDocument();
+  });
+});
+
+describe('Mi cuenta de un cliente', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Lo que falte en `responses` falla. */
+  const mockCustomer = (responses: Record<string, unknown>) =>
+    vi.spyOn(apiClient, 'get').mockImplementation(async (url: string) => {
+      const all: Record<string, unknown> = { '/accounts/me': DEMO_CUSTOMER, ...responses };
+      if (!(url in all)) throw new ApiError(500);
+      return { data: all[url] };
+    });
+  const orders = (items: unknown[]) => ({
+    pageIndex: 0,
+    totalCount: items.length,
+    totalPages: 1,
+    items,
+  });
+
+  it('empieza por el último pedido, con qué toca hacer y repetirlo', async () => {
+    mockCustomer({
+      '/orders': orders([DEMO_ORDER_SUMMARY]),
+      [`/orders/${DEMO_ORDER.reservationCode}`]: DEMO_ORDER,
+      '/accounts/me/contracts': DEMO_CUSTOMER_CONTRACTS,
+    });
+    const { container } = renderAccount();
+
+    expect(await screen.findByText('Pedido entregado')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tu último pedido' })).toBeInTheDocument();
+    expect(screen.getByText('Recarga de 10 kg × 2')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver el pedido' })).toHaveAttribute(
+      'href',
+      `/account/my-orders/${DEMO_ORDER.reservationCode}`,
+    );
+    expect(screen.getByRole('link', { name: /Repetir pedido/ })).toHaveAttribute(
+      'href',
+      `/buy?repeat=${DEMO_ORDER.reservationCode}`,
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('sin contrato lleva a contratar; con contrato y sin pedidos, a comprar', async () => {
+    mockCustomer({ '/orders': orders([]), '/accounts/me/contracts': [] });
+    const { unmount } = renderAccount();
+    expect(await screen.findByText(/necesitas un contrato/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Contratar/ })).toHaveAttribute('href', '/contract');
+    unmount();
+    vi.restoreAllMocks();
+
+    mockCustomer({
+      '/orders': orders([]),
+      '/accounts/me/contracts': DEMO_CUSTOMER_CONTRACTS,
+    });
+    renderAccount();
+    expect(await screen.findByRole('link', { name: 'Hacer un pedido' })).toHaveAttribute(
+      'href',
+      '/buy',
+    );
+  });
+
+  it('si el último pedido no se puede leer, lo dice', async () => {
+    mockCustomer({
+      '/orders': orders([DEMO_ORDER_SUMMARY]),
+      '/accounts/me/contracts': DEMO_CUSTOMER_CONTRACTS,
+    });
+    renderAccount();
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('cliente@example.com')).toBeInTheDocument();
+  });
+
+  it('corrige sus datos; si falla, no pierde lo escrito', async () => {
+    const user = userEvent.setup();
+    mockCustomer({ '/orders': orders([]), '/accounts/me/contracts': [] });
+    const put = vi
+      .spyOn(apiClient, 'put')
+      .mockRejectedValueOnce(new ApiError(500))
+      .mockImplementationOnce(async (_url, body) => ({
+        data: { ...DEMO_CUSTOMER, ...(body as object) },
+      }));
+    renderAccount();
+
+    await user.click(await screen.findByRole('button', { name: 'Editar mis datos' }));
+    expect(screen.queryByLabelText(/Correo/)).not.toBeInTheDocument();
+    const name = screen.getByLabelText(/Nombre/);
+    await user.clear(name);
+    await user.type(name, 'Lucía R. Soto ');
+    await user.clear(screen.getByLabelText(/Teléfono/));
+    await user.selectOptions(screen.getByLabelText(/País/), 'CU');
+    await user.selectOptions(screen.getByLabelText(/Idioma/), 'en');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/No hemos podido guardar los cambios/)).toBeInTheDocument();
+    expect(name).toHaveValue('Lucía R. Soto ');
+
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText('Hola, Lucía R. Soto.')).toBeInTheDocument();
+    expect(put).toHaveBeenLastCalledWith('/accounts/me/profile', {
+      fullName: 'Lucía R. Soto',
+      phone: null,
+      countryId: 'CU',
+      languageCode: 'en',
+    });
+    expect(screen.getByText('Cuba')).toBeInTheDocument();
+  });
+
+  it('cancelar deja los datos como estaban', async () => {
+    const user = userEvent.setup();
+    mockCustomer({ '/orders': orders([]), '/accounts/me/contracts': [] });
+    renderAccount();
+
+    await user.click(await screen.findByRole('button', { name: 'Editar mis datos' }));
+    await user.type(screen.getByLabelText(/Nombre/), ' X');
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByText('Hola, Lucía Rodríguez.')).toBeInTheDocument();
   });
 });

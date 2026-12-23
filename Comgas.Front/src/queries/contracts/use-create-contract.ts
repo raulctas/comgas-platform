@@ -1,8 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
 import type { ContractCommand } from 'libs/validation';
+import { ACCOUNT_CONTRACTS_KEY } from 'queries/account-contracts';
 
 export type CreateContractInput = ContractCommand & {
   languageCode: Schemas['LanguageCode'];
@@ -16,4 +17,11 @@ export const createContract = async (input: CreateContractInput) => {
   return data;
 };
 
-export const useCreateContract = () => useMutation({ mutationFn: createContract });
+export const useCreateContract = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: createContract,
+    // Se olvidan los contratos que había: la compra espera a la lista con el nuevo.
+    onSuccess: () => client.removeQueries({ queryKey: ACCOUNT_CONTRACTS_KEY }),
+  });
+};

@@ -18,7 +18,7 @@
     "title": "LPG for your home or business in Cuba",
     "hero": {
       "eyebrow": "LPG in Cuba",
-      "lead": "Sign up online and get your contract number straight away. With it, you or a relative in any country can buy the gas, choose the pickup point and pay by card.",
+      "lead": "Create your account, sign up once, for yourself or for a relative in Cuba, and buy the gas from any country: you choose the pickup point and pay by card.",
       "contractCta": "Sign me up",
       "buyCta": "Buy with my contract number",
       "note": "Pick up at your point from 24 hours after payment, with your QR code and ID card."
@@ -38,11 +38,11 @@
       "steps": {
         "contract": {
           "title": "Sign up",
-          "text": "Fill in the contract with your details and ID card. You get your contract number straight away and by email."
+          "text": "Create your account and fill in the contract with the holder’s details and ID card. You get the contract number straight away."
         },
         "buy": {
           "title": "Buy and choose your point",
-          "text": "With the contract number, you or a relative choose the services and the pickup point, and pay by card."
+          "text": "From your account you choose the services and the pickup point, and pay by card."
         },
         "pickup": {
           "title": "Pick up with your QR",
@@ -288,8 +288,8 @@
       "contract": {
         "title": "1. Sign up",
         "text": [
-          "Fill in the contract form with your details: whether you are a family or a business, the holder’s name, their ID card, a phone number, an email and your address in Cuba.",
-          "When you send it you get your contract number straight away, and by email too. All purchases are made with that number."
+          "Create your account and fill in the contract form: whether it is for a family or a business, the holder’s name, their ID card, a phone number, an email and their address in Cuba. The holder can be you or a relative.",
+          "When you send it you get the contract number straight away, and by email too, and the contract stays in your account."
         ],
         "items": [
           "Families: for household use.",
@@ -297,12 +297,12 @@
         ]
       },
       "buy": {
-        "title": "2. Buy with your contract number",
+        "title": "2. Buy from your account",
         "text": [
-          "The holder or anyone else can buy, for example a relative outside Cuba. All you need is the contract number and a card issued outside Cuba."
+          "You buy with the account that has the contract, from any country. It can be the holder’s, or that of a relative outside Cuba who signed up for them. You need a card issued outside Cuba."
         ],
         "items": [
-          "Check it is the right contract: we show the holder’s masked name and municipality.",
+          "Choose the contract you are buying for; if you only have one, it is already chosen.",
           "Choose the services: new cylinders, refills or installation kits.",
           "Choose the pickup point where the order will be collected.",
           "Enter the payer’s details and pay by card, in US dollars."
@@ -591,7 +591,7 @@
           {
             "q": "How do I sign up?",
             "a": [
-              "Fill in the contract form with your details and your address in Cuba. You get your contract number straight away and by email."
+              "Create your account and fill in the contract form with the holder’s details and their address in Cuba. You get the contract number straight away and by email."
             ]
           },
           {
@@ -614,7 +614,7 @@
           {
             "q": "Can a relative outside Cuba buy for me?",
             "a": [
-              "Yes. Any adult can buy with your contract number and a card issued outside Cuba. The order is always handed over to the contract holder."
+              "Yes. Your relative creates their account and signs up for the service with you as the holder. They then buy from their account with a card issued outside Cuba, and you or the person authorised in the order pick it up."
             ]
           },
           {
@@ -765,7 +765,7 @@
     "title": "Sign up for the service",
     "step": "Step 1 of 2 · Contract",
     "heading": "Get gas for your home or business",
-    "lead": "When you finish you get your contract number. With it, you or a relative outside Cuba can buy and pay online.",
+    "lead": "Sign up for yourself or for a relative in Cuba. You only do it once: the contract stays in your account, and then you buy and pay online.",
     "segment": {
       "legend": "Who is the service for?",
       "Family": {
@@ -792,7 +792,8 @@
       "phone": "Phone",
       "phoneHint": "With the country code, for example +53 5 123 4567.",
       "email": "Email",
-      "emailHint": "We will send your contract number here."
+      "emailHint": "We will send your contract number here.",
+      "isMe": "It is me: use my account details"
     },
     "address": {
       "legend": "Address",
@@ -813,7 +814,7 @@
     "aside": {
       "title": "What happens next",
       "step1": "You get your contract number straight away and by email.",
-      "step2": "With that number, you or a relative buy and choose the pickup point.",
+      "step2": "From your account you buy for that contract and choose the pickup point.",
       "step3": "You pick up from 24 hours after payment with your QR code and ID card.",
       "already": "Already have a contract?",
       "buyLink": "Buy now"
@@ -827,6 +828,10 @@
       "InvalidPhoneNumber": "Write the phone number with the country code, for example +53 5 123 4567.",
       "Validation": "Please check the form details.",
       "TooManyRequests": "You have sent too many forms in a row. Wait a few minutes and try again."
+    },
+    "account": {
+      "title": "First, create your account",
+      "text": "It only takes a moment. The contract stays in your account, and from there you buy and follow your orders. You come back here when you finish."
     }
   },
   "contractCreatedPage": {
@@ -864,11 +869,8 @@
       "payer": "Who pays and who collects?"
     },
     "account": {
-      "title": "Sign in to buy",
-      "text": "You always buy with your account: that way you only buy for your contracts and your orders are kept in “My orders”.",
-      "login": "Sign in",
-      "signup": "Create an account",
-      "onlyCustomers": "Online purchases are for customers. A management account cannot buy."
+      "title": "Create your account or sign in to buy",
+      "text": "Your contracts and orders stay saved, and your next purchase is faster. You then continue right here."
     },
     "contract": {
       "loading": "Looking up the contract",
@@ -885,7 +887,7 @@
       "errorText": "Try again in a few minutes. If it still doesn’t work,",
       "choose": "Choose the contract you are buying for:",
       "noneTitle": "You have no contracts in your account yet",
-      "noneText": "To buy, sign up for the service while signed in, or add a contract you already have to your account.",
+      "noneText": "Sign up for the service, for yourself or for a relative in Cuba, and carry on with your purchase. You only do it once.",
       "addExisting": "Add a contract I already have",
       "missing": "Can’t see your contract?"
     },
@@ -901,7 +903,8 @@
       "unavailable_one": "Not available for your contract right now.",
       "unavailable_other": "Not available for your contract right now.",
       "refillNote": "The holder must bring one of their cylinders to the point, empty and in good condition. Without it, the full one is not handed over and the amount is not refunded.",
-      "chooseOne": "Choose at least one service to continue."
+      "chooseOne": "Choose at least one service to continue.",
+      "partialRepeat": "Not everything in that order can be bought now with this contract. We have added what can: check it before you continue."
     },
     "pickup": {
       "inMunicipality": "Pickup points in {{municipality}}.",
@@ -1298,7 +1301,13 @@
       "language": "Language",
       "twoFactor": "Two-factor authentication",
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "edit": "Edit my details",
+      "save": "Save",
+      "cancel": "Cancel",
+      "none": "Not given",
+      "languageHint": "We write to you in this language.",
+      "saveError": "We could not save the changes. Please try again."
     },
     "twoFactor": {
       "title": "Turn on two-factor authentication",
@@ -1315,6 +1324,14 @@
       "resend": "Send me another link",
       "sent": "We sent you a new link; the previous one no longer works.",
       "resendError": "We could not send it. Try again in a few minutes."
+    },
+    "home": {
+      "lastOrder": "Your latest order",
+      "start": "Start here",
+      "viewOrder": "View the order",
+      "allOrders": "All my orders",
+      "noContract": "To buy gas you need a contract, for yourself or for a relative in Cuba. You only do it once.",
+      "noOrders": "You already have a contract: you can place your first order."
     }
   },
   "orderStatus": {
@@ -1394,7 +1411,9 @@
       "submit": "Search",
       "status": "Status",
       "all": "All statuses",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "point": "Pickup point",
+      "allPoints": "All pickup points"
     },
     "changeStatus": {
       "title": "Change the status",
@@ -1412,7 +1431,6 @@
       "conflict": "The order changed while you were looking at it. Check how it is now and try again.",
       "error": "We couldn't change the status. Please try again.",
       "unpaid": "This order is awaiting payment. You can change its status once it is paid.",
-      "open": "Change the status of the order for {{name}}",
       "done": "Order {{code}} is now “{{status}}”."
     },
     "notes": {
@@ -1420,7 +1438,8 @@
       "label": "New note",
       "hint": "For example: “The brother will collect it”. Only the COMGAS team sees it.",
       "save": "Save the note",
-      "error": "We couldn't save the note. Please try again."
+      "error": "We couldn't save the note. Please try again.",
+      "add": "Add a note"
     },
     "delayed": "Delayed",
     "delayedSince": "In “{{status}}” since {{date}}",
@@ -1444,8 +1463,12 @@
       },
       "note": "Note (optional)",
       "save": "Save the contact",
-      "error": "The contact could not be saved. Try again."
-    }
+      "error": "The contact could not be saved. Try again.",
+      "add": "Log a call",
+      "call": "Call {{phone}}",
+      "saved": "Call logged on {{name}}’s order."
+    },
+    "actionFor": "{{action}}: {{name}}"
   },
   "signupPage": {
     "title": "Create account",
@@ -1508,7 +1531,19 @@
     "buy": "Place an order",
     "items_one": "{{count}} item",
     "items_other": "{{count}} items",
-    "back": "Back to my orders"
+    "back": "Back to my orders",
+    "progress": "Order progress",
+    "placed": "Order placed",
+    "stepDone": "done",
+    "repeat": "Order again",
+    "bring": {
+      "title": "What to bring",
+      "holderId": "The ID card of the holder ({{name}}), who is picking it up.",
+      "otherId": "The ID card of {{name}}, who is picking it up.",
+      "code": "The order code: {{code}}.",
+      "cylinders_one": "{{count}} empty cylinder in good condition. Without it the refill is not handed over.",
+      "cylinders_other": "{{count}} empty cylinders in good condition. Without them the refills are not handed over."
+    }
   },
   "staffDashboard": {
     "nav": "Home",
@@ -1738,5 +1773,53 @@
       "TaxId": "tax ID",
       "LanguageCode": "language"
     }
+  },
+  "accountGate": {
+    "signup": "Create an account",
+    "login": "Sign in",
+    "onlyCustomers": "Signing up and buying online is for customers. It is not available with a management account."
+  },
+  "orderNext": {
+    "placed": {
+      "title": "Payment pending",
+      "text": "Online payment will be available soon. We only prepare orders once they are paid."
+    },
+    "preparing": {
+      "title": "We are preparing it",
+      "text": "Nothing to do for now: you will see here when it is ready to pick up."
+    },
+    "preparingFrom": {
+      "title": "We are preparing it",
+      "text": "Nothing to do for now: you will see here when it is ready to pick up. It will not be before {{date}} (your device’s time)."
+    },
+    "ready": {
+      "title": "You can pick it up now",
+      "text": "It is waiting for you at {{point}}. See the opening hours and what to bring below."
+    },
+    "readyFrom": {
+      "title": "It is already at the pickup point",
+      "text": "You can pick it up at {{point}} from {{date}} (your device’s time)."
+    },
+    "notCollected": {
+      "title": "Your order is waiting for you",
+      "text": "It has been ready at {{point}} for more than 72 hours. If you cannot go, let us know."
+    },
+    "incident": {
+      "title": "There is a problem with your order",
+      "text": "We are sorting it out and will contact you. If you have any questions, write to us."
+    },
+    "delivered": {
+      "title": "Order delivered",
+      "text": "It was picked up on {{date}}. Thank you for buying from us."
+    },
+    "cancelled": {
+      "title": "Order cancelled",
+      "text": "This order is not going ahead. You can place another one whenever you like."
+    },
+    "refunded": {
+      "title": "Order refunded",
+      "text": "The amount has been returned to the card used to pay."
+    },
+    "contact": "Contact us"
   }
 }

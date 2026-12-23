@@ -19,6 +19,8 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
+  // Contra la API real todas entran con la misma cuenta: dos accesos a la vez chocan (409).
+  workers: process.env.VITE_API_MODE === 'api' ? 1 : undefined,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {

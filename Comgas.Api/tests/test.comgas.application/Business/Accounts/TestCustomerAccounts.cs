@@ -115,6 +115,26 @@ public sealed class TestCustomerCurrentUser : QueryHandlerTesterBase<GetCurrentU
 }
 
 [TestClass]
+public sealed class TestUpdateCustomerProfile : CommandHandlerTesterBase<UpdateCustomerProfileCommandHandler>
+{
+    [TestMethod]
+    public async Task ACustomerCorrectsTheirDetailsButNotTheEmail()
+    {
+        var customer = CustomerAccount.Create();
+        GetMock<IUserContextProvider>().Setup(context => context.GetRequiredUserId()).Returns(customer.Id);
+        GetMock<IUserRepository>().Setup(users => users.GetById(customer.Id, CancellationToken)).ReturnsAsync(customer);
+
+        var updated = await Sut.Handle(new UpdateCustomerProfileCommand { FullName = " Ana Ruiz ", Phone = " +53 5 1 ", CountryId = "cu", LanguageCode = "en" }, CancellationToken);
+
+        Assert.AreEqual(("Ana Ruiz", "+53 5 1", "CU", "en", "ana@example.com"), (updated.FullName, updated.Phone, updated.CountryId, updated.LanguageCode, updated.Email));
+        VerifyCommitted();
+        var withoutPhone = await Sut.Handle(new UpdateCustomerProfileCommand { FullName = "Ana Ruiz", Phone = " ", CountryId = "ES", LanguageCode = "es" }, CancellationToken);
+        Assert.IsNull(withoutPhone.Phone);
+        await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
+    }
+}
+
+[TestClass]
 public sealed class TestCustomerDeactivation : CommandHandlerTesterBase<DeactivateStaffMemberCommandHandler>
 {
     [TestMethod]

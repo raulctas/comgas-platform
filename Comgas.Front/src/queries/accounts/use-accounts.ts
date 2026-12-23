@@ -13,6 +13,9 @@ export interface CurrentUser {
   twoFactorSetupRequired: boolean;
   languageCode: string;
   isEmailConfirmed: boolean;
+  /** Teléfono y país del alta; los gestores no los tienen. */
+  phone: string | null;
+  countryId: string | null;
 }
 
 /** Gestores y administradores: no usan la web pública, solo sus pedidos y sus datos. */
@@ -56,6 +59,21 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: async (input: { email: string; password: string; twoFactorCode?: string }) =>
       (await apiClient.post<CurrentUser>('/sessions', input)).data,
+    onSuccess: (user) => client.setQueryData(CURRENT_USER_KEY, user),
+  });
+};
+
+export type UpdateProfileInput = Pick<
+  RegisterCustomerInput,
+  'fullName' | 'phone' | 'countryId' | 'languageCode'
+>;
+
+/** PUT ~/accounts/me/profile: el cliente corrige sus datos. */
+export const useUpdateProfile = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: UpdateProfileInput) =>
+      (await apiClient.put<CurrentUser>('/accounts/me/profile', input)).data,
     onSuccess: (user) => client.setQueryData(CURRENT_USER_KEY, user),
   });
 };

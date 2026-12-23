@@ -19,6 +19,10 @@ public sealed class ManagedOrdersController(ICommandSender commandSender, IQuery
     public Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(CancellationToken cancellationToken) =>
         QuerySender.Send(new GetOrderStatusCountsQuery(), cancellationToken);
 
+    [HttpGet("~/management/orders/pickup-points")]
+    public Task<IReadOnlyList<OrderPickupPointDto>> GetPickupPoints(CancellationToken cancellationToken) =>
+        QuerySender.Send(new GetOrderPickupPointsQuery(), cancellationToken);
+
     [HttpGet("~/management/orders/{reservationCode}")]
     public Task<ManagedOrderDetailDto> GetByReservationCode(string reservationCode, CancellationToken cancellationToken) =>
         QuerySender.Send(new GetManagedOrderByReservationCodeQuery(reservationCode), cancellationToken);

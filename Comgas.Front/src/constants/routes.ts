@@ -11,6 +11,8 @@ export const routes = {
   contract: '/contract',
   contractCreated: '/contract/created',
   buy: '/buy',
+  /** La compra con lo de un pedido anterior. */
+  repeatOrder: (reservationCode: string) => `/buy?repeat=${reservationCode}`,
   orderFind: '/orders/find',
   howItWorks: '/how-it-works',
   safety: '/safety',

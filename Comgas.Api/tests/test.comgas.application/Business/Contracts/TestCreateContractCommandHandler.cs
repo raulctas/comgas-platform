@@ -2,6 +2,7 @@ using AutoFixture;
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Contracts;
 using Comgas.Application.Business.Contracts.Commands.CreateContract;
+using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain;
@@ -17,8 +18,11 @@ public sealed class TestCreateContractCommandHandler : CommandHandlerTesterBase<
 {
     private readonly Municipality _cruces = new(Guid.CreateVersion7(), Guid.CreateVersion7(), "Cruces");
 
+    private readonly Guid _customer = Guid.CreateVersion7();
+
     public TestCreateContractCommandHandler()
     {
+        GetMock<IUserContextProvider>().Setup(user => user.GetRequiredUserId()).Returns(_customer);
         _cruces.Activate();
         Fixture.Inject(Options.Create(new ContractOptions { TermsVersion = "2026-12" }));
         GetMock<IContractRepository>();
@@ -39,6 +43,7 @@ public sealed class TestCreateContractCommandHandler : CommandHandlerTesterBase<
 
         Assert.AreEqual(new ContractCreatedDto("CG-2026-000015-1", "M. Pérez G.", "Cruces", inserted!.CreatedAt), created);
         Assert.AreEqual(ContractStatus.Active, inserted.Status);
+        Assert.AreEqual(_customer, inserted.OwnerUserId, "Queda en la cuenta de quien contrata.");
         Assert.AreEqual("+5351234567", inserted.Phone.Value);
         Assert.AreEqual("2026-12", inserted.TermsVersion);
         Assert.AreEqual(Now, inserted.TermsAcceptedAt);

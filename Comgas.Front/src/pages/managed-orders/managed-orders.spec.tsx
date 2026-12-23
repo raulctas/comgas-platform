@@ -124,6 +124,11 @@ const detail = {
   rowVersion: 1,
 };
 
+const points = [
+  { pickupPointId: 'p-1', name: 'COMGAS Cruces' },
+  { pickupPointId: 'p-2', name: 'COMGAS Trinidad' },
+];
+
 /** Responde /accounts/me con el usuario y el resto con lo que diga el test. */
 const mockApi = (user: unknown, respond: (url: string, config?: unknown) => unknown) =>
   vi.spyOn(apiClient, 'get').mockImplementation(async (url: string, config?: unknown) => {
@@ -131,6 +136,7 @@ const mockApi = (user: unknown, respond: (url: string, config?: unknown) => unkn
       if (!user) throw new ApiError(401);
       return { data: user };
     }
+    if (url === '/management/orders/pickup-points') return { data: points };
     return { data: await respond(url, config) };
   });
 
@@ -163,7 +169,7 @@ describe('ManagedOrders', () => {
       'aria-selected',
       'true',
     );
-    const row = await screen.findByRole('link', { name: /María Pérez García/ });
+    const row = await screen.findByRole('link', { name: /^María Pérez García/ });
     expect(row).toHaveAttribute('href', '/account/orders/ABCDEFGHJK');
     expect(within(row).getByText('Pendiente de pago')).toBeInTheDocument();
     expect(screen.getByText('1 pedido')).toBeInTheDocument();
@@ -239,11 +245,20 @@ describe('ManagedOrders', () => {
       }),
     );
 
-    // Al cambiar de pestaña se conserva la búsqueda, pero no el estado.
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Punto de entrega' }),
+      'COMGAS Cruces',
+    );
+    await waitFor(() =>
+      expect(lastParams()).toMatchObject({ pickupPointId: 'p-1', isDelayed: true }),
+    );
+
+    // Al cambiar de pestaña se conservan la búsqueda y el punto, pero no el estado.
     await user.click(screen.getByRole('tab', { name: 'Historial de pedidos' }));
     await waitFor(() =>
       expect(lastParams()).toMatchObject({
         search: 'María',
+        pickupPointId: 'p-1',
         statuses: ['Delivered', 'Cancelled', 'Refunded'],
       }),
     );
@@ -252,6 +267,7 @@ describe('ManagedOrders', () => {
     await user.click(await screen.findByRole('button', { name: 'Quitar los filtros' }));
     expect(await screen.findByText('Todavía no hay pedidos terminados.')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: /Buscar por código/ })).toHaveValue('');
+    expect(screen.getByRole('combobox', { name: 'Punto de entrega' })).toHaveValue('');
   });
 
   it('muestra el teléfono, el punto y desde cuándo se recoge, y marca los que nadie ha recogido', async () => {
@@ -267,11 +283,14 @@ describe('ManagedOrders', () => {
     );
     renderAt('/account/orders');
 
-    const waiting = within(await screen.findByRole('link', { name: /María Pérez García/ }));
-    expect(waiting.getByText('+53 5 123 4567 · COMGAS Cruces')).toBeInTheDocument();
+    const waiting = within(await screen.findByRole('link', { name: /^María Pérez García/ }));
+    expect(waiting.getByText('COMGAS Cruces')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Llamar al +53 5 123 4567: María Pérez García' }),
+    ).toHaveAttribute('href', 'tel:+5351234567');
     expect(waiting.getByText(/Se puede recoger desde el 21 dic 2026/)).toBeInTheDocument();
     expect(waiting.getByText('Sin recoger')).toBeInTheDocument();
-    const delivered = within(screen.getByRole('link', { name: /Rosa Gómez Pérez/ }));
+    const delivered = within(screen.getByRole('link', { name: /^Rosa Gómez Pérez/ }));
     expect(delivered.queryByText('Sin recoger')).not.toBeInTheDocument();
     expect(waiting.getByText('Falta llamar')).toBeInTheDocument();
     expect(delivered.queryByText('Falta llamar')).not.toBeInTheDocument();
@@ -290,10 +309,10 @@ describe('ManagedOrders', () => {
     );
     renderAt('/account/orders');
 
-    const delayed = within(await screen.findByRole('link', { name: /María Pérez García/ }));
+    const delayed = within(await screen.findByRole('link', { name: /^María Pérez García/ }));
     expect(delayed.getByText('Atascado')).toBeInTheDocument();
     expect(delayed.getByText(/En «En almacén» desde el 20 dic 2026/)).toBeInTheDocument();
-    const called = within(screen.getByRole('link', { name: /Rosa Gómez Pérez/ }));
+    const called = within(screen.getByRole('link', { name: /^Rosa Gómez Pérez/ }));
     expect(called.getByText(/Último contacto: No contesta \(22 dic 2026/)).toBeInTheDocument();
     expect(called.queryByText('Falta llamar')).not.toBeInTheDocument();
   });
@@ -313,25 +332,59 @@ describe('ManagedOrders', () => {
     });
     const { container } = renderAt('/account/orders?status=Paid');
 
-    // Solo el pedido que admite cambios tiene botón.
-    const open = await screen.findByRole('button', { name: /^Cambiar el estado/ });
-    expect(open).toHaveAccessibleName('Cambiar el estado del pedido de María Pérez García');
-    await user.click(open);
+    // Solo el pedido que admite cambios se puede avanzar.
+    const advance = { name: 'Pasar a En almacén: María Pérez García' };
+    await user.click(await screen.findByRole('button', advance));
+    expect(screen.queryByRole('button', { name: /^Pasar a|^Avisar de/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
-    await user.click(screen.getByRole('button', { name: /^Cambiar el estado/ }));
-    await user.click(screen.getByRole('button', { name: 'Pasar a En almacén' }));
+    await user.click(screen.getByRole('button', advance));
     expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
 
     expect(
       await screen.findByText('El pedido ABCDEFGHJK ha pasado a «En almacén».'),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /María Pérez García/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^María Pérez García/ })).not.toBeInTheDocument();
     expect(post).toHaveBeenCalledWith('/management/orders/ABCDEFGHJK/status-changes', {
       targetStatus: 'InWarehouse',
       note: null,
       rowVersion: 4,
     });
+  });
+
+  it('apunta una llamada sin salir de la lista', async () => {
+    const user = userEvent.setup();
+    let order: object = summary('ABCDEFGHJK', 'ReadyForPickup', 'María Pérez García');
+    mockApi(manager, () => page([order]));
+    const post = vi.spyOn(apiClient, 'post').mockImplementation(async () => {
+      const contact = { occurredAt: '2026-12-22T15:00:00Z', result: 'WillCollect' };
+      order = { ...order, lastContact: contact };
+      return { data: detail };
+    });
+    const { container } = renderAt('/account/orders');
+
+    const add = { name: 'Apuntar llamada: María Pérez García' };
+    await user.click(await screen.findByRole('button', add));
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await user.click(screen.getByRole('button', add));
+    const result = screen.getByRole('combobox', { name: 'Qué ha pasado' });
+    expect(result).toHaveFocus();
+    await user.selectOptions(result, 'Viene a recogerlo');
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole('button', { name: 'Guardar el contacto' }));
+
+    expect(
+      await screen.findByText('Llamada apuntada en el pedido de María Pérez García.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Último contacto: Viene a recogerlo/)).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/management/orders/ABCDEFGHJK/contact-attempts', {
+      channel: 'Phone',
+      result: 'WillCollect',
+      note: null,
+    });
+    // Al empezar otra cosa, el aviso se quita.
+    await user.click(screen.getByRole('button', add));
+    expect(screen.queryByText(/Llamada apuntada/)).not.toBeInTheDocument();
   });
 
   it('en la lista también avisa si otra persona lo cambió antes', async () => {
@@ -346,8 +399,7 @@ describe('ManagedOrders', () => {
     });
     renderAt('/account/orders?status=Paid');
 
-    await user.click(await screen.findByRole('button', { name: /^Cambiar el estado/ }));
-    await user.click(screen.getByRole('button', { name: 'Pasar a En almacén' }));
+    await user.click(await screen.findByRole('button', { name: /^Pasar a En almacén/ }));
     await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('El pedido ha cambiado');
@@ -379,7 +431,7 @@ describe('ManagedOrders', () => {
     mockApi(manager, () => page([summary('ABCDEFGHJK', 'ReadyForPickup', 'María Pérez García')]));
     const { container } = renderAt('/account/orders');
 
-    await screen.findByRole('link', { name: /María Pérez García/ });
+    await screen.findByRole('link', { name: /^María Pérez García/ });
     expect(await axe(container)).toHaveNoViolations();
   });
 });
@@ -499,7 +551,12 @@ describe('ManagedOrder', () => {
       });
     const { container } = renderAt('/account/orders/ABCDEFGHJK');
 
-    const field = await screen.findByRole('textbox', { name: 'Nueva nota' });
+    // El formulario solo se abre al usarlo.
+    const add = await screen.findByRole('button', { name: 'Añadir una nota' });
+    expect(screen.queryByRole('textbox', { name: 'Nueva nota' })).not.toBeInTheDocument();
+    await user.click(add);
+    const field = screen.getByRole('textbox', { name: 'Nueva nota' });
+    expect(field).toHaveFocus();
     const save = screen.getByRole('button', { name: 'Guardar la nota' });
     expect(save).toBeDisabled();
     await user.type(field, ' No contesta ');
@@ -508,7 +565,7 @@ describe('ManagedOrder', () => {
     expect(field).toHaveValue(' No contesta ');
 
     await user.click(save);
-    await waitFor(() => expect(field).toHaveValue(''));
+    await waitFor(() => expect(field).not.toBeInTheDocument());
     expect(post).toHaveBeenLastCalledWith('/management/orders/ABCDEFGHJK/notes', {
       note: 'No contesta',
     });
@@ -562,6 +619,7 @@ describe('ManagedOrder', () => {
     expect(screen.getByText('Más de 72 horas sin recoger')).toBeInTheDocument();
     expect(screen.queryByText('Novedad')).not.toBeInTheDocument();
 
+    await user.click(contacts.getByRole('button', { name: 'Apuntar llamada' }));
     const save = contacts.getByRole('button', { name: 'Guardar el contacto' });
     expect(save).toBeDisabled();
     await user.selectOptions(contacts.getByRole('combobox', { name: 'Cómo' }), 'WhatsApp');
@@ -576,7 +634,7 @@ describe('ManagedOrder', () => {
     expect(note).toHaveValue(' Mañana ');
 
     await user.click(save);
-    await waitFor(() => expect(note).toHaveValue(''));
+    await waitFor(() => expect(note).not.toBeInTheDocument());
     expect(post).toHaveBeenLastCalledWith('/management/orders/ABCDEFGHJK/contact-attempts', {
       channel: 'WhatsApp',
       result: 'WillCollect',
@@ -593,7 +651,7 @@ describe('ManagedOrder', () => {
     mockApi(manager, () => ({ ...detail, status: 'Delivered', contactAttempts: [contact] }));
     const { unmount } = renderAt('/account/orders/ABCDEFGHJK');
     expect(await screen.findByText('He hablado con el titular')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Guardar el contacto' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apuntar llamada' })).not.toBeInTheDocument();
     unmount();
     vi.restoreAllMocks();
 

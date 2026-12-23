@@ -14,7 +14,7 @@ export interface AccountContract {
   createdAt: string;
 }
 
-const ACCOUNT_CONTRACTS_KEY = ['accounts', 'me', 'contracts'];
+export const ACCOUNT_CONTRACTS_KEY = ['accounts', 'me', 'contracts'];
 
 /** GET ~/accounts/me/contracts (solo con la sesión de un cliente: `enabled`). */
 export const useAccountContracts = (enabled = true) =>

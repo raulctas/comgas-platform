@@ -43,7 +43,7 @@ public interface IAccountLinks
     string EmailConfirmationUrl(Guid userId, string token);
 }
 
-public sealed record CurrentUserDto(Guid UserId, string Email, string FullName, UserRole Role, bool IsTwoFactorEnabled, bool TwoFactorSetupRequired, string LanguageCode, bool IsEmailConfirmed);
+public sealed record CurrentUserDto(Guid UserId, string Email, string FullName, UserRole Role, bool IsTwoFactorEnabled, bool TwoFactorSetupRequired, string LanguageCode, bool IsEmailConfirmed, string? Phone, string? CountryId);
 
 public sealed record TwoFactorSetupDto(string Secret, string ProvisioningUri);
 
@@ -56,5 +56,5 @@ public static class AccountRoles
         role == AccountRole.Administrator ? UserRole.Administrator : role == AccountRole.Manager ? UserRole.Manager : UserRole.Customer;
 
     public static CurrentUserDto ToDto(this User user, bool setupRequired) =>
-        new(user.Id, user.Email, user.FullName, user.Role.ToUserRole(), user.IsTwoFactorEnabled, setupRequired, user.LanguageCode, user.IsEmailConfirmed);
+        new(user.Id, user.Email, user.FullName, user.Role.ToUserRole(), user.IsTwoFactorEnabled, setupRequired, user.LanguageCode, user.IsEmailConfirmed, user.Phone, user.CountryId);
 }

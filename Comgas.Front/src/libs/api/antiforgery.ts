@@ -22,8 +22,8 @@ const isTokenRejected = (error: unknown) =>
   (parseBody(error.response.data) as { code?: string } | undefined)?.code ===
     'AntiforgeryTokenInvalid';
 
-/** Abrir o cerrar sesión cambia el usuario al que va ligado el token: hay que pedir otro. */
-const SESSION_PATH = /^\/sessions(\/|$)/;
+/** Abrir o cerrar sesión, o crear la cuenta (que la abre), cambia el usuario al que va ligado el token: hay que pedir otro. */
+const SESSION_PATH = /^\/(sessions(\/|$)|accounts$)/;
 
 /**
  * Envuelve el adaptador de red: toda petición que cambia datos lleva el token de

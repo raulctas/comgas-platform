@@ -25,6 +25,9 @@ public sealed record GetOrdersByFiltersQuery : Query<ManagedOrderSummaryPageDto>
     [StringLength(60)]
     public string? Search { get; init; }
 
+    /// <summary>Solo los que se recogen en este punto.</summary>
+    public Guid? PickupPointId { get; init; }
+
     /// <summary>True: solo los que llevan más de 72 horas sin recoger; false: solo los demás.</summary>
     public bool? IsNotCollected { get; init; }
 
@@ -44,6 +47,9 @@ public sealed record GetOrdersByFiltersQuery : Query<ManagedOrderSummaryPageDto>
 
 /// <summary>GET ~/management/orders/status-counts: cuántos pedidos hay en cada estado (solo los estados con pedidos).</summary>
 public sealed record GetOrderStatusCountsQuery : Query<IReadOnlyList<OrderStatusCountDto>>;
+
+/// <summary>GET ~/management/orders/pickup-points: los puntos con algún pedido, también los cerrados, para filtrar.</summary>
+public sealed record GetOrderPickupPointsQuery : Query<IReadOnlyList<OrderPickupPointDto>>;
 
 /// <summary>GET ~/management/orders/{código}: ficha completa del pedido.</summary>
 public sealed record GetManagedOrderByReservationCodeQuery(string ReservationCode) : Query<ManagedOrderDetailDto>;

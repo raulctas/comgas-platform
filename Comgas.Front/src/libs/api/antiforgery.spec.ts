@@ -115,19 +115,20 @@ describe('withAntiforgery', () => {
     expect(sent.filter((request) => request.url === '/contracts')).toHaveLength(1);
   });
 
-  it('tras abrir o cerrar sesión pide un token nuevo, ligado al nuevo usuario', async () => {
+  it('tras abrir o cerrar sesión, o crear la cuenta, pide un token nuevo, ligado al nuevo usuario', async () => {
     const { adapter, sent } = fakeNetwork();
     const network = withAntiforgery(adapter);
 
     await network(config('post', '/sessions'));
     await network(config('post', '/accounts/me/two-factor'));
     await network(config('delete', '/sessions/current'));
+    await network(config('post', '/accounts'));
     await network(config('post', '/contracts'));
 
     const tokens = sent
       .filter((request) => request.url !== ANTIFORGERY_PATH)
       .map((request) => AxiosHeaders.from(request.headers).get(ANTIFORGERY_HEADER));
-    expect(tokens).toEqual(['t1', 't2', 't2', 't3']);
+    expect(tokens).toEqual(['t1', 't2', 't2', 't3', 't4']);
   });
 
   it('otros errores no se repiten', async () => {

@@ -9,13 +9,14 @@ import { renderWithProviders } from 'test/test-utils';
 
 import { Signup } from './signup';
 
-const renderSignup = () =>
+const renderSignup = (route = '/signup') =>
   renderWithProviders(
     <Routes>
       <Route path="/signup" element={<Signup />} />
+      <Route path="/buy" element={<h1>Comprar</h1>} />
       <Route path="/account" element={<h1>Mi cuenta</h1>} />
     </Routes>,
-    { route: '/signup' },
+    { route },
   );
 
 const fill = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -58,6 +59,23 @@ describe('Signup', () => {
       languageCode: 'es',
       acceptsTerms: true,
     });
+  });
+
+  it('se puede vivir en Cuba, y con ?next= sigue donde estaba', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClient, 'get').mockRejectedValue(new ApiError(401));
+    vi.spyOn(apiClient, 'post').mockResolvedValue({ data: {} });
+    renderSignup('/signup?next=%2Fbuy%3Fproduct%3Dx');
+
+    expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute(
+      'href',
+      '/login?next=%2Fbuy%3Fproduct%3Dx',
+    );
+    await fill(user);
+    await user.selectOptions(screen.getByLabelText(/País donde vives/), 'CU');
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    expect(await screen.findByRole('heading', { name: 'Comprar' })).toBeInTheDocument();
   });
 
   it('si el correo ya tiene cuenta, lo dice y ofrece entrar', async () => {
