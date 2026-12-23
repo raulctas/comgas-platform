@@ -1,4 +1,4 @@
-/* Inicio de gestores y administradores: resumen, últimos pedidos y pedidos sin recoger. */
+/* Inicio de gestores y administradores: resumen, pedidos sin recoger y atascados, y los últimos. */
 .page {
   display: flex;
   flex-direction: column;
@@ -118,7 +118,7 @@
 
 @media (width >= 1024px) {
   .cards {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
   }
 
   .columns {

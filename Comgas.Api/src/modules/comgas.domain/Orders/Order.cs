@@ -58,6 +58,12 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         Total = Money.Dollars(0);
     }
 
+    /// <summary>Listo durante más tiempo: "Sin recoger".</summary>
+    public static readonly TimeSpan NotCollectedAfter = TimeSpan.FromHours(72);
+
+    /// <summary>Pagado o en almacén durante más tiempo sin avanzar: atascado.</summary>
+    public static readonly TimeSpan DelayedAfter = TimeSpan.FromHours(48);
+
     public ReservationCode ReservationCode { get; private set; }
 
     public Guid ContractId { get; private set; }
@@ -116,6 +122,9 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     /// <summary>A qué estados puede pasarlo ahora el gestor.</summary>
     public IReadOnlyList<OrderStatus> AllowedStatuses => ManualTransitions.GetValueOrDefault(Status, []);
+
+    /// <summary>Desde cuándo está en su estado, según el historial.</summary>
+    public DateTime StatusSince => _events.Where(item => item.StatusTo == Status).Max(item => item.CreatedAt);
 
     /// <summary>
     /// Crea el pedido en Placed. Reglas: al menos una línea; misma divisa; contrato activo; punto activo, en un municipio
@@ -196,8 +205,8 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     /// <summary>
     /// Cambio de estado del gestor, según <see cref="AllowedStatuses"/>; si no toca, OrderInvalidStatusTransition (409). Al
-    /// entrar en Incident y al salir hace falta explicar por qué (NoteRequired). El primer paso a ReadyForPickup fija desde
-    /// cuándo se puede recoger, si no lo fijó el pago.
+    /// entrar en Incident y al salir hace falta explicar por qué (NoteRequired). Al pasar a ReadyForPickup, también tras una
+    /// incidencia, se puede recoger desde ese momento (o desde más tarde, si ya estaba fijado) y las 72 horas empiezan de nuevo.
     /// </summary>
     public void ChangeStatus(OrderStatus target, string? note, DateTime at)
     {
@@ -219,8 +228,33 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         Status = target;
         if (target == OrderStatus.ReadyForPickup)
         {
-            PickupAvailableFrom ??= at;
+            PickupAvailableFrom = PickupAvailableFrom > at ? PickupAvailableFrom : at;
+            NotCollectedAt = null;
         }
+    }
+
+    /// <summary>Si lleva demasiado tiempo pagado o en almacén.</summary>
+    public static bool IsDelayed(OrderStatus status, DateTime since, DateTime now) =>
+        status is OrderStatus.Paid or OrderStatus.InWarehouse && since < now - DelayedAfter;
+
+    /// <summary>Marca "Sin recoger" el pedido que lleva más de 72 horas listo. Devuelve false si no toca o ya lo estaba.</summary>
+    public bool MarkAsNotCollected(DateTime at)
+    {
+        if (Status != OrderStatus.ReadyForPickup || NotCollectedAt is not null || !(PickupAvailableFrom <= at - NotCollectedAfter))
+        {
+            return false;
+        }
+
+        NotCollectedAt = at;
+        _events.Add(OrderEvent.NotCollected(Id));
+        return true;
+    }
+
+    /// <summary>Apunta un intento de hablar con el titular, sin cambiar el pedido. Solo lo ve el equipo de COMGAS.</summary>
+    public void RegisterContactAttempt(ContactAttempt attempt, string? note)
+    {
+        ArgumentNullException.ThrowIfNull(attempt);
+        _events.Add(OrderEvent.Contact(Id, attempt, string.IsNullOrWhiteSpace(note) ? null : note.Trim()));
     }
 
     /// <summary>Apunta algo sobre el pedido sin cambiarlo. Solo lo ve el equipo de COMGAS.</summary>
@@ -315,6 +349,12 @@ public sealed class OrderEvent : Entity
 
     internal static OrderEvent InternalNote(Guid orderId, string note) =>
         new(orderId, OrderEventType.Note, null, null, note, isVisibleToPayer: false);
+
+    internal static OrderEvent NotCollected(Guid orderId) =>
+        new(orderId, OrderEventType.NotCollected, null, null, null, isVisibleToPayer: false);
+
+    internal static OrderEvent Contact(Guid orderId, ContactAttempt attempt, string? note) =>
+        new(orderId, OrderEventType.ContactAttempt, null, null, note, isVisibleToPayer: false) { EventData = attempt.ToEventData() };
 }
 
 /// <summary>Subtotal y total a partir de las líneas. No hay gastos de entrega: el titular recoge en el punto.</summary>

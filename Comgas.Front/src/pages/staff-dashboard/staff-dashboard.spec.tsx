@@ -30,6 +30,9 @@ const order = (code: string, status: string, holder: string, isNotCollected = fa
   productsSummary: '1 × Recarga',
   total: { amount: 39, currencyId: 'USD' },
   isNotCollected,
+  isDelayed: false,
+  statusSince: '2026-12-20T18:05:00Z',
+  lastContact: null,
   allowedStatuses: [],
   rowVersion: 1,
 });
@@ -41,20 +44,21 @@ const page = (items: unknown[]) => ({
   items,
 });
 
-type Data = { counts: unknown; latest: unknown[]; notCollected: unknown[] };
+type Data = {
+  counts: unknown;
+  latest: unknown[];
+  notCollected: unknown[];
+  delayed: unknown[];
+};
 
 const renderDashboard = (user: object, data: Data | null) => {
   const get = vi.spyOn(apiClient, 'get').mockImplementation(async (url: string, config?) => {
     if (url === '/accounts/me') return { data: user };
     if (!data) throw new ApiError(500);
     if (url === '/management/orders/status-counts') return { data: data.counts };
-    return {
-      data: page(
-        (config?.params as { isNotCollected?: boolean }).isNotCollected
-          ? data.notCollected
-          : data.latest,
-      ),
-    };
+    const params = config?.params as { isNotCollected?: boolean; isDelayed?: boolean };
+    if (params.isDelayed) return { data: page(data.delayed) };
+    return { data: page(params.isNotCollected ? data.notCollected : data.latest) };
   });
   const result = renderWithProviders(
     <Routes>
@@ -72,25 +76,34 @@ describe('StaffDashboard', () => {
   it('resume los pedidos, enlaza cada estado y muestra los últimos y los que nadie ha recogido', async () => {
     const { container, get } = renderDashboard(manager, {
       counts: [
-        { status: 'Placed', ordersQuantity: 2, notCollectedQuantity: 0 },
-        { status: 'ReadyForPickup', ordersQuantity: 4, notCollectedQuantity: 1 },
-        { status: 'Delivered', ordersQuantity: 3, notCollectedQuantity: 1 },
+        { status: 'Placed', ordersQuantity: 2, notCollectedQuantity: 0, delayedQuantity: 0 },
+        { status: 'Paid', ordersQuantity: 2, notCollectedQuantity: 0, delayedQuantity: 1 },
+        { status: 'InWarehouse', ordersQuantity: 3, notCollectedQuantity: 0, delayedQuantity: 2 },
+        {
+          status: 'ReadyForPickup',
+          ordersQuantity: 4,
+          notCollectedQuantity: 1,
+          delayedQuantity: 0,
+        },
+        { status: 'Delivered', ordersQuantity: 3, notCollectedQuantity: 1, delayedQuantity: 0 },
       ],
       latest: [order('ABCDEFGHJK', 'Placed', 'María Pérez García')],
       notCollected: [order('KJHGFEDCBA', 'ReadyForPickup', 'Rosa Gómez Pérez', true)],
+      delayed: [order('DEFGHJKABC', 'Paid', 'Ernesto Suárez Vega')],
     });
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Hola, Perucho' })).toBeVisible();
     const summary = within(await screen.findByRole('region', { name: 'Pedidos por estado' }));
-    expect(summary.getByText('Pedidos abiertos').nextSibling).toHaveTextContent('6');
-    expect(summary.getByText('Pedidos en total').nextSibling).toHaveTextContent('9');
+    expect(summary.getByText('Pedidos abiertos').nextSibling).toHaveTextContent('11');
+    expect(summary.getByText('Pedidos en total').nextSibling).toHaveTextContent('14');
     expect(summary.getAllByRole('link').map((link) => link.textContent)).toEqual([
       '2Pendiente de pago',
-      '0Pagado',
-      '0En almacén',
+      '2Pagado',
+      '3En almacén',
       '4Listo para recoger',
       '0Incidencia',
       '1Sin recoger',
+      '3Atascados',
     ]);
     expect(summary.getByRole('link', { name: /Sin recoger/ })).toHaveAttribute(
       'href',
@@ -104,6 +117,12 @@ describe('StaffDashboard', () => {
     );
     const late = within(screen.getByRole('region', { name: 'Sin recoger' }));
     expect(await late.findByRole('link', { name: /Rosa Gómez Pérez/ })).toBeInTheDocument();
+    const delayed = within(screen.getByRole('region', { name: 'Atascados' }));
+    expect(await delayed.findByRole('link', { name: /Ernesto Suárez Vega/ })).toBeInTheDocument();
+    expect(delayed.getByRole('link', { name: 'Ver todos los atascados' })).toHaveAttribute(
+      'href',
+      '/account/orders?status=Delayed',
+    );
     expect(get).toHaveBeenCalledWith(
       '/management/orders',
       expect.objectContaining({ params: expect.objectContaining({ pageSize: 5 }) }),
@@ -112,9 +131,15 @@ describe('StaffDashboard', () => {
   });
 
   it('sin pedidos lo dice, y si falla avisa', async () => {
-    const { unmount } = renderDashboard(manager, { counts: [], latest: [], notCollected: [] });
+    const { unmount } = renderDashboard(manager, {
+      counts: [],
+      latest: [],
+      notCollected: [],
+      delayed: [],
+    });
     expect(await screen.findByText('Todavía no hay pedidos.')).toBeInTheDocument();
     expect(await screen.findByText('No hay pedidos sin recoger.')).toBeInTheDocument();
+    expect(await screen.findByText('No hay pedidos atascados.')).toBeInTheDocument();
     unmount();
     vi.restoreAllMocks();
 

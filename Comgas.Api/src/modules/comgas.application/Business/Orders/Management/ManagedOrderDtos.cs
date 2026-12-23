@@ -19,13 +19,21 @@ public sealed record ManagedOrderSummaryDto(
     string ProductsSummary,
     MoneyDto Total,
     bool IsNotCollected,
+    bool IsDelayed,
+    DateTime StatusSince,
+    LastContactDto? LastContact,
     IReadOnlyList<OrderStatus> AllowedStatuses,
     int RowVersion);
 
+/// <summary>El último intento de hablar con el titular.</summary>
+public sealed record LastContactDto(DateTime OccurredAt, ContactResult Result);
+
+public sealed record ContactAttemptDto(DateTime OccurredAt, ContactChannel Channel, ContactResult Result, string? Note, string? CreatedByName);
+
 public sealed record ManagedOrderSummaryPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<ManagedOrderSummaryDto> Items);
 
-/// <summary>Cuántos pedidos hay en un estado y cuántos de ellos llevan más de 72 horas sin recoger.</summary>
-public sealed record OrderStatusCountDto(OrderStatus Status, int OrdersQuantity, int NotCollectedQuantity);
+/// <summary>Cuántos pedidos hay en un estado, cuántos llevan más de 72 horas sin recoger y cuántos están atascados.</summary>
+public sealed record OrderStatusCountDto(OrderStatus Status, int OrdersQuantity, int NotCollectedQuantity, int DelayedQuantity);
 
 /// <summary>Titular completo: para cotejar el carné en la entrega y contactar si no recoge.</summary>
 public sealed record ManagedOrderHolderDto(string HolderFullName, string NationalId, string Phone, string Email, string Address);
@@ -60,5 +68,8 @@ public sealed record ManagedOrderDetailDto(
     ManagedOrderHolderDto Holder,
     ManagedOrderPayerDto FullPayer,
     ManagedOrderPickupPersonDto FullPickupPerson,
+    bool IsDelayed,
+    DateTime StatusSince,
+    IReadOnlyList<ContactAttemptDto> ContactAttempts,
     IReadOnlyList<OrderStatus> AllowedStatuses,
     int RowVersion);

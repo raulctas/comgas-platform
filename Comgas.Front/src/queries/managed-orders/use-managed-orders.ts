@@ -23,6 +23,7 @@ export const DASHBOARD_ORDERS = 5;
 type OrdersParams = {
   statuses?: OrderStatus[];
   isNotCollected?: boolean;
+  isDelayed?: boolean;
   search?: string;
   pageIndex: number;
   pageSize: number;
@@ -50,10 +51,13 @@ export const useManagedOrders = ({ tab, filter, search, pageIndex }: ManagedOrde
   useQuery({
     queryKey: ['management', 'orders', tab, filter ?? null, search ?? null, pageIndex],
     queryFn: () => {
-      const status = filter === 'NotCollected' ? 'ReadyForPickup' : filter;
+      const isNotCollected = filter === 'NotCollected' || undefined;
+      const isDelayed = filter === 'Delayed' || undefined;
+      const status = isNotCollected ? 'ReadyForPickup' : filter;
       return getOrders({
-        statuses: status ? [status] : ORDER_STATUSES_BY_TAB[tab],
-        isNotCollected: filter === 'NotCollected' ? true : undefined,
+        statuses: status && status !== 'Delayed' ? [status] : ORDER_STATUSES_BY_TAB[tab],
+        isNotCollected,
+        isDelayed,
         search: search || undefined,
         pageIndex,
         pageSize: MANAGED_ORDERS_PAGE_SIZE,
@@ -85,6 +89,20 @@ export const useNotCollectedOrders = () =>
       getOrders({
         statuses: ['ReadyForPickup'],
         isNotCollected: true,
+        pageIndex: 0,
+        pageSize: DASHBOARD_ORDERS,
+        sortBy: 'PaidAt',
+        sortDirection: 'Asc',
+      }),
+  });
+
+/** Los que llevan más de 48 horas pagados o en almacén, primero los que se pagaron antes. */
+export const useDelayedOrders = () =>
+  useQuery({
+    queryKey: ['management', 'orders', 'delayed'],
+    queryFn: () =>
+      getOrders({
+        isDelayed: true,
         pageIndex: 0,
         pageSize: DASHBOARD_ORDERS,
         sortBy: 'PaidAt',
@@ -149,5 +167,23 @@ export const useAddOrderNote = (reservationCode: string) => {
       return toManagedOrder(data);
     },
     onSuccess: (order) => client.setQueryData(detailKey(reservationCode), order),
+  });
+};
+
+/** POST ~/management/orders/{código}/contact-attempts: el listado enseña el último, así que también se pide otra vez. */
+export const useRegisterContact = (reservationCode: string) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Schemas['RegisterOrderContactAttemptCommand']) => {
+      const { data } = await apiClient.post<Schemas['ManagedOrderDetailDto']>(
+        `/management/orders/${encodeURIComponent(reservationCode)}/contact-attempts`,
+        input,
+      );
+      return toManagedOrder(data);
+    },
+    onSuccess: (order) => {
+      client.setQueryData(detailKey(reservationCode), order);
+      return client.invalidateQueries({ queryKey: ['management', 'orders'] });
+    },
   });
 };

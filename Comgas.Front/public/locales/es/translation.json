@@ -1384,7 +1384,8 @@
       "point": "Punto",
       "from": "Desde",
       "idShort": "Carné",
-      "emailShort": "Correo"
+      "emailShort": "Correo",
+      "notCollectedEvent": "Más de 72 horas sin recoger"
     },
     "notCollected": "Sin recoger",
     "pickupFrom": "Se puede recoger desde el {{date}}",
@@ -1417,9 +1418,33 @@
     "notes": {
       "title": "Notas internas",
       "label": "Nueva nota",
-      "hint": "Por ejemplo: «Llamé y no contesta». Solo la ve el equipo de COMGAS.",
+      "hint": "Por ejemplo: «Lo recoge su hermano». Solo la ve el equipo de COMGAS.",
       "save": "Guardar la nota",
       "error": "No se ha podido guardar la nota. Inténtalo de nuevo."
+    },
+    "delayed": "Atascado",
+    "delayedSince": "En «{{status}}» desde el {{date}}",
+    "lastContact": "Último contacto: {{result}} ({{date}})",
+    "notContacted": "Falta llamar",
+    "contacts": {
+      "title": "Llamadas y contactos",
+      "channel": "Cómo",
+      "channels": {
+        "Phone": "Teléfono",
+        "WhatsApp": "WhatsApp",
+        "Email": "Correo"
+      },
+      "result": "Qué ha pasado",
+      "choose": "Elige una opción",
+      "results": {
+        "NoAnswer": "No contesta",
+        "WillCollect": "Viene a recogerlo",
+        "Reached": "He hablado con el titular",
+        "WrongNumber": "Número equivocado"
+      },
+      "note": "Nota (opcional)",
+      "save": "Guardar el contacto",
+      "error": "No se ha podido guardar el contacto. Inténtalo de nuevo."
     }
   },
   "signupPage": {
@@ -1499,7 +1524,11 @@
     "notCollectedLead": "Más de 72 horas listos en el punto de entrega. Conviene llamar.",
     "allCollected": "No hay pedidos sin recoger.",
     "noOrders": "Todavía no hay pedidos.",
-    "viewNotCollected": "Ver todos los que están sin recoger"
+    "viewNotCollected": "Ver todos los que están sin recoger",
+    "delayed": "Atascados",
+    "delayedLead": "Más de 48 horas pagados o en almacén sin avanzar.",
+    "noneDelayed": "No hay pedidos atascados.",
+    "viewDelayed": "Ver todos los atascados"
   },
   "customers": {
     "mine": "Mis clientes",

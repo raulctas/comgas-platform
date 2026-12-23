@@ -50,12 +50,16 @@ public sealed class SampleOrders(
         new(4, OrderStatus.ReadyForPickup, 2, Refill, 1),
         new(0, OrderStatus.ReadyForPickup, 2.5, Module, 1),
         new(1, OrderStatus.ReadyForPickup, 6, NewCylinder, 1, IsNotCollected: true),
-        new(2, OrderStatus.ReadyForPickup, 8, Refill, 2, IsNotCollected: true),
+        new(2, OrderStatus.ReadyForPickup, 8, Refill, 2, IsNotCollected: true, Contact: new(ContactChannel.Phone, ContactResult.NoAnswer)),
         new(3, OrderStatus.Incident, 3, NewCylinder, 1),
         new(4, OrderStatus.Delivered, 9, NewCylinder, 1),
         new(0, OrderStatus.Delivered, 12, Refill, 1),
         new(1, OrderStatus.Cancelled, 5, Module, 1),
         new(2, OrderStatus.Refunded, 10, NewCylinder, 1),
+        // Atascados, y uno que el worker marca «Sin recoger».
+        new(3, OrderStatus.Paid, 3.5, Refill, 1),
+        new(4, OrderStatus.InWarehouse, 4, Module, 1),
+        new(0, OrderStatus.ReadyForPickup, 4.5, Refill, 1),
     ];
 
     /// <summary>Los dos pedidos del cliente que se indique, sobre su propio contrato.</summary>
@@ -214,7 +218,12 @@ public sealed class SampleOrders(
         {
             var at = placedAt.AddHours(24 + 72);
             Set(nameof(Order.NotCollectedAt), at);
-            AddEvent(order.Id, OrderEventType.NotCollected, null, null, "Más de 72 horas sin recoger", at);
+            AddEvent(order.Id, OrderEventType.NotCollected, null, null, null, at);
+        }
+
+        if (sample.Contact is not null)
+        {
+            AddEvent(order.Id, OrderEventType.ContactAttempt, null, null, null, placedAt.AddHours(24 + 80), sample.Contact.ToEventData());
         }
     }
 
@@ -237,7 +246,7 @@ public sealed class SampleOrders(
         };
     }
 
-    private void AddEvent(Guid orderId, OrderEventType type, OrderStatus? from, OrderStatus? to, string? note, DateTime at)
+    private void AddEvent(Guid orderId, OrderEventType type, OrderStatus? from, OrderStatus? to, string? note, DateTime at, string? eventData = null)
     {
         var item = (OrderEvent)Activator.CreateInstance(typeof(OrderEvent), nonPublic: true)!;
         ((IAuditableEntity)item).MarkCreated(at, null);
@@ -247,9 +256,10 @@ public sealed class SampleOrders(
         entry.Property(value => value.StatusFrom).CurrentValue = from;
         entry.Property(value => value.StatusTo).CurrentValue = to;
         entry.Property(value => value.Note).CurrentValue = note;
+        entry.Property(value => value.EventData).CurrentValue = eventData;
         entry.Property(value => value.IsVisibleToPayer).CurrentValue = type == OrderEventType.StatusChanged;
         entry.State = EntityState.Added;
     }
 
-    private sealed record Sample(int Contract, OrderStatus Status, double DaysAgo, string Slug, int Quantity, bool IsNotCollected = false);
+    private sealed record Sample(int Contract, OrderStatus Status, double DaysAgo, string Slug, int Quantity, bool IsNotCollected = false, ContactAttempt? Contact = null);
 }

@@ -29,7 +29,7 @@ public sealed class TestSampleOrders : IntegrationTesterBase
     {
         await using (var context = await NewDatabase(Database))
         {
-            Assert.AreEqual(13, await Samples(context).CreateAsync(null, CancellationToken));
+            Assert.AreEqual(16, await Samples(context).CreateAsync(null, CancellationToken));
         }
 
         await using (var context = Context(Database))
@@ -58,14 +58,14 @@ public sealed class TestSampleOrders : IntegrationTesterBase
 
         await using (var context = Context(Database))
         {
-            Assert.AreEqual(13, await Samples(context).CreateAsync(" ", CancellationToken), "Repetirlo los sustituye.");
-            Assert.AreEqual(14, await context.Set<Order>().CountAsync(CancellationToken));
+            Assert.AreEqual(16, await Samples(context).CreateAsync(" ", CancellationToken), "Repetirlo los sustituye.");
+            Assert.AreEqual(17, await context.Set<Order>().CountAsync(CancellationToken));
             Assert.AreEqual(5, await context.Set<Contract>().CountAsync(CancellationToken));
         }
 
         await using (var context = Context(Database))
         {
-            Assert.AreEqual(13, await Samples(context).DeleteAsync(CancellationToken));
+            Assert.AreEqual(16, await Samples(context).DeleteAsync(CancellationToken));
             Assert.AreEqual(0, await Samples(context).DeleteAsync(CancellationToken));
             Assert.AreEqual(1, await context.Set<Order>().CountAsync(CancellationToken));
             Assert.AreEqual(1, await context.Set<Contract>().CountAsync(CancellationToken));
@@ -90,7 +90,7 @@ public sealed class TestSampleOrders : IntegrationTesterBase
         await UnitOfWork(context).CommitAsync(CancellationToken);
         context.ChangeTracker.Clear();
 
-        Assert.AreEqual(15, await Samples(context).CreateAsync(" Cliente@Comgas.Example ", CancellationToken));
+        Assert.AreEqual(18, await Samples(context).CreateAsync(" Cliente@Comgas.Example ", CancellationToken));
 
         await using var check = Context("comgas_sample_orders_customer");
         var own = await check.Set<Order>().Where(order => order.CustomerUserId == customer.Id).ToListAsync(CancellationToken);
@@ -98,7 +98,7 @@ public sealed class TestSampleOrders : IntegrationTesterBase
         Assert.IsTrue(own.TrueForAll(order => order.ContractId == contract.Id));
         Assert.IsNull((await check.Set<Contract>().SingleAsync(item => item.Id == contract.Id, CancellationToken)).PreferredPickupPointId);
 
-        Assert.AreEqual(15, await Samples(check).DeleteAsync(CancellationToken));
+        Assert.AreEqual(18, await Samples(check).DeleteAsync(CancellationToken));
         Assert.AreEqual(contract.Id, (await check.Set<Contract>().AsNoTracking().SingleAsync(CancellationToken)).Id);
     }
 

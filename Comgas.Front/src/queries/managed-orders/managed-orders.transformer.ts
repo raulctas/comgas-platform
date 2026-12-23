@@ -19,6 +19,9 @@ export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): Man
     productsSummary: item.productsSummary,
     total: toMoney(item.total),
     isNotCollected: item.isNotCollected,
+    isDelayed: item.isDelayed,
+    statusSince: item.statusSince,
+    lastContact: item.lastContact ?? null,
     allowedStatuses: item.allowedStatuses,
     rowVersion: item.rowVersion,
   })),
@@ -29,6 +32,7 @@ export const toOrderStatusCounts = (dto: Schemas['OrderStatusCountDto'][]): Orde
     status: item.status,
     orders: item.ordersQuantity,
     notCollected: item.notCollectedQuantity,
+    delayed: item.delayedQuantity,
   }));
 
 export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOrder => ({
@@ -40,6 +44,8 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
   deliveredAt: dto.deliveredAt ?? null,
   cancelledAt: dto.cancelledAt ?? null,
   isNotCollected: dto.isNotCollected,
+  isDelayed: dto.isDelayed,
+  statusSince: dto.statusSince,
   contractNumber: dto.contract.contractNumber,
   municipalityName: dto.contract.municipalityName,
   provinceName: dto.contract.provinceName,
@@ -79,9 +85,18 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
   timeline: dto.timeline.map((event) => ({
     occurredAt: event.occurredAt,
     isNote: event.type === 'Note',
+    isContact: event.type === 'ContactAttempt',
+    isNotCollected: event.type === 'NotCollected',
     status: event.status ?? null,
     note: event.note ?? null,
     author: event.createdByName ?? null,
+  })),
+  contacts: dto.contactAttempts.map((contact) => ({
+    occurredAt: contact.occurredAt,
+    channel: contact.channel,
+    result: contact.result,
+    note: contact.note ?? null,
+    author: contact.createdByName ?? null,
   })),
   allowedStatuses: dto.allowedStatuses,
   rowVersion: dto.rowVersion,

@@ -1384,7 +1384,8 @@
       "point": "Point",
       "from": "From",
       "idShort": "ID card",
-      "emailShort": "Email"
+      "emailShort": "Email",
+      "notCollectedEvent": "Not collected for more than 72 hours"
     },
     "notCollected": "Not collected",
     "pickupFrom": "Ready for pickup since {{date}}",
@@ -1417,9 +1418,33 @@
     "notes": {
       "title": "Internal notes",
       "label": "New note",
-      "hint": "For example: “I called, no answer”. Only the COMGAS team can see it.",
+      "hint": "For example: “The brother will collect it”. Only the COMGAS team sees it.",
       "save": "Save the note",
       "error": "We couldn't save the note. Please try again."
+    },
+    "delayed": "Delayed",
+    "delayedSince": "In “{{status}}” since {{date}}",
+    "lastContact": "Last contact: {{result}} ({{date}})",
+    "notContacted": "Needs a call",
+    "contacts": {
+      "title": "Calls and contacts",
+      "channel": "How",
+      "channels": {
+        "Phone": "Phone",
+        "WhatsApp": "WhatsApp",
+        "Email": "Email"
+      },
+      "result": "What happened",
+      "choose": "Choose an option",
+      "results": {
+        "NoAnswer": "No answer",
+        "WillCollect": "Will collect it",
+        "Reached": "Spoke to the holder",
+        "WrongNumber": "Wrong number"
+      },
+      "note": "Note (optional)",
+      "save": "Save the contact",
+      "error": "The contact could not be saved. Try again."
     }
   },
   "signupPage": {
@@ -1499,7 +1524,11 @@
     "notCollectedLead": "Ready at the pickup point for more than 72 hours. Worth a call.",
     "allCollected": "There are no uncollected orders.",
     "noOrders": "There are no orders yet.",
-    "viewNotCollected": "View all uncollected orders"
+    "viewNotCollected": "View all uncollected orders",
+    "delayed": "Delayed",
+    "delayedLead": "Paid or in the warehouse for more than 48 hours without moving.",
+    "noneDelayed": "There are no delayed orders.",
+    "viewDelayed": "See all delayed orders"
   },
   "customers": {
     "mine": "My customers",

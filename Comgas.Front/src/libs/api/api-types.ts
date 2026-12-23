@@ -694,7 +694,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager. Contacto con el titular que no ha recogido. */
+    /** @description Rol: Manager o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido. */
     post: operations['registerOrderContactAttempt'];
     delete?: never;
     options?: never;
@@ -1683,6 +1683,12 @@ export interface components {
     TrackingCodeDto: {
       trackingCode: string;
     };
+    /** @description El último intento de hablar con el titular */
+    LastContactDto: {
+      /** Format: date-time */
+      occurredAt: string;
+      result: components['schemas']['ContactResult'];
+    };
     ManagedOrderSummaryDto: {
       reservationCode: components['schemas']['ReservationCode'];
       status: components['schemas']['OrderStatus'];
@@ -1700,6 +1706,14 @@ export interface components {
       productsSummary: string;
       total: components['schemas']['Money'];
       isNotCollected: boolean;
+      /** @description Más de 48 horas pagado o en almacén */
+      isDelayed: boolean;
+      /**
+       * Format: date-time
+       * @description Desde cuándo está en su estado
+       */
+      statusSince: string;
+      lastContact?: components['schemas']['LastContactDto'] | null;
       /** @description A qué estados puede pasarlo ahora el gestor */
       allowedStatuses: components['schemas']['OrderTargetStatus'][];
       rowVersion: number;
@@ -1712,6 +1726,8 @@ export interface components {
       ordersQuantity: number;
       /** @description Los que llevan más de 72 horas sin recoger */
       notCollectedQuantity: number;
+      /** @description Los que llevan más de 48 horas pagados o en almacén */
+      delayedQuantity: number;
     };
     PaymentDto: {
       kind: components['schemas']['PaymentKind'];
@@ -1721,8 +1737,17 @@ export interface components {
       /** Format: date-time */
       completedAt?: string | null;
     };
-    /** @description Los intentos de contacto, los cobros y la factura se añadirán con sus tareas. */
+    /** @description Los cobros y la factura se añadirán con sus tareas. */
     ManagedOrderDetailDto: components['schemas']['OrderDetailDto'] & {
+      /** @description Más de 48 horas pagado o en almacén */
+      isDelayed: boolean;
+      /**
+       * Format: date-time
+       * @description Desde cuándo está en su estado
+       */
+      statusSince: string;
+      /** @description Del más antiguo al más reciente */
+      contactAttempts: components['schemas']['ContactAttemptDto'][];
       contractId: components['schemas']['Guid'];
       /** @description Para cotejar el carné en la entrega y contactar si no recoge */
       holder: {
@@ -1755,7 +1780,7 @@ export interface components {
       channel: components['schemas']['ContactChannel'];
       result: components['schemas']['ContactResult'];
       note?: string | null;
-      createdByName: string;
+      createdByName?: string | null;
     };
     /**
      * @description Estados a los que pasa un pedido el gestor. Cancelled se añadirá con los reembolsos
@@ -2967,6 +2992,8 @@ export interface operations {
         search?: components['parameters']['Search'];
         /** @description true: solo los que llevan más de 72 horas sin recoger; false: solo los demás. */
         isNotCollected?: boolean;
+        /** @description true: solo los atascados (más de 48 horas pagados o en almacén); false: solo los demás. */
+        isDelayed?: boolean;
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
         sortBy?: 'CreatedAt' | 'PaidAt';
@@ -3255,13 +3282,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Contacto registrado */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
+      200: components['responses']['ManagedOrder'];
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];

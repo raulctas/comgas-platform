@@ -75,6 +75,7 @@ describe('apiClient en modo api (fase 2)', () => {
     const live = (method: string, url: string) =>
       isLiveRoute({ method, url, baseURL: '/api' } as InternalAxiosRequestConfig);
 
+    expect(live('POST', '/management/orders/ABCDEFGHJK/contact-attempts')).toBe(true);
     expect(live('get', '/products')).toBe(true);
     expect(live('get', '/products/recarga-10kg')).toBe(true);
     expect(live('get', '/provinces')).toBe(true);

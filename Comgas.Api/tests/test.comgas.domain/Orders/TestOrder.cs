@@ -106,7 +106,7 @@ public sealed class TestOrder
         order.ChangeStatus(OrderStatus.ReadyForPickup, "Cambiado", at.AddDays(2));
 
         Assert.AreEqual(OrderStatus.ReadyForPickup, order.Status);
-        Assert.AreEqual(at, order.PickupAvailableFrom, "Se puede recoger desde la primera vez.");
+        Assert.AreEqual(at.AddDays(2), order.PickupAvailableFrom, "Tras una incidencia se puede recoger desde que vuelve a estar listo.");
         CollectionAssert.AreEqual(new[] { null, null, "Cilindro golpeado", "Cambiado" }, order.Events.Skip(1).Select(item => item.Note).ToArray());
         Assert.AreEqual(OrderStatus.Incident, order.Events[^1].StatusFrom);
         Assert.AreEqual(OrderStatus.ReadyForPickup, order.Events[^1].StatusTo);
@@ -149,6 +149,71 @@ public sealed class TestOrder
         Assert.AreEqual("Llamé y no contesta", order.Events[^1].Note);
         Assert.IsFalse(order.Events[^1].IsVisibleToPayer);
         Assert.AreEqual(ComgasErrors.NoteRequired, Error(() => order.AddNote(" ")));
+    }
+
+    [TestMethod]
+    public void AnOrderReadyForMoreThan72HoursIsMarkedOnceAndStartsAgainAfterAnIncident()
+    {
+        var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
+        var order = InStatus(OrderStatus.InWarehouse);
+        Assert.IsFalse(order.MarkAsNotCollected(at));
+        Assert.IsFalse(InStatus(OrderStatus.ReadyForPickup).MarkAsNotCollected(at), "Sin fecha de recogida no se sabe.");
+        order.ChangeStatus(OrderStatus.ReadyForPickup, null, at);
+
+        Assert.IsFalse(order.MarkAsNotCollected(at.AddHours(71)));
+        Assert.IsTrue(order.MarkAsNotCollected(at.AddHours(72)));
+        Assert.IsFalse(order.MarkAsNotCollected(at.AddHours(80)), "Solo una vez.");
+        Assert.AreEqual(at.AddHours(72), order.NotCollectedAt);
+        Assert.AreEqual(OrderEventType.NotCollected, order.Events[^1].Type);
+        Assert.IsFalse(order.Events[^1].IsVisibleToPayer);
+
+        order.ChangeStatus(OrderStatus.Incident, "Válvula", at.AddHours(90));
+        order.ChangeStatus(OrderStatus.ReadyForPickup, "Cambiada", at.AddHours(100));
+        Assert.IsNull(order.NotCollectedAt);
+        Assert.IsFalse(order.MarkAsNotCollected(at.AddHours(171)));
+        Assert.IsTrue(order.MarkAsNotCollected(at.AddHours(172)));
+    }
+
+    [TestMethod]
+    public void ALaterPickupDateIsKeptWhenTheOrderGetsReady()
+    {
+        var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
+        var order = InStatus(OrderStatus.InWarehouse);
+        typeof(Order).GetProperty(nameof(Order.PickupAvailableFrom))!.SetValue(order, at.AddDays(1));
+
+        order.ChangeStatus(OrderStatus.ReadyForPickup, null, at);
+
+        Assert.AreEqual(at.AddDays(1), order.PickupAvailableFrom);
+    }
+
+    [TestMethod]
+    [DataRow(OrderStatus.Paid, 49, true)]
+    [DataRow(OrderStatus.InWarehouse, 49, true)]
+    [DataRow(OrderStatus.Paid, 48, false)]
+    [DataRow(OrderStatus.ReadyForPickup, 49, false)]
+    [DataRow(OrderStatus.Placed, 49, false)]
+    public void PaidOrdersAreDelayedAfter48HoursWithoutMoving(OrderStatus status, int hours, bool expected)
+    {
+        var now = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
+
+        Assert.AreEqual(expected, Order.IsDelayed(status, now.AddHours(-hours), now));
+    }
+
+    [TestMethod]
+    public void ContactAttemptsAreKeptWithTheirChannelResultAndNote()
+    {
+        var order = InStatus(OrderStatus.ReadyForPickup);
+
+        order.RegisterContactAttempt(new ContactAttempt(ContactChannel.WhatsApp, ContactResult.WillCollect), " Viene mañana ");
+        Assert.AreEqual("Viene mañana", order.Events[^1].Note);
+        order.RegisterContactAttempt(new ContactAttempt(ContactChannel.Phone, ContactResult.NoAnswer), " ");
+
+        var last = order.Events[^1];
+        Assert.AreEqual(OrderEventType.ContactAttempt, last.Type);
+        Assert.AreEqual(new ContactAttempt(ContactChannel.Phone, ContactResult.NoAnswer), ContactAttempt.Parse(last.EventData!));
+        Assert.IsNull(last.Note);
+        Assert.IsFalse(last.IsVisibleToPayer);
+        Assert.AreEqual(OrderStatus.ReadyForPickup, order.Status);
     }
 
     [TestMethod]

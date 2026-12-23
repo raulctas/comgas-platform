@@ -34,6 +34,9 @@ const summary = (code: string, status: string, holder: string) => ({
   productsSummary: '1 × Cilindro nuevo con 10 kg de GLP',
   total: { amount: 105, currencyId: 'USD' },
   isNotCollected: false,
+  isDelayed: false,
+  statusSince: '2026-12-20T18:05:00Z',
+  lastContact: null,
   allowedStatuses: [] as string[],
   rowVersion: 1,
 });
@@ -52,6 +55,9 @@ const detail = {
   paidAt: null,
   pickupAvailableFrom: null,
   isNotCollected: true,
+  isDelayed: false,
+  statusSince: '2026-12-20T18:05:00Z',
+  contactAttempts: [] as object[],
   deliveredAt: null,
   cancelledAt: null,
   contract: {
@@ -224,6 +230,15 @@ describe('ManagedOrders', () => {
       expect(lastParams()).toMatchObject({ statuses: ['ReadyForPickup'], isNotCollected: true }),
     );
 
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Estado' }), 'Atascado');
+    await waitFor(() =>
+      expect(lastParams()).toMatchObject({
+        statuses: ['Placed', 'Paid', 'InWarehouse', 'ReadyForPickup', 'Incident'],
+        isNotCollected: undefined,
+        isDelayed: true,
+      }),
+    );
+
     // Al cambiar de pestaña se conserva la búsqueda, pero no el estado.
     await user.click(screen.getByRole('tab', { name: 'Historial de pedidos' }));
     await waitFor(() =>
@@ -258,6 +273,29 @@ describe('ManagedOrders', () => {
     expect(waiting.getByText('Sin recoger')).toBeInTheDocument();
     const delivered = within(screen.getByRole('link', { name: /Rosa Gómez Pérez/ }));
     expect(delivered.queryByText('Sin recoger')).not.toBeInTheDocument();
+    expect(waiting.getByText('Falta llamar')).toBeInTheDocument();
+    expect(delivered.queryByText('Falta llamar')).not.toBeInTheDocument();
+  });
+
+  it('marca los atascados con su fecha y dice cómo fue el último contacto', async () => {
+    mockApi(manager, () =>
+      page([
+        { ...summary('ABCDEFGHJK', 'InWarehouse', 'María Pérez García'), isDelayed: true },
+        {
+          ...summary('KJHGFEDCBA', 'ReadyForPickup', 'Rosa Gómez Pérez'),
+          isNotCollected: true,
+          lastContact: { occurredAt: '2026-12-22T15:00:00Z', result: 'NoAnswer' },
+        },
+      ]),
+    );
+    renderAt('/account/orders');
+
+    const delayed = within(await screen.findByRole('link', { name: /María Pérez García/ }));
+    expect(delayed.getByText('Atascado')).toBeInTheDocument();
+    expect(delayed.getByText(/En «En almacén» desde el 20 dic 2026/)).toBeInTheDocument();
+    const called = within(screen.getByRole('link', { name: /Rosa Gómez Pérez/ }));
+    expect(called.getByText(/Último contacto: No contesta \(22 dic 2026/)).toBeInTheDocument();
+    expect(called.queryByText('Falta llamar')).not.toBeInTheDocument();
   });
 
   it('cambia el estado desde la lista y lo confirma aunque el pedido ya no esté en el filtro', async () => {
@@ -479,6 +517,90 @@ describe('ManagedOrder', () => {
       notes.getAllByRole('listitem').map((item) => item.querySelector('p')?.textContent),
     ).toEqual(['No contesta', 'Llamado']);
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('apunta una llamada, conserva lo escrito si falla y la muestra aparte del historial', async () => {
+    const user = userEvent.setup();
+    const attempt = { occurredAt: '2026-12-21T09:00:00Z', channel: 'Phone', result: 'NoAnswer' };
+    const waiting = {
+      ...detail,
+      status: 'Paid',
+      isDelayed: true,
+      contactAttempts: [{ ...attempt, createdByName: 'Perucho Pérez' }],
+      timeline: [
+        ...detail.timeline,
+        { occurredAt: '2026-12-21T08:00:00Z', type: 'NotCollected' },
+        { occurredAt: attempt.occurredAt, type: 'ContactAttempt' },
+      ],
+    };
+    const saved = {
+      ...waiting,
+      contactAttempts: [
+        ...waiting.contactAttempts,
+        {
+          occurredAt: '2026-12-22T09:00:00Z',
+          channel: 'WhatsApp',
+          result: 'WillCollect',
+          note: 'Mañana',
+        },
+      ],
+    };
+    let current: object = waiting;
+    mockApi(manager, () => current);
+    const post = vi
+      .spyOn(apiClient, 'post')
+      .mockRejectedValueOnce(new ApiError(500))
+      .mockImplementation(async () => {
+        current = saved;
+        return { data: saved };
+      });
+    const { container } = renderAt('/account/orders/ABCDEFGHJK');
+
+    const contacts = within(await screen.findByRole('region', { name: 'Llamadas y contactos' }));
+    expect(screen.getByText('Atascado')).toBeInTheDocument();
+    expect(contacts.getByText(/por Perucho Pérez/)).toBeInTheDocument();
+    expect(screen.getByText('Más de 72 horas sin recoger')).toBeInTheDocument();
+    expect(screen.queryByText('Novedad')).not.toBeInTheDocument();
+
+    const save = contacts.getByRole('button', { name: 'Guardar el contacto' });
+    expect(save).toBeDisabled();
+    await user.selectOptions(contacts.getByRole('combobox', { name: 'Cómo' }), 'WhatsApp');
+    await user.selectOptions(
+      contacts.getByRole('combobox', { name: 'Qué ha pasado' }),
+      'Viene a recogerlo',
+    );
+    const note = contacts.getByRole('textbox', { name: 'Nota (opcional)' });
+    await user.type(note, ' Mañana ');
+    await user.click(save);
+    expect(await contacts.findByRole('alert')).toHaveTextContent('No se ha podido guardar');
+    expect(note).toHaveValue(' Mañana ');
+
+    await user.click(save);
+    await waitFor(() => expect(note).toHaveValue(''));
+    expect(post).toHaveBeenLastCalledWith('/management/orders/ABCDEFGHJK/contact-attempts', {
+      channel: 'WhatsApp',
+      result: 'WillCollect',
+      note: 'Mañana',
+    });
+    expect(
+      contacts.getAllByRole('listitem').map((item) => item.querySelector('p')?.textContent),
+    ).toEqual(['Viene a recogerlo — Mañana', 'No contesta']);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('en un pedido terminado los contactos solo se consultan, y sin ninguno no hay apartado', async () => {
+    const contact = { occurredAt: '2026-12-21T09:00:00Z', channel: 'Email', result: 'Reached' };
+    mockApi(manager, () => ({ ...detail, status: 'Delivered', contactAttempts: [contact] }));
+    const { unmount } = renderAt('/account/orders/ABCDEFGHJK');
+    expect(await screen.findByText('He hablado con el titular')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar el contacto' })).not.toBeInTheDocument();
+    unmount();
+    vi.restoreAllMocks();
+
+    mockApi(manager, () => ({ ...detail, status: 'Delivered' }));
+    renderAt('/account/orders/ABCDEFGHJK');
+    expect(await screen.findByRole('region', { name: 'Notas internas' })).toBeInTheDocument();
+    expect(screen.queryByText('Llamadas y contactos')).not.toBeInTheDocument();
   });
 
   it('si recoge el titular no repite sus datos, y marca el que nadie ha recogido', async () => {

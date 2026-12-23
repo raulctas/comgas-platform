@@ -30,7 +30,7 @@ public sealed class TestManagedPickupPointsApi
             [.. (await Json(await visitor.GetAsync(Relative($"pickup-points?municipalityId={municipalityId}")), HttpStatusCode.OK)).EnumerateArray()];
 
         var points = await Points();
-        Assert.AreEqual(9, points.Sum(item => item.GetProperty("openOrdersQuantity").GetInt32()));
+        Assert.AreEqual(12, points.Sum(item => item.GetProperty("openOrdersQuantity").GetInt32()));
         var point = points.Single(item => item.GetProperty("code").GetString() == "CFG-LAJ");
         var municipalityId = point.GetProperty("municipalityId").GetGuid();
         var products = point.GetProperty("availableProductIds").EnumerateArray().Select(item => item.GetGuid()).ToArray();

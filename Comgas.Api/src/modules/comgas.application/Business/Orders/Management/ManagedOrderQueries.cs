@@ -28,6 +28,9 @@ public sealed record GetOrdersByFiltersQuery : Query<ManagedOrderSummaryPageDto>
     /// <summary>True: solo los que llevan más de 72 horas sin recoger; false: solo los demás.</summary>
     public bool? IsNotCollected { get; init; }
 
+    /// <summary>True: solo los que llevan más de 48 horas pagados o en almacén; false: solo los demás.</summary>
+    public bool? IsDelayed { get; init; }
+
     [Range(0, int.MaxValue)]
     public int PageIndex { get; init; }
 

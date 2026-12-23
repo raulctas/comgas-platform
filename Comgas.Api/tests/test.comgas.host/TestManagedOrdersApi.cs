@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Comgas.Application.Business.Orders.Management;
+using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -90,10 +92,10 @@ public sealed class TestManagedOrdersApi
         await using var factory = new ComgasApiFactory(database);
         using var manager = await SignedIn("Manager", factory);
 
-        async Task<Dictionary<string, (int Orders, int NotCollected)>> Counts() =>
+        async Task<Dictionary<string, (int Orders, int NotCollected, int Delayed)>> Counts() =>
             (await Json(await manager.GetAsync(Relative("management/orders/status-counts")), HttpStatusCode.OK)).EnumerateArray().ToDictionary(
                 item => item.GetProperty("status").GetString()!,
-                item => (item.GetProperty("ordersQuantity").GetInt32(), item.GetProperty("notCollectedQuantity").GetInt32()));
+                item => (item.GetProperty("ordersQuantity").GetInt32(), item.GetProperty("notCollectedQuantity").GetInt32(), item.GetProperty("delayedQuantity").GetInt32()));
 
         async Task<List<bool>> Found(bool isNotCollected) =>
             [.. (await Json(await manager.GetAsync(Relative($"management/orders?statuses=ReadyForPickup&isNotCollected={isNotCollected}")), HttpStatusCode.OK))
@@ -105,11 +107,31 @@ public sealed class TestManagedOrdersApi
 
         var counts = await Counts();
         Assert.AreEqual(8, counts.Count);
-        Assert.AreEqual((2, 0), counts["Placed"]);
-        Assert.AreEqual((4, 2), counts["ReadyForPickup"]);
-        Assert.AreEqual((1, 0), counts["Incident"]);
+        Assert.AreEqual((2, 0, 0), counts["Placed"]);
+        Assert.AreEqual((2, 0, 1), counts["Paid"]);
+        Assert.AreEqual((2, 0, 1), counts["InWarehouse"]);
+        Assert.AreEqual((5, 2, 0), counts["ReadyForPickup"]);
+        Assert.AreEqual((1, 0, 0), counts["Incident"]);
         CollectionAssert.AreEqual(new[] { true, true }, await Found(true));
-        CollectionAssert.AreEqual(new[] { false, false }, await Found(false));
+        CollectionAssert.AreEqual(new[] { false, false, false }, await Found(false));
+
+        async Task<List<JsonElement>> Items(string query) =>
+            [.. (await Json(await manager.GetAsync(Relative($"management/orders?{query}")), HttpStatusCode.OK)).GetProperty("items").EnumerateArray()];
+
+        var delayed = await Items("isDelayed=true");
+        CollectionAssert.AreEquivalent(new[] { "Paid", "InWarehouse" }, delayed.Select(item => item.GetProperty("status").GetString()).ToArray());
+        Assert.IsTrue(delayed.All(item => item.GetProperty("isDelayed").GetBoolean() && item.GetProperty("statusSince").GetDateTime() < DateTime.UtcNow.AddHours(-48)));
+        var others = await Items("isDelayed=false&pageSize=50");
+        Assert.AreEqual(14, others.Count);
+        Assert.IsFalse(others.Any(item => item.GetProperty("isDelayed").GetBoolean()));
+        var called = others.Where(item => item.GetProperty("lastContact").ValueKind != JsonValueKind.Null).ToList();
+        Assert.AreEqual("NoAnswer", called.Single().GetProperty("lastContact").GetProperty("result").GetString());
+
+        // Lo que hace el worker: marca el que lleva más de 72 horas listo, y al repetirlo no queda ninguno.
+        var sender = scope.ServiceProvider.GetRequiredService<ICommandSender>();
+        Assert.AreEqual(1, (await sender.Send(new MarkUncollectedOrdersCommand(), CancellationToken.None)).Marked);
+        Assert.AreEqual(0, (await sender.Send(new MarkUncollectedOrdersCommand(), CancellationToken.None)).Marked);
+        Assert.AreEqual((5, 3, 0), (await Counts())["ReadyForPickup"]);
     }
 
     [TestMethod]
@@ -190,6 +212,43 @@ public sealed class TestManagedOrdersApi
     }
 
     [TestMethod]
+    public async Task AManagerRegistersContactAttemptsWithoutChangingTheOrder()
+    {
+        var database = HostDatabase.For("comgas_host_contacts");
+        await HostAssembly.PrepareDatabase(database);
+        await using var factory = new ComgasApiFactory(database);
+        await using var scope = factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<SampleOrders>().CreateAsync(null, CancellationToken.None);
+        using var manager = await SignedIn("Manager", factory);
+        await ComgasApiFactory.RefreshToken(manager);
+        var before = (await Json(await manager.GetAsync(Relative("management/orders?statuses=Paid&isDelayed=true")), HttpStatusCode.OK)).GetProperty("items")[0];
+        var code = before.GetProperty("reservationCode").GetString();
+
+        async Task<JsonElement> Add(object form, HttpStatusCode expected, string? reservationCode = null) =>
+            await Json(await manager.PostAsJsonAsync(Relative($"management/orders/{reservationCode ?? code}/contact-attempts"), form), expected);
+
+        await Add(new { Channel = "Phone", Result = "NoAnswer" }, HttpStatusCode.OK);
+        await Task.Delay(20);
+        var saved = await Add(new { Channel = "WhatsApp", Result = "WillCollect", Note = "Viene mañana" }, HttpStatusCode.OK);
+        Assert.AreEqual("Validation", (await Add(new { Channel = "Phone" }, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
+        Assert.AreEqual("Validation", (await Add(new { Channel = "Phone", Result = "NoAnswer", Note = new string('a', 501) }, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
+        await Add(new { Channel = "Phone", Result = "NoAnswer" }, HttpStatusCode.NotFound, "ZZZZZZZZZZ");
+        await Add(new { Channel = "Phone", Result = "NoAnswer" }, HttpStatusCode.NotFound, "no-es-un-codigo");
+
+        var attempts = saved.GetProperty("contactAttempts").EnumerateArray().ToList();
+        Assert.AreEqual(2, attempts.Count);
+        Assert.AreEqual("Phone", attempts[0].GetProperty("channel").GetString());
+        Assert.AreEqual("WillCollect", attempts[1].GetProperty("result").GetString());
+        Assert.AreEqual("Viene mañana", attempts[1].GetProperty("note").GetString());
+        Assert.AreEqual("Probe", attempts[1].GetProperty("createdByName").GetString());
+        Assert.IsTrue(saved.GetProperty("isDelayed").GetBoolean(), "Llamar no lo saca de los atascados.");
+        Assert.AreEqual("Paid", saved.GetProperty("status").GetString());
+        Assert.AreEqual(before.GetProperty("rowVersion").GetInt32(), saved.GetProperty("rowVersion").GetInt32());
+        var row = (await Json(await manager.GetAsync(Relative($"management/orders?search={code}")), HttpStatusCode.OK)).GetProperty("items")[0];
+        Assert.AreEqual("WillCollect", row.GetProperty("lastContact").GetProperty("result").GetString(), "En la lista, el último.");
+    }
+
+    [TestMethod]
     public async Task OnlyManagementSessionsMaySeeOrders()
     {
         using var anonymous = Factory.CreateHttpsClient();
@@ -202,6 +261,7 @@ public sealed class TestManagedOrdersApi
         await ComgasApiFactory.RefreshToken(customer);
         using var changeAsCustomer = await customer.PostAsJsonAsync(Relative("management/orders/ABCDEFGHJK/status-changes"), new { TargetStatus = "InWarehouse", RowVersion = 0 });
         using var noteAsCustomer = await customer.PostAsJsonAsync(Relative("management/orders/ABCDEFGHJK/notes"), new { Note = "Nota" });
+        using var contactAsCustomer = await customer.PostAsJsonAsync(Relative("management/orders/ABCDEFGHJK/contact-attempts"), new { Channel = "Phone", Result = "NoAnswer" });
         using var detailAsCustomer = await customer.GetAsync(Relative("management/orders/ABCDEFGHJK"));
         using var unknown = await manager.GetAsync(Relative("management/orders/ABCDEFGHJK"));
         using var malformed = await manager.GetAsync(Relative("management/orders/no-es-un-codigo"));
@@ -212,6 +272,7 @@ public sealed class TestManagedOrdersApi
         Assert.AreEqual(HttpStatusCode.Forbidden, countsAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, changeAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, noteAsCustomer.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, contactAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, detailAsCustomer.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, malformed.StatusCode);

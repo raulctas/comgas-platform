@@ -9,6 +9,7 @@ import { ORDER_STATUSES_BY_TAB, type OrderStatus } from 'interfaces/managed-orde
 import { OrderRow, StaffOnly } from 'pages/managed-orders';
 import { useCurrentUser } from 'queries/accounts';
 import {
+  useDelayedOrders,
   useLatestOrders,
   useNotCollectedOrders,
   useOrderStatusCounts,
@@ -32,6 +33,7 @@ const Summary = () => {
   const sum = (items: { orders: number }[]) =>
     items.reduce((total, item) => total + item.orders, 0);
   const notCollected = find('ReadyForPickup')?.notCollected ?? 0;
+  const delayed = counts.data.reduce((total, item) => total + item.delayed, 0);
   const open = counts.data.filter(({ status }) => ORDER_STATUSES_BY_TAB.open.includes(status));
   const cards = [
     ...ORDER_STATUSES_BY_TAB.open.map((status) => ({
@@ -44,6 +46,12 @@ const Summary = () => {
       key: 'NotCollected',
       label: t('staffDashboard.notCollected'),
       value: notCollected,
+      isProblem: true,
+    },
+    {
+      key: 'Delayed',
+      label: t('staffDashboard.delayed'),
+      value: delayed,
       isProblem: true,
     },
   ];
@@ -120,6 +128,7 @@ const Dashboard = () => {
   const user = useCurrentUser();
   const latest = useLatestOrders();
   const notCollected = useNotCollectedOrders();
+  const delayed = useDelayedOrders();
   usePageTitle(t('staffDashboard.nav'));
 
   return (
@@ -131,14 +140,6 @@ const Dashboard = () => {
       <Summary />
       <div className={styles.columns}>
         <OrdersSection
-          id="dashboard-latest"
-          title={t('staffDashboard.latest')}
-          empty={t('staffDashboard.noOrders')}
-          link={routes.accountOrders}
-          linkText={t('staffDashboard.viewAll')}
-          orders={latest}
-        />
-        <OrdersSection
           id="dashboard-not-collected"
           title={t('staffDashboard.notCollected')}
           lead={t('staffDashboard.notCollectedLead')}
@@ -147,7 +148,24 @@ const Dashboard = () => {
           linkText={t('staffDashboard.viewNotCollected')}
           orders={notCollected}
         />
+        <OrdersSection
+          id="dashboard-delayed"
+          title={t('staffDashboard.delayed')}
+          lead={t('staffDashboard.delayedLead')}
+          empty={t('staffDashboard.noneDelayed')}
+          link={routes.accountOrdersByStatus('Delayed')}
+          linkText={t('staffDashboard.viewDelayed')}
+          orders={delayed}
+        />
       </div>
+      <OrdersSection
+        id="dashboard-latest"
+        title={t('staffDashboard.latest')}
+        empty={t('staffDashboard.noOrders')}
+        link={routes.accountOrders}
+        linkText={t('staffDashboard.viewAll')}
+        orders={latest}
+      />
     </div>
   );
 };
