@@ -37,13 +37,14 @@ public abstract class ScheduledWorker<TCommand, TResult>(IServiceScopeFactory sc
             await using var scope = scopes.CreateAsyncScope();
             var result = await scope.ServiceProvider.GetRequiredService<ICommandSender>().Send(CreateCommand(), cancellationToken);
             Finished(logger, name, stopwatch.ElapsedMilliseconds, string.Create(CultureInfo.InvariantCulture, $"{result}"), null);
-            return true;
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             Failed(logger, name, stopwatch.ElapsedMilliseconds, exception);
             return false;
         }
+
+        return true;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

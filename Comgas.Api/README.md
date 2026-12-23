@@ -28,11 +28,11 @@ cd Comgas.Api
 dotnet restore
 dotnet format --verify-no-changes   # estilo y analizadores
 dotnet build                        # sin avisos: los avisos son errores
-dotnet test --settings coverage.runsettings --results-directory TestResults
+VSTEST_TESTHOST_SHUTDOWN_TIMEOUT=30000 dotnet test --settings coverage.runsettings --results-directory TestResults
 python3 build/check-coverage.py TestResults   # 100 % de líneas y ramas
 ```
 
-La CI (`.github/workflows/api-ci.yml`) hace lo mismo en cada pull request que toca `Comgas.Api/`. Además, `.github/workflows/local-ci.yml` arranca el `docker compose` y comprueba que la API, el worker, la web y Mailpit responden.
+La CI (`.github/workflows/api-ci.yml`) hace lo mismo en cada pull request que toca `Comgas.Api/`. La variable `VSTEST_TESTHOST_SHUTDOWN_TIMEOUT` da tiempo a guardar la cobertura; sin ella se pueden perder líneas ya probadas. Además, `.github/workflows/local-ci.yml` arranca el `docker compose` y comprueba que la API, el worker, la web y Mailpit responden.
 
 ## Base de datos
 

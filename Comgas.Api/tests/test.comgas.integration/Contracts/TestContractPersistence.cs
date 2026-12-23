@@ -118,6 +118,8 @@ public sealed class TestContractPersistence : IntegrationTesterBase
         Assert.IsNull(none);
         Assert.AreEqual(new Comgas.Application.Business.Catalog.MunicipalityLocationDto(Cruces, "Cruces", CubaDivision.ProvinceId(6), "Cienfuegos"), location);
         Assert.IsNull(await catalog.FindMunicipalityLocation(Guid.CreateVersion7(), CancellationToken));
+        Assert.AreEqual(CrucesPoint, (await catalog.FindPickupPoint(CrucesPoint, CancellationToken))!.PickupPointId);
+        Assert.IsNull(await catalog.FindPickupPoint(Guid.CreateVersion7(), CancellationToken));
     }
 
     private static Contract Family(ContractNumber number, Guid key) =>

@@ -200,6 +200,8 @@ public sealed class TestCatalog
 
         CollectionAssert.AreEqual(new[] { WeekDay.Tuesday, WeekDay.Saturday }, point.OpeningHours.Select(day => day.WeekDay).ToArray());
         CollectionAssert.AreEquivalent(new[] { kept, added }, point.AvailableProductIds.ToArray());
+        point.SetAvailableProducts([removed]);
+        CollectionAssert.AreEqual(new[] { removed }, point.AvailableProductIds.ToArray());
         Assert.ThrowsException<ArgumentNullException>(() => point.SetAvailableProducts(null!));
         Assert.ThrowsException<ArgumentNullException>(() => point.Update(null!));
     }

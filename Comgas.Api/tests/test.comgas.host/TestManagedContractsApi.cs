@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Comgas.Domain.Contracts;
 using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,11 +29,12 @@ public sealed class TestManagedContractsApi
         var customers = await Json(await manager.GetAsync(Relative("management/customers")), HttpStatusCode.OK);
         var number = customers.GetProperty("items").EnumerateArray().SelectMany(item => item.GetProperty("contracts").EnumerateArray())
             .First(item => item.GetProperty("openOrdersQuantity").GetInt32() > 0).GetProperty("contractNumber").GetString()!;
+        var unknown = ContractNumber.Create(2020, 1).Value;
         var path = Relative($"management/contracts/{number}");
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(path)).StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, (await customer.GetAsync(path)).StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, (await manager.GetAsync(Relative("management/contracts/no-existe"))).StatusCode);
-        Assert.AreEqual(HttpStatusCode.NotFound, (await manager.GetAsync(Relative("management/contracts/CG-2020-000001-0"))).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, (await manager.GetAsync(Relative($"management/contracts/{unknown}"))).StatusCode);
 
         var contract = await Json(await manager.GetAsync(path), HttpStatusCode.OK);
         Assert.AreEqual("Active", contract.GetProperty("status").GetString());
@@ -59,7 +61,7 @@ public sealed class TestManagedContractsApi
         // Lo que no se acepta.
         Assert.AreEqual(HttpStatusCode.Forbidden, (await ChangeStatus(customer, active, "Suspended", "No")).StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, (await manager.PutAsJsonAsync(Relative("management/contracts/no-existe"), Form(active, "+5359999999"))).StatusCode);
-        Assert.AreEqual(HttpStatusCode.NotFound, (await manager.PutAsJsonAsync(Relative("management/contracts/CG-2020-000001-0"), Form(active, "+5359999999"))).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, (await manager.PutAsJsonAsync(Relative($"management/contracts/{unknown}"), Form(active, "+5359999999"))).StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, (await ChangeStatus(admin, active, "Terminated", "Baja")).StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, (await ChangeStatus(admin, active, "Suspended", string.Empty)).StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, (await manager.PutAsJsonAsync(path, Form(active, "+5359999999", note: string.Empty))).StatusCode);

@@ -97,7 +97,10 @@ public sealed class TestCreateContractCommandHandler : CommandHandlerTesterBase<
     {
         var exception = await Assert.ThrowsExceptionAsync<ComgasException>(() => Sut.Handle(Command() with { AcceptsPrivacy = false }, CancellationToken));
 
+        var withoutTerms = await Assert.ThrowsExceptionAsync<ComgasException>(() => Sut.Handle(Command() with { AcceptsTerms = false }, CancellationToken));
+
         Assert.AreEqual(ComgasErrors.TermsNotAccepted, exception.ErrorType);
+        Assert.AreEqual(ComgasErrors.TermsNotAccepted, withoutTerms.ErrorType);
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
     }
 

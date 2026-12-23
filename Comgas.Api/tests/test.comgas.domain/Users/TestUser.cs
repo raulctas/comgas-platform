@@ -125,6 +125,8 @@ public sealed class TestUser
         Assert.AreEqual(AccountRole.Administrator, user.Role);
         Assert.IsFalse(user.IsActive);
         Assert.ThrowsException<ArgumentOutOfRangeException>(() => user.ChangeRole(AccountRole.Customer));
+        var customer = User.RegisterCustomer("lucia@example.com", "Lucía", "hash", null, "ES", "es", "2026-12", DateTime.UtcNow);
+        Assert.ThrowsException<ArgumentOutOfRangeException>(() => customer.ChangeRole(AccountRole.Manager));
     }
 
     [TestMethod]

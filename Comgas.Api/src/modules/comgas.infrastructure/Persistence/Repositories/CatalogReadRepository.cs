@@ -147,14 +147,17 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
             : points.Cast<Guid?>().FirstOrDefault();
     }
 
-    public async Task<PickupPointDto?> FindPickupPoint(Guid pickupPointId, CancellationToken cancellationToken) =>
-        (await PickupPoints(
+    public async Task<PickupPointDto?> FindPickupPoint(Guid pickupPointId, CancellationToken cancellationToken)
+    {
+        var points = await PickupPoints(
             context.Set<PickupPoint>().AsNoTracking().Where(point => point.Id == pickupPointId),
             context.Set<Municipality>().AsNoTracking(),
             null,
             null,
             null,
-            cancellationToken)) is [var point, ..] ? point : null;
+            cancellationToken);
+        return points.Count > 0 ? points[0] : null;
+    }
 
     public Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken) =>
         PickupPoints(context.Set<PickupPoint>().AsNoTracking().Where(point => point.IsActive), CoveredMunicipalities(), provinceId, municipalityId, productId, cancellationToken);

@@ -20,6 +20,12 @@ public sealed class TestSecurity
     [TestMethod]
     public void UserContextIsEmptyWithoutRequest()
     {
+        foreach (var principal in new ClaimsPrincipal?[] { null, new() })
+        {
+            var context = Mock.Of<HttpContext>(http => http.User == principal);
+            Assert.IsFalse(new HttpUserContextProvider(Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == context)).IsAuthenticated);
+        }
+
         var user = new HttpUserContextProvider(Mock.Of<IHttpContextAccessor>());
 
         Assert.IsNull(user.UserId);

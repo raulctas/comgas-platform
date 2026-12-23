@@ -16,6 +16,9 @@ from pathlib import Path
 
 # Raíces de composición: se prueban con los tests del host, no por líneas.
 EXCLUDED_PACKAGES = {"Comgas.Host", "Comgas.Worker"}
+# Las bases de los propios tests (también excluidas en coverage.runsettings).
+TEST_SUPPORT = {"Comgas.BuildingBlocks.Testing"}
+SOURCE_DIR = Path(__file__).resolve().parent.parent / "src"
 REQUIRED = 100.0
 
 
@@ -28,6 +31,16 @@ def resolve(filename: str, sources: list[str]) -> str:
         if os.path.exists(candidate):
             return candidate
     return os.path.normpath(os.path.join(sources[0], filename)) if sources else filename
+
+
+def expected_packages() -> set[str]:
+    """Los ensamblados de src que tienen que salir en los informes."""
+    names = {
+        match.group(1).strip()
+        for project in SOURCE_DIR.rglob("*.csproj")
+        if (match := re.search(r"<AssemblyName>([^<]+)</AssemblyName>", project.read_text(encoding="utf-8-sig")))
+    }
+    return names - EXCLUDED_PACKAGES - TEST_SUPPORT
 
 
 def main(results_dir: str) -> int:
@@ -82,6 +95,11 @@ def main(results_dir: str) -> int:
         print(f"{package:45} {line_rate:9.1f}% {branch_rate:9.1f}% {'' if ok else '  <- por debajo del 100 %'}")
         for location in sorted(uncovered[package]):
             print(f"    sin cubrir: {location}")
+
+    # Coverlet se salta sin avisar los ensamblados que no sabe analizar: que falte uno también es un fallo.
+    for package in sorted(expected_packages() - summary.keys()):
+        failed = True
+        print(f"{package:45}  <- no sale en ningún informe: no se está midiendo")
 
     return 1 if failed else 0
 

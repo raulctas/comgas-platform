@@ -13,6 +13,34 @@ using Moq;
 
 namespace Comgas.Application.Tests.Business.Accounts;
 
+[TestClass]
+public sealed class TestDeactivateStaffMemberCommandHandler : CommandHandlerTesterBase<DeactivateStaffMemberCommandHandler>
+{
+    [TestMethod]
+    public async Task OnlyOtherStaffMembersAreDeactivated()
+    {
+        var manager = User.InviteStaff("gestor@comgas.example", "Gestor", AccountRole.Manager, "es");
+        var customer = User.RegisterCustomer("lucia@example.com", "Lucía", "hash", null, "ES", "es", "2026-12", DateTime.UtcNow);
+        GetMock<IUserRepository>().Setup(users => users.GetById(manager.Id, CancellationToken)).ReturnsAsync(manager);
+        GetMock<IUserRepository>().Setup(users => users.GetById(customer.Id, CancellationToken)).ReturnsAsync(customer);
+        var currentUser = GetMock<IUserContextProvider>();
+        GetMock<ISessionManager>();
+
+        await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(new DeactivateStaffMemberCommand(customer.Id), CancellationToken));
+        currentUser.SetupGet(user => user.UserId).Returns(manager.Id);
+        await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(new DeactivateStaffMemberCommand(manager.Id), CancellationToken));
+        Assert.IsTrue(manager.IsActive);
+        VerifyNotCommitted();
+
+        currentUser.SetupGet(user => user.UserId).Returns(Guid.CreateVersion7());
+        await Sut.Handle(new DeactivateStaffMemberCommand(manager.Id), CancellationToken);
+        Assert.IsFalse(manager.IsActive);
+        currentUser.SetupGet(user => user.UserId).Returns((Guid?)null);
+        await Sut.Handle(new DeactivateStaffMemberCommand(manager.Id), CancellationToken);
+        GetMock<ISessionManager>().Verify(sessions => sessions.RevokeAll(manager.Id, CancellationToken), Times.Exactly(2));
+    }
+}
+
 /// <summary>
 /// Cuentas de cliente: aún no hay forma de crearlas (llegan con el pago), así que se construyen a mano para probar que
 /// los casos de uso de gestores no las tratan como tales.

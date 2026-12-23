@@ -217,3 +217,27 @@ public sealed class TestQueueCommercialContractCopyWhenCreatedContractDomainEven
         Assert.AreEqual(string.Empty, data["municipality"]);
     }
 }
+
+[TestClass]
+public sealed class TestLinkAccountContractCommandHandler : CommandHandlerTesterBase<LinkAccountContractCommandHandler>
+{
+    [TestMethod]
+    public async Task HandleNeedsTheMunicipalityOfTheContract()
+    {
+        var located = ContractSamples.Family();
+        var lost = ContractSamples.Family(103);
+        GetMock<IUserContextProvider>().Setup(users => users.GetRequiredUserId()).Returns(Guid.CreateVersion7());
+        GetMock<IContractRepository>().Setup(contracts => contracts.FindByNumber(located.Number, CancellationToken)).ReturnsAsync(located);
+        GetMock<IContractRepository>().Setup(contracts => contracts.FindByNumber(lost.Number, CancellationToken)).ReturnsAsync(lost);
+        var catalog = GetMock<ICatalogReadRepository>();
+        catalog.Setup(repository => repository.FindMunicipalityLocation(ContractSamples.Municipality, CancellationToken)).ReturnsAsync(ContractSamples.Location);
+
+        var linked = await Sut.Handle(Command(located), CancellationToken);
+        catalog.Setup(repository => repository.FindMunicipalityLocation(ContractSamples.Municipality, CancellationToken)).ReturnsAsync((MunicipalityLocationDto?)null);
+
+        Assert.AreEqual("Cruces", linked.MunicipalityName);
+        await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command(lost), CancellationToken));
+    }
+
+    private static LinkAccountContractCommand Command(Contract contract) => new() { ContractNumber = contract.Number.Value, NationalId = "85010112345" };
+}

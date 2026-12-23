@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Comgas.BuildingBlocks.Host;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Localization;
 
 namespace Comgas.BuildingBlocks.Tests.Host;
@@ -23,6 +24,20 @@ public sealed class TestApiExtensions
             options);
 
         Assert.AreEqual("{\"pickupAvailableFrom\":\"2026-12-15T09:00:00Z\",\"status\":\"ReadyForPickup\"}", json);
+    }
+
+    [TestMethod]
+    public async Task TheRequestLoggingIsOptional()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Services.AddComgasApi(builder.Configuration);
+        await using var app = builder.Build();
+        var calls = 0;
+
+        Assert.AreSame(app, app.UseComgasApi());
+        Assert.AreEqual(0, calls);
+        app.UseComgasApi(_ => calls++);
+        Assert.AreEqual(1, calls);
     }
 
     [TestMethod]
