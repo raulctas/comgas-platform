@@ -14,7 +14,7 @@ Closes #
 | --- | --- |
 |  |  |
 
-## Definición de terminado (fase 1)
+## Definición de terminado
 
 - [ ] Cumple los criterios de aceptación del issue y están probados
 - [ ] Textos en español e inglés, con las mismas claves

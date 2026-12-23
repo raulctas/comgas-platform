@@ -4,12 +4,12 @@ Plataforma web de venta de GLP en Cuba. Vende y factura ENERGY & COMGAS SRL (Rep
 
 | Carpeta | Contenido |
 | --- | --- |
-| `Comgas.Front` | Web en React, Vite y TypeScript (fase 1: web pública) |
-| `Comgas.Api` | API en ASP.NET Core y worker (fase 2) |
+| `Comgas.Front` | Web en React, Vite y TypeScript: web pública, cuenta del cliente y panel de gestión |
+| `Comgas.Api` | API en ASP.NET Core y worker |
 | `docs` | Runbook del servidor y del despliegue (`runbook.md`) y contrato OpenAPI |
 | `deploy` | Preparación del VPS, Nginx y scripts de despliegue, con sus pruebas |
 
-La definición completa del proyecto está en el documento de definición; las tareas, en los issues del milestone "Fase 1".
+La definición completa del proyecto está en el documento de definición; las tareas, en los issues, agrupados por fases en los [milestones](https://github.com/raulctas/comgas-platform/milestones): la fase 3 es lo indispensable para vender y la 4, las mejoras.
 
 ## Entorno local
 
