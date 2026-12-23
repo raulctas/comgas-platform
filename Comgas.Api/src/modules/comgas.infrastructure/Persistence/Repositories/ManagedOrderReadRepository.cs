@@ -26,6 +26,11 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             rows = rows.Where(row => statuses.Contains(row.Order.Status));
         }
 
+        if (filter.PickupPointId is { } pickupPointId)
+        {
+            rows = rows.Where(row => row.Order.PickupPointId == pickupPointId);
+        }
+
         if (filter.IsNotCollected is { } isNotCollected)
         {
             rows = rows.Where(row => (row.Order.NotCollectedAt != null) == isNotCollected);
@@ -113,6 +118,13 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             .ToDictionaryAsync(item => item.Status, item => item.Orders, cancellationToken);
         return [.. counts.Select(item => new OrderStatusCountDto(item.Status, item.Orders, item.NotCollected, delayed.GetValueOrDefault(item.Status)))];
     }
+
+    public async Task<IReadOnlyList<OrderPickupPointDto>> GetPickupPoints(CancellationToken cancellationToken) =>
+        await context.Set<PickupPoint>().AsNoTracking()
+            .Where(point => context.Set<Order>().Any(order => order.PickupPointId == point.Id))
+            .OrderBy(point => point.Name)
+            .Select(point => new OrderPickupPointDto(point.Id, point.Name))
+            .ToListAsync(cancellationToken);
 
     /// <summary>Los atascados: la misma regla que Order.IsDelayed, en la base de datos.</summary>
     private IQueryable<Order> Delayed(DateTime now)

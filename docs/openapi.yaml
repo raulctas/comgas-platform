@@ -607,6 +607,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Statuses'
         - $ref: '#/components/parameters/Search'
+        - name: pickupPointId
+          in: query
+          description: Solo los que se recogen en este punto.
+          schema: {$ref: '#/components/schemas/Guid'}
         - name: isNotCollected
           in: query
           description: 'true: solo los que llevan más de 72 horas sin recoger; false: solo los demás.'
@@ -653,6 +657,23 @@ paths:
               schema:
                 type: array
                 items: {$ref: '#/components/schemas/OrderStatusCountDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/orders/pickup-points:
+    get:
+      tags: [Management - Orders]
+      operationId: getOrderPickupPoints
+      description: 'Rol: Manager o Administrator. Los puntos con algún pedido, también los cerrados, para filtrar el listado.'
+      security: [session: []]
+      responses:
+        '200':
+          description: Puntos con pedidos, por nombre
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/OrderPickupPointDto'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
 
@@ -2308,6 +2329,12 @@ components:
             items:
               type: array
               items: {$ref: '#/components/schemas/ManagedOrderSummaryDto'}
+    OrderPickupPointDto:
+      type: object
+      required: [pickupPointId, name]
+      properties:
+        pickupPointId: {$ref: '#/components/schemas/Guid'}
+        name: {type: string}
     OrderStatusCountDto:
       type: object
       required: [status, ordersQuantity, notCollectedQuantity, delayedQuantity]

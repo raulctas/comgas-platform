@@ -17,39 +17,62 @@ import styles from './managed-orders.module.css';
 /** El límite de la API. */
 const NOTE_MAX_LENGTH = 500;
 
-type ChangeStatusProps = {
-  order: ManagedOrder | ManagedOrderSummary;
-  onChanged?: (status: OrderTargetStatus) => void;
-  /** Otra persona lo cambió antes. */
-  onConflict?: () => void;
-  /** Si se indica, también se puede cerrar antes de elegir un estado. */
-  onCancel?: () => void;
+type Order = ManagedOrder | ManagedOrderSummary;
+
+type StatusButtonsProps = {
+  order: Order;
+  onChoose: (status: OrderTargetStatus) => void;
+  /** Nombre accesible, donde hay botones de varios pedidos. */
+  labelFor?: (action: string) => string;
+};
+
+/** Un botón por cada estado al que puede pasar el pedido. */
+export const StatusButtons = ({ order, onChoose, labelFor }: StatusButtonsProps) => {
+  const { t } = useTranslation();
+  return order.allowedStatuses.map((status) => {
+    const text = t(`managedOrders.changeStatus.to.${status}`);
+    return (
+      <Button
+        key={status}
+        variant={status === 'Incident' ? 'outline' : 'primary'}
+        aria-label={labelFor?.(text)}
+        onClick={() => onChoose(status)}
+      >
+        {text}
+      </Button>
+    );
+  });
+};
+
+type ConfirmStatusProps = {
+  order: Order;
+  target: OrderTargetStatus;
+  onChanged: () => void;
+  /** Otra persona lo cambió antes. Lo cuenta la página, porque el pedido puede salir de la lista. */
+  onConflict: () => void;
+  onCancel: () => void;
 };
 
 /**
- * Los estados a los que puede pasar el pedido. Cada cambio se confirma, porque no siempre se puede
- * deshacer; al entrar en una incidencia y al salir de ella hay que explicar por qué.
+ * Cada cambio se confirma, porque no siempre se puede deshacer; al entrar en una incidencia y al
+ * salir de ella hay que explicar por qué.
  */
-export const ChangeStatusForm = ({ order, onChanged, onConflict, onCancel }: ChangeStatusProps) => {
+export const ConfirmStatusForm = ({
+  order,
+  target,
+  onChanged,
+  onConflict,
+  onCancel,
+}: ConfirmStatusProps) => {
   const { t } = useTranslation();
-  const [chosen, setChosen] = useState<OrderTargetStatus | null>(null);
   const [note, setNote] = useState('');
+  const [hasFailed, setHasFailed] = useState(false);
   const change = useChangeOrderStatus(order.reservationCode);
-  // Si otra persona lo cambió mientras tanto, puede que ese estado ya no toque.
-  const target = chosen && order.allowedStatuses.includes(chosen) ? chosen : null;
   const needsNote = target === 'Incident' || order.status === 'Incident';
-
-  const choose = (status: OrderTargetStatus | null) => {
-    setChosen(status);
-    setNote('');
-    change.reset();
-  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!target) {
-      return;
-    }
+    setHasFailed(false);
     // Con mutateAsync se avisa aunque el pedido ya no esté en la lista filtrada al terminar.
     try {
       await change.mutateAsync({
@@ -57,65 +80,74 @@ export const ChangeStatusForm = ({ order, onChanged, onConflict, onCancel }: Cha
         note: note.trim() || null,
         rowVersion: order.rowVersion,
       });
-      choose(null);
-      onChanged?.(target);
+      onChanged();
     } catch (error) {
       if (ApiError.from(error).status === 409) {
-        onConflict?.();
+        onConflict();
+      } else {
+        setHasFailed(true);
       }
     }
   };
 
   return (
-    <>
-      {/* El conflicto lo cuenta la página, porque el pedido puede salir de la lista. */}
-      {change.isError && ApiError.from(change.error).status !== 409 && (
-        <Alert variant="error">{t('managedOrders.changeStatus.error')}</Alert>
-      )}
-      {target ? (
-        <form className={styles.changeForm} onSubmit={submit}>
-          <p>
-            {t('managedOrders.changeStatus.confirmText', {
-              from: t(`orderStatus.${order.status}`),
-              to: t(`orderStatus.${target}`),
-            })}
-          </p>
-          <TextareaField
-            label={t(`managedOrders.changeStatus.${needsNote ? 'reason' : 'note'}`)}
-            hint={t('managedOrders.changeStatus.noteHint')}
-            rows={3}
-            maxLength={NOTE_MAX_LENGTH}
-            required={needsNote}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
-          <div className={styles.actions}>
-            <Button type="submit" isLoading={change.isPending} disabled={needsNote && !note.trim()}>
-              {t('managedOrders.changeStatus.confirm')}
-            </Button>
-            <Button variant="ghost" disabled={change.isPending} onClick={() => choose(null)}>
-              {t('managedOrders.changeStatus.cancel')}
-            </Button>
-          </div>
-        </form>
-      ) : (
-        <div className={styles.actions}>
-          {order.allowedStatuses.map((status) => (
-            <Button
-              key={status}
-              variant={status === 'Incident' ? 'outline' : 'primary'}
-              onClick={() => choose(status)}
-            >
-              {t(`managedOrders.changeStatus.to.${status}`)}
-            </Button>
-          ))}
-          {onCancel && (
-            <Button variant="ghost" onClick={onCancel}>
-              {t('managedOrders.changeStatus.cancel')}
-            </Button>
-          )}
-        </div>
-      )}
-    </>
+    <form className={styles.changeForm} onSubmit={submit}>
+      {hasFailed && <Alert variant="error">{t('managedOrders.changeStatus.error')}</Alert>}
+      <p>
+        {t('managedOrders.changeStatus.confirmText', {
+          from: t(`orderStatus.${order.status}`),
+          to: t(`orderStatus.${target}`),
+        })}
+      </p>
+      <TextareaField
+        label={t(`managedOrders.changeStatus.${needsNote ? 'reason' : 'note'}`)}
+        hint={t('managedOrders.changeStatus.noteHint')}
+        rows={2}
+        maxLength={NOTE_MAX_LENGTH}
+        required={needsNote}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+      />
+      <div className={styles.actions}>
+        <Button type="submit" isLoading={change.isPending} disabled={needsNote && !note.trim()}>
+          {t('managedOrders.changeStatus.confirm')}
+        </Button>
+        <Button variant="ghost" disabled={change.isPending} onClick={onCancel}>
+          {t('managedOrders.changeStatus.cancel')}
+        </Button>
+      </div>
+    </form>
+  );
+};
+
+type ChangeStatusProps = {
+  order: Order;
+  onChanged: () => void;
+  onConflict: () => void;
+};
+
+/** En la ficha: los estados a los que puede pasar el pedido y la confirmación del elegido. */
+export const ChangeStatusForm = ({ order, onChanged, onConflict }: ChangeStatusProps) => {
+  const [chosen, setChosen] = useState<OrderTargetStatus | null>(null);
+
+  // Si otra persona lo cambió mientras tanto, puede que ese estado ya no toque.
+  return chosen && order.allowedStatuses.includes(chosen) ? (
+    <ConfirmStatusForm
+      order={order}
+      target={chosen}
+      onCancel={() => setChosen(null)}
+      onChanged={() => {
+        setChosen(null);
+        onChanged();
+      }}
+      onConflict={() => {
+        setChosen(null);
+        onConflict();
+      }}
+    />
+  ) : (
+    <div className={styles.actions}>
+      <StatusButtons order={order} onChoose={setChosen} />
+    </div>
   );
 };

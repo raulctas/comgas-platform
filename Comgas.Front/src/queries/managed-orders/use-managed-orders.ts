@@ -25,6 +25,7 @@ type OrdersParams = {
   isNotCollected?: boolean;
   isDelayed?: boolean;
   search?: string;
+  pickupPointId?: string;
   pageIndex: number;
   pageSize: number;
   sortBy: 'CreatedAt' | 'PaidAt';
@@ -43,13 +44,28 @@ export interface ManagedOrdersFilters {
   tab: OrdersTab;
   filter?: OrdersFilter;
   search?: string;
+  pickupPointId?: string;
   pageIndex: number;
 }
 
 /** GET ~/management/orders: los pedidos de la pestaña, los más recientes primero. */
-export const useManagedOrders = ({ tab, filter, search, pageIndex }: ManagedOrdersFilters) =>
+export const useManagedOrders = ({
+  tab,
+  filter,
+  search,
+  pickupPointId,
+  pageIndex,
+}: ManagedOrdersFilters) =>
   useQuery({
-    queryKey: ['management', 'orders', tab, filter ?? null, search ?? null, pageIndex],
+    queryKey: [
+      'management',
+      'orders',
+      tab,
+      filter ?? null,
+      search ?? null,
+      pickupPointId ?? null,
+      pageIndex,
+    ],
     queryFn: () => {
       const isNotCollected = filter === 'NotCollected' || undefined;
       const isDelayed = filter === 'Delayed' || undefined;
@@ -59,6 +75,7 @@ export const useManagedOrders = ({ tab, filter, search, pageIndex }: ManagedOrde
         isNotCollected,
         isDelayed,
         search: search || undefined,
+        pickupPointId: pickupPointId || undefined,
         pageIndex,
         pageSize: MANAGED_ORDERS_PAGE_SIZE,
         sortBy: 'CreatedAt',
@@ -108,6 +125,15 @@ export const useDelayedOrders = () =>
         sortBy: 'PaidAt',
         sortDirection: 'Asc',
       }),
+  });
+
+/** GET ~/management/orders/pickup-points: los puntos con algún pedido, también los cerrados. */
+export const useOrderPickupPoints = () =>
+  useQuery({
+    queryKey: ['management', 'order-pickup-points'],
+    queryFn: async () =>
+      (await apiClient.get<Schemas['OrderPickupPointDto'][]>('/management/orders/pickup-points'))
+        .data,
   });
 
 /** GET ~/management/orders/status-counts: cuántos pedidos hay en cada estado. */

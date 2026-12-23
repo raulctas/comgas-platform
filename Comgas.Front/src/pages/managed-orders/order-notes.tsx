@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
@@ -17,12 +17,24 @@ const NOTE_MAX_LENGTH = 500;
 export const OrderNotes = ({ order }: { order: ManagedOrder }) => {
   const { t, i18n } = useTranslation();
   const [note, setNote] = useState('');
+  const [isAdding, setIsAdding] = useState(false);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
   const add = useAddOrderNote(order.reservationCode);
   const notes = order.timeline.filter((event) => event.isNote).reverse();
 
+  useEffect(() => {
+    if (isAdding) fieldRef.current?.focus();
+  }, [isAdding]);
+
+  const close = () => {
+    setIsAdding(false);
+    setNote('');
+    add.reset();
+  };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    add.mutate(note.trim(), { onSuccess: () => setNote('') });
+    add.mutate(note.trim(), { onSuccess: close });
   };
 
   return (
@@ -43,22 +55,34 @@ export const OrderNotes = ({ order }: { order: ManagedOrder }) => {
           ))}
         </ul>
       )}
-      <form className={styles.changeForm} onSubmit={submit}>
-        <TextareaField
-          label={t('managedOrders.notes.label')}
-          hint={t('managedOrders.notes.hint')}
-          rows={2}
-          maxLength={NOTE_MAX_LENGTH}
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-        />
-        {add.isError && <Alert variant="error">{t('managedOrders.notes.error')}</Alert>}
+      {isAdding ? (
+        <form className={styles.changeForm} onSubmit={submit}>
+          <TextareaField
+            ref={fieldRef}
+            label={t('managedOrders.notes.label')}
+            hint={t('managedOrders.notes.hint')}
+            rows={2}
+            maxLength={NOTE_MAX_LENGTH}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+          {add.isError && <Alert variant="error">{t('managedOrders.notes.error')}</Alert>}
+          <div className={styles.actions}>
+            <Button type="submit" isLoading={add.isPending} disabled={!note.trim()}>
+              {t('managedOrders.notes.save')}
+            </Button>
+            <Button variant="ghost" disabled={add.isPending} onClick={close}>
+              {t('managedOrders.changeStatus.cancel')}
+            </Button>
+          </div>
+        </form>
+      ) : (
         <div className={styles.actions}>
-          <Button type="submit" variant="outline" isLoading={add.isPending} disabled={!note.trim()}>
-            {t('managedOrders.notes.save')}
+          <Button variant="outline" onClick={() => setIsAdding(true)}>
+            {t('managedOrders.notes.add')}
           </Button>
         </div>
-      </form>
+      )}
     </section>
   );
 };

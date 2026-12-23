@@ -8,4 +8,6 @@ public interface IManagedOrderReadRepository : IReadOnlyRepository
     Task<ManagedOrderSummaryPageDto> GetPage(GetOrdersByFiltersQuery filter, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<OrderPickupPointDto>> GetPickupPoints(CancellationToken cancellationToken);
 }

@@ -1411,7 +1411,9 @@
       "submit": "Search",
       "status": "Status",
       "all": "All statuses",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "point": "Pickup point",
+      "allPoints": "All pickup points"
     },
     "changeStatus": {
       "title": "Change the status",
@@ -1429,7 +1431,6 @@
       "conflict": "The order changed while you were looking at it. Check how it is now and try again.",
       "error": "We couldn't change the status. Please try again.",
       "unpaid": "This order is awaiting payment. You can change its status once it is paid.",
-      "open": "Change the status of the order for {{name}}",
       "done": "Order {{code}} is now “{{status}}”."
     },
     "notes": {
@@ -1437,7 +1438,8 @@
       "label": "New note",
       "hint": "For example: “The brother will collect it”. Only the COMGAS team sees it.",
       "save": "Save the note",
-      "error": "We couldn't save the note. Please try again."
+      "error": "We couldn't save the note. Please try again.",
+      "add": "Add a note"
     },
     "delayed": "Delayed",
     "delayedSince": "In “{{status}}” since {{date}}",
@@ -1461,8 +1463,12 @@
       },
       "note": "Note (optional)",
       "save": "Save the contact",
-      "error": "The contact could not be saved. Try again."
-    }
+      "error": "The contact could not be saved. Try again.",
+      "add": "Log a call",
+      "call": "Call {{phone}}",
+      "saved": "Call logged on {{name}}’s order."
+    },
+    "actionFor": "{{action}}: {{name}}"
   },
   "signupPage": {
     "title": "Create account",

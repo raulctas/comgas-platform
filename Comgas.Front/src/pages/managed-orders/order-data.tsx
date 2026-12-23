@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { routes } from 'constants/routes';
 import type { ManagedOrder } from 'interfaces/managed-orders';
-import { formatDateTime } from 'libs/format';
+import { formatDateTime, phoneHref } from 'libs/format';
 
 import styles from './managed-orders.module.css';
 
@@ -14,8 +14,6 @@ const Row = ({ label, value, href }: { label: string; value: string | null; href
       <dd>{href ? <a href={href}>{value}</a> : value}</dd>
     </div>
   ) : null;
-
-const phoneLink = (phone: string | null) => `tel:${(phone ?? '').replace(/[^\d+]/g, '')}`;
 
 /**
  * De quién es el pedido, dónde y quién lo recoge y quién lo paga, en una sola caja. Las fechas de
@@ -34,7 +32,7 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
           <Row
             label={t('managedOrders.detail.phone')}
             value={holder.phone}
-            href={phoneLink(holder.phone)}
+            href={phoneHref(holder.phone)}
           />
           <Row label={t('managedOrders.detail.idShort')} value={holder.nationalId} />
           <div>
@@ -94,7 +92,7 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
           <Row
             label={t('managedOrders.detail.phone')}
             value={payer.phone}
-            href={phoneLink(payer.phone)}
+            href={phoneHref(payer.phone ?? '')}
           />
           <Row
             label={t('managedOrders.detail.emailShort')}

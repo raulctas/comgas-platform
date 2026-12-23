@@ -1411,7 +1411,9 @@
       "submit": "Buscar",
       "status": "Estado",
       "all": "Todos los estados",
-      "clear": "Quitar los filtros"
+      "clear": "Quitar los filtros",
+      "point": "Punto de entrega",
+      "allPoints": "Todos los puntos"
     },
     "changeStatus": {
       "title": "Cambiar el estado",
@@ -1429,7 +1431,6 @@
       "conflict": "El pedido ha cambiado mientras lo mirabas. Revisa cómo está ahora y vuelve a intentarlo.",
       "error": "No se ha podido cambiar el estado. Inténtalo de nuevo.",
       "unpaid": "Este pedido está pendiente de pago. Podrás cambiar su estado cuando se pague.",
-      "open": "Cambiar el estado del pedido de {{name}}",
       "done": "El pedido {{code}} ha pasado a «{{status}}»."
     },
     "notes": {
@@ -1437,7 +1438,8 @@
       "label": "Nueva nota",
       "hint": "Por ejemplo: «Lo recoge su hermano». Solo la ve el equipo de COMGAS.",
       "save": "Guardar la nota",
-      "error": "No se ha podido guardar la nota. Inténtalo de nuevo."
+      "error": "No se ha podido guardar la nota. Inténtalo de nuevo.",
+      "add": "Añadir una nota"
     },
     "delayed": "Atascado",
     "delayedSince": "En «{{status}}» desde el {{date}}",
@@ -1461,8 +1463,12 @@
       },
       "note": "Nota (opcional)",
       "save": "Guardar el contacto",
-      "error": "No se ha podido guardar el contacto. Inténtalo de nuevo."
-    }
+      "error": "No se ha podido guardar el contacto. Inténtalo de nuevo.",
+      "add": "Apuntar llamada",
+      "call": "Llamar al {{phone}}",
+      "saved": "Llamada apuntada en el pedido de {{name}}."
+    },
+    "actionFor": "{{action}}: {{name}}"
   },
   "signupPage": {
     "title": "Crear cuenta",

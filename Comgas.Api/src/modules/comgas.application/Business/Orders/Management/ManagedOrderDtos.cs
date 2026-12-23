@@ -35,6 +35,9 @@ public sealed record ManagedOrderSummaryPageDto(int PageIndex, int TotalCount, i
 /// <summary>Cuántos pedidos hay en un estado, cuántos llevan más de 72 horas sin recoger y cuántos están atascados.</summary>
 public sealed record OrderStatusCountDto(OrderStatus Status, int OrdersQuantity, int NotCollectedQuantity, int DelayedQuantity);
 
+/// <summary>Un punto con pedidos, para filtrar el listado.</summary>
+public sealed record OrderPickupPointDto(Guid PickupPointId, string Name);
+
 /// <summary>Titular completo: para cotejar el carné en la entrega y contactar si no recoge.</summary>
 public sealed record ManagedOrderHolderDto(string HolderFullName, string NationalId, string Phone, string Email, string Address);
 

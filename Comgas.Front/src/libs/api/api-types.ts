@@ -535,6 +535,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/management/orders/pickup-points': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: Manager o Administrator. Los puntos con algún pedido, también los cerrados, para filtrar el listado. */
+    get: operations['getOrderPickupPoints'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/management/orders/exports': {
     parameters: {
       query?: never;
@@ -1727,6 +1744,10 @@ export interface components {
     };
     ManagedOrderSummaryPage: components['schemas']['PageBase'] & {
       items: components['schemas']['ManagedOrderSummaryDto'][];
+    };
+    OrderPickupPointDto: {
+      pickupPointId: components['schemas']['Guid'];
+      name: string;
     };
     OrderStatusCountDto: {
       status: components['schemas']['OrderStatus'];
@@ -2999,6 +3020,8 @@ export interface operations {
       query?: {
         statuses?: components['parameters']['Statuses'];
         search?: components['parameters']['Search'];
+        /** @description Solo los que se recogen en este punto. */
+        pickupPointId?: components['schemas']['Guid'];
         /** @description true: solo los que llevan más de 72 horas sin recoger; false: solo los demás. */
         isNotCollected?: boolean;
         /** @description true: solo los atascados (más de 48 horas pagados o en almacén); false: solo los demás. */
@@ -3044,6 +3067,28 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['OrderStatusCountDto'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
+  getOrderPickupPoints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Puntos con pedidos, por nombre */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrderPickupPointDto'][];
         };
       };
       401: components['responses']['Unauthorized'];

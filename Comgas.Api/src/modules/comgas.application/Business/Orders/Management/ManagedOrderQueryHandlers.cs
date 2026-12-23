@@ -21,6 +21,12 @@ public sealed class GetOrderStatusCountsQueryHandler(IManagedOrderReadRepository
         orders.GetStatusCounts(cancellationToken);
 }
 
+public sealed class GetOrderPickupPointsQueryHandler(IManagedOrderReadRepository orders) : QueryHandler<GetOrderPickupPointsQuery, IReadOnlyList<OrderPickupPointDto>>
+{
+    public override Task<IReadOnlyList<OrderPickupPointDto>> Handle(GetOrderPickupPointsQuery query, CancellationToken cancellationToken) =>
+        orders.GetPickupPoints(cancellationToken);
+}
+
 /// <summary>
 /// La ficha trae el carné y el teléfono del titular: cada lectura queda en el registro de la API, con el usuario que la
 /// hace (lo añade el contexto de registro de la petición).
