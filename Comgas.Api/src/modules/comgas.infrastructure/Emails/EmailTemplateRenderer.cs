@@ -51,15 +51,16 @@ public sealed partial class EmailTemplateRenderer : IEmailRenderer
             .Where(paragraph => !paragraph.Condition.Success || HasValue(data, paragraph.Condition.Groups["key"].Value))
             .Select(paragraph => paragraph.Condition.Success ? paragraph.Condition.Groups["text"].Value : paragraph.Text)
             .ToList();
+        var hasAction = template.ActionText is not null && (template.ActionCondition is null || HasValue(data, template.ActionCondition));
         var footer = Footer(language);
 
         return new RenderedEmail(
             Fill(subject, data, html: false),
-            Html(template, paragraphs, footer, data, language),
-            Text(template, paragraphs, footer, data));
+            Html(hasAction ? template : null, paragraphs, footer, data, language),
+            Text(hasAction ? template : null, paragraphs, footer, data));
     }
 
-    private static string Html(EmailTemplate template, IReadOnlyList<string> paragraphs, IReadOnlyList<string> footer, Dictionary<string, string> data, string language)
+    private static string Html(EmailTemplate? action, IReadOnlyList<string> paragraphs, IReadOnlyList<string> footer, Dictionary<string, string> data, string language)
     {
         var body = new StringBuilder();
         foreach (var paragraph in paragraphs)
@@ -80,9 +81,9 @@ public sealed partial class EmailTemplateRenderer : IEmailRenderer
             }
         }
 
-        if (template.ActionText is not null)
+        if (action is not null)
         {
-            body.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:24px 0\"><a href=\"{Fill(template.ActionUrl!, data, html: true)}\" style=\"background:{Orange};color:{Navy};font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:6px;display:inline-block\">{Fill(template.ActionText, data, html: true)}</a></p>");
+            body.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:24px 0\"><a href=\"{Fill(action.ActionUrl!, data, html: true)}\" style=\"background:{Orange};color:{Navy};font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:6px;display:inline-block\">{Fill(action.ActionText!, data, html: true)}</a></p>");
         }
 
         var footerHtml = string.Join("<br>", footer.Select(line => Fill(line, data, html: true)));
@@ -99,12 +100,12 @@ public sealed partial class EmailTemplateRenderer : IEmailRenderer
             """;
     }
 
-    private static string Text(EmailTemplate template, IReadOnlyList<string> paragraphs, IReadOnlyList<string> footer, Dictionary<string, string> data)
+    private static string Text(EmailTemplate? action, IReadOnlyList<string> paragraphs, IReadOnlyList<string> footer, Dictionary<string, string> data)
     {
         var parts = paragraphs.Where(paragraph => !Image().IsMatch(paragraph)).Select(paragraph => Fill(paragraph, data, html: false)).ToList();
-        if (template.ActionText is not null)
+        if (action is not null)
         {
-            parts.Add($"{Fill(template.ActionText, data, html: false)}: {Fill(template.ActionUrl!, data, html: false)}");
+            parts.Add($"{Fill(action.ActionText!, data, html: false)}: {Fill(action.ActionUrl!, data, html: false)}");
         }
 
         parts.Add("--");

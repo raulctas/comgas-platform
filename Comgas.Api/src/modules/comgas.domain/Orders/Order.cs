@@ -231,6 +231,8 @@ public sealed class Order : AggregateRoot, IHasRowVersion
             PickupAvailableFrom = PickupAvailableFrom > at ? PickupAvailableFrom : at;
             NotCollectedAt = null;
         }
+
+        AddDomainEvent(new ChangedOrderStatusDomainEvent(Id, target, at));
     }
 
     /// <summary>Si lleva demasiado tiempo pagado o en almacén.</summary>
@@ -247,6 +249,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
         NotCollectedAt = at;
         _events.Add(OrderEvent.NotCollected(Id));
+        AddDomainEvent(new NotCollectedOrderDomainEvent(Id, at));
         return true;
     }
 

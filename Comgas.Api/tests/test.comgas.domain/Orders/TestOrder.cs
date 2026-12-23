@@ -108,6 +108,10 @@ public sealed class TestOrder
         Assert.AreEqual(OrderStatus.ReadyForPickup, order.Status);
         Assert.AreEqual(at.AddDays(2), order.PickupAvailableFrom, "Tras una incidencia se puede recoger desde que vuelve a estar listo.");
         CollectionAssert.AreEqual(new[] { null, null, "Cilindro golpeado", "Cambiado" }, order.Events.Skip(1).Select(item => item.Note).ToArray());
+        CollectionAssert.AreEqual(
+            new[] { OrderStatus.InWarehouse, OrderStatus.ReadyForPickup, OrderStatus.Incident, OrderStatus.ReadyForPickup },
+            order.DomainEvents.Cast<ChangedOrderStatusDomainEvent>().Select(item => item.Status).ToArray(),
+            "Cada cambio avisa al cliente.");
         Assert.AreEqual(OrderStatus.Incident, order.Events[^1].StatusFrom);
         Assert.AreEqual(OrderStatus.ReadyForPickup, order.Events[^1].StatusTo);
     }
@@ -163,6 +167,7 @@ public sealed class TestOrder
         Assert.IsFalse(order.MarkAsNotCollected(at.AddHours(71)));
         Assert.IsTrue(order.MarkAsNotCollected(at.AddHours(72)));
         Assert.IsFalse(order.MarkAsNotCollected(at.AddHours(80)), "Solo una vez.");
+        Assert.AreEqual(1, order.DomainEvents.OfType<NotCollectedOrderDomainEvent>().Count());
         Assert.AreEqual(at.AddHours(72), order.NotCollectedAt);
         Assert.AreEqual(OrderEventType.NotCollected, order.Events[^1].Type);
         Assert.IsFalse(order.Events[^1].IsVisibleToPayer);

@@ -28,6 +28,7 @@ public abstract class ComgasTesterBase<TSut> : IDisposable
         var clock = GetMock<IDateTimeProvider>();
         clock.SetupGet(provider => provider.UtcNow).Returns(Now);
         clock.SetupGet(provider => provider.Today).Returns(DateOnly.FromDateTime(Now));
+        clock.Setup(provider => provider.ToBusinessTime(It.IsAny<DateTime>())).Returns<DateTime>(utc => utc.AddHours(-5));
 
         _sut = new Lazy<TSut>(() => Fixture.Create<TSut>());
     }

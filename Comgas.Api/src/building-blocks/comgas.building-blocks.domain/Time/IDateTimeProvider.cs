@@ -7,4 +7,7 @@ public interface IDateTimeProvider
 
     /// <summary>La fecha de hoy en la zona horaria del negocio (Cuba).</summary>
     DateOnly Today { get; }
+
+    /// <summary>Una hora UTC en la zona horaria del negocio, para enseñársela a alguien.</summary>
+    DateTime ToBusinessTime(DateTime utc);
 }

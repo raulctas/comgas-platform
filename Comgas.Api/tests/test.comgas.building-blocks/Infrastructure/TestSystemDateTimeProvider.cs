@@ -25,6 +25,7 @@ public sealed class TestSystemDateTimeProvider
             new FixedTimeProvider(new DateTimeOffset(2026, 12, 15, 3, 0, 0, TimeSpan.Zero)));
 
         Assert.AreEqual(new DateOnly(2026, 12, 14), clock.Today);
+        Assert.AreEqual(new DateTime(2026, 7, 1, 8, 0, 0), clock.ToBusinessTime(new DateTime(2026, 7, 1, 12, 0, 0, DateTimeKind.Utc)));
     }
 
     [TestMethod]
