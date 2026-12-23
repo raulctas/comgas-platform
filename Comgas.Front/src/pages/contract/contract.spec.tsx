@@ -2,21 +2,26 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
+import { DEMO_CUSTOMER } from 'data/demo-customer';
 import { apiClient } from 'libs/api/api-client';
+import { signInMockCustomer } from 'libs/api/mock/mock-routes';
 import { ContractCreated } from 'pages/contract-created';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
 import { Contract } from './contract';
 
-const renderContract = (language = 'es') =>
-  renderWithProviders(
+const renderContract = async (language = 'es', route = '/contract') => {
+  const result = renderWithProviders(
     <Routes>
       <Route path="/contract" element={<Contract />} />
       <Route path="/contract/created" element={<ContractCreated />} />
     </Routes>,
-    { route: '/contract', language },
+    { route, language },
   );
+  await screen.findByRole('button', { name: /Crear mi contrato|Create my contract/ });
+  return result;
+};
 
 const chooseProvince = async (user: ReturnType<typeof userEvent.setup>, province: string) => {
   const select = screen.getByRole('combobox', { name: /Provincia/ });
@@ -34,9 +39,79 @@ const chooseMunicipality = async (
 };
 
 describe('Contract', () => {
+  beforeEach(() => signInMockCustomer());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('sin sesión pide la cuenta, y después vuelve al contrato', async () => {
+    sessionStorage.clear();
+    const { container } = renderWithProviders(
+      <Routes>
+        <Route path="/contract" element={<Contract />} />
+      </Routes>,
+      { route: '/contract?product=recarga-10kg' },
+    );
+
+    expect(await screen.findByText('Primero, crea tu cuenta')).toBeInTheDocument();
+    const next = '?next=%2Fcontract%3Fproduct%3Drecarga-10kg';
+    expect(screen.getByRole('link', { name: 'Crear una cuenta' })).toHaveAttribute(
+      'href',
+      `/signup${next}`,
+    );
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute(
+      'href',
+      `/login${next}`,
+    );
+    expect(screen.queryByRole('button', { name: 'Crear mi contrato' })).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('una cuenta de gestión no contrata', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { ...DEMO_CUSTOMER, role: 'Manager' } });
+    renderWithProviders(<Contract />, { route: '/contract' });
+
+    expect(await screen.findByText(/es para los clientes/)).toBeInTheDocument();
+  });
+
+  it('«Soy yo» pone los datos de la cuenta y, al quitarlo, respeta lo escrito a mano', async () => {
+    const user = userEvent.setup();
+    await renderContract();
+    const isMe = screen.getByRole('checkbox', { name: /Soy yo/ });
+    const name = screen.getByRole('textbox', { name: /Nombre y apellidos/ });
+    const email = screen.getByRole('textbox', { name: /Correo/ });
+    // Vive fuera de Cuba: lo normal es que contrate para un familiar.
+    expect(isMe).not.toBeChecked();
+    expect(name).toHaveValue('');
+
+    await user.click(isMe);
+    expect(name).toHaveValue('Lucía Rodríguez');
+    expect(screen.getByRole('textbox', { name: /Teléfono/ })).toHaveValue('+34 600 000 000');
+    expect(email).toHaveValue('cliente@example.com');
+
+    await user.clear(email);
+    await user.type(email, 'otra@example.com');
+    await user.click(isMe);
+    expect(name).toHaveValue('');
+    expect(email).toHaveValue('otra@example.com');
+  });
+
+  it('quien vive en Cuba empieza con sus datos', async () => {
+    const get = apiClient.get.bind(apiClient);
+    vi.spyOn(apiClient, 'get').mockImplementation(((url: string, config?: object) =>
+      url === '/accounts/me'
+        ? Promise.resolve({ data: { ...DEMO_CUSTOMER, countryId: 'CU', phone: null } })
+        : get(url, config)) as typeof apiClient.get);
+    await renderContract();
+
+    expect(screen.getByRole('checkbox', { name: /Soy yo/ })).toBeChecked();
+    expect(screen.getByRole('textbox', { name: /Nombre y apellidos/ })).toHaveValue(
+      'Lucía Rodríguez',
+    );
+    expect(screen.getByRole('textbox', { name: /Teléfono/ })).toHaveValue('');
+  });
+
   it('enviar vacío muestra los errores de cada campo', async () => {
     const user = userEvent.setup();
-    renderContract();
+    await renderContract();
 
     await user.click(screen.getByRole('button', { name: 'Crear mi contrato' }));
 
@@ -50,7 +125,7 @@ describe('Contract', () => {
 
   it('los datos de negocio solo aparecen, y son obligatorios, para negocios', async () => {
     const user = userEvent.setup();
-    renderContract();
+    await renderContract();
 
     expect(screen.queryByRole('combobox', { name: /Tipo de negocio/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: /Negocio/ }));
@@ -68,7 +143,7 @@ describe('Contract', () => {
 
   it('avisa de los puntos de entrega del municipio elegido', async () => {
     const user = userEvent.setup();
-    renderContract();
+    await renderContract();
 
     await chooseProvince(user, 'Cienfuegos');
     await chooseMunicipality(user, 'Cruces');
@@ -81,7 +156,7 @@ describe('Contract', () => {
 
   it('solo ofrece los municipios con punto de entrega, como exige la API', async () => {
     const user = userEvent.setup();
-    renderContract();
+    await renderContract();
 
     await chooseProvince(user, 'La Habana');
     const select = screen.getByRole('combobox', { name: /Municipio/ });
@@ -95,7 +170,7 @@ describe('Contract', () => {
   });
 
   it('solo ofrece las provincias con servicio', async () => {
-    renderContract();
+    await renderContract();
     const select = screen.getByRole('combobox', { name: /Provincia/ });
     await waitFor(() => expect(select).toBeEnabled());
 
@@ -103,10 +178,10 @@ describe('Contract', () => {
     expect(within(select).queryByRole('option', { name: /Holguín/ })).not.toBeInTheDocument();
   });
 
-  it('con datos válidos pasa a la pantalla de demostración, sin número real ni llamada a la API', async () => {
+  it('con datos válidos crea el contrato y ofrece comprar para él, con el servicio que miraba', async () => {
     const user = userEvent.setup();
     const post = vi.spyOn(apiClient, 'post');
-    renderContract();
+    await renderContract('es', '/contract?product=cilindro-nuevo-10kg');
 
     await user.type(
       screen.getByRole('textbox', { name: /Nombre y apellidos/ }),
@@ -129,7 +204,10 @@ describe('Contract', () => {
     expect(screen.getByText('M. Pérez G.')).toBeInTheDocument();
     expect(screen.getByText('Abreus')).toBeInTheDocument();
     expect(screen.getByText(/maria@example.com/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Comprar ahora' })).toHaveAttribute('href', '/buy');
+    expect(screen.getByRole('link', { name: 'Comprar ahora' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/buy\?contract=CG-\d{4}-\d{6}-\d&product=cilindro-nuevo-10kg$/),
+    );
     expect(post).toHaveBeenCalledWith(
       '/contracts',
       expect.objectContaining({ languageCode: 'es', acceptsTerms: true }),
@@ -138,7 +216,7 @@ describe('Contract', () => {
 
   it('se traduce al inglés', async () => {
     const user = userEvent.setup();
-    renderContract('en');
+    await renderContract('en');
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Get gas for your home or business' }),
@@ -152,7 +230,7 @@ describe('Contract', () => {
 
   it('no tiene problemas de accesibilidad', async () => {
     const user = userEvent.setup();
-    const { container } = renderContract();
+    const { container } = await renderContract();
     await user.click(screen.getByRole('radio', { name: /Negocio/ }));
     await chooseProvince(user, 'Cienfuegos');
 

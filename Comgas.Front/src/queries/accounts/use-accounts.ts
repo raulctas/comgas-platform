@@ -13,6 +13,9 @@ export interface CurrentUser {
   twoFactorSetupRequired: boolean;
   languageCode: string;
   isEmailConfirmed: boolean;
+  /** Teléfono y país del alta; los gestores no los tienen. */
+  phone: string | null;
+  countryId: string | null;
 }
 
 /** Gestores y administradores: no usan la web pública, solo sus pedidos y sus datos. */

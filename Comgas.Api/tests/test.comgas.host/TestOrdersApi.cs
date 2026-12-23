@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Comgas.Domain.Contracts;
+using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Seed;
+using Microsoft.EntityFrameworkCore;
 
 namespace Comgas.Host.Tests;
 
@@ -53,7 +56,8 @@ public sealed class TestOrdersApi
         var cylinder = await ProductId(client, "cilindro-nuevo-10kg");
         using var anonymous = Factory.CreateHttpsClient();
         await ComgasApiFactory.RefreshToken(anonymous);
-        var notMine = await NewContract(anonymous);
+        using var owner = await Factory.CreateCustomerClient();
+        var notMine = await NewContract(owner);
         using var unconfirmed = await Factory.CreateCustomerClient(confirmed: false);
         var unconfirmedOwn = await NewContract(unconfirmed);
 
@@ -68,6 +72,19 @@ public sealed class TestOrdersApi
         Assert.AreEqual("EmailNotConfirmed", (await Json(notConfirmed, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
         Assert.AreEqual(HttpStatusCode.Unauthorized, withoutSession.StatusCode);
         Assert.AreEqual(HttpStatusCode.Unauthorized, optionsWithoutSession.StatusCode);
+
+        // Tampoco con un contrato sin cuenta, de cuando se contrataba sin ella: antes hay que añadirlo.
+        await using (var database = Database())
+        {
+            await database.Set<Contract>()
+                .Where(contract => contract.Number == ContractNumber.Parse(notMine))
+                .ExecuteUpdateAsync(update => update.SetProperty(contract => contract.OwnerUserId, (Guid?)null));
+        }
+
+        using var withoutOwner = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(notMine, cylinder, 1));
+        using var withoutOwnerOptions = await client.GetAsync(new Uri($"contracts/{notMine}/purchase-options", UriKind.Relative));
+        Assert.AreEqual(HttpStatusCode.NotFound, withoutOwner.StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, withoutOwnerOptions.StatusCode);
     }
 
     [TestMethod]
@@ -151,6 +168,13 @@ public sealed class TestOrdersApi
         true,
         Guid.CreateVersion7(),
         null);
+
+    private static ComgasDbContext Database()
+    {
+        var options = new DbContextOptionsBuilder<ComgasDbContext>();
+        options.UseComgasMySql(HostDatabase.Value);
+        return new ComgasDbContext(options.Options);
+    }
 
     private static async Task<string> NewContract(HttpClient client)
     {

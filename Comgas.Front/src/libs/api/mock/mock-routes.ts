@@ -191,7 +191,7 @@ export const MOCK_ROUTES: MockRoute[] = [
   {
     method: 'POST',
     pattern: /^\/contracts$/,
-    handle: ({ body }) => createMockContract(body),
+    handle: ({ body }) => (hasMockSession() ? createMockContract(body) : problem(401)),
   },
   {
     method: 'GET',

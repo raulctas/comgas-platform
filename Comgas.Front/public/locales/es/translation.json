@@ -18,7 +18,7 @@
     "title": "Gas licuado para tu hogar o tu negocio en Cuba",
     "hero": {
       "eyebrow": "Gas licuado en Cuba",
-      "lead": "Contrátate en línea y recibe al momento tu número de contrato. Con él, tú o un familiar desde cualquier país compráis el gas, elegís el punto de entrega y pagáis con tarjeta.",
+      "lead": "Crea tu cuenta, contrata una vez, para ti o para un familiar en Cuba, y compra el gas desde cualquier país: eliges el punto de entrega y pagas con tarjeta.",
       "contractCta": "Contratarme",
       "buyCta": "Comprar con mi número de contrato",
       "note": "Recoges en tu punto a partir de las 24 horas del pago, con tu código QR y tu carné."
@@ -38,11 +38,11 @@
       "steps": {
         "contract": {
           "title": "Contrátate",
-          "text": "Rellena el contrato con tus datos y tu carné. Recibes tu número de contrato al momento y por correo."
+          "text": "Crea tu cuenta y rellena el contrato con los datos y el carné del titular. Recibes el número de contrato al momento."
         },
         "buy": {
           "title": "Compra y elige tu punto",
-          "text": "Con el número de contrato, tú o un familiar elegís los servicios y el punto de entrega, y pagáis con tarjeta."
+          "text": "Desde tu cuenta eliges los servicios y el punto de entrega, y pagas con tarjeta."
         },
         "pickup": {
           "title": "Recoge con tu QR",
@@ -288,8 +288,8 @@
       "contract": {
         "title": "1. Contrátate",
         "text": [
-          "Rellena el formulario de contrato con tus datos: si eres una familia o un negocio, el nombre del titular, su carné de identidad, un teléfono, un correo y tu domicilio en Cuba.",
-          "Al enviarlo recibes al momento tu número de contrato, también por correo. Con ese número se hacen todas las compras."
+          "Crea tu cuenta y rellena el formulario de contrato: si es para una familia o un negocio, el nombre del titular, su carné de identidad, un teléfono, un correo y su domicilio en Cuba. El titular puedes ser tú o un familiar.",
+          "Al enviarlo recibes al momento el número de contrato, también por correo, y el contrato queda en tu cuenta."
         ],
         "items": [
           "Familias: para uso doméstico.",
@@ -297,12 +297,12 @@
         ]
       },
       "buy": {
-        "title": "2. Compra con tu número de contrato",
+        "title": "2. Compra desde tu cuenta",
         "text": [
-          "Puede comprar el propio titular o cualquier otra persona, por ejemplo un familiar fuera de Cuba. Solo hace falta el número de contrato y una tarjeta emitida fuera de Cuba."
+          "La compra se hace con la cuenta que tiene el contrato, desde cualquier país. Puede ser la del titular o la de un familiar fuera de Cuba que haya contratado para él. Hace falta una tarjeta emitida fuera de Cuba."
         ],
         "items": [
-          "Comprueba que el contrato es el correcto: te mostramos el nombre del titular enmascarado y su municipio.",
+          "Elige el contrato para el que compras; si solo tienes uno, ya viene elegido.",
           "Elige los servicios: cilindros nuevos, recargas o módulos de instalación.",
           "Elige el punto de entrega donde se recogerá el pedido.",
           "Indica los datos de quien paga y paga con tarjeta, en dólares estadounidenses."
@@ -591,7 +591,7 @@
           {
             "q": "¿Cómo me contrato?",
             "a": [
-              "Rellena el formulario de contrato con tus datos y los de tu domicilio en Cuba. Recibes el número de contrato al momento y por correo."
+              "Crea tu cuenta y rellena el formulario de contrato con los datos del titular y su domicilio en Cuba. Recibes el número de contrato al momento y por correo."
             ]
           },
           {
@@ -614,7 +614,7 @@
           {
             "q": "¿Puede comprar un familiar desde fuera de Cuba?",
             "a": [
-              "Sí. Cualquier persona mayor de edad puede comprar con tu número de contrato y una tarjeta emitida fuera de Cuba. El pedido siempre se entrega al titular del contrato."
+              "Sí. Tu familiar crea su cuenta y contrata el servicio con tus datos como titular. Después compra desde su cuenta con una tarjeta emitida fuera de Cuba, y recoges tú o la persona que se autorice en el pedido."
             ]
           },
           {
@@ -765,7 +765,7 @@
     "title": "Contratar el servicio",
     "step": "Paso 1 de 2 · Contrato",
     "heading": "Contrata el gas en tu casa o tu negocio",
-    "lead": "Al terminar recibes tu número de contrato. Con él, tú o un familiar fuera de Cuba podéis comprar y pagar en línea.",
+    "lead": "Contrata para ti o para un familiar en Cuba. Es una sola vez: el contrato queda en tu cuenta y después compras y pagas en línea.",
     "segment": {
       "legend": "¿Para quién es el servicio?",
       "Family": {
@@ -792,7 +792,8 @@
       "phone": "Teléfono",
       "phoneHint": "Con prefijo del país, por ejemplo +53 5 123 4567.",
       "email": "Correo electrónico",
-      "emailHint": "Aquí te enviaremos el número de contrato."
+      "emailHint": "Aquí te enviaremos el número de contrato.",
+      "isMe": "Soy yo: usar los datos de mi cuenta"
     },
     "address": {
       "legend": "Domicilio",
@@ -813,7 +814,7 @@
     "aside": {
       "title": "Qué pasa después",
       "step1": "Recibes tu número de contrato al momento y por correo.",
-      "step2": "Con ese número, tú o un familiar compráis y elegís el punto de entrega.",
+      "step2": "Desde tu cuenta compras para ese contrato y eliges el punto de entrega.",
       "step3": "Recoges a partir de las 24 horas del pago con tu código QR y tu carné.",
       "already": "¿Ya tienes contrato?",
       "buyLink": "Comprar ahora"
@@ -827,6 +828,10 @@
       "InvalidPhoneNumber": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
       "Validation": "Revisa los datos del formulario.",
       "TooManyRequests": "Has enviado demasiados formularios seguidos. Espera unos minutos y vuelve a intentarlo."
+    },
+    "account": {
+      "title": "Primero, crea tu cuenta",
+      "text": "Es un momento. El contrato queda en tu cuenta y después compras y sigues tus pedidos desde ella. Al terminar vuelves aquí."
     }
   },
   "contractCreatedPage": {
@@ -864,11 +869,8 @@
       "payer": "¿Quién paga y quién recoge?"
     },
     "account": {
-      "title": "Inicia sesión para comprar",
-      "text": "La compra se hace siempre con tu cuenta: así solo compras para tus contratos y tus pedidos quedan en «Mis pedidos».",
-      "login": "Iniciar sesión",
-      "signup": "Crear una cuenta",
-      "onlyCustomers": "La compra en línea es para los clientes. Con una cuenta de gestión no se puede comprar."
+      "title": "Crea tu cuenta o inicia sesión para comprar",
+      "text": "Así tus contratos y tus pedidos quedan guardados y la próxima compra es más rápida. Después sigues justo aquí."
     },
     "contract": {
       "loading": "Buscando el contrato",
@@ -885,7 +887,7 @@
       "errorText": "Inténtalo de nuevo en unos minutos. Si sigue sin funcionar,",
       "choose": "Elige el contrato para el que compras:",
       "noneTitle": "Aún no tienes contratos en tu cuenta",
-      "noneText": "Para comprar, contrata el servicio con la sesión iniciada o añade a tu cuenta un contrato que ya tengas.",
+      "noneText": "Contrata el servicio, para ti o para un familiar en Cuba, y sigue con la compra. Se hace una sola vez.",
       "addExisting": "Añadir un contrato que ya tengo",
       "missing": "¿No ves tu contrato?"
     },
@@ -1738,5 +1740,10 @@
       "TaxId": "NIT",
       "LanguageCode": "idioma"
     }
+  },
+  "accountGate": {
+    "signup": "Crear una cuenta",
+    "login": "Iniciar sesión",
+    "onlyCustomers": "Contratar y comprar en línea es para los clientes. Con una cuenta de gestión no se puede."
   }
 }

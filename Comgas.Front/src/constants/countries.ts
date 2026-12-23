@@ -36,9 +36,20 @@ export const PAYER_COUNTRIES = [
   'CN',
 ] as const;
 
-export const countryOptions = (language: string) => {
+const toOptions = (codes: readonly string[], language: string) => {
   const names = new Intl.DisplayNames([language], { type: 'region' });
-  return PAYER_COUNTRIES.map((code) => ({ value: code, label: names.of(code) ?? code })).sort(
-    (a, b) => a.label.localeCompare(b.label, language),
-  );
+  return codes
+    .map((code) => ({ value: code, label: names.of(code) ?? code }))
+    .sort((a, b) => a.label.localeCompare(b.label, language));
 };
+
+/** Desde dónde se paga: sin Cuba, porque la tarjeta tiene que estar emitida fuera. */
+export const countryOptions = (language: string) => toOptions(PAYER_COUNTRIES, language);
+
+/** Dónde vive quien crea la cuenta: también en Cuba. */
+export const residenceOptions = (language: string) =>
+  toOptions(['CU', ...PAYER_COUNTRIES], language);
+
+/** El país de la cuenta, si desde él se puede pagar; si no, se elige. */
+export const payerCountry = (countryId: string | null | undefined) =>
+  PAYER_COUNTRIES.find((code) => code === countryId) ?? '';

@@ -210,8 +210,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Alta de contrato (anónimo, 5 por hora e IP)
-     * @description Deja en cola contract.created al titular y commercial.contract_created a la Dirección Comercial de COMGAS SURL.
+     * Alta de contrato en la cuenta del cliente (5 por hora e IP)
+     * @description Rol: Customer. El contrato queda en su cuenta. Deja en cola contract.created al titular y commercial.contract_created a la Dirección Comercial de COMGAS SURL.
      */
     post: operations['createContract'];
     delete?: never;
@@ -1352,6 +1352,10 @@ export interface components {
       /** @description Administrador sin doble factor cuando es obligatorio (Accounts:AdministratorsRequireTwoFactor); la sesión solo sirve para activarlo */
       twoFactorSetupRequired: boolean;
       isEmailConfirmed: boolean;
+      /** @description Del alta del cliente; los gestores no tienen */
+      phone?: string | null;
+      /** @description País del alta del cliente; los gestores no tienen */
+      countryId?: string | null;
     };
     UpdateCustomerProfileCommand: {
       fullName: string;
@@ -2571,6 +2575,8 @@ export interface operations {
         };
       };
       400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };

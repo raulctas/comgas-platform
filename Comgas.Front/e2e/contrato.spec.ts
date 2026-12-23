@@ -1,5 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 
+import { loginAsCustomer, signIn } from './sesion';
+
 const fillHolder = async (page: Page) => {
   await page.getByRole('textbox', { name: /Nombre y apellidos/ }).fill('María Pérez García');
   await page.getByRole('textbox', { name: /Carné de identidad/ }).fill('85010112345');
@@ -25,6 +27,11 @@ test.describe('contratar', () => {
     await page.getByRole('link', { name: 'Contratarme' }).first().click();
     await expect(page).toHaveURL(/\/contract$/);
 
+    // Sin sesión pide la cuenta, y después vuelve al contrato.
+    await page.getByRole('main').getByRole('link', { name: 'Iniciar sesión' }).click();
+    await signIn(page);
+    await expect(page).toHaveURL(/\/contract$/);
+
     await fillHolder(page);
     await fillAddress(page, 'Cienfuegos', 'Cruces');
     await expect(page.getByText(/En Cruces hay 2 puntos de entrega/)).toBeVisible();
@@ -39,7 +46,7 @@ test.describe('contratar', () => {
   });
 
   test('como negocio, con los datos del negocio obligatorios', async ({ page }) => {
-    await page.goto('/contract');
+    await loginAsCustomer(page, '/contract');
     await page.getByText('Negocio', { exact: true }).click();
 
     await fillHolder(page);

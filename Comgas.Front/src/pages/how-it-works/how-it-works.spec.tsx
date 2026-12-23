@@ -12,7 +12,7 @@ describe('HowItWorks', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Cómo funciona' })).toBeInTheDocument();
     [
       '1. Contrátate',
-      '2. Compra con tu número de contrato',
+      '2. Compra desde tu cuenta',
       '3. Después del pago',
       '4. Recoge en tu punto',
     ].forEach((name) =>

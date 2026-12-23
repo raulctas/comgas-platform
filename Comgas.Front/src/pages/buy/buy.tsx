@@ -1,20 +1,18 @@
-import { LogIn, UserPlus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
-import { ButtonLink } from 'components/button';
 import { OrderSummary, OrderSummaryLine } from 'components/order-summary';
 import { PurchaseStep, PurchaseStepStatus } from 'components/purchase-step';
 import { Spinner } from 'components/spinner';
-import { routes } from 'constants/routes';
 import { formatMoney } from 'libs/format';
 import { loadPurchase, savePurchase } from 'libs/purchase-storage';
 import { AccountContract, useAccountContracts } from 'queries/account-contracts';
-import { CurrentUser, useCurrentUser } from 'queries/accounts';
+import { CurrentUser } from 'queries/accounts';
 import { usePurchaseOptions } from 'queries/contracts';
 
+import { AccountGate } from '../account-gate';
 import styles from './buy.module.css';
 import { ContractStep } from './contract-step';
 import { PayerStep } from './payer-step';
@@ -30,47 +28,26 @@ type Step = 1 | 2 | 3 | 4;
  */
 export const BuyFlow = () => {
   const { t } = useTranslation();
-  const location = useLocation();
-  const user = useCurrentUser();
-  const contracts = useAccountContracts(user.data?.role === 'Customer');
 
-  if (user.isPending || (user.data?.role === 'Customer' && contracts.isPending)) {
+  return (
+    <AccountGate title={t('buyPage.account.title')} text={t('buyPage.account.text')}>
+      {(user) => <PurchaseLoader user={user} />}
+    </AccountGate>
+  );
+};
+
+/** Espera a los contratos de la cuenta: con uno solo, la compra empieza ya en los servicios. */
+const PurchaseLoader = ({ user }: { user: CurrentUser }) => {
+  const { t } = useTranslation();
+  const contracts = useAccountContracts();
+
+  if (contracts.isPending) {
     return <Spinner label={t('common.loading')} />;
   }
-
-  if (!user.data) {
-    const next = encodeURIComponent(`${location.pathname}${location.search}`);
-    return (
-      <Alert variant="info" title={t('buyPage.account.title')}>
-        <p>{t('buyPage.account.text')}</p>
-        <div className={styles.accountActions}>
-          <ButtonLink
-            to={`${routes.login}?next=${next}`}
-            iconStart={<LogIn aria-hidden="true" size={18} />}
-          >
-            {t('buyPage.account.login')}
-          </ButtonLink>
-          <ButtonLink
-            to={routes.signup}
-            variant="secondary"
-            iconStart={<UserPlus aria-hidden="true" size={18} />}
-          >
-            {t('buyPage.account.signup')}
-          </ButtonLink>
-        </div>
-      </Alert>
-    );
-  }
-
-  if (user.data.role !== 'Customer') {
-    return <Alert variant="warning">{t('buyPage.account.onlyCustomers')}</Alert>;
-  }
-
   if (contracts.isError) {
     return <Alert variant="error">{t('accountContracts.loadErrorTitle')}</Alert>;
   }
-
-  return <Purchase user={user.data} contracts={contracts.data ?? []} />;
+  return <Purchase user={user} contracts={contracts.data} />;
 };
 
 /**
@@ -81,10 +58,28 @@ export const BuyFlow = () => {
 const Purchase = ({ user, contracts }: { user: CurrentUser; contracts: AccountContract[] }) => {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
-  const stored = useMemo(loadPurchase, []);
+  const saved = useMemo(loadPurchase, []);
 
-  const [contractNumber, setContractNumber] = useState(stored?.contractNumber);
-  const [step, setStep] = useState<Step>(stored ? 2 : 1);
+  // Se parte del contrato recién creado (?contract=), del de la compra en curso o del único que
+  // puede comprar: así no hay que elegirlo. Un único contrato suspendido explica por qué no sirve.
+  const initial = useMemo(() => {
+    const active = contracts.filter(({ status }) => status === 'Active');
+    const wanted = [searchParams.get('contract'), saved?.contractNumber];
+    const ready =
+      wanted.map((number) => active.find((item) => item.contractNumber === number)).find(Boolean) ??
+      (active.length === 1 ? active[0] : undefined);
+    return {
+      contractNumber: (ready ?? (contracts.length === 1 ? contracts[0] : undefined))
+        ?.contractNumber,
+      step: (ready ? 2 : 1) as Step,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al empezar
+  }, []);
+  // Lo elegido antes solo vale para el mismo contrato.
+  const stored = saved?.contractNumber === initial.contractNumber ? saved : null;
+
+  const [contractNumber, setContractNumber] = useState(initial.contractNumber);
+  const [step, setStep] = useState<Step>(initial.step);
   const [lines, setLines] = useState<Record<string, number>>(stored?.lines ?? {});
   const [pickupPoint, setPickupPoint] = useState<{ id: string; name: string } | undefined>(
     stored?.pickupPointId ? { id: stored.pickupPointId, name: '' } : undefined,
@@ -170,6 +165,7 @@ const Purchase = ({ user, contracts }: { user: CurrentUser; contracts: AccountCo
           >
             <ContractStep
               contracts={contracts}
+              product={searchParams.get('product')}
               contractNumber={contractNumber}
               options={options.data}
               isLoading={options.isFetching}
@@ -196,6 +192,7 @@ const Purchase = ({ user, contracts }: { user: CurrentUser; contracts: AccountCo
             summary={summaryLines.map(({ name, quantity }) => `${name} × ${quantity}`).join(' · ')}
             onChange={() => setStep(2)}
           >
+            {options.isPending && <Spinner label={t('buyPage.contract.loading')} />}
             {options.data && (
               <ServicesStep
                 options={options.data}

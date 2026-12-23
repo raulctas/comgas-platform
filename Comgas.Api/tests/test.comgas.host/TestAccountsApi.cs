@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Comgas.Domain.Contracts;
 using Comgas.Domain.Emails;
 using Comgas.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -249,9 +250,12 @@ public sealed partial class TestAccountsApi
 
         // Contratado con la sesión iniciada: queda en su cuenta.
         var own = await NewContract(client, "85010112345");
-        // Contratado sin sesión (por ejemplo, desde otro dispositivo): lo añade con el número y el carné.
+        // Un contrato sin cuenta, de cuando se contrataba sin ella: lo añade con el número y el carné.
         using var anonymous = await WithToken();
-        var other = await NewContract(anonymous, "90020254321");
+        using var customers = new ComgasApiFactory();
+        using var previous = await customers.CreateCustomerClient();
+        var other = await NewContract(previous, "90020254321");
+        await WithoutOwner(other);
 
         Assert.AreEqual("ContractNotLinkable", await Code(await Link(client, other, "90020254320"), HttpStatusCode.BadRequest));
         Assert.AreEqual("ContractNotLinkable", await Code(await Link(client, "CG-2027-999999-0", "90020254321"), HttpStatusCode.BadRequest));
@@ -403,6 +407,14 @@ public sealed partial class TestAccountsApi
             Assert.AreEqual(expected, response.StatusCode, body);
             return JsonDocument.Parse(body).RootElement.Clone();
         }
+    }
+
+    private static async Task WithoutOwner(string contractNumber)
+    {
+        await using var database = Database();
+        await database.Set<Contract>()
+            .Where(contract => contract.Number == ContractNumber.Parse(contractNumber))
+            .ExecuteUpdateAsync(update => update.SetProperty(contract => contract.OwnerUserId, (Guid?)null));
     }
 
     private static ComgasDbContext Database()

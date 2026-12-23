@@ -22,6 +22,12 @@ export const ContractCreated = () => {
     return <Navigate to={routes.contract} replace />;
   }
 
+  // Directo a comprar para este contrato, con el servicio que venía mirando.
+  const purchase = new URLSearchParams({ contract: state.contractNumber });
+  if (state.product) {
+    purchase.set('product', state.product);
+  }
+
   return (
     <div className={styles.page}>
       <CircleCheck aria-hidden="true" size={56} className={styles.icon} />
@@ -51,7 +57,7 @@ export const ContractCreated = () => {
       </p>
 
       <div className={styles.ctas}>
-        <ButtonLink to={routes.buy} size="lg">
+        <ButtonLink to={`${routes.buy}?${purchase.toString()}`} size="lg">
           {t('contractCreatedPage.buy')}
         </ButtonLink>
         <ButtonLink to={routes.home} size="lg" variant="outline">

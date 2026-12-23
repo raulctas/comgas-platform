@@ -48,7 +48,7 @@ public sealed class TestContractsApi
     [TestMethod]
     public async Task ABusinessNeedsItsNameAndType()
     {
-        using var client = await WithToken();
+        using var client = await Factory.CreateCustomerClient();
 
         using var withoutName = await client.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), Form(Guid.CreateVersion7()) with { Segment = "Business", BusinessType = "Restaurant" });
         using var business = await client.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), Form(Guid.CreateVersion7()) with { Segment = "Business", BusinessType = "Restaurant", BusinessName = "Paladar El Sol" });
@@ -60,13 +60,14 @@ public sealed class TestContractsApi
     [TestMethod]
     public async Task WrongFormsAreRejected()
     {
-        using var client = await WithToken();
+        using var client = await Factory.CreateCustomerClient();
 
         using var invalid = await client.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), Form(Guid.CreateVersion7()) with { NationalId = "123", Email = "no" });
         using var noService = await client.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), Form(Guid.CreateVersion7()) with { MunicipalityId = CubaDivision.MunicipalityId(16, 1) });
         using var unknownMunicipality = await client.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), Form(Guid.CreateVersion7()) with { MunicipalityId = Guid.CreateVersion7() });
         using var anonymous = Factory.CreateHttpsClient();
-        using var withoutToken = await anonymous.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), Form(Guid.CreateVersion7()));
+        await ComgasApiFactory.RefreshToken(anonymous);
+        using var withoutSession = await anonymous.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), Form(Guid.CreateVersion7()));
 
         var validation = await Json(invalid, HttpStatusCode.BadRequest);
         Assert.AreEqual("Validation", validation.GetProperty("code").GetString());
@@ -74,7 +75,7 @@ public sealed class TestContractsApi
         Assert.IsTrue(errors.TryGetProperty("NationalId", out _) || errors.TryGetProperty("nationalId", out _), errors.GetRawText());
         Assert.AreEqual("MunicipalityNotActive", (await Json(noService, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
         Assert.AreEqual(HttpStatusCode.NotFound, unknownMunicipality.StatusCode);
-        Assert.AreEqual(HttpStatusCode.BadRequest, withoutToken.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Unauthorized, withoutSession.StatusCode);
     }
 
     [TestMethod]
@@ -101,14 +102,6 @@ public sealed class TestContractsApi
     private static ContractForm Form(Guid key) => new(
         "Family", null, null, null, "María Pérez García", "85010112345", "+53 5 123 4567", "maria@example.com",
         CubaDivision.MunicipalityId(6, 4), "Calle 1 # 23", "es", true, true, null, key);
-
-    private static async Task<HttpClient> WithToken()
-    {
-        var client = Factory.CreateHttpsClient();
-        using var token = await client.GetAsync(new Uri("antiforgery-token", UriKind.Relative));
-        client.DefaultRequestHeaders.Add("X-XSRF-TOKEN", JsonDocument.Parse(await token.Content.ReadAsStringAsync()).RootElement.GetProperty("token").GetString());
-        return client;
-    }
 
     private static async Task<JsonElement> Json(HttpResponseMessage response, HttpStatusCode expected)
     {
