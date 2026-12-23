@@ -736,23 +736,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/management/contracts': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** @description Rol: Manager */
-    get: operations['getContractsByFilters'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/management/contracts/{contractNumber}': {
     parameters: {
       query?: never;
@@ -760,9 +743,9 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager. Cada lectura queda en ManagementReadAudits. */
+    /** @description Rol: Manager. Se busca en ~/management/customers. */
     get: operations['getManagedContractByNumber'];
-    /** @description Rol: Manager */
+    /** @description Rol: Manager. Corrige los datos con una nota; el tipo de contrato no cambia y los pedidos ya hechos conservan los suyos. */
     put: operations['updateContract'];
     post?: never;
     delete?: never;
@@ -780,7 +763,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager */
+    /** @description Rol: Manager. Suspende o reactiva, con el motivo. Suspendido no puede comprar; sus pedidos siguen. */
     post: operations['changeContractStatus'];
     delete?: never;
     options?: never;
@@ -950,25 +933,8 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** @description Rol: Admin. Activa o desactiva el municipio; días y productos van en cada punto. */
+    /** @description Rol: Administrator. Da o quita el servicio. Sin él no se contrata y sus puntos no salen en la web; los contratos y pedidos que ya hay siguen. */
     put: operations['updateMunicipalityCoverage'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/management/provinces/{provinceId}/municipalities': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** @description Rol: Admin. Incluye los inactivos. */
-    get: operations['getManagedMunicipalitiesByProvinceId'];
-    put?: never;
     post?: never;
     delete?: never;
     options?: never;
@@ -983,8 +949,8 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Administrator. Municipios con servicio, donde se puede abrir un punto. */
-    get: operations['getServedMunicipalities'];
+    /** @description Rol: Administrator. Todos los municipios de Cuba, por provincia, con o sin servicio. */
+    get: operations['getManagedMunicipalities'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1490,8 +1456,15 @@ export interface components {
       hasCoverage: boolean;
       pickupPointsQuantity: number;
     };
-    ManagedMunicipalityDto: components['schemas']['MunicipalityDto'] & {
+    ManagedMunicipalityDto: {
+      municipalityId: components['schemas']['Guid'];
+      municipalityName: string;
+      provinceId: components['schemas']['Guid'];
+      provinceName: string;
+      /** @description Tiene servicio; para contratar hace falta además un punto abierto */
       isActive: boolean;
+      openPickupPointsQuantity: number;
+      contractsQuantity: number;
     };
     /** @description Hora de Cuba; un día ausente = cerrado */
     OpeningHourDto: {
@@ -1517,12 +1490,6 @@ export interface components {
       latitude?: number | null;
       longitude?: number | null;
     };
-    MunicipalityLocationDto: {
-      municipalityId: components['schemas']['Guid'];
-      municipalityName: string;
-      provinceId: components['schemas']['Guid'];
-      provinceName: string;
-    };
     ManagedPickupPointDto: {
       pickupPointId: components['schemas']['Guid'];
       code: string;
@@ -1538,6 +1505,8 @@ export interface components {
       availableProductIds: components['schemas']['Guid'][];
       isProvisional: boolean;
       isActive: boolean;
+      /** @description false: el municipio no tiene servicio y el punto no sale en la web */
+      isMunicipalityActive: boolean;
       /** @description Pedidos sin terminar */
       openOrdersQuantity: number;
       rowVersion: number;
@@ -1886,48 +1855,72 @@ export interface components {
       reason: string;
       rowVersion: number;
     };
-    ManagedContractSummaryDto: {
+    ContractChangeDto: {
+      contractChangeId: components['schemas']['Guid'];
+      /** Format: date-time */
+      changedAt: string;
+      authorName?: string | null;
+      statusTo?: components['schemas']['ContractStatus'] | null;
+      changedFields: (
+        | 'HolderFullName'
+        | 'NationalId'
+        | 'Phone'
+        | 'Email'
+        | 'MunicipalityId'
+        | 'Address'
+        | 'BusinessType'
+        | 'BusinessName'
+        | 'TaxId'
+        | 'LanguageCode'
+      )[];
+      note: string;
+    };
+    ManagedContractDto: {
       contractNumber: components['schemas']['ContractNumber'];
+      status: components['schemas']['ContractStatus'];
       segment: components['schemas']['CustomerSegment'];
       businessType?: components['schemas']['BusinessType'] | null;
-      holderFullName: string;
       businessName?: string | null;
+      taxId?: string | null;
+      holderFullName: string;
+      nationalId: string;
+      phone: string;
+      email: string;
+      provinceId: components['schemas']['Guid'];
+      provinceName: string;
+      municipalityId: components['schemas']['Guid'];
       municipalityName: string;
-      status: components['schemas']['ContractStatus'];
-      heldCylindersQuantity: number;
-      ordersQuantity: number;
+      address: string;
+      languageCode: components['schemas']['LanguageCode'];
       /** Format: date-time */
       createdAt: string;
-    };
-    ManagedContractSummaryPage: components['schemas']['PageBase'] & {
-      items: components['schemas']['ManagedContractSummaryDto'][];
-    };
-    ManagedContractDetailDto: components['schemas']['ContractData'] & {
-      contractNumber: components['schemas']['ContractNumber'];
-      status: components['schemas']['ContractStatus'];
-      /** Format: date-time */
-      anonymizedAt?: string | null;
-      statusHistory: {
-        /** Format: date-time */
-        occurredAt: string;
-        status: components['schemas']['ContractStatus'];
-        reason?: string | null;
-        createdByName: string;
-      }[];
-      heldCylinders: {
-        serialNumber: string;
-        /** Format: date-time */
-        assignedAt: string;
-      }[];
-      lastOrders: components['schemas']['OrderSummaryDto'][];
+      /** @description La cuenta que lo tiene; null si no está en ninguna */
+      accountEmail?: string | null;
+      heldCylindersQuantity: number;
+      ordersQuantity: number;
+      openOrdersQuantity: number;
+      /** @description El más reciente primero */
+      changes: components['schemas']['ContractChangeDto'][];
       rowVersion: number;
     };
-    UpdateContractCommand: components['schemas']['ContractData'] & {
+    UpdateContractCommand: {
+      businessType?: components['schemas']['BusinessType'] | null;
+      businessName?: string | null;
+      taxId?: string | null;
+      holderFullName: string;
+      nationalId: string;
+      phone: string;
+      /** Format: email */
+      email: string;
+      municipalityId: components['schemas']['Guid'];
+      address: string;
+      languageCode: components['schemas']['LanguageCode'];
       note: string;
       rowVersion: number;
     };
     ChangeContractStatusCommand: {
-      targetStatus: components['schemas']['ContractStatus'];
+      /** @enum {string} */
+      targetStatus: 'Active' | 'Suspended';
       reason: string;
       rowVersion: number;
     };
@@ -2190,7 +2183,7 @@ export interface components {
         [name: string]: unknown;
       };
       content: {
-        'application/json': components['schemas']['ManagedContractDetailDto'];
+        'application/json': components['schemas']['ManagedContractDto'];
       };
     };
   };
@@ -3320,38 +3313,6 @@ export interface operations {
       409: components['responses']['Conflict'];
     };
   };
-  getContractsByFilters: {
-    parameters: {
-      query?: {
-        segment?: components['schemas']['CustomerSegment'];
-        businessType?: components['schemas']['BusinessType'];
-        statuses?: components['schemas']['ContractStatus'][];
-        provinceId?: components['parameters']['ProvinceIdQuery'];
-        municipalityId?: components['parameters']['MunicipalityIdQuery'];
-        search?: components['parameters']['Search'];
-        pageIndex?: components['parameters']['PageIndex'];
-        pageSize?: components['parameters']['PageSize'];
-        sortBy?: 'createdAt' | 'contractNumber';
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Página de contratos */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ManagedContractSummaryPage'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      403: components['responses']['Forbidden'];
-    };
-  };
   getManagedContractByNumber: {
     parameters: {
       query?: never;
@@ -3704,7 +3665,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['MunicipalityDto'];
+          'application/json': components['schemas']['ManagedMunicipalityDto'];
         };
       };
       400: components['responses']['BadRequest'];
@@ -3713,31 +3674,7 @@ export interface operations {
       404: components['responses']['NotFound'];
     };
   };
-  getManagedMunicipalitiesByProvinceId: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        provinceId: components['parameters']['ProvinceId'];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Municipios */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ManagedMunicipalityDto'][];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      403: components['responses']['Forbidden'];
-    };
-  };
-  getServedMunicipalities: {
+  getManagedMunicipalities: {
     parameters: {
       query?: never;
       header?: never;
@@ -3752,7 +3689,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['MunicipalityLocationDto'][];
+          'application/json': components['schemas']['ManagedMunicipalityDto'][];
         };
       };
       401: components['responses']['Unauthorized'];

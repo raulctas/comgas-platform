@@ -110,6 +110,10 @@ describe('AccountMenu', () => {
       'href',
       '/account/pickup-points',
     );
+    expect(screen.getByRole('link', { name: 'Municipios con servicio' })).toHaveAttribute(
+      'href',
+      '/account/municipalities',
+    );
     expect(screen.getByRole('link', { name: 'Gestores' })).toHaveAttribute(
       'href',
       '/account/managers',

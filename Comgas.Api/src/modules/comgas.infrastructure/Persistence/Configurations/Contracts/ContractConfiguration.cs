@@ -41,10 +41,23 @@ internal sealed class ContractConfiguration : IEntityTypeConfiguration<Contract>
         builder.Property(contract => contract.TermsLanguageCode).HasMaxLength(2).IsFixedLength();
         builder.Ignore(contract => contract.HolderMaskedName);
         builder.Ignore(contract => contract.CanBuy);
+        builder.HasMany(contract => contract.Changes).WithOne().HasForeignKey(change => change.ContractId);
+        builder.Navigation(contract => contract.Changes).HasField("_changes").UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.HasActiveUniqueIndex(contract => contract.Number);
         builder.HasIndex(contract => contract.IdempotencyKey).IsUnique().HasDatabaseName("UK_Contracts_Idempotency_Key");
         builder.HasIndex(contract => contract.NationalId);
         builder.HasIndex(contract => new { contract.MunicipalityId, contract.Status });
+    }
+}
+
+internal sealed class ContractChangeConfiguration : IEntityTypeConfiguration<ContractChange>
+{
+    public void Configure(EntityTypeBuilder<ContractChange> builder)
+    {
+        builder.Property(change => change.Id).ValueGeneratedNever();
+        builder.HasEnumeration(change => change.StatusTo);
+        builder.Property(change => change.ChangedFields).HasMaxLength(ContractChange.ChangedFieldsMaxLength);
+        builder.Property(change => change.Note).HasMaxLength(ContractChange.NoteMaxLength);
     }
 }
 

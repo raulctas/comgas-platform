@@ -19,8 +19,8 @@ public interface ICatalogReadRepository : IReadOnlyRepository
     /// <summary>También los cerrados, para el panel; con id, solo ese.</summary>
     Task<IReadOnlyList<ManagedPickupPointDto>> GetManagedPickupPoints(Guid? pickupPointId, CancellationToken cancellationToken);
 
-    /// <summary>Municipios con servicio, aunque sus puntos estén cerrados.</summary>
-    Task<IReadOnlyList<MunicipalityLocationDto>> GetServedMunicipalities(CancellationToken cancellationToken);
+    /// <summary>Todos, con o sin servicio, para el panel; con id, solo ese.</summary>
+    Task<IReadOnlyList<ManagedMunicipalityDto>> GetManagedMunicipalities(Guid? municipalityId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ProvinceDto>> GetProvinces(CancellationToken cancellationToken);
 

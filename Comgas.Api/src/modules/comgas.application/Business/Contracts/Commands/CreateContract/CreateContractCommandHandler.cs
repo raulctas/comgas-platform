@@ -53,8 +53,8 @@ public sealed class CreateContractCommandHandler(
             command.BusinessName,
             command.TaxId,
             command.HolderFullName,
-            NationalIdFrom(command.NationalId),
-            PhoneFrom(command.Phone),
+            ContractInput.NationalIdFrom(command.NationalId),
+            ContractInput.PhoneFrom(command.Phone),
             command.Email,
             municipality.Id,
             command.Address,
@@ -70,30 +70,6 @@ public sealed class CreateContractCommandHandler(
         contracts.Insert(contract);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await Created(contract, cancellationToken);
-    }
-
-    private static NationalId NationalIdFrom(string value)
-    {
-        try
-        {
-            return new NationalId(value);
-        }
-        catch (ArgumentException)
-        {
-            throw new ComgasException(ComgasErrors.InvalidNationalId, "A national id has exactly 11 digits.");
-        }
-    }
-
-    private static PhoneNumber PhoneFrom(string value)
-    {
-        try
-        {
-            return new PhoneNumber(value);
-        }
-        catch (ArgumentException)
-        {
-            throw new ComgasException(ComgasErrors.InvalidPhoneNumber, "The phone number needs the country code (+53...).");
-        }
     }
 
     private async Task<ContractCreatedDto> Created(Contract contract, CancellationToken cancellationToken)

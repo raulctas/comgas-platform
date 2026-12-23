@@ -19,6 +19,8 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
     public const int AddressMaxLength = 250;
     public const int TermsVersionMaxLength = 20;
 
+    private readonly List<ContractChange> _changes = [];
+
     /// <summary>Para EF Core.</summary>
     private Contract()
     {
@@ -100,6 +102,9 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
     /// <summary>Cuenta de cliente a la que pertenece: quien lo contrató con la sesión iniciada o lo añadió después.</summary>
     public Guid? OwnerUserId { get; private set; }
 
+    /// <summary>Correcciones y cambios de estado hechos desde el panel. Al leer el contrato no se cargan.</summary>
+    public IReadOnlyList<ContractChange> Changes => _changes;
+
     /// <summary>Nombre del titular sin datos completos: M. Pérez G. (inicial del nombre, primer apellido, inicial del segundo).</summary>
     public string HolderMaskedName => MaskName(HolderFullName);
 
@@ -155,6 +160,39 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
         Status = status;
     }
 
+    /// <summary>Suspender o reactivar desde el panel: queda el motivo. Si ya está así, no cambia nada.</summary>
+    public void ChangeStatus(ContractStatus status, string reason)
+    {
+        if (status == Status)
+        {
+            return;
+        }
+
+        ChangeStatus(status);
+        _changes.Add(new ContractChange(Id, reason, status, null));
+    }
+
+    /// <summary>
+    /// Corrige los datos desde el panel, con una nota. El tipo de contrato no cambia, y uno de baja no se corrige. Los
+    /// pedidos ya hechos conservan los datos que tenían.
+    /// </summary>
+    public void Correct(ContractDetails details, string note)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        if (Status == ContractStatus.Terminated)
+        {
+            throw new ConflictException(ComgasErrors.ContractInvalidStatusTransition, "A terminated contract cannot be corrected.");
+        }
+
+        var before = Fields();
+        Apply(details with { Segment = Segment });
+        var changed = Fields().Zip(before).Where(pair => !Equals(pair.First.Value, pair.Second.Value)).Select(pair => pair.First.Name).ToList();
+        if (changed.Count > 0)
+        {
+            _changes.Add(new ContractChange(Id, note, null, string.Join(',', changed)));
+        }
+    }
+
     /// <summary>Lanza ContractNotActive (409) si el contrato no puede comprar.</summary>
     public void EnsureCanBuy()
     {
@@ -177,6 +215,20 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
             _ => string.Join(' ', words[..^2].Select(Initial).Append(words[^2]).Append(Initial(words[^1]))),
         };
     }
+
+    private (string Name, object? Value)[] Fields() =>
+    [
+        (nameof(HolderFullName), HolderFullName),
+        (nameof(NationalId), NationalId.Value),
+        (nameof(Phone), Phone.Value),
+        (nameof(Email), Email),
+        (nameof(MunicipalityId), MunicipalityId),
+        (nameof(Address), Address),
+        (nameof(BusinessType), BusinessType),
+        (nameof(BusinessName), BusinessName),
+        (nameof(TaxId), TaxId),
+        (nameof(LanguageCode), LanguageCode),
+    ];
 
     private void Apply(ContractDetails details)
     {

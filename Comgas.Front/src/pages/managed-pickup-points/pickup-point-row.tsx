@@ -58,6 +58,11 @@ export const PickupPointRow = ({ point }: { point: ManagedPickupPoint }) => {
           <span className={`${styles.status} ${point.isActive ? styles.ready : styles.closed}`}>
             {t(`managedPoints.${point.isActive ? 'isOpen' : 'isClosed'}`)}
           </span>
+          {point.isActive && !point.isMunicipalityActive && (
+            <span className={`${styles.status} ${styles.pending}`}>
+              {t('managedPoints.noService')}
+            </span>
+          )}
           {point.isProvisional && (
             <span className={`${styles.status} ${styles.pending}`}>
               {t('pickupPoints.provisional')}

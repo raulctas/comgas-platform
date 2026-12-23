@@ -44,10 +44,15 @@ export const routes = {
     `/account/orders?${isOpen ? '' : 'tab=history&'}search=${contractNumber}`,
   /** Clientes: los del gestor o, para el administrador, todos. */
   accountCustomers: '/account/customers',
+  /** La ficha de un contrato (gestores y administradores). */
+  accountCustomerContract: (contractNumber: string) =>
+    `/account/customers/contracts/${contractNumber}`,
   /** Gestores (solo administradores). */
   accountManagers: '/account/managers',
   /** Productos y precios (solo administradores). */
   accountProducts: '/account/products',
+  /** Municipios con servicio (solo administradores). */
+  accountMunicipalities: '/account/municipalities',
   /** Puntos de entrega (solo administradores). */
   accountPickupPoints: '/account/pickup-points',
   accountPickupPointNew: '/account/pickup-points/new',

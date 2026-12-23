@@ -14,10 +14,10 @@ namespace Comgas.Application.Business.Catalog.Management;
 /// <summary>GET ~/management/pickup-points: todos los puntos, también los cerrados, por orden.</summary>
 public sealed record GetManagedPickupPointsQuery : Query<IReadOnlyList<ManagedPickupPointDto>>;
 
-/// <summary>GET ~/management/municipalities: los municipios con servicio, donde se puede abrir un punto.</summary>
-public sealed record GetServedMunicipalitiesQuery : Query<IReadOnlyList<MunicipalityLocationDto>>;
-
-/// <summary>AvailableProductIds incluye los productos que ahora no se venden. OpenOrdersQuantity: pedidos sin terminar.</summary>
+/// <summary>
+/// AvailableProductIds incluye los productos que ahora no se venden. OpenOrdersQuantity: pedidos sin terminar.
+/// IsMunicipalityActive: sin servicio en el municipio, el punto no sale en la web aunque esté abierto.
+/// </summary>
 public sealed record ManagedPickupPointDto(
     Guid PickupPointId,
     string Code,
@@ -32,6 +32,7 @@ public sealed record ManagedPickupPointDto(
     IReadOnlyList<Guid> AvailableProductIds,
     bool IsProvisional,
     bool IsActive,
+    bool IsMunicipalityActive,
     int OpenOrdersQuantity,
     int RowVersion);
 
@@ -124,13 +125,6 @@ public sealed class GetManagedPickupPointsQueryHandler(ICatalogReadRepository ca
 {
     public override Task<IReadOnlyList<ManagedPickupPointDto>> Handle(GetManagedPickupPointsQuery query, CancellationToken cancellationToken) =>
         catalog.GetManagedPickupPoints(null, cancellationToken);
-}
-
-public sealed class GetServedMunicipalitiesQueryHandler(ICatalogReadRepository catalog)
-    : QueryHandler<GetServedMunicipalitiesQuery, IReadOnlyList<MunicipalityLocationDto>>
-{
-    public override Task<IReadOnlyList<MunicipalityLocationDto>> Handle(GetServedMunicipalitiesQuery query, CancellationToken cancellationToken) =>
-        catalog.GetServedMunicipalities(cancellationToken);
 }
 
 public sealed class CreatePickupPointCommandHandler(

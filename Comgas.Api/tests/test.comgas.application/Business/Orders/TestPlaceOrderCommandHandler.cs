@@ -126,6 +126,38 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
     }
 
     [TestMethod]
+    public async Task HandleThrowsWhenAProductDoesNotExist()
+    {
+        await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command() with { Lines = [new OrderLineInput { ProductId = Guid.CreateVersion7(), ItemsQuantity = 1 }] }, CancellationToken));
+
+        VerifyNotCommitted();
+    }
+
+    [TestMethod]
+    public async Task HandleTriesAnotherReservationCodeWhenItIsTaken()
+    {
+        var tried = new List<ReservationCode>();
+        GetMock<IOrderRepository>().Setup(repository => repository.ReservationCodeExists(Capture.In(tried), CancellationToken)).ReturnsAsync(() => tried.Count == 1);
+
+        var placed = await Sut.Handle(Command(), CancellationToken);
+
+        Assert.AreEqual(2, tried.Count);
+        Assert.AreEqual(tried[1].Value, placed.ReservationCode);
+    }
+
+    [TestMethod]
+    public void CommandNeedsTermsIdempotencyKeyAndOneLinePerProduct()
+    {
+        var context = new System.ComponentModel.DataAnnotations.ValidationContext(new object());
+        var command = Command();
+
+        var errors = (command with { AcceptsTerms = false, IdempotencyKey = Guid.Empty, Lines = [command.Lines[0], command.Lines[0]] }).Validate(context).ToList();
+
+        CollectionAssert.AreEqual(new[] { "AcceptsTerms", "IdempotencyKey", "Lines" }, errors.SelectMany(error => error.MemberNames).ToArray());
+        Assert.AreEqual(0, command.Validate(context).Count());
+    }
+
+    [TestMethod]
     public async Task HandleThrowsWhenLinesExceedLimits()
     {
         var exception = await Assert.ThrowsExceptionAsync<ComgasException>(() => Sut.Handle(Command() with { Lines = [new OrderLineInput { ProductId = _cylinder.Id, ItemsQuantity = 3 }] }, CancellationToken));

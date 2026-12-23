@@ -81,6 +81,18 @@ public sealed class TestOrder
     }
 
     [TestMethod]
+    public void HoldersAndPayersAreEqualWhenAllTheirDataAre()
+    {
+        var municipality = Guid.CreateVersion7();
+        var holder = new HolderSnapshot("María", "85010112345", "+5351234567", "maria@example.com", municipality);
+
+        Assert.AreEqual(holder, new HolderSnapshot("María", "85010112345", "+5351234567", "maria@example.com", municipality));
+        Assert.AreNotEqual(holder, new HolderSnapshot("María", "85010112345", "+5351234567", "maria@example.com", Guid.CreateVersion7()));
+        Assert.AreEqual(Payer, new PayerDetails("Ana Payer", "ana@example.com", null, "ES"));
+        Assert.AreNotEqual(Payer, new PayerDetails("Ana Payer", "ana@example.com", null, "CU"));
+    }
+
+    [TestMethod]
     public void TheManagerMovesAPaidOrderToTheWarehouseAndToThePickupPoint()
     {
         var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
@@ -185,6 +197,7 @@ public sealed class TestOrder
         Assert.AreEqual(ComgasErrors.CylinderHeldByAnotherContract, notHeld.ErrorType);
         Assert.ThrowsException<ArgumentOutOfRangeException>(() => Comgas.Domain.Cylinders.Cylinder.Register("X", 9, 12));
         Assert.ThrowsException<ArgumentOutOfRangeException>(() => Comgas.Domain.Cylinders.Cylinder.Register("X", 10, 31));
+        Assert.ThrowsException<ArgumentOutOfRangeException>(() => Comgas.Domain.Cylinders.Cylinder.Register("X", 10, 4.9m));
     }
 
     /// <summary>El pago y la entrega todavía no están en el dominio: el estado de partida se pone a mano.</summary>

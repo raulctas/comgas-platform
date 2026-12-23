@@ -161,6 +161,41 @@ public sealed class TestContract
     }
 
     [TestMethod]
+    public void TheTeamSuspendsAndReactivatesWithAReason()
+    {
+        var contract = Contract.Create(ContractNumber.Create(2027, 6), Family(), true, "v", Now, Guid.CreateVersion7());
+
+        contract.ChangeStatus(ContractStatus.Suspended, " Datos falsos ");
+        contract.ChangeStatus(ContractStatus.Suspended, "Otra vez");
+        contract.ChangeStatus(ContractStatus.Active, "Aclarado");
+
+        CollectionAssert.AreEqual(new[] { "Suspended Datos falsos", "Active Aclarado" }, contract.Changes.Select(change => $"{change.StatusTo} {change.Note}").ToArray());
+        Assert.IsTrue(contract.Changes.All(change => change.ContractId == contract.Id && change.ChangedFields is null));
+        Assert.ThrowsException<ComgasException>(contract.Changes[0].Delete);
+        Assert.ThrowsException<ArgumentException>(() => contract.ChangeStatus(ContractStatus.Suspended, " "));
+    }
+
+    [TestMethod]
+    public void CorrectionsKeepTheSegmentAndRecordWhatChanged()
+    {
+        var contract = Contract.Create(ContractNumber.Create(2027, 6), Family(), true, "v", Now, Guid.CreateVersion7());
+
+        contract.Correct(Family(), "Nada");
+        contract.Correct(Family() with { Segment = CustomerSegment.Business, Phone = new PhoneNumber("+5359999999"), Address = "Calle 2 # 1" }, "Se mudó");
+
+        var change = contract.Changes.Single();
+        Assert.AreEqual("Phone,Address", change.ChangedFields);
+        Assert.AreEqual("Se mudó", change.Note);
+        Assert.IsNull(change.StatusTo);
+        Assert.AreEqual(CustomerSegment.Family, contract.Segment);
+        Assert.AreEqual("+5359999999", contract.Phone.Value);
+        Assert.ThrowsException<ArgumentNullException>(() => contract.Correct(null!, "Nota"));
+
+        contract.ChangeStatus(ContractStatus.Terminated);
+        Assert.AreEqual(ComgasErrors.ContractInvalidStatusTransition, Assert.ThrowsException<ConflictException>(() => contract.Correct(Family(), "Tarde")).ErrorType);
+    }
+
+    [TestMethod]
     public void PurchaseRulesFollowTheSegmentAndTheHeldCylinders()
     {
         var family = Contract.Create(ContractNumber.Create(2027, 7), Family(), true, "v", Now, Guid.CreateVersion7());

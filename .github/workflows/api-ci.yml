@@ -44,6 +44,9 @@ jobs:
         run: dotnet build Comgas.Api.sln --no-restore --configuration Release
 
       - name: Tests (dominio, aplicación, arquitectura, integración y host)
+        env:
+          # Por defecto vstest da 100 ms al proceso de tests para cerrarse y coverlet puede no llegar a guardar lo medido.
+          VSTEST_TESTHOST_SHUTDOWN_TIMEOUT: '30000'
         run: >-
           dotnet test Comgas.Api.sln --no-build --configuration Release
           --settings coverage.runsettings --results-directory TestResults

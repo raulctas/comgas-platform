@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
+import { routes } from 'constants/routes';
 import type { ManagedOrder } from 'interfaces/managed-orders';
 import { formatDateTime } from 'libs/format';
 
@@ -35,7 +37,14 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
             href={phoneLink(holder.phone)}
           />
           <Row label={t('managedOrders.detail.idShort')} value={holder.nationalId} />
-          <Row label={t('managedOrders.detail.contract')} value={order.contractNumber} />
+          <div>
+            <dt>{t('managedOrders.detail.contract')}</dt>
+            <dd>
+              <Link to={routes.accountCustomerContract(order.contractNumber)}>
+                {order.contractNumber}
+              </Link>
+            </dd>
+          </div>
           <Row
             label={t('managedOrders.detail.emailShort')}
             value={holder.email}

@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button, ButtonLink } from 'components/button';
@@ -10,7 +10,7 @@ import { TextField } from 'components/text-field';
 import { TextareaField } from 'components/textarea-field';
 import { routes } from 'constants/routes';
 import type { OpeningHour, WeekDay } from 'interfaces/catalog';
-import type { ManagedPickupPoint, ServedMunicipality } from 'interfaces/managed-pickup-points';
+import type { ManagedMunicipality, ManagedPickupPoint } from 'interfaces/managed-pickup-points';
 import type { ManagedProduct } from 'interfaces/managed-products';
 import { ApiError } from 'libs/api/api-error';
 import { capitalize, formatWeekDay } from 'libs/format';
@@ -44,7 +44,8 @@ type Errors = Partial<
 type PickupPointFormProps = {
   /** Sin él, se crea uno. */
   point?: ManagedPickupPoint;
-  municipalities: ServedMunicipality[];
+  /** Los que tienen servicio. */
+  municipalities: ManagedMunicipality[];
   products: ManagedProduct[];
 };
 
@@ -52,6 +53,8 @@ type PickupPointFormProps = {
 export const PickupPointForm = ({ point, municipalities, products }: PickupPointFormProps) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  /** El municipio al que se acaba de dar servicio. */
+  const initialMunicipality = useSearchParams()[0].get('municipality') ?? '';
   const create = useCreatePickupPoint();
   const update = useUpdatePickupPoint(point?.id ?? '');
   const { isPending, error: failure } = point ? update : create;
@@ -140,6 +143,7 @@ export const PickupPointForm = ({ point, municipalities, products }: PickupPoint
           label={t('managedPoints.municipality')}
           hint={t('managedPoints.municipalityHint')}
           name="municipality"
+          defaultValue={initialMunicipality}
           placeholder={t('managedPoints.chooseMunicipality')}
           options={municipalities.map(({ id, name, provinceName }) => ({
             value: id,

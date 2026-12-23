@@ -24,7 +24,10 @@ const ContractLine = ({ contract }: { contract: CustomerContract }) => {
   const { t } = useTranslation();
   return (
     <li>
-      {contract.contractNumber} · {contract.municipalityName}
+      <Link to={routes.accountCustomerContract(contract.contractNumber)}>
+        {contract.contractNumber}
+      </Link>{' '}
+      · {contract.municipalityName}
       {!contract.isActive && ` · ${t('customers.inactiveContract')}`}
       {' · '}
       {contract.orders > 0 ? (

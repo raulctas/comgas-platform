@@ -131,9 +131,12 @@ public sealed class PickupPoint : AggregateRoot, IHasRowVersion
     {
         ArgumentNullException.ThrowIfNull(productIds);
         var wanted = productIds.Distinct().ToList();
-        foreach (var current in _availableProducts.Where(product => !product.Deleted && !wanted.Contains(product.ProductId)))
+        foreach (var current in _availableProducts)
         {
-            current.Delete();
+            if (!current.Deleted && !wanted.Contains(current.ProductId))
+            {
+                current.Delete();
+            }
         }
 
         var kept = AvailableProductIds;

@@ -898,46 +898,11 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
 
   # ---------------------------------------------------------------- Gestión de contratos
-  /management/contracts:
-    get:
-      tags: [Management - Contracts]
-      operationId: getContractsByFilters
-      description: 'Rol: Manager'
-      security: [session: []]
-      parameters:
-        - name: segment
-          in: query
-          schema: {$ref: '#/components/schemas/CustomerSegment'}
-        - name: businessType
-          in: query
-          schema: {$ref: '#/components/schemas/BusinessType'}
-        - name: statuses
-          in: query
-          schema:
-            type: array
-            items: {$ref: '#/components/schemas/ContractStatus'}
-        - $ref: '#/components/parameters/ProvinceIdQuery'
-        - $ref: '#/components/parameters/MunicipalityIdQuery'
-        - $ref: '#/components/parameters/Search'
-        - $ref: '#/components/parameters/PageIndex'
-        - $ref: '#/components/parameters/PageSize'
-        - name: sortBy
-          in: query
-          schema: {type: string, enum: [createdAt, contractNumber], default: createdAt}
-      responses:
-        '200':
-          description: Página de contratos
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ManagedContractSummaryPage'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-
   /management/contracts/{contractNumber}:
     get:
       tags: [Management - Contracts]
       operationId: getManagedContractByNumber
-      description: 'Rol: Manager. Cada lectura queda en ManagementReadAudits.'
+      description: 'Rol: Manager. Se busca en ~/management/customers.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/ContractNumber'
@@ -949,7 +914,7 @@ paths:
     put:
       tags: [Management - Contracts]
       operationId: updateContract
-      description: 'Rol: Manager'
+      description: 'Rol: Manager. Corrige los datos con una nota; el tipo de contrato no cambia y los pedidos ya hechos conservan los suyos.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ContractNumber'
@@ -970,7 +935,7 @@ paths:
     post:
       tags: [Management - Contracts]
       operationId: changeContractStatus
-      description: 'Rol: Manager'
+      description: 'Rol: Manager. Suspende o reactiva, con el motivo. Suspendido no puede comprar; sus pedidos siguen.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ContractNumber'
@@ -1217,7 +1182,7 @@ paths:
     put:
       tags: [Administration]
       operationId: updateMunicipalityCoverage
-      description: 'Rol: Admin. Activa o desactiva el municipio; días y productos van en cada punto.'
+      description: 'Rol: Administrator. Da o quita el servicio. Sin él no se contrata y sus puntos no salen en la web; los contratos y pedidos que ya hay siguen.'
       security: [{session: [], xsrf: []}]
       parameters:
         - name: municipalityId
@@ -1234,20 +1199,18 @@ paths:
           description: Cobertura actualizada
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/MunicipalityDto'}
+              schema: {$ref: '#/components/schemas/ManagedMunicipalityDto'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
 
-  /management/provinces/{provinceId}/municipalities:
+  /management/municipalities:
     get:
       tags: [Administration]
-      operationId: getManagedMunicipalitiesByProvinceId
-      description: 'Rol: Admin. Incluye los inactivos.'
+      operationId: getManagedMunicipalities
+      description: 'Rol: Administrator. Todos los municipios de Cuba, por provincia, con o sin servicio.'
       security: [session: []]
-      parameters:
-        - $ref: '#/components/parameters/ProvinceId'
       responses:
         '200':
           description: Municipios
@@ -1256,22 +1219,6 @@ paths:
               schema:
                 type: array
                 items: {$ref: '#/components/schemas/ManagedMunicipalityDto'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-  /management/municipalities:
-    get:
-      tags: [Administration]
-      operationId: getServedMunicipalities
-      description: 'Rol: Administrator. Municipios con servicio, donde se puede abrir un punto.'
-      security: [session: []]
-      responses:
-        '200':
-          description: Municipios
-          content:
-            application/json:
-              schema:
-                type: array
-                items: {$ref: '#/components/schemas/MunicipalityLocationDto'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
   /management/pickup-points:
@@ -1620,7 +1567,7 @@ components:
       description: Ficha del contrato
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/ManagedContractDetailDto'}
+          schema: {$ref: '#/components/schemas/ManagedContractDto'}
 
   schemas:
     # ------------------------------------------------------------ Tipos básicos
@@ -2008,12 +1955,16 @@ components:
         hasCoverage: {type: boolean, description: true si tiene al menos un punto de entrega activo}
         pickupPointsQuantity: {type: integer, minimum: 0}
     ManagedMunicipalityDto:
-      allOf:
-        - $ref: '#/components/schemas/MunicipalityDto'
-        - type: object
-          required: [isActive]
-          properties:
-            isActive: {type: boolean}
+      type: object
+      required: [municipalityId, municipalityName, provinceId, provinceName, isActive, openPickupPointsQuantity, contractsQuantity]
+      properties:
+        municipalityId: {$ref: '#/components/schemas/Guid'}
+        municipalityName: {type: string}
+        provinceId: {$ref: '#/components/schemas/Guid'}
+        provinceName: {type: string}
+        isActive: {type: boolean, description: Tiene servicio; para contratar hace falta además un punto abierto}
+        openPickupPointsQuantity: {type: integer}
+        contractsQuantity: {type: integer}
     OpeningHourDto:
       type: object
       required: [weekDay, opensAt, closesAt]
@@ -2043,17 +1994,9 @@ components:
           items: {$ref: '#/components/schemas/Guid'}
         latitude: {type: [number, 'null']}
         longitude: {type: [number, 'null']}
-    MunicipalityLocationDto:
-      type: object
-      required: [municipalityId, municipalityName, provinceId, provinceName]
-      properties:
-        municipalityId: {$ref: '#/components/schemas/Guid'}
-        municipalityName: {type: string}
-        provinceId: {$ref: '#/components/schemas/Guid'}
-        provinceName: {type: string}
     ManagedPickupPointDto:
       type: object
-      required: [pickupPointId, code, name, municipalityId, municipalityName, provinceName, address, openingHours, availableProductIds, isProvisional, isActive, openOrdersQuantity, rowVersion]
+      required: [pickupPointId, code, name, municipalityId, municipalityName, provinceName, address, openingHours, availableProductIds, isProvisional, isActive, isMunicipalityActive, openOrdersQuantity, rowVersion]
       properties:
         pickupPointId: {$ref: '#/components/schemas/Guid'}
         code: {type: string}
@@ -2068,6 +2011,7 @@ components:
         availableProductIds: {type: array, items: {$ref: '#/components/schemas/Guid'}, description: También los productos que ahora no se venden}
         isProvisional: {type: boolean}
         isActive: {type: boolean}
+        isMunicipalityActive: {type: boolean, description: 'false: el municipio no tiene servicio y el punto no sale en la web'}
         openOrdersQuantity: {type: integer, description: Pedidos sin terminar}
         rowVersion: {type: integer}
     DeliveryStatisticsDto:
@@ -2543,77 +2487,76 @@ components:
         rowVersion: {type: integer}
 
     # ------------------------------------------------------------ Gestión de contratos
-    ManagedContractSummaryDto:
+    ContractChangeDto:
       type: object
-      required: [contractNumber, segment, holderFullName, municipalityName, status, heldCylindersQuantity, ordersQuantity, createdAt]
+      required: [contractChangeId, changedAt, changedFields, note]
+      properties:
+        contractChangeId: {$ref: '#/components/schemas/Guid'}
+        changedAt: {type: string, format: date-time}
+        authorName: {type: [string, 'null']}
+        statusTo:
+          oneOf:
+            - $ref: '#/components/schemas/ContractStatus'
+            - type: 'null'
+        changedFields:
+          type: array
+          items: {type: string, enum: [HolderFullName, NationalId, Phone, Email, MunicipalityId, Address, BusinessType, BusinessName, TaxId, LanguageCode]}
+        note: {type: string}
+    ManagedContractDto:
+      type: object
+      required: [contractNumber, status, segment, holderFullName, nationalId, phone, email, provinceId, provinceName, municipalityId, municipalityName, address, languageCode, createdAt, heldCylindersQuantity, ordersQuantity, openOrdersQuantity, changes, rowVersion]
       properties:
         contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        status: {$ref: '#/components/schemas/ContractStatus'}
         segment: {$ref: '#/components/schemas/CustomerSegment'}
         businessType:
           oneOf:
             - $ref: '#/components/schemas/BusinessType'
             - type: 'null'
-        holderFullName: {type: string}
         businessName: {type: [string, 'null']}
+        taxId: {type: [string, 'null']}
+        holderFullName: {type: string}
+        nationalId: {type: string}
+        phone: {type: string}
+        email: {type: string}
+        provinceId: {$ref: '#/components/schemas/Guid'}
+        provinceName: {type: string}
+        municipalityId: {$ref: '#/components/schemas/Guid'}
         municipalityName: {type: string}
-        status: {$ref: '#/components/schemas/ContractStatus'}
+        address: {type: string}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+        createdAt: {type: string, format: date-time}
+        accountEmail: {type: [string, 'null'], description: La cuenta que lo tiene; null si no está en ninguna}
         heldCylindersQuantity: {type: integer}
         ordersQuantity: {type: integer}
-        createdAt: {type: string, format: date-time}
-    ManagedContractSummaryPage:
-      allOf:
-        - $ref: '#/components/schemas/PageBase'
-        - type: object
-          required: [items]
-          properties:
-            items:
-              type: array
-              items: {$ref: '#/components/schemas/ManagedContractSummaryDto'}
-    ManagedContractDetailDto:
-      allOf:
-        - $ref: '#/components/schemas/ContractData'
-        - type: object
-          required: [contractNumber, status, statusHistory, heldCylinders, lastOrders, rowVersion]
-          properties:
-            contractNumber: {$ref: '#/components/schemas/ContractNumber'}
-            status: {$ref: '#/components/schemas/ContractStatus'}
-            anonymizedAt: {type: [string, 'null'], format: date-time}
-            statusHistory:
-              type: array
-              items:
-                type: object
-                required: [occurredAt, status, createdByName]
-                properties:
-                  occurredAt: {type: string, format: date-time}
-                  status: {$ref: '#/components/schemas/ContractStatus'}
-                  reason: {type: [string, 'null']}
-                  createdByName: {type: string}
-            heldCylinders:
-              type: array
-              items:
-                type: object
-                required: [serialNumber, assignedAt]
-                properties:
-                  serialNumber: {type: string}
-                  assignedAt: {type: string, format: date-time}
-            lastOrders:
-              type: array
-              items: {$ref: '#/components/schemas/OrderSummaryDto'}
-            rowVersion: {type: integer}
+        openOrdersQuantity: {type: integer}
+        changes: {type: array, items: {$ref: '#/components/schemas/ContractChangeDto'}, description: El más reciente primero}
+        rowVersion: {type: integer}
     UpdateContractCommand:
-      allOf:
-        - $ref: '#/components/schemas/ContractData'
-        - type: object
-          required: [note, rowVersion]
-          properties:
-            note: {type: string, maxLength: 500}
-            rowVersion: {type: integer}
+      type: object
+      required: [holderFullName, nationalId, phone, email, municipalityId, address, languageCode, note, rowVersion]
+      properties:
+        businessType:
+          oneOf:
+            - $ref: '#/components/schemas/BusinessType'
+            - type: 'null'
+        businessName: {type: [string, 'null'], minLength: 2, maxLength: 150}
+        taxId: {type: [string, 'null'], maxLength: 20}
+        holderFullName: {type: string, minLength: 2, maxLength: 120}
+        nationalId: {type: string, pattern: '^[0-9]{11}$'}
+        phone: {type: string, maxLength: 30}
+        email: {type: string, format: email, maxLength: 254}
+        municipalityId: {$ref: '#/components/schemas/Guid'}
+        address: {type: string, minLength: 5, maxLength: 250}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+        note: {type: string, minLength: 1, maxLength: 500}
+        rowVersion: {type: integer}
     ChangeContractStatusCommand:
       type: object
       required: [targetStatus, reason, rowVersion]
       properties:
-        targetStatus: {$ref: '#/components/schemas/ContractStatus'}
-        reason: {type: string, maxLength: 500}
+        targetStatus: {type: string, enum: [Active, Suspended]}
+        reason: {type: string, minLength: 1, maxLength: 500}
         rowVersion: {type: integer}
     AnonymizeContractCommand:
       type: object

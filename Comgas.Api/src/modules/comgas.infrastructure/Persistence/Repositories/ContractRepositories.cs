@@ -34,6 +34,7 @@ public sealed class ContractNumberSequence(ComgasDbContext context) : IContractN
             await connection.OpenAsync(cancellationToken);
         }
 
+        object? next;
         try
         {
             await using var command = connection.CreateCommand();
@@ -47,7 +48,7 @@ public sealed class ContractNumberSequence(ComgasDbContext context) : IContractN
             parameter.ParameterName = "@year";
             parameter.Value = year;
             command.Parameters.Add(parameter);
-            return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+            next = await command.ExecuteScalarAsync(cancellationToken);
         }
         finally
         {
@@ -56,5 +57,7 @@ public sealed class ContractNumberSequence(ComgasDbContext context) : IContractN
                 await connection.CloseAsync();
             }
         }
+
+        return Convert.ToInt32(next, CultureInfo.InvariantCulture);
     }
 }
