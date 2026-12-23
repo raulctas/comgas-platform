@@ -2,6 +2,7 @@ using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Orders;
 using Comgas.Application.Business.Orders.Management;
 using Comgas.Application.Tests.Business.Contracts;
+using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain.Common;
 using Comgas.Domain.Locations;
@@ -46,7 +47,7 @@ public sealed class TestOrderDetailMappers : ComgasTesterBase<OrderDetailMapper>
     {
         var users = Mock.Of<IUserRepository>(repository =>
             repository.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken) == Task.FromResult<IReadOnlyList<User>>(new List<User>()));
-        var mapper = new ManagedOrderDetailMapper(Sut, users);
+        var mapper = new ManagedOrderDetailMapper(Sut, users, GetMock<IDateTimeProvider>().Object);
         var contract = ContractSamples.Family();
 
         var holder = await mapper.Map(PlacedOrder(null), contract, CancellationToken);

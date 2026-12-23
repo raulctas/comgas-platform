@@ -636,7 +636,9 @@
         "questions": [
           {
             "q": "¿Cuándo puedo recoger mi pedido?",
-            "a": ["A partir de las 24 horas del pago, en el horario del punto de entrega elegido."]
+            "a": [
+              "A partir de las 24 horas del pago, en el horario del punto de entrega elegido."
+            ]
           },
           {
             "q": "¿Qué tengo que llevar al punto?",
@@ -652,7 +654,9 @@
           },
           {
             "q": "¿Puede recogerlo otra persona?",
-            "a": ["Por ahora, el pedido se entrega solo al titular del contrato."]
+            "a": [
+              "Por ahora, el pedido se entrega solo al titular del contrato."
+            ]
           },
           {
             "q": "¿Y si no lo recojo a tiempo?",
@@ -994,7 +998,12 @@
   },
   "privacyPage": {
     "title": "Política de privacidad",
-    "tableHeaders": ["Si eres…", "Datos", "Para qué", "Por qué podemos"],
+    "tableHeaders": [
+      "Si eres…",
+      "Datos",
+      "Para qué",
+      "Por qué podemos"
+    ],
     "table": [
       [
         "Titular del contrato",
@@ -1086,7 +1095,10 @@
   },
   "termsPage": {
     "title": "Condiciones del servicio y de venta",
-    "partsTitle": ["Condiciones del contrato de servicio", "Condiciones de venta"],
+    "partsTitle": [
+      "Condiciones del contrato de servicio",
+      "Condiciones de venta"
+    ],
     "service": [
       {
         "title": "Partes",
@@ -1144,7 +1156,9 @@
     "sale": [
       {
         "title": "Vendedor",
-        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."]
+        "text": [
+          "ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."
+        ]
       },
       {
         "title": "Productos y precios",
@@ -1178,7 +1192,9 @@
       },
       {
         "title": "Cancelaciones y reembolsos",
-        "text": ["[[política de cancelaciones y reembolsos, por definir con el cliente]]"]
+        "text": [
+          "[[política de cancelaciones y reembolsos, por definir con el cliente]]"
+        ]
       },
       {
         "title": "Reclamaciones",
@@ -1384,7 +1400,8 @@
       "point": "Punto",
       "from": "Desde",
       "idShort": "Carné",
-      "emailShort": "Correo"
+      "emailShort": "Correo",
+      "notCollectedEvent": "Más de 72 horas sin recoger"
     },
     "notCollected": "Sin recoger",
     "pickupFrom": "Se puede recoger desde el {{date}}",
@@ -1417,9 +1434,33 @@
     "notes": {
       "title": "Notas internas",
       "label": "Nueva nota",
-      "hint": "Por ejemplo: «Llamé y no contesta». Solo la ve el equipo de COMGAS.",
+      "hint": "Por ejemplo: «Lo recoge su hermano». Solo la ve el equipo de COMGAS.",
       "save": "Guardar la nota",
       "error": "No se ha podido guardar la nota. Inténtalo de nuevo."
+    },
+    "delayed": "Atascado",
+    "delayedSince": "En «{{status}}» desde el {{date}}",
+    "lastContact": "Último contacto: {{result}} ({{date}})",
+    "notContacted": "Falta llamar",
+    "contacts": {
+      "title": "Llamadas y contactos",
+      "channel": "Cómo",
+      "channels": {
+        "Phone": "Teléfono",
+        "WhatsApp": "WhatsApp",
+        "Email": "Correo"
+      },
+      "result": "Qué ha pasado",
+      "choose": "Elige una opción",
+      "results": {
+        "NoAnswer": "No contesta",
+        "WillCollect": "Viene a recogerlo",
+        "Reached": "He hablado con el titular",
+        "WrongNumber": "Número equivocado"
+      },
+      "note": "Nota (opcional)",
+      "save": "Guardar el contacto",
+      "error": "No se ha podido guardar el contacto. Inténtalo de nuevo."
     }
   },
   "signupPage": {
@@ -1499,7 +1540,11 @@
     "notCollectedLead": "Más de 72 horas listos en el punto de entrega. Conviene llamar.",
     "allCollected": "No hay pedidos sin recoger.",
     "noOrders": "Todavía no hay pedidos.",
-    "viewNotCollected": "Ver todos los que están sin recoger"
+    "viewNotCollected": "Ver todos los que están sin recoger",
+    "delayed": "Atascados",
+    "delayedLead": "Más de 48 horas pagados o en almacén sin avanzar.",
+    "noneDelayed": "No hay pedidos atascados.",
+    "viewDelayed": "Ver todos los atascados"
   },
   "customers": {
     "mine": "Mis clientes",

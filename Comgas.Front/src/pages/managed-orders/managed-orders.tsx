@@ -140,7 +140,9 @@ const OrdersList = () => {
             label:
               value === 'NotCollected'
                 ? t('managedOrders.notCollected')
-                : t(`orderStatus.${value}`),
+                : value === 'Delayed'
+                  ? t('managedOrders.delayed')
+                  : t(`orderStatus.${value}`),
           }))}
           onChange={(event) => goTo({ filter: event.target.value })}
         />

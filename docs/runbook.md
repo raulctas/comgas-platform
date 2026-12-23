@@ -364,7 +364,7 @@ La cuenta vuelve a entrar solo con su contraseña. `deploy` no puede ejecutarlo.
 Mientras no haya pago, desde la web no se puede terminar un pedido. Para probar el panel del gestor:
 
 ```bash
-sudo comgas-api-release create-sample-orders test                      # 13 pedidos, en todos los estados
+sudo comgas-api-release create-sample-orders test                      # 16 pedidos, en todos los estados
 sudo comgas-api-release create-sample-orders test <correo del cliente>  # y dos más de ese cliente
 sudo comgas-api-release delete-sample-orders test                      # los borra
 ```

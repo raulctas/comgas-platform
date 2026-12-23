@@ -12,6 +12,7 @@ import { useManagedOrder } from 'queries/managed-orders';
 
 import { ChangeStatusForm } from './change-status';
 import styles from './managed-orders.module.css';
+import { OrderContacts } from './order-contacts';
 import { OrderData } from './order-data';
 import { OrderNotes } from './order-notes';
 import { OrderStatusBadge } from './order-status-badge';
@@ -24,8 +25,8 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const [conflict, setConflict] = useState(false);
   const date = (iso: string | null) => (iso ? formatDateTime(iso, i18n.language) : null);
   const money = formatMoney;
-  // Las notas tienen su propio apartado.
-  const history = order.data?.timeline.filter((event) => !event.isNote) ?? [];
+  // Las notas y los contactos tienen su propio apartado.
+  const history = order.data?.timeline.filter((event) => !event.isNote && !event.isContact) ?? [];
 
   return (
     <div className={styles.page}>
@@ -43,6 +44,11 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             {order.data.status === 'ReadyForPickup' && order.data.isNotCollected && (
               <span className={`${styles.status} ${styles.problem}`}>
                 {t('managedOrders.notCollected')}
+              </span>
+            )}
+            {order.data.isDelayed && (
+              <span className={`${styles.status} ${styles.problem}`}>
+                {t('managedOrders.delayed')}
               </span>
             )}
             <span className={styles.placedAt}>
@@ -117,7 +123,11 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                       <span>
                         {event.status
                           ? t(`orderStatus.${event.status}`)
-                          : t('managedOrders.detail.event')}
+                          : t(
+                              event.isNotCollected
+                                ? 'managedOrders.detail.notCollectedEvent'
+                                : 'managedOrders.detail.event',
+                            )}
                         {event.note ? ` — ${event.note}` : ''}
                       </span>
                       {event.author && (
@@ -132,6 +142,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             </div>
 
             <div className={styles.side}>
+              <OrderContacts order={order.data} />
               <OrderNotes order={order.data} />
             </div>
           </div>

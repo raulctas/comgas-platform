@@ -35,12 +35,33 @@ export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action
             })}
           </span>
         )}
+        {order.isDelayed && (
+          <span className={styles.warning}>
+            {t('managedOrders.delayedSince', {
+              status: t(`orderStatus.${order.status}`),
+              date: formatDateTime(order.statusSince, i18n.language),
+            })}
+          </span>
+        )}
+        {order.lastContact ? (
+          <span className={styles.meta}>
+            {t('managedOrders.lastContact', {
+              result: t(`managedOrders.contacts.results.${order.lastContact.result}`),
+              date: formatDateTime(order.lastContact.occurredAt, i18n.language),
+            })}
+          </span>
+        ) : (
+          isReady &&
+          order.isNotCollected && (
+            <span className={styles.warning}>{t('managedOrders.notContacted')}</span>
+          )
+        )}
       </span>
       <span className={styles.rowSide}>
-        {/* «Sin recoger» ya dice que está listo: sustituye a la etiqueta del estado. */}
-        {isReady && order.isNotCollected ? (
+        {/* «Sin recoger» y «Atascado» sustituyen a la etiqueta del estado: ya se lee en la fila. */}
+        {order.isDelayed || (isReady && order.isNotCollected) ? (
           <span className={`${styles.status} ${styles.problem}`}>
-            {t('managedOrders.notCollected')}
+            {t(order.isDelayed ? 'managedOrders.delayed' : 'managedOrders.notCollected')}
           </span>
         ) : (
           <OrderStatusBadge status={order.status} />

@@ -608,6 +608,10 @@ paths:
           in: query
           description: 'true: solo los que llevan más de 72 horas sin recoger; false: solo los demás.'
           schema: {type: boolean}
+        - name: isDelayed
+          in: query
+          description: 'true: solo los atascados (más de 48 horas pagados o en almacén); false: solo los demás.'
+          schema: {type: boolean}
         - $ref: '#/components/parameters/PageIndex'
         - $ref: '#/components/parameters/PageSize'
         - name: sortBy
@@ -839,7 +843,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: registerOrderContactAttempt
-      description: 'Rol: Manager. Contacto con el titular que no ha recogido.'
+      description: 'Rol: Manager o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -849,7 +853,7 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/RegisterOrderContactAttemptCommand'}
       responses:
-        '201': {description: Contacto registrado}
+        '200': {$ref: '#/components/responses/ManagedOrder'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
@@ -2240,6 +2244,13 @@ components:
         trackingCode: {type: string}
 
     # ------------------------------------------------------------ Gestión de pedidos
+    LastContactDto:
+      type: object
+      required: [occurredAt, result]
+      description: El último intento de hablar con el titular
+      properties:
+        occurredAt: {type: string, format: date-time}
+        result: {$ref: '#/components/schemas/ContactResult'}
     ManagedOrderSummaryDto:
       type: object
       required:
@@ -2253,6 +2264,8 @@ components:
         - productsSummary
         - total
         - isNotCollected
+        - isDelayed
+        - statusSince
         - allowedStatuses
         - rowVersion
         - createdAt
@@ -2270,6 +2283,12 @@ components:
         productsSummary: {type: string}
         total: {$ref: '#/components/schemas/Money'}
         isNotCollected: {type: boolean}
+        isDelayed: {type: boolean, description: Más de 48 horas pagado o en almacén}
+        statusSince: {type: string, format: date-time, description: Desde cuándo está en su estado}
+        lastContact:
+          oneOf:
+            - $ref: '#/components/schemas/LastContactDto'
+            - type: 'null'
         allowedStatuses:
           type: array
           description: A qué estados puede pasarlo ahora el gestor
@@ -2286,11 +2305,12 @@ components:
               items: {$ref: '#/components/schemas/ManagedOrderSummaryDto'}
     OrderStatusCountDto:
       type: object
-      required: [status, ordersQuantity, notCollectedQuantity]
+      required: [status, ordersQuantity, notCollectedQuantity, delayedQuantity]
       properties:
         status: {$ref: '#/components/schemas/OrderStatus'}
         ordersQuantity: {type: integer}
         notCollectedQuantity: {type: integer, description: Los que llevan más de 72 horas sin recoger}
+        delayedQuantity: {type: integer, description: Los que llevan más de 48 horas pagados o en almacén}
     PaymentDto:
       type: object
       required: [kind, amount, status]
@@ -2301,12 +2321,18 @@ components:
         providerReference: {type: [string, 'null']}
         completedAt: {type: [string, 'null'], format: date-time}
     ManagedOrderDetailDto:
-      description: Los intentos de contacto, los cobros y la factura se añadirán con sus tareas.
+      description: Los cobros y la factura se añadirán con sus tareas.
       allOf:
         - $ref: '#/components/schemas/OrderDetailDto'
         - type: object
-          required: [contractId, holder, fullPayer, fullPickupPerson, allowedStatuses, rowVersion]
+          required: [contractId, holder, fullPayer, fullPickupPerson, isDelayed, statusSince, contactAttempts, allowedStatuses, rowVersion]
           properties:
+            isDelayed: {type: boolean, description: Más de 48 horas pagado o en almacén}
+            statusSince: {type: string, format: date-time, description: Desde cuándo está en su estado}
+            contactAttempts:
+              type: array
+              description: Del más antiguo al más reciente
+              items: {$ref: '#/components/schemas/ContactAttemptDto'}
             contractId: {$ref: '#/components/schemas/Guid'}
             holder:
               type: object
@@ -2345,13 +2371,13 @@ components:
             rowVersion: {type: integer}
     ContactAttemptDto:
       type: object
-      required: [occurredAt, channel, result, createdByName]
+      required: [occurredAt, channel, result]
       properties:
         occurredAt: {type: string, format: date-time}
         channel: {$ref: '#/components/schemas/ContactChannel'}
         result: {$ref: '#/components/schemas/ContactResult'}
         note: {type: [string, 'null']}
-        createdByName: {type: string}
+        createdByName: {type: [string, 'null']}
     OrderTargetStatus:
       type: string
       enum: [InWarehouse, ReadyForPickup, Incident]

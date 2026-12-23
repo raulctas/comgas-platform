@@ -1,3 +1,4 @@
+using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Orders;
 using Comgas.Domain.Users;
@@ -5,7 +6,7 @@ using Comgas.Domain.Users;
 namespace Comgas.Application.Business.Orders.Management;
 
 /// <summary>Arma la ficha del gestor: lo que ve el pagador, los datos completos y quién hizo cada cambio.</summary>
-public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUserRepository users)
+public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUserRepository users, IDateTimeProvider clock)
 {
     public async Task<ManagedOrderDetailDto> Map(Order order, Contract contract, CancellationToken cancellationToken)
     {
@@ -14,6 +15,12 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
         var authorIds = order.Events.Select(item => item.CreatedBy).OfType<Guid>().Distinct().ToList();
         var names = (await users.GetByIds(authorIds, cancellationToken)).ToDictionary(user => user.Id, user => user.FullName);
         string? NameOf(Guid? userId) => userId is { } id ? names.GetValueOrDefault(id) : null;
+
+        ContactAttemptDto ToContactAttempt(OrderEvent item)
+        {
+            var attempt = ContactAttempt.Parse(item.EventData!);
+            return new ContactAttemptDto(item.CreatedAt, attempt.Channel, attempt.Result, item.Note, NameOf(item.CreatedBy));
+        }
 
         var detail = await payerMapper.Map(order, contract, cancellationToken);
         return new ManagedOrderDetailDto(
@@ -42,6 +49,9 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
             order.IsCollectedByHolder
                 ? new ManagedOrderPickupPersonDto(order.Holder.FullName, order.Holder.NationalId, true)
                 : new ManagedOrderPickupPersonDto(order.PickupFullName!, order.PickupNationalId!, false),
+            Order.IsDelayed(order.Status, order.StatusSince, clock.UtcNow),
+            order.StatusSince,
+            [.. order.Events.Where(item => item.Type == OrderEventType.ContactAttempt).OrderBy(item => item.CreatedAt).Select(ToContactAttempt)],
             order.AllowedStatuses,
             order.RowVersion);
     }

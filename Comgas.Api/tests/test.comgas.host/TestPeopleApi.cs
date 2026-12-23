@@ -33,8 +33,8 @@ public sealed class TestPeopleApi
         Assert.AreEqual(items.Count, all.GetProperty("totalCount").GetInt32());
         var holders = items.Where(item => !item.GetProperty("hasAccount").GetBoolean()).ToList();
         Assert.IsTrue(holders.Count > 0, "Los contratos de ejemplo no tienen cuenta.");
-        Assert.AreEqual(13, holders.Sum(item => item.GetProperty("contracts")[0].GetProperty("ordersQuantity").GetInt32()));
-        Assert.AreEqual(9, holders.Sum(item => item.GetProperty("contracts")[0].GetProperty("openOrdersQuantity").GetInt32()));
+        Assert.AreEqual(16, holders.Sum(item => item.GetProperty("contracts")[0].GetProperty("ordersQuantity").GetInt32()));
+        Assert.AreEqual(12, holders.Sum(item => item.GetProperty("contracts")[0].GetProperty("openOrdersQuantity").GetInt32()));
         Assert.IsFalse(string.IsNullOrEmpty(holders[0].GetProperty("phone").GetString()));
         Assert.IsFalse(Names(all).Contains("Zoila Titular Nueva"), "Su contrato está en una cuenta: sale con ella.");
 

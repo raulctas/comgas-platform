@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Orders.Management;
+using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Orders;
 using Comgas.Domain.PickupPoints;
@@ -8,11 +9,12 @@ using Microsoft.EntityFrameworkCore;
 namespace Comgas.Infrastructure.Persistence.Repositories;
 
 /// <summary>Listado de pedidos del panel: filtra, ordena y pagina en la base de datos.</summary>
-public sealed class ManagedOrderReadRepository(ComgasDbContext context) : IManagedOrderReadRepository
+public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTimeProvider clock) : IManagedOrderReadRepository
 {
     public async Task<ManagedOrderSummaryPageDto> GetPage(GetOrdersByFiltersQuery filter, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
+        var now = clock.UtcNow;
         var rows =
             from order in context.Set<Order>().AsNoTracking()
             join contract in context.Set<Contract>().AsNoTracking() on order.ContractId equals contract.Id
@@ -27,6 +29,12 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context) : IManag
         if (filter.IsNotCollected is { } isNotCollected)
         {
             rows = rows.Where(row => (row.Order.NotCollectedAt != null) == isNotCollected);
+        }
+
+        if (filter.IsDelayed is { } isDelayed)
+        {
+            var delayed = Delayed(now).Select(order => order.Id);
+            rows = rows.Where(row => delayed.Contains(row.Order.Id) == isDelayed);
         }
 
         var search = filter.Search?.Trim();
@@ -57,6 +65,19 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context) : IManag
             .Select(line => new { line.OrderId, line.ProductName, line.ItemsQuantity })
             .ToListAsync(cancellationToken);
 
+        var events = await context.Set<OrderEvent>().AsNoTracking()
+            .Where(item => orderIds.Contains(item.OrderId) && (item.Type == OrderEventType.StatusChanged || item.Type == OrderEventType.ContactAttempt))
+            .Select(item => new { item.OrderId, item.Type, item.StatusTo, item.EventData, item.CreatedAt })
+            .ToListAsync(cancellationToken);
+
+        DateTime Since(Order order) => events.Where(item => item.OrderId == order.Id && item.StatusTo == order.Status).Max(item => item.CreatedAt);
+
+        LastContactDto? LastContact(Order order)
+        {
+            var last = events.Where(item => item.OrderId == order.Id && item.Type == OrderEventType.ContactAttempt).MaxBy(item => item.CreatedAt);
+            return last is null ? null : new LastContactDto(last.CreatedAt, ContactAttempt.Parse(last.EventData!).Result);
+        }
+
         var items = page.Select(row => new ManagedOrderSummaryDto(
             row.Order.ReservationCode.Value,
             row.Order.Status,
@@ -71,15 +92,34 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context) : IManag
             string.Join(", ", lines.Where(line => line.OrderId == row.Order.Id).Select(line => $"{line.ItemsQuantity} × {line.ProductName}")),
             new MoneyDto(row.Order.Total.Amount, row.Order.Total.CurrencyId),
             row.Order.NotCollectedAt is not null,
+            Order.IsDelayed(row.Order.Status, Since(row.Order), now),
+            Since(row.Order),
+            LastContact(row.Order),
             row.Order.AllowedStatuses,
             row.Order.RowVersion)).ToList();
         return new ManagedOrderSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
     }
 
-    public async Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(CancellationToken cancellationToken) =>
-        await context.Set<Order>().AsNoTracking()
+    public async Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(CancellationToken cancellationToken)
+    {
+        var counts = await context.Set<Order>().AsNoTracking()
             .GroupBy(order => order.Status)
             .OrderBy(group => group.Key)
-            .Select(group => new OrderStatusCountDto(group.Key, group.Count(), group.Count(order => order.NotCollectedAt != null)))
+            .Select(group => new { Status = group.Key, Orders = group.Count(), NotCollected = group.Count(order => order.NotCollectedAt != null) })
             .ToListAsync(cancellationToken);
+        var delayed = await Delayed(clock.UtcNow)
+            .GroupBy(order => order.Status)
+            .Select(group => new { Status = group.Key, Orders = group.Count() })
+            .ToDictionaryAsync(item => item.Status, item => item.Orders, cancellationToken);
+        return [.. counts.Select(item => new OrderStatusCountDto(item.Status, item.Orders, item.NotCollected, delayed.GetValueOrDefault(item.Status)))];
+    }
+
+    /// <summary>Los atascados: la misma regla que Order.IsDelayed, en la base de datos.</summary>
+    private IQueryable<Order> Delayed(DateTime now)
+    {
+        var limit = now - Order.DelayedAfter;
+        return context.Set<Order>().AsNoTracking()
+            .Where(order => (order.Status == OrderStatus.Paid || order.Status == OrderStatus.InWarehouse)
+                && !order.Events.Any(item => item.StatusTo == order.Status && item.CreatedAt >= limit));
+    }
 }

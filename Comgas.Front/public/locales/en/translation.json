@@ -636,7 +636,9 @@
         "questions": [
           {
             "q": "When can I pick up my order?",
-            "a": ["From 24 hours after payment, during the chosen pickup point’s opening hours."]
+            "a": [
+              "From 24 hours after payment, during the chosen pickup point’s opening hours."
+            ]
           },
           {
             "q": "What do I need to bring to the point?",
@@ -652,7 +654,9 @@
           },
           {
             "q": "Can someone else pick it up?",
-            "a": ["For now, the order is only handed over to the contract holder."]
+            "a": [
+              "For now, the order is only handed over to the contract holder."
+            ]
           },
           {
             "q": "What if I don’t pick it up in time?",
@@ -994,7 +998,12 @@
   },
   "privacyPage": {
     "title": "Privacy policy",
-    "tableHeaders": ["If you are…", "Data", "What for", "Legal basis"],
+    "tableHeaders": [
+      "If you are…",
+      "Data",
+      "What for",
+      "Legal basis"
+    ],
     "table": [
       [
         "Contract holder",
@@ -1086,7 +1095,10 @@
   },
   "termsPage": {
     "title": "Terms of service and sale",
-    "partsTitle": ["Service contract terms", "Terms of sale"],
+    "partsTitle": [
+      "Service contract terms",
+      "Terms of sale"
+    ],
     "service": [
       {
         "title": "Parties",
@@ -1144,7 +1156,9 @@
     "sale": [
       {
         "title": "Seller",
-        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."]
+        "text": [
+          "ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."
+        ]
       },
       {
         "title": "Products and prices",
@@ -1178,7 +1192,9 @@
       },
       {
         "title": "Cancellations and refunds",
-        "text": ["[[cancellation and refund policy, to be defined with the client]]"]
+        "text": [
+          "[[cancellation and refund policy, to be defined with the client]]"
+        ]
       },
       {
         "title": "Complaints",
@@ -1384,7 +1400,8 @@
       "point": "Point",
       "from": "From",
       "idShort": "ID card",
-      "emailShort": "Email"
+      "emailShort": "Email",
+      "notCollectedEvent": "Not collected for more than 72 hours"
     },
     "notCollected": "Not collected",
     "pickupFrom": "Ready for pickup since {{date}}",
@@ -1417,9 +1434,33 @@
     "notes": {
       "title": "Internal notes",
       "label": "New note",
-      "hint": "For example: “I called, no answer”. Only the COMGAS team can see it.",
+      "hint": "For example: “The brother will collect it”. Only the COMGAS team sees it.",
       "save": "Save the note",
       "error": "We couldn't save the note. Please try again."
+    },
+    "delayed": "Delayed",
+    "delayedSince": "In “{{status}}” since {{date}}",
+    "lastContact": "Last contact: {{result}} ({{date}})",
+    "notContacted": "Needs a call",
+    "contacts": {
+      "title": "Calls and contacts",
+      "channel": "How",
+      "channels": {
+        "Phone": "Phone",
+        "WhatsApp": "WhatsApp",
+        "Email": "Email"
+      },
+      "result": "What happened",
+      "choose": "Choose an option",
+      "results": {
+        "NoAnswer": "No answer",
+        "WillCollect": "Will collect it",
+        "Reached": "Spoke to the holder",
+        "WrongNumber": "Wrong number"
+      },
+      "note": "Note (optional)",
+      "save": "Save the contact",
+      "error": "The contact could not be saved. Try again."
     }
   },
   "signupPage": {
@@ -1499,7 +1540,11 @@
     "notCollectedLead": "Ready at the pickup point for more than 72 hours. Worth a call.",
     "allCollected": "There are no uncollected orders.",
     "noOrders": "There are no orders yet.",
-    "viewNotCollected": "View all uncollected orders"
+    "viewNotCollected": "View all uncollected orders",
+    "delayed": "Delayed",
+    "delayedLead": "Paid or in the warehouse for more than 48 hours without moving.",
+    "noneDelayed": "There are no delayed orders.",
+    "viewDelayed": "See all delayed orders"
   },
   "customers": {
     "mine": "My customers",

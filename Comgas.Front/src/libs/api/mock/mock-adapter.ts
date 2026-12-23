@@ -120,7 +120,10 @@ export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
   { method: 'PUT', pattern: /^\/management\/pickup-points\/[\w-]+$/ },
   { method: 'GET', pattern: /^\/management\/products(\/changes)?$/ },
   { method: 'PUT', pattern: /^\/management\/products\/[\w-]+$/ },
-  { method: 'POST', pattern: /^\/management\/orders\/[\w-]+\/(status-changes|notes)$/ },
+  {
+    method: 'POST',
+    pattern: /^\/management\/orders\/[\w-]+\/(status-changes|notes|contact-attempts)$/,
+  },
 ];
 
 export const isLiveRoute = (config: InternalAxiosRequestConfig) => {

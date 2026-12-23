@@ -22,11 +22,24 @@ export const ORDER_STATUSES_BY_TAB: Record<OrdersTab, OrderStatus[]> = {
   history: ['Delivered', 'Cancelled', 'Refunded'],
 };
 
-/** Filtro del listado: un estado de la pestaña o, entre los abiertos, los que nadie ha recogido. */
-export type OrdersFilter = OrderStatus | 'NotCollected';
+/** Filtro del listado: un estado de la pestaña o, entre los abiertos, los sin recoger y los atascados. */
+export type OrdersFilter = OrderStatus | 'NotCollected' | 'Delayed';
+
+export type ContactChannel = 'Phone' | 'WhatsApp' | 'Email';
+
+export const CONTACT_CHANNELS: ContactChannel[] = ['Phone', 'WhatsApp', 'Email'];
+
+export type ContactResult = 'NoAnswer' | 'WillCollect' | 'Reached' | 'WrongNumber';
+
+export const CONTACT_RESULTS: ContactResult[] = [
+  'NoAnswer',
+  'WillCollect',
+  'Reached',
+  'WrongNumber',
+];
 
 export const ORDER_FILTERS_BY_TAB: Record<OrdersTab, OrdersFilter[]> = {
-  open: [...ORDER_STATUSES_BY_TAB.open, 'NotCollected'],
+  open: [...ORDER_STATUSES_BY_TAB.open, 'NotCollected', 'Delayed'],
   history: ORDER_STATUSES_BY_TAB.history,
 };
 
@@ -35,6 +48,8 @@ export interface OrderStatusCount {
   orders: number;
   /** Los que llevan más de 72 horas sin recoger. */
   notCollected: number;
+  /** Los que llevan más de 48 horas pagados o en almacén. */
+  delayed: number;
 }
 
 export interface ManagedOrderSummary {
@@ -50,6 +65,11 @@ export interface ManagedOrderSummary {
   productsSummary: string;
   total: Money;
   isNotCollected: boolean;
+  isDelayed: boolean;
+  /** Desde cuándo está en su estado. */
+  statusSince: string;
+  /** El último intento de hablar con el titular. */
+  lastContact: { occurredAt: string; result: ContactResult } | null;
   allowedStatuses: OrderTargetStatus[];
   rowVersion: number;
 }
@@ -68,10 +88,20 @@ export interface ManagedOrderLine {
   lineTotal: Money;
 }
 
+export interface OrderContact {
+  occurredAt: string;
+  channel: ContactChannel;
+  result: ContactResult;
+  note: string | null;
+  author: string | null;
+}
+
 export interface ManagedOrderEvent {
   occurredAt: string;
   /** Nota interna: la escribe el equipo sin cambiar el pedido. */
   isNote: boolean;
+  isContact: boolean;
+  isNotCollected: boolean;
   status: OrderStatus | null;
   note: string | null;
   /** Quién lo hizo. */
@@ -87,6 +117,9 @@ export interface ManagedOrder {
   deliveredAt: string | null;
   cancelledAt: string | null;
   isNotCollected: boolean;
+  isDelayed: boolean;
+  /** Desde cuándo está en su estado. */
+  statusSince: string;
   contractNumber: string;
   municipalityName: string;
   provinceName: string;
@@ -99,6 +132,8 @@ export interface ManagedOrder {
   subtotal: Money;
   total: Money;
   timeline: ManagedOrderEvent[];
+  /** Intentos de hablar con el titular, del más antiguo al más reciente. */
+  contacts: OrderContact[];
   /** A qué estados puede pasarlo ahora el gestor. */
   allowedStatuses: OrderTargetStatus[];
   /** Versión que se está viendo: la API rechaza el cambio si otra persona lo modificó después. */

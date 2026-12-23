@@ -15,6 +15,13 @@ public sealed class OrderRepository(ComgasDbContext context) : EfRepository<Orde
     public Task<Order?> FindByIdempotencyKey(Guid idempotencyKey, CancellationToken cancellationToken) =>
         Query.FirstOrDefaultAsync(order => order.IdempotencyKey == idempotencyKey, cancellationToken);
 
+    public async Task<IReadOnlyList<Order>> GetUncollected(DateTime availableBefore, int maxCount, CancellationToken cancellationToken) =>
+        await Query
+            .Where(order => order.Status == OrderStatus.ReadyForPickup && order.NotCollectedAt == null && order.PickupAvailableFrom <= availableBefore)
+            .OrderBy(order => order.PickupAvailableFrom)
+            .Take(maxCount)
+            .ToListAsync(cancellationToken);
+
     public Task<bool> ReservationCodeExists(ReservationCode reservationCode, CancellationToken cancellationToken) =>
         Set.IgnoreQueryFilters().AnyAsync(order => order.ReservationCode == reservationCode, cancellationToken);
 }

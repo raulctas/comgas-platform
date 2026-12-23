@@ -8,5 +8,8 @@ public interface IOrderRepository : IRepository<Order>
 
     Task<Order?> FindByIdempotencyKey(Guid idempotencyKey, CancellationToken cancellationToken);
 
+    /// <summary>Los que llevan listos desde esa hora o antes y no están marcados "Sin recoger", primero los más antiguos.</summary>
+    Task<IReadOnlyList<Order>> GetUncollected(DateTime availableBefore, int maxCount, CancellationToken cancellationToken);
+
     Task<bool> ReservationCodeExists(ReservationCode reservationCode, CancellationToken cancellationToken);
 }

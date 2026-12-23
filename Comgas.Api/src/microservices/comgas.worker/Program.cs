@@ -21,6 +21,7 @@ builder.Services.AddComgasEmails(builder.Configuration);
 builder.Services.AddComgasAccounts(builder.Configuration);
 builder.Services.AddSingleton<ISessionManager, NoSessionManager>();
 builder.Services.AddHostedService<OutboxEmailsWorker>();
+builder.Services.AddHostedService<UncollectedOrdersWorker>();
 builder.Services.AddScoped<IUserContextProvider, SystemUserContextProvider>();
 
 using var host = builder.Build();

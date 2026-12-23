@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Comgas.Host.Controllers.Management;
 
-/// <summary>Pedidos en el panel: listado, ficha completa, cambios de estado y notas internas (gestores y administradores).</summary>
+/// <summary>Pedidos en el panel: listado, ficha completa, cambios de estado, notas internas y contactos con el titular (gestores y administradores).</summary>
 [Authorize(Policy = AuthorizationPolicies.Management)]
 public sealed class ManagedOrdersController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {
@@ -25,6 +25,10 @@ public sealed class ManagedOrdersController(ICommandSender commandSender, IQuery
 
     [HttpPost("~/management/orders/{reservationCode}/status-changes")]
     public Task<ManagedOrderDetailDto> ChangeStatus(string reservationCode, ChangeOrderStatusCommand command, CancellationToken cancellationToken) =>
+        CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);
+
+    [HttpPost("~/management/orders/{reservationCode}/contact-attempts")]
+    public Task<ManagedOrderDetailDto> RegisterContactAttempt(string reservationCode, RegisterOrderContactAttemptCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);
 
     [HttpPost("~/management/orders/{reservationCode}/notes")]
