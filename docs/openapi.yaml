@@ -230,6 +230,7 @@ paths:
     put:
       tags: [Accounts]
       operationId: updateCustomerProfile
+      summary: El cliente corrige sus datos; el correo no se cambia
       description: 'Rol: Customer'
       security: [{session: [], xsrf: []}]
       requestBody:

@@ -903,7 +903,8 @@
       "unavailable_one": "Ahora no está disponible para tu contrato.",
       "unavailable_other": "Ahora no está disponible para tu contrato.",
       "refillNote": "El titular debe llevar al punto uno de sus cilindros, vacío y en buen estado. Sin él no se entrega el lleno ni se devuelve el importe.",
-      "chooseOne": "Elige al menos un servicio para continuar."
+      "chooseOne": "Elige al menos un servicio para continuar.",
+      "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora con este contrato. Hemos puesto lo que sí se puede: revísalo antes de continuar."
     },
     "pickup": {
       "inMunicipality": "Puntos de entrega en {{municipality}}.",
@@ -1300,7 +1301,13 @@
       "language": "Idioma",
       "twoFactor": "Doble factor",
       "enabled": "Activado",
-      "disabled": "No activado"
+      "disabled": "No activado",
+      "edit": "Editar mis datos",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "none": "Sin indicar",
+      "languageHint": "En este idioma te escribimos.",
+      "saveError": "No hemos podido guardar los cambios. Inténtalo de nuevo."
     },
     "twoFactor": {
       "title": "Activa el doble factor",
@@ -1317,6 +1324,14 @@
       "resend": "Enviarme otro enlace",
       "sent": "Te hemos enviado un enlace nuevo; el anterior ya no vale.",
       "resendError": "No hemos podido enviarlo. Vuelve a intentarlo en unos minutos."
+    },
+    "home": {
+      "lastOrder": "Tu último pedido",
+      "start": "Empieza por aquí",
+      "viewOrder": "Ver el pedido",
+      "allOrders": "Todos mis pedidos",
+      "noContract": "Para comprar gas necesitas un contrato, para ti o para un familiar en Cuba. Se hace una sola vez.",
+      "noOrders": "Ya tienes contrato: puedes hacer tu primer pedido."
     }
   },
   "orderStatus": {
@@ -1510,7 +1525,19 @@
     "buy": "Hacer un pedido",
     "items_one": "{{count}} artículo",
     "items_other": "{{count}} artículos",
-    "back": "Volver a mis pedidos"
+    "back": "Volver a mis pedidos",
+    "progress": "Camino del pedido",
+    "placed": "Pedido hecho",
+    "stepDone": "hecho",
+    "repeat": "Repetir pedido",
+    "bring": {
+      "title": "Qué llevar al punto",
+      "holderId": "El carné de identidad del titular ({{name}}), que es quien recoge.",
+      "otherId": "El carné de identidad de {{name}}, que es quien recoge.",
+      "code": "El código del pedido: {{code}}.",
+      "cylinders_one": "{{count}} cilindro vacío y en buen estado. Sin él no se entrega la recarga.",
+      "cylinders_other": "{{count}} cilindros vacíos y en buen estado. Sin ellos no se entregan las recargas."
+    }
   },
   "staffDashboard": {
     "nav": "Inicio",
@@ -1745,5 +1772,48 @@
     "signup": "Crear una cuenta",
     "login": "Iniciar sesión",
     "onlyCustomers": "Contratar y comprar en línea es para los clientes. Con una cuenta de gestión no se puede."
+  },
+  "orderNext": {
+    "placed": {
+      "title": "Falta pagarlo",
+      "text": "El pago en línea estará disponible próximamente. Hasta que se pague no lo preparamos."
+    },
+    "preparing": {
+      "title": "Lo estamos preparando",
+      "text": "Te toca esperar: cuando esté listo para recoger lo verás aquí."
+    },
+    "preparingFrom": {
+      "title": "Lo estamos preparando",
+      "text": "Te toca esperar: cuando esté listo para recoger lo verás aquí. No será antes del {{date}} (hora de tu dispositivo)."
+    },
+    "ready": {
+      "title": "Ya puedes recogerlo",
+      "text": "Te espera en {{point}}. Mira abajo el horario y qué llevar."
+    },
+    "readyFrom": {
+      "title": "Ya está en el punto de entrega",
+      "text": "Puedes recogerlo en {{point}} a partir del {{date}} (hora de tu dispositivo)."
+    },
+    "notCollected": {
+      "title": "Tu pedido te está esperando",
+      "text": "Lleva más de 72 horas listo en {{point}}. Si no puedes ir, avísanos."
+    },
+    "incident": {
+      "title": "Hay una incidencia con tu pedido",
+      "text": "Estamos resolviéndola y te contactaremos. Si tienes dudas, escríbenos."
+    },
+    "delivered": {
+      "title": "Pedido entregado",
+      "text": "Se recogió el {{date}}. Gracias por comprar con nosotros."
+    },
+    "cancelled": {
+      "title": "Pedido cancelado",
+      "text": "Este pedido ya no sigue adelante. Puedes hacer otro cuando quieras."
+    },
+    "refunded": {
+      "title": "Pedido reembolsado",
+      "text": "El importe se ha devuelto a la tarjeta con la que se pagó."
+    },
+    "contact": "Contactar"
   }
 }

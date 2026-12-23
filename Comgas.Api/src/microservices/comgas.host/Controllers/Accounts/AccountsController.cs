@@ -51,6 +51,12 @@ public sealed class AccountsController(ICommandSender commandSender, IQuerySende
         return NoContent();
     }
 
+    /// <summary>El cliente corrige sus datos; el correo no se cambia.</summary>
+    [HttpPut("~/accounts/me/profile")]
+    [Authorize(Roles = "Customer")]
+    public Task<CurrentUserDto> UpdateProfile(UpdateCustomerProfileCommand command, CancellationToken cancellationToken) =>
+        CommandSender.Send(command, cancellationToken);
+
     /// <summary>Los contratos de la cuenta del cliente.</summary>
     [HttpGet("~/accounts/me/contracts")]
     [Authorize(Roles = "Customer")]

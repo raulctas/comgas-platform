@@ -65,4 +65,15 @@ test.describe('compra', () => {
     await expect(page.getByText('Este contrato no está activo')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sí, continuar' })).toHaveCount(0);
   });
+
+  test('mi cuenta → repetir el último pedido', async ({ page }) => {
+    await loginAsCustomer(page, '/account');
+    const main = page.getByRole('main');
+    await expect(main.getByText('Pedido entregado')).toBeVisible();
+    await main.getByRole('link', { name: /Repetir pedido/ }).click();
+
+    await expect(main.getByRole('group', { name: 'Recarga de 10 kg' })).toContainText('2');
+    await main.getByRole('button', { name: 'Continuar' }).click();
+    await expect(main.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
+  });
 });

@@ -174,7 +174,10 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** @description Rol: Customer */
+    /**
+     * El cliente corrige sus datos; el correo no se cambia
+     * @description Rol: Customer
+     */
     put: operations['updateCustomerProfile'];
     post?: never;
     delete?: never;

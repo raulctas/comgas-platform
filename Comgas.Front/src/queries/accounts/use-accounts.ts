@@ -63,6 +63,21 @@ export const useLogin = () => {
   });
 };
 
+export type UpdateProfileInput = Pick<
+  RegisterCustomerInput,
+  'fullName' | 'phone' | 'countryId' | 'languageCode'
+>;
+
+/** PUT ~/accounts/me/profile: el cliente corrige sus datos. */
+export const useUpdateProfile = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: UpdateProfileInput) =>
+      (await apiClient.put<CurrentUser>('/accounts/me/profile', input)).data,
+    onSuccess: (user) => client.setQueryData(CURRENT_USER_KEY, user),
+  });
+};
+
 /** DELETE ~/sessions/current. */
 export const useLogout = () => {
   const client = useQueryClient();

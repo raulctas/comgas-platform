@@ -1,10 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import type { Money } from 'interfaces/catalog';
+import type { Money, PickupPoint } from 'interfaces/catalog';
 import type { OrderStatus } from 'interfaces/managed-orders';
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
 import { toMoney } from 'queries/catalog/catalog.transformer';
+import { toPickupPoint } from 'queries/pickup-points/pickup-points.transformer';
 
 export const CUSTOMER_ORDERS_PAGE_SIZE = 20;
 
@@ -37,7 +38,11 @@ export interface CustomerOrder {
   holderMaskedName: string;
   municipalityName: string;
   provinceName: string;
-  pickupPoint: { name: string; address: string; municipalityName: string } | null;
+  pickupPoint: PickupPoint | null;
+  /** Más de 72 horas listo sin que nadie lo recoja. */
+  isNotCollected: boolean;
+  /** Cilindros vacíos que hay que llevar, uno por recarga. */
+  emptyCylinders: number;
   pickupPerson: { fullName: string; nationalIdMasked: string; isHolder: boolean };
   lines: { slug: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
   total: Money;
@@ -71,13 +76,9 @@ export const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder =
   holderMaskedName: dto.contract.holderMaskedName,
   municipalityName: dto.contract.municipalityName,
   provinceName: dto.contract.provinceName,
-  pickupPoint: dto.pickupPoint
-    ? {
-        name: dto.pickupPoint.name,
-        address: dto.pickupPoint.address,
-        municipalityName: dto.pickupPoint.municipalityName,
-      }
-    : null,
+  pickupPoint: dto.pickupPoint ? toPickupPoint(dto.pickupPoint) : null,
+  isNotCollected: dto.isNotCollected,
+  emptyCylinders: dto.expectedReturnedCylindersQuantity,
   pickupPerson: {
     fullName: dto.pickupPerson.fullName,
     nationalIdMasked: dto.pickupPerson.nationalIdMasked,
@@ -110,7 +111,7 @@ export const useCustomerOrders = (pageIndex: number) =>
   });
 
 /** GET ~/orders/{código}: un pedido de la cuenta. */
-export const useCustomerOrder = (reservationCode: string) =>
+export const useCustomerOrder = (reservationCode: string, enabled = true) =>
   useQuery({
     queryKey: ['customer', 'orders', 'detail', reservationCode],
     queryFn: async () => {
@@ -119,5 +120,6 @@ export const useCustomerOrder = (reservationCode: string) =>
       );
       return toCustomerOrder(data);
     },
+    enabled,
     retry: false,
   });

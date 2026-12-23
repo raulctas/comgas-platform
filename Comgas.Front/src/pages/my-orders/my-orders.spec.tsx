@@ -121,6 +121,15 @@ describe('MyOrders', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('un pedido entregado se puede repetir desde la lista', async () => {
+    mockApi(customer, () => page([summary('ABCDEFGHJK', 'Delivered'), summary('BBB', 'Paid')]));
+    renderAt('/account/my-orders');
+
+    const links = await screen.findAllByRole('link', { name: /Repetir pedido/ });
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute('href', '/buy?repeat=ABCDEFGHJK');
+  });
+
   it('sin pedidos invita a comprar', async () => {
     mockApi(customer, () => page([]));
     renderAt('/account/my-orders');
@@ -151,8 +160,10 @@ describe('MyOrder', () => {
 
     expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('/orders/ABCDEFGHJK');
-    expect(screen.getByText('*******2345')).toBeInTheDocument();
-    expect(screen.getByText('El titular del contrato')).toBeInTheDocument();
+    expect(screen.getByText('M. Pérez G. (*******2345)')).toBeInTheDocument();
+    expect(screen.getByText('Falta pagarlo')).toBeInTheDocument();
+    expect(screen.getByText(/2 cilindros vacíos/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Repetir pedido/ })).not.toBeInTheDocument();
     expect(screen.getByText('COMGAS Cruces')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Recarga de 10 kg' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a mis pedidos' })).toHaveAttribute(
@@ -160,6 +171,58 @@ describe('MyOrder', () => {
       '/account/my-orders',
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it.each([
+    [{ status: 'Paid' }, 'Lo estamos preparando', 'Pagado'],
+    [
+      { status: 'InWarehouse', pickupAvailableFrom: '2026-12-21T13:00:00Z' },
+      /No será antes del/,
+      'En almacén',
+    ],
+    [{ status: 'ReadyForPickup' }, 'Ya puedes recogerlo', 'Listo para recoger'],
+    [
+      { status: 'ReadyForPickup', pickupAvailableFrom: '2999-01-01T13:00:00Z' },
+      /COMGAS Cruces a partir del/,
+      'Listo para recoger',
+    ],
+    [
+      { status: 'ReadyForPickup', isNotCollected: true },
+      'Tu pedido te está esperando',
+      'Listo para recoger',
+    ],
+    [{ status: 'Delivered', deliveredAt: '2026-12-22T13:00:00Z' }, 'Pedido entregado', 'Entregado'],
+    [{ status: 'Incident' }, 'Hay una incidencia con tu pedido', null],
+    [{ status: 'Cancelled', pickupPoint: null }, 'Pedido cancelado', null],
+    [{ status: 'Refunded' }, 'Pedido reembolsado', null],
+  ])('dice qué toca hacer: %o', async (changes, text, currentStep) => {
+    mockApi(customer, () => ({ ...detail, ...changes }));
+    const { container } = renderAt('/account/my-orders/ABCDEFGHJK');
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Repetir pedido/ })).toHaveAttribute(
+      'href',
+      '/buy?repeat=ABCDEFGHJK',
+    );
+    const progress = screen.queryByRole('list', { name: 'Camino del pedido' });
+    if (currentStep) {
+      expect(progress?.querySelector('[aria-current="step"]')).toHaveTextContent(currentStep);
+    } else {
+      expect(progress).not.toBeInTheDocument();
+    }
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('dice quién tiene que ir si no recoge el titular, y no pide cilindros si no hay recargas', async () => {
+    mockApi(customer, () => ({
+      ...detail,
+      expectedReturnedCylindersQuantity: 0,
+      pickupPerson: { fullName: 'Pedro Gil', nationalIdMasked: '*******1111', isHolder: false },
+    }));
+    renderAt('/account/my-orders/ABCDEFGHJK');
+
+    expect(await screen.findByText(/carné de identidad de Pedro Gil/)).toBeInTheDocument();
+    expect(screen.queryByText(/cilindros? vacío/)).not.toBeInTheDocument();
   });
 
   it('avisa si el pedido no es de la cuenta', async () => {

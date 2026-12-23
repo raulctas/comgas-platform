@@ -903,7 +903,8 @@
       "unavailable_one": "Not available for your contract right now.",
       "unavailable_other": "Not available for your contract right now.",
       "refillNote": "The holder must bring one of their cylinders to the point, empty and in good condition. Without it, the full one is not handed over and the amount is not refunded.",
-      "chooseOne": "Choose at least one service to continue."
+      "chooseOne": "Choose at least one service to continue.",
+      "partialRepeat": "Not everything in that order can be bought now with this contract. We have added what can: check it before you continue."
     },
     "pickup": {
       "inMunicipality": "Pickup points in {{municipality}}.",
@@ -1300,7 +1301,13 @@
       "language": "Language",
       "twoFactor": "Two-factor authentication",
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "edit": "Edit my details",
+      "save": "Save",
+      "cancel": "Cancel",
+      "none": "Not given",
+      "languageHint": "We write to you in this language.",
+      "saveError": "We could not save the changes. Please try again."
     },
     "twoFactor": {
       "title": "Turn on two-factor authentication",
@@ -1317,6 +1324,14 @@
       "resend": "Send me another link",
       "sent": "We sent you a new link; the previous one no longer works.",
       "resendError": "We could not send it. Try again in a few minutes."
+    },
+    "home": {
+      "lastOrder": "Your latest order",
+      "start": "Start here",
+      "viewOrder": "View the order",
+      "allOrders": "All my orders",
+      "noContract": "To buy gas you need a contract, for yourself or for a relative in Cuba. You only do it once.",
+      "noOrders": "You already have a contract: you can place your first order."
     }
   },
   "orderStatus": {
@@ -1510,7 +1525,19 @@
     "buy": "Place an order",
     "items_one": "{{count}} item",
     "items_other": "{{count}} items",
-    "back": "Back to my orders"
+    "back": "Back to my orders",
+    "progress": "Order progress",
+    "placed": "Order placed",
+    "stepDone": "done",
+    "repeat": "Order again",
+    "bring": {
+      "title": "What to bring",
+      "holderId": "The ID card of the holder ({{name}}), who is picking it up.",
+      "otherId": "The ID card of {{name}}, who is picking it up.",
+      "code": "The order code: {{code}}.",
+      "cylinders_one": "{{count}} empty cylinder in good condition. Without it the refill is not handed over.",
+      "cylinders_other": "{{count}} empty cylinders in good condition. Without them the refills are not handed over."
+    }
   },
   "staffDashboard": {
     "nav": "Home",
@@ -1745,5 +1772,48 @@
     "signup": "Create an account",
     "login": "Sign in",
     "onlyCustomers": "Signing up and buying online is for customers. It is not available with a management account."
+  },
+  "orderNext": {
+    "placed": {
+      "title": "Payment pending",
+      "text": "Online payment will be available soon. We only prepare orders once they are paid."
+    },
+    "preparing": {
+      "title": "We are preparing it",
+      "text": "Nothing to do for now: you will see here when it is ready to pick up."
+    },
+    "preparingFrom": {
+      "title": "We are preparing it",
+      "text": "Nothing to do for now: you will see here when it is ready to pick up. It will not be before {{date}} (your device’s time)."
+    },
+    "ready": {
+      "title": "You can pick it up now",
+      "text": "It is waiting for you at {{point}}. See the opening hours and what to bring below."
+    },
+    "readyFrom": {
+      "title": "It is already at the pickup point",
+      "text": "You can pick it up at {{point}} from {{date}} (your device’s time)."
+    },
+    "notCollected": {
+      "title": "Your order is waiting for you",
+      "text": "It has been ready at {{point}} for more than 72 hours. If you cannot go, let us know."
+    },
+    "incident": {
+      "title": "There is a problem with your order",
+      "text": "We are sorting it out and will contact you. If you have any questions, write to us."
+    },
+    "delivered": {
+      "title": "Order delivered",
+      "text": "It was picked up on {{date}}. Thank you for buying from us."
+    },
+    "cancelled": {
+      "title": "Order cancelled",
+      "text": "This order is not going ahead. You can place another one whenever you like."
+    },
+    "refunded": {
+      "title": "Order refunded",
+      "text": "The amount has been returned to the card used to pay."
+    },
+    "contact": "Contact us"
   }
 }

@@ -236,6 +236,25 @@ public sealed partial class TestAccountsApi
     }
 
     [TestMethod]
+    public async Task OnlyACustomerCorrectsTheirProfile()
+    {
+        using var customers = new ComgasApiFactory();
+        using var customer = await customers.CreateCustomerClient();
+        var profile = new { fullName = "Lucía R. Soto", phone = "+53 5 123 4567", countryId = "CU", languageCode = "en" };
+
+        await Json(await customer.PutAsJsonAsync(Relative("accounts/me/profile"), profile), HttpStatusCode.OK);
+        var saved = await Json(await customer.GetAsync(Relative("accounts/me")), HttpStatusCode.OK);
+        Assert.AreEqual("Lucía R. Soto", saved.GetProperty("fullName").GetString());
+        Assert.AreEqual("+53 5 123 4567", saved.GetProperty("phone").GetString());
+        Assert.AreEqual("CU", saved.GetProperty("countryId").GetString());
+        Assert.AreEqual("en", saved.GetProperty("languageCode").GetString());
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await customer.PutAsJsonAsync(Relative("accounts/me/profile"), profile with { countryId = "Cuba" })).StatusCode);
+
+        using var manager = await SignedIn("Manager");
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.PutAsJsonAsync(Relative("accounts/me/profile"), profile)).StatusCode);
+    }
+
+    [TestMethod]
     public async Task ACustomersContractsAreTheOnesTheyContractedAndTheOnesTheyAddWithTheHoldersId()
     {
         using var client = await WithToken();
