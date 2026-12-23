@@ -636,9 +636,7 @@
         "questions": [
           {
             "q": "¿Cuándo puedo recoger mi pedido?",
-            "a": [
-              "A partir de las 24 horas del pago, en el horario del punto de entrega elegido."
-            ]
+            "a": ["A partir de las 24 horas del pago, en el horario del punto de entrega elegido."]
           },
           {
             "q": "¿Qué tengo que llevar al punto?",
@@ -654,9 +652,7 @@
           },
           {
             "q": "¿Puede recogerlo otra persona?",
-            "a": [
-              "Por ahora, el pedido se entrega solo al titular del contrato."
-            ]
+            "a": ["Por ahora, el pedido se entrega solo al titular del contrato."]
           },
           {
             "q": "¿Y si no lo recojo a tiempo?",
@@ -998,12 +994,7 @@
   },
   "privacyPage": {
     "title": "Política de privacidad",
-    "tableHeaders": [
-      "Si eres…",
-      "Datos",
-      "Para qué",
-      "Por qué podemos"
-    ],
+    "tableHeaders": ["Si eres…", "Datos", "Para qué", "Por qué podemos"],
     "table": [
       [
         "Titular del contrato",
@@ -1095,10 +1086,7 @@
   },
   "termsPage": {
     "title": "Condiciones del servicio y de venta",
-    "partsTitle": [
-      "Condiciones del contrato de servicio",
-      "Condiciones de venta"
-    ],
+    "partsTitle": ["Condiciones del contrato de servicio", "Condiciones de venta"],
     "service": [
       {
         "title": "Partes",
@@ -1156,9 +1144,7 @@
     "sale": [
       {
         "title": "Vendedor",
-        "text": [
-          "ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."
-        ]
+        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."]
       },
       {
         "title": "Productos y precios",
@@ -1192,9 +1178,7 @@
       },
       {
         "title": "Cancelaciones y reembolsos",
-        "text": [
-          "[[política de cancelaciones y reembolsos, por definir con el cliente]]"
-        ]
+        "text": ["[[política de cancelaciones y reembolsos, por definir con el cliente]]"]
       },
       {
         "title": "Reclamaciones",
