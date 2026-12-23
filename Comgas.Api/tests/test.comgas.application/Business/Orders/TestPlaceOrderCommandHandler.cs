@@ -3,6 +3,7 @@ using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Contracts;
 using Comgas.Application.Business.Orders;
 using Comgas.Application.Business.Orders.Commands.PlaceOrder;
+using Comgas.Application.Business.Payments;
 using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Testing;
@@ -41,7 +42,7 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         municipality.Activate();
         _point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [_cylinder.Id], 1, true));
         Fixture.Inject(Options.Create(new ContractOptions()));
-        Fixture.Inject(new OrderDetailMapper(GetMock<ICatalogReadRepository>().Object));
+        Fixture.Inject(new OrderDetailMapper(GetMock<ICatalogReadRepository>().Object, GetMock<IPaymentGateway>().Object));
         GetMock<IOrderRepository>();
         _customer.MarkEmailConfirmed();
         _contract.AssignTo(_customer.Id);

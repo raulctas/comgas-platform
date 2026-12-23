@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
 import { DEMO_CUSTOMER, DEMO_CUSTOMER_CONTRACTS } from 'data/demo-customer';
-import { DEMO_ORDER, DEMO_ORDER_SUMMARY } from 'data/demo-orders';
+import { DEMO_ORDER, toOrderSummary } from 'data/demo-orders';
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
 import { axe } from 'test/axe';
@@ -186,7 +186,7 @@ describe('Mi cuenta de un cliente', () => {
 
   it('empieza por el último pedido, con qué toca hacer y repetirlo', async () => {
     mockCustomer({
-      '/orders': orders([DEMO_ORDER_SUMMARY]),
+      '/orders': orders([toOrderSummary(DEMO_ORDER)]),
       [`/orders/${DEMO_ORDER.reservationCode}`]: DEMO_ORDER,
       '/accounts/me/contracts': DEMO_CUSTOMER_CONTRACTS,
     });
@@ -227,7 +227,7 @@ describe('Mi cuenta de un cliente', () => {
 
   it('si el último pedido no se puede leer, lo dice', async () => {
     mockCustomer({
-      '/orders': orders([DEMO_ORDER_SUMMARY]),
+      '/orders': orders([toOrderSummary(DEMO_ORDER)]),
       '/accounts/me/contracts': DEMO_CUSTOMER_CONTRACTS,
     });
     renderAccount();

@@ -159,7 +159,7 @@ public sealed class TestOrdersApi
         Assert.AreEqual(HttpStatusCode.BadRequest, withoutToken.StatusCode);
     }
 
-    private static OrderForm Order(string contractNumber, Guid productId, int quantity) => new(
+    internal static OrderForm Order(string contractNumber, Guid productId, int quantity) => new(
         contractNumber,
         Guid.Parse(CrucesPoint),
         [new OrderLineForm(productId, quantity)],
@@ -176,7 +176,7 @@ public sealed class TestOrdersApi
         return new ComgasDbContext(options.Options);
     }
 
-    private static async Task<string> NewContract(HttpClient client)
+    internal static async Task<string> NewContract(HttpClient client)
     {
         var form = new
         {
@@ -196,7 +196,7 @@ public sealed class TestOrdersApi
         return created.GetProperty("contractNumber").GetString()!;
     }
 
-    private static async Task<Guid> ProductId(HttpClient client, string slug)
+    internal static async Task<Guid> ProductId(HttpClient client, string slug)
     {
         var products = await Json(await client.GetAsync(new Uri("products", UriKind.Relative)), HttpStatusCode.OK);
         return products.EnumerateArray().Single(product => product.GetProperty("slug").GetString() == slug).GetProperty("productId").GetGuid();
@@ -212,11 +212,11 @@ public sealed class TestOrdersApi
         }
     }
 
-    private sealed record OrderForm(string ContractNumber, Guid PickupPointId, IReadOnlyList<OrderLineForm> Lines, PayerForm Payer, string LanguageCode, bool AcceptsTerms, Guid IdempotencyKey, PickupForm? Pickup);
+    internal sealed record OrderForm(string ContractNumber, Guid PickupPointId, IReadOnlyList<OrderLineForm> Lines, PayerForm Payer, string LanguageCode, bool AcceptsTerms, Guid IdempotencyKey, PickupForm? Pickup);
 
-    private sealed record PickupForm(string FullName, string NationalId);
+    internal sealed record PickupForm(string FullName, string NationalId);
 
-    private sealed record OrderLineForm(Guid ProductId, int ItemsQuantity);
+    internal sealed record OrderLineForm(Guid ProductId, int ItemsQuantity);
 
-    private sealed record PayerForm(string FullName, string Email, string? Phone, string CountryId);
+    internal sealed record PayerForm(string FullName, string Email, string? Phone, string CountryId);
 }

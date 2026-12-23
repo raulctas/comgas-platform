@@ -1,4 +1,5 @@
 using Comgas.Application.Business.Catalog;
+using Comgas.Application.Business.Payments;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
@@ -20,6 +21,7 @@ public sealed class GetContractPurchaseOptionsQueryHandler(
     IContractRepository contracts,
     ICylinderRepository cylinders,
     ICatalogReadRepository catalog,
+    IPaymentGateway gateway,
     IUserContextProvider users)
     : QueryHandler<GetContractPurchaseOptionsQuery, ContractPurchaseOptionsDto>
 {
@@ -54,6 +56,7 @@ public sealed class GetContractPurchaseOptionsQueryHandler(
             location.ProvinceName,
             suggested,
             held,
-            options);
+            options,
+            gateway.IsAvailable);
     }
 }

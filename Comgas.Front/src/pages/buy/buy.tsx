@@ -64,8 +64,8 @@ const PurchaseLoader = ({ user }: { user: CurrentUser }) => {
 
 /**
  * Los cuatro pasos de la compra y la caja de resumen. La compra en curso sobrevive a
- * una recarga (sessionStorage); los datos del pagador, no. El pago aún no está
- * disponible.
+ * una recarga (sessionStorage); los datos del pagador, no. Pagar crea el pedido y
+ * lleva a la pasarela.
  */
 const Purchase = ({ user, contracts, repeated }: PurchaseProps) => {
   const { t, i18n } = useTranslation();
@@ -271,7 +271,12 @@ const Purchase = ({ user, contracts, repeated }: PurchaseProps) => {
             {options.data && (
               <PayerStep
                 totalText={totalText}
-                holderMaskedName={options.data.holderMaskedName}
+                options={options.data}
+                lines={summaryLines.map(({ id, quantity }) => ({
+                  productId: id,
+                  itemsQuantity: quantity,
+                }))}
+                pickupPointId={pickupPoint?.id ?? ''}
                 user={user}
               />
             )}

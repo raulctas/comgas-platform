@@ -386,6 +386,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /** @description Un pago nuevo por intento. Errores: PaymentNotAvailable (409, sin pasarela en este entorno), OrderInvalidStatusTransition (409, el pedido ya no espera el pago). */
     post: operations['startOrderPayment'];
     delete?: never;
     options?: never;
@@ -458,6 +459,23 @@ export interface paths {
      *     Responde 200 también si la notificación ya estaba registrada (no repite efectos).
      */
     post: operations['confirmPayment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/fake-payments/{paymentId}/result': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Aprueba o rechaza un pago en la pasarela simulada (404 donde no se usa; nunca en producción) */
+    put: operations['completeFakePayment'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1250,6 +1268,7 @@ export interface components {
       | 'ElectronicInvoiceProviderUnavailable'
       | 'ReturnedCylinderMismatch'
       | 'CylinderHeldByAnotherContract'
+      | 'PaymentNotAvailable'
       | 'PaymentAmountMismatch'
       | 'PaymentAlreadyCompleted'
       | 'PaymentGatewayError'
@@ -1440,6 +1459,8 @@ export interface components {
       suggestedPickupPointId?: components['schemas']['Guid'] | null;
       heldCylindersQuantity: number;
       options: components['schemas']['PurchaseOptionDto'][];
+      /** @description Si en este entorno se puede pagar en línea */
+      isPaymentAvailable: boolean;
     };
     ProductDto: {
       productId: components['schemas']['Guid'];
@@ -1576,14 +1597,14 @@ export interface components {
       order: components['schemas']['OrderDetailDto'];
     };
     PaymentRedirectDto: {
-      paymentId: components['schemas']['Guid'];
-      /** @enum {string} */
-      method: 'GET' | 'POST';
-      /** Format: uri */
+      /**
+       * Format: uri-reference
+       * @description La página de pago; en la pasarela simulada, una ruta de la propia web
+       */
       url: string;
-      formFields: {
-        [key: string]: string;
-      };
+    };
+    FakePaymentResultForm: {
+      succeeded: boolean;
     };
     ResendOrderAccessLinkCommand: {
       reservationCode: components['schemas']['ReservationCode'];
@@ -2861,8 +2882,8 @@ export interface operations {
           'application/json': components['schemas']['PaymentRedirectDto'];
         };
       };
-      400: components['responses']['BadRequest'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
     };
   };
   getOrderInvoice: {
@@ -2960,6 +2981,33 @@ export interface operations {
         content?: never;
       };
       400: components['responses']['BadRequest'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  completeFakePayment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        paymentId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FakePaymentResultForm'];
+      };
+    };
+    responses: {
+      /** @description Resultado guardado */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
     };
   };
   submitContactMessage: {

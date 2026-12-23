@@ -87,4 +87,6 @@ export interface PurchaseOptions {
   suggestedPickupPointId: string | null;
   heldCylinders: number;
   options: PurchaseOption[];
+  /** Si en este entorno se puede pagar en línea. */
+  isPaymentAvailable: boolean;
 }

@@ -99,6 +99,8 @@ export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
   { method: 'GET', pattern: /^\/contracts\/[\w-]+\/purchase-options$/ },
   { method: 'POST', pattern: /^\/orders$/ },
   { method: 'GET', pattern: /^\/orders(\/[\w-]+)?$/ },
+  { method: 'POST', pattern: /^\/orders\/[\w-]+\/payments$/ },
+  { method: 'PUT', pattern: /^\/fake-payments\/[\w-]+\/result$/ },
   { method: 'POST', pattern: /^\/sessions$/ },
   { method: 'DELETE', pattern: /^\/sessions\/current$/ },
   { method: 'GET', pattern: /^\/accounts\/me$/ },

@@ -93,6 +93,8 @@ check "MySQL solo en 127.0.0.1" "127.0.0.1" "$(run_in mysql -N -e 'SELECT @@bind
 check "MySQL en UTC" "+00:00" "$(run_in mysql -N -e 'SELECT @@global.time_zone')"
 check "bases de datos por entorno" "comgas_production" "$(run_in mysql -N -e 'SHOW DATABASES')"
 check "configuración solo para root y comgas" "640 root comgas" "$(run_in stat -c '%a %U %G' /etc/comgas/api-test.env)"
+check "pagos simulados en pruebas, una sola vez" "1" "$(run_in grep -c '^PaymentGateway__Provider=Fake$' /etc/comgas/api-test.env)"
+check "producción sin pagos simulados" "0" "$(run_in grep -c PaymentGateway /etc/comgas/api-production.env || true)"
 check "deploy puede activar la API con sudo" "comgas-api-release activate" "$(run_in sudo -l -U deploy)"
 # sudo lo deniega con «not allowed» o, sin regla NOPASSWD, «a password is required».
 deny="$(run_in runuser -u deploy -- sudo -n /bin/cat /etc/comgas/api-test.env 2>&1 || true)"

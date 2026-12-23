@@ -1,11 +1,12 @@
 using Comgas.Application.Business.Catalog;
+using Comgas.Application.Business.Payments;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Orders;
 
 namespace Comgas.Application.Business.Orders;
 
 /// <summary>Arma el detalle del pedido para el pagador con los datos de catálogo (punto y municipio).</summary>
-public sealed class OrderDetailMapper(ICatalogReadRepository catalog)
+public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentGateway gateway)
 {
     public async Task<OrderDetailDto> Map(Order order, Contract contract, CancellationToken cancellationToken)
     {
@@ -43,6 +44,6 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog)
             // Sin la nota: el motivo de un cambio de estado es para el equipo de COMGAS.
             [.. order.Events.Where(item => item.IsVisibleToPayer).OrderBy(item => item.CreatedAt)
                 .Select(item => new TimelineEventDto(item.CreatedAt, item.Type.ToString(), item.StatusTo, null))],
-            order.Status == OrderStatus.Placed);
+            order.Status == OrderStatus.Placed && gateway.IsAvailable);
     }
 }

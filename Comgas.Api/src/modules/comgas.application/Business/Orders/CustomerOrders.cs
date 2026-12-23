@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 using Comgas.Application.Business.Catalog;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Application.Users;
-using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Orders;
@@ -56,23 +55,14 @@ public sealed class GetOrdersByCustomerQueryHandler(ICustomerOrderReadRepository
 public sealed record GetOrderByReservationCodeQuery(string ReservationCode, string? AccessToken) : Query<OrderDetailDto>;
 
 public sealed class GetOrderByReservationCodeQueryHandler(
-    IOrderRepository orders,
+    OrderAccess access,
     IContractRepository contracts,
-    IUserContextProvider users,
     OrderDetailMapper mapper) : QueryHandler<GetOrderByReservationCodeQuery, OrderDetailDto>
 {
     public override async Task<OrderDetailDto> Handle(GetOrderByReservationCodeQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var order = ReservationCode.TryParse(query.ReservationCode, out var code)
-            ? await orders.FindByReservationCode(code, cancellationToken)
-            : null;
-        var isOwner = order?.CustomerUserId is { } owner && owner == users.UserId;
-        if (order is null || (!isOwner && !order.AcceptsAccessToken(query.AccessToken)))
-        {
-            throw new NotFoundException("Order", query.ReservationCode);
-        }
-
+        var order = await access.Find(query.ReservationCode, query.AccessToken, cancellationToken);
         var contract = await contracts.GetById(order.ContractId, cancellationToken);
         return await mapper.Map(order, contract, cancellationToken);
     }

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { loginAsCustomer, signIn } from './sesion';
 
 test.describe('compra', () => {
-  test('portada → producto → comprar hasta Pagar', async ({ page }) => {
+  test('portada → producto → comprar, pagar y ver el pedido', async ({ page }) => {
     await page.goto('/');
     await expect(
       page.getByRole('heading', {
@@ -46,16 +46,21 @@ test.describe('compra', () => {
     await expect(main.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
     await main.getByRole('button', { name: 'Continuar' }).click();
 
-    // 4. Pagador (con los datos de la cuenta), quién recoge y Pagar, aún desactivado.
+    // 4. Pagador (con los datos de la cuenta), quién recoge y Pagar.
     await expect(main.getByRole('textbox', { name: /Correo/ })).toHaveValue('cliente@example.com');
     await expect(main.getByRole('radio', { name: /El titular del contrato/ })).toBeChecked();
     await expect(main.getByRole('combobox', { name: /País/ })).toHaveValue('ES');
     await main.getByRole('checkbox', { name: /condiciones de venta/ }).check();
 
-    const pay = main.getByRole('button', { name: /Pagar 59/ });
-    await expect(pay).toBeVisible();
-    await expect(pay).toBeDisabled();
-    await expect(main.getByText('El pago en línea estará disponible próximamente')).toBeVisible();
+    // Un pago rechazado deja el pedido guardado: se reintenta desde él.
+    await main.getByRole('button', { name: /Pagar 59/ }).click();
+    await page.getByRole('button', { name: 'Rechazar el pago' }).click();
+    await expect(main.getByText('El pago no se completó')).toBeVisible();
+    await main.getByRole('button', { name: /Pagar 59/ }).click();
+    await page.getByRole('button', { name: 'Aprobar el pago' }).click();
+
+    await expect(main.getByText('Pago recibido')).toBeVisible();
+    await expect(main.getByRole('button', { name: /Pagar/ })).toHaveCount(0);
   });
 
   test('un contrato suspendido no puede comprar', async ({ page }) => {

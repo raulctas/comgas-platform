@@ -135,6 +135,19 @@ public sealed class TestOrder
     }
 
     [TestMethod]
+    public void AnOrderIsPaidOnce()
+    {
+        var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
+        var order = InStatus(OrderStatus.Placed);
+
+        order.MarkAsPaid(at);
+
+        Assert.AreEqual((OrderStatus.Paid, at), (order.Status, order.PaidAt));
+        Assert.AreEqual((OrderStatus.Placed, OrderStatus.Paid, true), (order.Events[^1].StatusFrom, order.Events[^1].StatusTo, order.Events[^1].IsVisibleToPayer));
+        Assert.AreEqual(ComgasErrors.OrderInvalidStatusTransition, Error(() => order.MarkAsPaid(at)));
+    }
+
+    [TestMethod]
     public void AnIncidentIsExplainedWhenItStartsAndWhenItEnds()
     {
         Assert.AreEqual(ComgasErrors.NoteRequired, Error(() => InStatus(OrderStatus.Paid).ChangeStatus(OrderStatus.Incident, null, DateTime.UtcNow)));

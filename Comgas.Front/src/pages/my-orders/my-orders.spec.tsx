@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
 import { apiClient } from 'libs/api/api-client';
@@ -233,5 +234,53 @@ describe('MyOrder', () => {
     renderAt('/account/my-orders/ZZZZZZZZZZ');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No hemos encontrado ese pedido.');
+  });
+
+  it('un pedido sin pagar se puede pagar, y un pago rechazado se reintenta', async () => {
+    mockApi(customer, () => ({ ...detail, canRetryPayment: true }));
+    const post = vi
+      .spyOn(apiClient, 'post')
+      .mockRejectedValueOnce(new ApiError(409))
+      .mockResolvedValue({ data: { url: '/account' } });
+    renderAt('/account/my-orders/ABCDEFGHJK?payment=failed');
+
+    expect(await screen.findByText('El pago no se completó')).toBeInTheDocument();
+    expect(screen.queryByText('Falta pagarlo')).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Pagar 15/ }));
+    expect(await screen.findByText(/No hemos podido abrir la página de pago/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Pagar 15/ }));
+
+    expect(await screen.findByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/orders/ABCDEFGHJK/payments');
+  });
+
+  it('una pasarela de verdad se abre en su propia dirección', async () => {
+    mockApi(customer, () => ({ ...detail, canRetryPayment: true }));
+    vi.spyOn(apiClient, 'post').mockResolvedValue({ data: { url: 'https://pasarela.example/1' } });
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    renderAt('/account/my-orders/ABCDEFGHJK');
+    expect(
+      await screen.findByText('Cuando lo pagues empezaremos a prepararlo.'),
+    ).toBeInTheDocument();
+
+    await userEvent.setup().click(screen.getByRole('button', { name: /Pagar 15/ }));
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('https://pasarela.example/1'));
+    vi.unstubAllGlobals();
+  });
+
+  it('el resultado lo decide el pedido, no la dirección', async () => {
+    mockApi(customer, () => ({ ...detail, status: 'Paid', paidAt: '2026-12-20T18:10:00Z' }));
+    const { unmount } = renderAt('/account/my-orders/ABCDEFGHJK?payment=ok');
+    expect(await screen.findByText('Pago recibido')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Pagar/ })).not.toBeInTheDocument();
+    unmount();
+
+    mockApi(customer, () => detail);
+    renderAt('/account/my-orders/ABCDEFGHJK?payment=ok');
+    expect(await screen.findByText(/estará disponible próximamente/)).toBeInTheDocument();
+    expect(screen.queryByText('Pago recibido')).not.toBeInTheDocument();
   });
 });

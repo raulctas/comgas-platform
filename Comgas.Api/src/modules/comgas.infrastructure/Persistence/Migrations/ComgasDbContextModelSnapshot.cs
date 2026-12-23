@@ -3589,6 +3589,112 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.ToTable("OrderLines");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Payments.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Payment");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Completed_At");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Payment_Kind");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Order");
+
+                    b.Property<byte>("Provider")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Payment_Provider");
+
+                    b.Property<string>("ProviderNotification")
+                        .HasMaxLength(255)
+                        .HasColumnType("json")
+                        .HasColumnName("Provider_Notification");
+
+                    b.Property<string>("ProviderReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("Provider_Reference");
+
+                    b.Property<int>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("Row_Version");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Payment_Status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.ComplexProperty<Dictionary<string, object>>("Amount", "Comgas.Domain.Payments.Payment.Amount#Money", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("Amount");
+
+                            b1.Property<string>("CurrencyId")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("char(3)")
+                                .HasColumnName("ID_Currency")
+                                .IsFixedLength();
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("PK_Payments");
+
+                    b.HasIndex("Kind")
+                        .HasDatabaseName("IDX_Payments_ID_Payment_Kind");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IDX_Payments_ID_Payment_Status");
+
+                    b.HasIndex("OrderId", "Status")
+                        .HasDatabaseName("IDX_Payments_ID_Order_ID_Payment_Status");
+
+                    b.HasIndex("Provider", "ProviderReference")
+                        .IsUnique()
+                        .HasDatabaseName("UK_Payments_ID_Payment_Provider_Provider_Reference");
+
+                    b.ToTable("Payments");
+                });
+
             modelBuilder.Entity("Comgas.Domain.PickupPoints.PickupPoint", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4427,6 +4533,37 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_OrderLines_ProductTypes");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Payments.Payment", b =>
+                {
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Payments.PaymentKind>", null)
+                        .WithMany()
+                        .HasForeignKey("Kind")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Payments_PaymentKinds");
+
+                    b.HasOne("Comgas.Domain.Orders.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Payments_Orders");
+
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Payments.PaymentProvider>", null)
+                        .WithMany()
+                        .HasForeignKey("Provider")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Payments_PaymentProviders");
+
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Payments.PaymentStatus>", null)
+                        .WithMany()
+                        .HasForeignKey("Status")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Payments_PaymentStatuses");
                 });
 
             modelBuilder.Entity("Comgas.Domain.PickupPoints.PickupPoint", b =>

@@ -924,7 +924,10 @@
       "acceptsTerms": "Acepto las <terms>condiciones de venta</terms>, incluida la de no reembolso si no se entrega el cilindro vacío en una recarga.",
       "pay": "Pagar {{total}}",
       "paySoon": "El pago en línea estará disponible próximamente",
-      "seller": "Vende y factura ENERGY & COMGAS SRL (República Dominicana). Entrega COMGAS SURL en Cuba."
+      "seller": "Vende y factura ENERGY & COMGAS SRL (República Dominicana). Entrega COMGAS SURL en Cuba.",
+      "errorTitle": "No hemos podido hacer el pedido",
+      "errorChanged": "Algo de lo que elegiste ya no está disponible para este contrato o este punto. Revisa los servicios y el punto de entrega.",
+      "errorGeneric": "No se ha cobrado nada. Inténtalo de nuevo en unos minutos."
     },
     "collector": {
       "title": "¿Quién recoge el pedido?",
@@ -1543,6 +1546,13 @@
       "code": "El código del pedido: {{code}}.",
       "cylinders_one": "{{count}} cilindro vacío y en buen estado. Sin él no se entrega la recarga.",
       "cylinders_other": "{{count}} cilindros vacíos y en buen estado. Sin ellos no se entregan las recargas."
+    },
+    "payment": {
+      "okTitle": "Pago recibido",
+      "okText": "Gracias por tu compra. Aquí puedes seguir tu pedido.",
+      "failedTitle": "El pago no se completó",
+      "failedText": "No se ha cobrado nada. Tu pedido está guardado: puedes volver a intentarlo.",
+      "startError": "No hemos podido abrir la página de pago. Inténtalo de nuevo en unos minutos."
     }
   },
   "staffDashboard": {
@@ -1820,6 +1830,20 @@
       "title": "Pedido reembolsado",
       "text": "El importe se ha devuelto a la tarjeta con la que se pagó."
     },
-    "contact": "Contactar"
+    "contact": "Contactar",
+    "placedPay": {
+      "title": "Falta pagarlo",
+      "text": "Cuando lo pagues empezaremos a prepararlo."
+    }
+  },
+  "testPayment": {
+    "title": "Pago de prueba",
+    "notice": "Aquí no se cobra nada. Elige cómo quieres que acabe el pago.",
+    "order": "Pedido",
+    "total": "Total",
+    "approve": "Aprobar el pago",
+    "reject": "Rechazar el pago",
+    "errorTitle": "No se ha podido completar: puede que este pago ya haya terminado",
+    "backToOrder": "Volver al pedido"
   }
 }

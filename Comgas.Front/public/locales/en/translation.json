@@ -924,7 +924,10 @@
       "acceptsTerms": "I accept the <terms>terms of sale</terms>, including no refund if the empty cylinder is not handed in for a refill.",
       "pay": "Pay {{total}}",
       "paySoon": "Online payment will be available soon",
-      "seller": "Sold and invoiced by ENERGY & COMGAS SRL (Dominican Republic). Delivered by COMGAS SURL in Cuba."
+      "seller": "Sold and invoiced by ENERGY & COMGAS SRL (Dominican Republic). Delivered by COMGAS SURL in Cuba.",
+      "errorTitle": "We could not place the order",
+      "errorChanged": "Something you chose is no longer available for this contract or pickup point. Check the services and the pickup point.",
+      "errorGeneric": "Nothing was charged. Try again in a few minutes."
     },
     "collector": {
       "title": "Who collects the order?",
@@ -1543,6 +1546,13 @@
       "code": "The order code: {{code}}.",
       "cylinders_one": "{{count}} empty cylinder in good condition. Without it the refill is not handed over.",
       "cylinders_other": "{{count}} empty cylinders in good condition. Without them the refills are not handed over."
+    },
+    "payment": {
+      "okTitle": "Payment received",
+      "okText": "Thank you for your purchase. You can follow your order here.",
+      "failedTitle": "The payment was not completed",
+      "failedText": "Nothing was charged. Your order is saved: you can try again.",
+      "startError": "We could not open the payment page. Try again in a few minutes."
     }
   },
   "staffDashboard": {
@@ -1820,6 +1830,20 @@
       "title": "Order refunded",
       "text": "The amount has been returned to the card used to pay."
     },
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "placedPay": {
+      "title": "Payment pending",
+      "text": "We will start preparing it once you pay."
+    }
+  },
+  "testPayment": {
+    "title": "Test payment",
+    "notice": "Nothing is charged here. Choose how the payment should end.",
+    "order": "Order",
+    "total": "Total",
+    "approve": "Approve the payment",
+    "reject": "Reject the payment",
+    "errorTitle": "It could not be completed: this payment may have already finished",
+    "backToOrder": "Back to the order"
   }
 }

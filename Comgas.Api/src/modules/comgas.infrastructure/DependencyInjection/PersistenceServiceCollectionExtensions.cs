@@ -60,7 +60,6 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ContractNumberGenerator>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<ICylinderRepository, CylinderRepository>();
-        services.AddScoped<OrderDetailMapper>();
         services.AddOptions<ContractOptions>().Bind(configuration.GetSection(ContractOptions.SectionName));
         services.AddOptions<AccountOptions>().Bind(configuration.GetSection(AccountOptions.SectionName));
         services.AddOptions<CommercialNotificationOptions>().Bind(configuration.GetSection(CommercialNotificationOptions.SectionName));

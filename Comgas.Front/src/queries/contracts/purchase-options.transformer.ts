@@ -19,4 +19,5 @@ export const toPurchaseOptions = (dto: Schemas['ContractPurchaseOptionsDto']): P
     price: toMoney(option.price),
     maxQuantity: option.maxItemsQuantity,
   })),
+  isPaymentAvailable: dto.isPaymentAvailable,
 });

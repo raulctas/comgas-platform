@@ -56,6 +56,7 @@ const ManagedPickupPoint = lazyPage(
   'ManagedPickupPoint',
 );
 const AccountContracts = lazyPage(() => import('pages/account-contracts'), 'AccountContracts');
+const TestPayment = lazyPage(() => import('pages/test-payment'), 'TestPayment');
 const MyOrders = lazyPage(() => import('pages/my-orders'), 'MyOrders');
 const MyOrder = lazyPage(() => import('pages/my-orders'), 'MyOrder');
 const StaffDashboard = lazyPage(() => import('pages/staff-dashboard'), 'StaffDashboard');
@@ -154,6 +155,7 @@ export const routes = (
       <Route path={routePaths.resetPassword} element={<ResetPassword />} />
       <Route path={routePaths.signup} element={<Signup />} />
       <Route path={routePaths.confirmEmail} element={<ConfirmEmail />} />
+      <Route path={routePaths.testPayment} element={<TestPayment />} />
     </Route>
     {/* El antiguo panel lleva a Mi cuenta. */}
     <Route path={routePaths.admin} element={<Navigate to={routePaths.account} replace />} />

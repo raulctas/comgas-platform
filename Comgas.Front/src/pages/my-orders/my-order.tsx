@@ -1,8 +1,9 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
+import { Button } from 'components/button';
 import { PageLoader } from 'components/page-loader';
 import { PickupPointCard } from 'components/pickup-point-card';
 import { routes } from 'constants/routes';
@@ -10,6 +11,7 @@ import { usePageTitle } from 'hooks/use-page-title';
 import type { OrderStatus } from 'interfaces/managed-orders';
 import { formatDateTime, formatMoney } from 'libs/format';
 import { CustomerOrder, useCustomerOrder } from 'queries/customer-orders';
+import { usePayOrder } from 'queries/payments';
 
 import { CustomerOnly } from '../account-contracts/customer-only';
 import styles from '../managed-orders/managed-orders.module.css';
@@ -50,6 +52,54 @@ const WhatToBring = ({ order }: { order: CustomerOrder }) => {
   );
 };
 
+/** Pagar un pedido que se quedó sin pagar, o volver a intentarlo si el pago falló. */
+const PayOrder = ({ order }: { order: CustomerOrder }) => {
+  const { t, i18n } = useTranslation();
+  const pay = usePayOrder();
+
+  return (
+    <>
+      {pay.isError && <Alert variant="error">{t('myOrders.payment.startError')}</Alert>}
+      <Button
+        size="lg"
+        disabled={pay.isPending}
+        onClick={() => pay.mutate(order.reservationCode)}
+        iconStart={<Lock aria-hidden="true" size={18} />}
+      >
+        {t('buyPage.payer.pay', { total: formatMoney(order.total, i18n.language) })}
+      </Button>
+    </>
+  );
+};
+
+/**
+ * Qué pasa ahora con el pedido y, al volver de la pasarela (?payment=), el resultado. Manda
+ * el estado del pedido, no la dirección.
+ */
+const OrderNews = ({ order }: { order: CustomerOrder }) => {
+  const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const result = searchParams.get('payment');
+
+  if (result === 'failed' && order.canPay) {
+    return (
+      <Alert variant="error" title={t('myOrders.payment.failedTitle')}>
+        {t('myOrders.payment.failedText')}
+      </Alert>
+    );
+  }
+  return (
+    <>
+      {result === 'ok' && order.paidAt && (
+        <Alert variant="success" title={t('myOrders.payment.okTitle')}>
+          {t('myOrders.payment.okText')}
+        </Alert>
+      )}
+      <OrderNext order={order} />
+    </>
+  );
+};
+
 const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const { t, i18n } = useTranslation();
   usePageTitle(t('managedOrders.detail.title', { code: reservationCode }));
@@ -71,9 +121,10 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             <OrderStatusBadge status={order.data.status} />
           </header>
 
-          <OrderNext order={order.data} />
+          <OrderNews order={order.data} />
           <OrderProgress status={order.data.status} />
           <div className={orderStyles.actions}>
+            {order.data.canPay && <PayOrder order={order.data} />}
             <RepeatOrderLink order={order.data} />
           </div>
 

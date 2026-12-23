@@ -62,6 +62,11 @@ export const routes = {
   accountOrder: (reservationCode: string) => `/account/orders/${reservationCode}`,
   myOrders: '/account/my-orders',
   myOrder: (reservationCode: string) => `/account/my-orders/${reservationCode}`,
+  /** El pedido al volver de la pasarela, con el resultado del pago. */
+  paidOrder: (reservationCode: string, result: 'ok' | 'failed') =>
+    `/account/my-orders/${reservationCode}?payment=${result}`,
+  /** Página de la pasarela simulada (PaymentRedirectDto.url). */
+  testPayment: '/test-payment/:paymentId',
   /** Muestra del sistema de diseño; solo existe en desarrollo. */
   designSystem: '/design-system',
 } as const;
