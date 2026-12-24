@@ -3,6 +3,7 @@ using Comgas.Application.Business.Orders;
 using Comgas.BuildingBlocks.Domain.Entities;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Contracts;
+using Comgas.Domain.Cylinders;
 using Comgas.Domain.Orders;
 using Comgas.Domain.Payments;
 using Comgas.Domain.PickupPoints;
@@ -31,6 +32,7 @@ public sealed class SampleOrders(
     public const string ProductionDatabase = "comgas_production";
 
     private const string TermsVersion = "ejemplo";
+    private const string CylinderPrefix = "EJEMPLO-";
     private const string NewCylinder = "cilindro-nuevo-10kg";
     private const string Refill = "recarga-10kg";
     private const string Module = "modulo-instalacion";
@@ -154,12 +156,28 @@ public sealed class SampleOrders(
         await context.Set<OrderLine>().IgnoreQueryFilters().Where(line => orderIds.Contains(line.OrderId)).ExecuteDeleteAsync(cancellationToken);
         // Los de un cliente se pueden pagar con la pasarela simulada.
         await context.Set<Payment>().IgnoreQueryFilters().Where(payment => orderIds.Contains(payment.OrderId)).ExecuteDeleteAsync(cancellationToken);
+        await RemoveCylinders(orderIds, cancellationToken);
         await orders.ExecuteDeleteAsync(cancellationToken);
         await context.Set<Contract>().IgnoreQueryFilters()
             .Where(contract => ContractKeys.Contains(contract.IdempotencyKey)
-                && !context.Set<Order>().IgnoreQueryFilters().Any(order => order.ContractId == contract.Id))
+                && !context.Set<Order>().IgnoreQueryFilters().Any(order => order.ContractId == contract.Id)
+                && !context.Set<Cylinder>().IgnoreQueryFilters().Any(cylinder => cylinder.ContractId == contract.Id))
             .ExecuteDeleteAsync(cancellationToken);
         return orderIds.Count;
+    }
+
+    /// <summary>Los de ejemplo y los que se entregaron con esos pedidos, salvo los que ya han pasado por un pedido de verdad.</summary>
+    private async Task RemoveCylinders(List<Guid> orderIds, CancellationToken cancellationToken)
+    {
+        var deliveries = context.Set<OrderDeliveryCylinder>().IgnoreQueryFilters();
+        await deliveries.Where(item => orderIds.Contains(item.OrderId)).ExecuteDeleteAsync(cancellationToken);
+        var cylinders = context.Set<Cylinder>().IgnoreQueryFilters();
+        await cylinders
+            .Where(cylinder => (cylinder.SerialNumber.StartsWith(CylinderPrefix) || orderIds.Contains(cylinder.LastOrderId!.Value))
+                && !deliveries.Any(item => item.CylinderId == cylinder.Id))
+            .ExecuteDeleteAsync(cancellationToken);
+        await cylinders.Where(cylinder => orderIds.Contains(cylinder.LastOrderId!.Value))
+            .ExecuteUpdateAsync(update => update.SetProperty(cylinder => cylinder.LastOrderId, (Guid?)null), cancellationToken);
     }
 
     private async Task<Contract> SampleContract(int index, CancellationToken cancellationToken)
@@ -196,6 +214,15 @@ public sealed class SampleOrders(
         var payer = new PayerDetails("Ana Pagadora", "ana@example.com", "+34600000000", "ES");
         var heldCylinders = sample.Slug == Refill ? sample.Quantity : 0;
         var (order, _) = Order.Place(ReservationCode.Generate(), contract, point, [(product!, sample.Quantity)], heldCylinders, payer, "es", TermsVersion, key, customerUserId);
+
+        // Los vacíos que tendrá que traer al recoger las recargas.
+        var emptyCylinders = IsClosed(sample.Status) ? 0 : order.ExpectedReturnedCylindersQuantity;
+        for (var index = 0; index < emptyCylinders; index++)
+        {
+            var cylinder = Cylinder.Register(CylinderPrefix + ReservationCode.RandomString(5), Cylinder.NominalWeightKilograms, 12.5m);
+            cylinder.AssignTo(contract.Id, null);
+            context.Add(cylinder);
+        }
 
         var placedAt = clock.UtcNow.AddDays(-sample.DaysAgo);
         foreach (var entity in order.Lines.Cast<IAuditableEntity>().Concat(order.Events).Append(order))
@@ -237,6 +264,8 @@ public sealed class SampleOrders(
             AddEvent(order.Id, OrderEventType.ContactAttempt, null, null, null, placedAt.AddHours(24 + 80), sample.Contact.ToEventData());
         }
     }
+
+    private static bool IsClosed(OrderStatus status) => status is OrderStatus.Delivered or OrderStatus.Cancelled or OrderStatus.Refunded;
 
     /// <summary>Por qué estados pasa el pedido después de Placed, a cuántas horas de hacerlo y qué fecha rellena cada uno.</summary>
     private static (OrderStatus Status, double Hours, string? Date)[] StepsTo(OrderStatus status)

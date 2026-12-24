@@ -59,6 +59,9 @@ export const routes = {
   accountPickupPoints: '/account/pickup-points',
   accountPickupPointNew: '/account/pickup-points/new',
   accountPickupPoint: (pickupPointId: string) => `/account/pickup-points/${pickupPointId}`,
+  /** Entregar un pedido con su código de recogida; desde un pedido, con el suyo ya puesto. */
+  accountDeliver: '/account/deliver',
+  accountDeliverOrder: (reservationCode: string) => `/account/deliver?order=${reservationCode}`,
   accountOrder: (reservationCode: string) => `/account/orders/${reservationCode}`,
   myOrders: '/account/my-orders',
   myOrder: (reservationCode: string) => `/account/my-orders/${reservationCode}`,

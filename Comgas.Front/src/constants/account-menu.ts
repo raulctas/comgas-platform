@@ -33,6 +33,7 @@ const STAFF_ORDERS: AccountMenuGroup = {
   key: 'orders',
   items: [
     { labelKey: 'dashboard', to: routes.accountDashboard },
+    { labelKey: 'deliver', to: routes.accountDeliver },
     { labelKey: 'openOrders', to: routes.accountOrders },
     { labelKey: 'orderHistory', to: routes.accountOrdersHistory },
   ],

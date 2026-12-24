@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using Comgas.BuildingBlocks.Domain.ValueObjects;
 
 namespace Comgas.Domain.Orders;
@@ -31,6 +32,19 @@ public sealed class PickupCode : ValueObject
             $"{Prefix}.{reservationCode.Value}.{OrderAccessToken.Base64Url(RandomNumberGenerator.GetBytes(16))}",
             ReservationCode.RandomString(VerificationCodeLength));
     }
+
+    /// <summary>De qué pedido es el QR leído, o null si no es un código de recogida.</summary>
+    public static string? ReadReservationCode(string? content) =>
+        content?.Trim().Split('.') is [Prefix, var reservationCode, _] ? reservationCode : null;
+
+    /// <summary>Si lo leído del QR, o el código corto tecleado, es de este pedido.</summary>
+    public bool Matches(string? content, string? verificationCode) =>
+        string.IsNullOrWhiteSpace(content)
+            ? AreEqual(verificationCode?.Trim().ToUpperInvariant(), VerificationCode)
+            : AreEqual(content.Trim(), Content);
+
+    private static bool AreEqual(string? presented, string expected) =>
+        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(presented ?? string.Empty), Encoding.UTF8.GetBytes(expected));
 
     /// <summary>Lo contrario de <see cref="ToString"/>, para leer el que está guardado.</summary>
     public static PickupCode Parse(string text)

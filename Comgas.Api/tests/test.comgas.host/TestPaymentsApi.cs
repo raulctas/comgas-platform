@@ -22,6 +22,13 @@ public sealed class TestPaymentsApi
 {
     private static readonly ComgasApiFactory Factory = new();
 
+    /// <summary>
+    /// Las pruebas van en paralelo y WebApplicationFactory puede arrancar dos veces si dos lo piden a la vez: cada
+    /// arranque firma los pagos con su propia clave.
+    /// </summary>
+    [ClassInitialize]
+    public static void StartFactory(TestContext context) => _ = Factory.Server;
+
     [ClassCleanup]
     public static void DisposeFactory() => Factory.Dispose();
 
@@ -105,6 +112,73 @@ public sealed class TestPaymentsApi
     }
 
     [TestMethod]
+    public async Task AManagerDeliversWithTheCodeAndTheCylinderCanBeRefilledLater()
+    {
+        using var client = await Factory.CreateCustomerClient();
+        using var manager = Factory.CreateHttpsClient();
+        using var signIn = await manager.GetAsync(Relative("probe/sign-in/Manager"));
+        await ComgasApiFactory.RefreshToken(manager);
+        var number = await TestOrdersApi.NewContract(client);
+        var serial = $"T-{Guid.CreateVersion7():N}"[..20].ToUpperInvariant();
+
+        async Task<(string Code, string VerificationCode)> ReadyOrder(string slug)
+        {
+            var form = TestOrdersApi.Order(number, await TestOrdersApi.ProductId(client, slug), 1);
+            var code = (await Json(await client.PostAsJsonAsync(Relative("orders"), form), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
+            await Complete(client, await Start(client, code), true, HttpStatusCode.NoContent);
+            var pickup = await Json(await client.GetAsync(Relative($"orders/{code}/pickup-code")), HttpStatusCode.OK);
+            foreach (var status in new[] { "InWarehouse", "ReadyForPickup" })
+            {
+                var version = (await Json(await manager.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK)).GetProperty("rowVersion").GetInt32();
+                await Json(await manager.PostAsJsonAsync(Relative($"management/orders/{code}/status-changes"), new { TargetStatus = status, RowVersion = version }), HttpStatusCode.OK);
+            }
+
+            return (code, pickup.GetProperty("verificationCode").GetString()!);
+        }
+
+        async Task<JsonElement> Verify(string code, string verificationCode, HttpStatusCode expected) =>
+            await Json(await manager.PostAsJsonAsync(Relative("management/pickup-codes/verifications"), new { ReservationCode = code, VerificationCode = verificationCode }), expected);
+
+        async Task<JsonElement> Deliver(string code, object form, HttpStatusCode expected) =>
+            await Json(await manager.PostAsJsonAsync(Relative($"management/orders/{code}/deliveries"), form), expected);
+
+        var (first, firstCode) = await ReadyOrder("cilindro-nuevo-10kg");
+        Assert.AreEqual("PickupCodeMismatch", (await Verify(first, "XXXXXX", HttpStatusCode.Conflict)).GetProperty("code").GetString());
+        var verified = await Verify(first, firstCode, HttpStatusCode.OK);
+        Assert.AreEqual(1, verified.GetProperty("cylindersToDeliverQuantity").GetInt32());
+        Assert.AreEqual("85010112345", verified.GetProperty("order").GetProperty("fullPickupPerson").GetProperty("nationalId").GetString());
+        var rowVersion = verified.GetProperty("order").GetProperty("rowVersion").GetInt32();
+        object Form(object[] delivered, string[] returned, string verificationCode, int version, bool checks = true) =>
+            new { VerificationCode = verificationCode, DeliveredCylinders = delivered, ReturnedCylinderSerialNumbers = returned, ChecksConfirmed = checks, RowVersion = version };
+
+        await Deliver(first, Form([], [], firstCode, rowVersion, checks: false), HttpStatusCode.BadRequest);
+        var noTare = await Deliver(first, Form([new { SerialNumber = serial, GrossWeightKilograms = 22.5 }], [], firstCode, rowVersion), HttpStatusCode.Conflict);
+        Assert.AreEqual(("CylinderTareRequired", serial), (noTare.GetProperty("code").GetString(), noTare.GetProperty("details").GetProperty("serialNumber").GetString()));
+        var done = await Deliver(first, Form([new { SerialNumber = serial.ToLowerInvariant(), GrossWeightKilograms = 22.5, TareWeightKilograms = 12.5 }], [], firstCode, rowVersion), HttpStatusCode.OK);
+        Assert.AreEqual("Delivered", done.GetProperty("status").GetString());
+        Assert.AreEqual("OrderAlreadyDelivered", (await Verify(first, firstCode, HttpStatusCode.Conflict)).GetProperty("code").GetString());
+
+        // Ya tiene un cilindro: puede comprar la recarga y, al recogerla, lo entrega vacío.
+        var (refill, refillCode) = await ReadyOrder("recarga-10kg");
+        var second = await Verify(refill, refillCode, HttpStatusCode.OK);
+        Assert.AreEqual(serial, second.GetProperty("heldCylinders")[0].GetString());
+        rowVersion = second.GetProperty("order").GetProperty("rowVersion").GetInt32();
+        object[] full = [new { SerialNumber = $"{serial}-B", GrossWeightKilograms = 22.6, TareWeightKilograms = 12.5 }];
+        Assert.AreEqual("ReturnedCylinderMismatch", (await Deliver(refill, Form(full, ["OTRO"], refillCode, rowVersion), HttpStatusCode.Conflict)).GetProperty("code").GetString());
+        await Deliver(refill, Form(full, [serial], refillCode, rowVersion), HttpStatusCode.OK);
+
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
+        var saved = (await scope.ServiceProvider.GetRequiredService<IOrderRepository>().FindByReservationCode(ReservationCode.Parse(refill), CancellationToken.None))!;
+        CollectionAssert.AreEquivalent(new[] { serial, $"{serial}-B" }, saved.DeliveryCylinders.Select(item => item.SerialNumber).ToArray());
+        var email = (await Emails(context, EmailTemplateCode.OrderDelivered, refill))[0];
+        var rendered = scope.ServiceProvider.GetRequiredService<IEmailRenderer>().Render(email.TemplateCode, "es", email.TemplateData);
+        StringAssert.Contains(rendered.TextBody, $"{serial}-B (10,1 kg)");
+        using var forbidden = await client.PostAsJsonAsync(Relative("management/pickup-codes/verifications"), new { ReservationCode = refill, VerificationCode = refillCode });
+        Assert.AreEqual(HttpStatusCode.Forbidden, forbidden.StatusCode);
+    }
+
+    [TestMethod]
     public async Task OrdersThatNobodyPaysInADayAreCancelledUnlessTheyAreBeingPaid()
     {
         using var client = await Factory.CreateCustomerClient();
@@ -151,7 +225,7 @@ public sealed class TestPaymentsApi
         Assert.AreEqual("InvalidSignature", (await Json(forged, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
         Assert.AreEqual("Placed", (await Order(client, code)).GetProperty("status").GetString());
         using var signed = await gateway.SendAsync(Notification(notification.Body, notification.Headers[FakePaymentGateway.SignatureHeader]));
-        Assert.AreEqual(HttpStatusCode.OK, signed.StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK, signed.StatusCode, await signed.Content.ReadAsStringAsync());
         Assert.AreEqual("Paid", (await Order(client, code)).GetProperty("status").GetString());
     }
 

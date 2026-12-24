@@ -11,5 +11,8 @@ public sealed record NotCollectedOrderDomainEvent(Guid OrderId, DateTime Occurre
 /// <summary>La pasarela ha cobrado el pedido: se envía el código de recogida y se avisa a la Dirección Comercial.</summary>
 public sealed record PaidOrderDomainEvent(Guid OrderId, string PaymentReference, DateTime OccurredAt) : DomainEvent(OccurredAt);
 
+/// <summary>El pedido se ha entregado en el punto: se confirma por correo.</summary>
+public sealed record DeliveredOrderDomainEvent(Guid OrderId, DateTime OccurredAt) : DomainEvent(OccurredAt);
+
 /// <summary>El pedido se ha cancelado porque nadie lo ha pagado a tiempo.</summary>
 public sealed record ExpiredOrderDomainEvent(Guid OrderId, DateTime OccurredAt) : DomainEvent(OccurredAt);

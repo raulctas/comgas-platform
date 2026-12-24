@@ -1,13 +1,15 @@
 using Comgas.Application.Business.Orders.Management;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Host.Controllers;
+using Comgas.BuildingBlocks.Host.RateLimiting;
 using Comgas.BuildingBlocks.Host.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Comgas.Host.Controllers.Management;
 
-/// <summary>Pedidos en el panel: listado, ficha completa, cambios de estado, notas internas y contactos con el titular (gestores y administradores).</summary>
+/// <summary>Pedidos en el panel: listado, ficha completa, cambios de estado, entrega con el código de recogida, notas internas y contactos con el titular (gestores y administradores).</summary>
 [Authorize(Policy = AuthorizationPolicies.Management)]
 public sealed class ManagedOrdersController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {
@@ -29,6 +31,16 @@ public sealed class ManagedOrdersController(ICommandSender commandSender, IQuery
 
     [HttpPost("~/management/orders/{reservationCode}/status-changes")]
     public Task<ManagedOrderDetailDto> ChangeStatus(string reservationCode, ChangeOrderStatusCommand command, CancellationToken cancellationToken) =>
+        CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);
+
+    [HttpPost("~/management/pickup-codes/verifications")]
+    [EnableRateLimiting(RateLimitPolicies.PublicForms)]
+    public Task<PickupVerificationDto> VerifyPickupCode(VerifyPickupCodeQuery query, CancellationToken cancellationToken) =>
+        QuerySender.Send(query, cancellationToken);
+
+    [HttpPost("~/management/orders/{reservationCode}/deliveries")]
+    [EnableRateLimiting(RateLimitPolicies.PublicForms)]
+    public Task<ManagedOrderDetailDto> RegisterDelivery(string reservationCode, RegisterOrderDeliveryCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);
 
     [HttpPost("~/management/orders/{reservationCode}/contact-attempts")]

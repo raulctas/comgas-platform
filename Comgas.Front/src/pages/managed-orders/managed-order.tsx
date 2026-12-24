@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
+import { ButtonLink } from 'components/button';
 import { PageLoader } from 'components/page-loader';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
@@ -67,6 +68,13 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
               {order.data.allowedStatuses.length > 0 && (
                 <section className={styles.card} aria-labelledby="change-status">
                   <h2 id="change-status">{t('managedOrders.changeStatus.title')}</h2>
+                  {order.data.status === 'ReadyForPickup' && (
+                    <div className={styles.actions}>
+                      <ButtonLink to={routes.accountDeliverOrder(order.data.reservationCode)}>
+                        {t('deliverOrder.deliverThis')}
+                      </ButtonLink>
+                    </div>
+                  )}
                   <ChangeStatusForm
                     order={order.data}
                     onChanged={() => setConflict(false)}

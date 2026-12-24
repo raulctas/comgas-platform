@@ -1,4 +1,9 @@
-import type { ManagedOrder, ManagedOrderPage, OrderStatusCount } from 'interfaces/managed-orders';
+import type {
+  ManagedOrder,
+  ManagedOrderPage,
+  OrderStatusCount,
+  PickupVerification,
+} from 'interfaces/managed-orders';
 import type { Schemas } from 'libs/api/schemas';
 import { toMoney } from 'queries/catalog/catalog.transformer';
 
@@ -100,4 +105,13 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
   })),
   allowedStatuses: dto.allowedStatuses,
   rowVersion: dto.rowVersion,
+});
+
+export const toPickupVerification = (
+  dto: Schemas['PickupVerificationDto'],
+): PickupVerification => ({
+  order: toManagedOrder(dto.order),
+  cylindersToDeliver: dto.cylindersToDeliverQuantity,
+  cylindersToReturn: dto.order.expectedReturnedCylindersQuantity,
+  heldCylinders: dto.heldCylinders,
 });

@@ -60,6 +60,9 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Navigation(order => order.Lines).HasField("_lines").UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.HasMany(order => order.Events).WithOne().HasForeignKey(item => item.OrderId);
         builder.Navigation(order => order.Events).HasField("_events").UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasMany(order => order.DeliveryCylinders).WithOne().HasForeignKey(item => item.OrderId);
+        builder.Navigation(order => order.DeliveryCylinders).HasField("_deliveryCylinders").UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Ignore(order => order.CylindersToDeliverQuantity);
         builder.HasIndex(order => order.ReservationCode).IsUnique().HasDatabaseName("UK_Orders_Reservation_Code");
         builder.HasIndex(order => order.IdempotencyKey).IsUnique().HasDatabaseName("UK_Orders_Idempotency_Key");
         builder.HasIndex(order => new { order.Status, order.PickupAvailableFrom });
@@ -92,9 +95,22 @@ internal sealed class OrderEventConfiguration : IEntityTypeConfiguration<OrderEv
         builder.HasEnumeration(item => item.Type).HasColumnName("ID_Order_Event_Type");
         builder.HasEnumeration(item => item.StatusFrom).HasColumnName("ID_Order_Status_From");
         builder.HasEnumeration(item => item.StatusTo).HasColumnName("ID_Order_Status_To");
-        builder.Property(item => item.Note).HasMaxLength(1000);
+        builder.Property(item => item.Note).HasMaxLength(OrderEvent.NoteMaxLength);
         builder.Property(item => item.EventData).HasColumnType("json");
         builder.HasIndex(item => new { item.OrderId, item.CreatedAt });
+    }
+}
+
+internal sealed class OrderDeliveryCylinderConfiguration : IEntityTypeConfiguration<OrderDeliveryCylinder>
+{
+    public void Configure(EntityTypeBuilder<OrderDeliveryCylinder> builder)
+    {
+        builder.Property(item => item.Id).ValueGeneratedNever();
+        builder.HasOne<Cylinder>().WithMany().HasForeignKey(item => item.CylinderId);
+        builder.Property(item => item.SerialNumber).HasMaxLength(Cylinder.SerialNumberMaxLength);
+        builder.HasEnumeration(item => item.Direction);
+        builder.Property(item => item.GrossWeightKilograms).IsWeight();
+        builder.Property(item => item.NetWeightKilograms).IsWeight();
     }
 }
 

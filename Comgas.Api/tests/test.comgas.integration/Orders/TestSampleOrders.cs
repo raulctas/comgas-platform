@@ -5,6 +5,7 @@ using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain.Contracts;
+using Comgas.Domain.Cylinders;
 using Comgas.Domain.Emails;
 using Comgas.Domain.Orders;
 using Comgas.Domain.Payments;
@@ -51,6 +52,16 @@ public sealed class TestSampleOrders : IntegrationTesterBase
                 Assert.AreEqual(order.PaidAt is not null, order.ProtectedPickupCode is not null);
             }
 
+            // Cada recarga por recoger tiene sus vacíos. Se entrega una; el cilindro que da pasa después por un pedido de verdad.
+            var refill = (await new OrderRepository(context).FindByReservationCode(orders.First(order => order.Status == OrderStatus.ReadyForPickup && order.ExpectedReturnedCylindersQuantity == 1).ReservationCode, CancellationToken))!;
+            var empties = await context.Set<Cylinder>().Where(cylinder => cylinder.ContractId == refill.ContractId).Take(1).ToListAsync(CancellationToken);
+            StringAssert.StartsWith(empties.Single().SerialNumber, "EJEMPLO-");
+            var (used, unused) = (Cylinder.Register("REAL-1", 10, 12.5m), Cylinder.Register("REAL-2", 10, 12.5m));
+            context.AddRange(used, unused);
+            refill.Deliver([(used, 22.5m)], empties, Now);
+            var newCylinder = (await new OrderRepository(context).FindByReservationCode(orders.First(order => order.NotCollectedAt is not null && order.ExpectedReturnedCylindersQuantity == 0).ReservationCode, CancellationToken))!;
+            newCylinder.Deliver([(unused, 22.5m)], [], Now);
+
             // Un pedido de verdad sobre un contrato de ejemplo: ni él ni su contrato se borran.
             var contract = await context.Set<Contract>().FirstAsync(CancellationToken);
             var point = (await new PickupPointRepository(context).FindByCode("CFG-CRU", CancellationToken))!;
@@ -58,6 +69,11 @@ public sealed class TestSampleOrders : IntegrationTesterBase
             var payer = new PayerDetails("Ana Payer", "ana@example.com", null, "ES");
             var (real, _) = Order.Place(ReservationCode.Generate(), contract, point, [(product, 1)], 0, payer, "es", "2026-12", Guid.CreateVersion7(), null);
             new OrderRepository(context).Insert(real);
+            await UnitOfWork(context).CommitAsync(CancellationToken);
+            used.ReturnFrom(refill.ContractId);
+            await context.Database.ExecuteSqlAsync(
+                $"INSERT INTO OrderDeliveryCylinders (ID_Order_Delivery_Cylinder, ID_Order, ID_Cylinder, Serial_Number, ID_Delivery_Cylinder_Direction, Created_At, Deleted) VALUES ({Guid.CreateVersion7()}, {real.Id}, {used.Id}, 'REAL-1', 2, {Now}, 0)",
+                CancellationToken);
             // Un pedido de ejemplo con un pago también se borra.
             var unpaid = orders.First(order => order.Status == OrderStatus.Placed);
             new PaymentRepository(context).Insert(Payment.Start(unpaid.Id, unpaid.Total, PaymentProvider.Fake));
@@ -78,6 +94,8 @@ public sealed class TestSampleOrders : IntegrationTesterBase
             Assert.AreEqual(1, await context.Set<Order>().CountAsync(CancellationToken));
             Assert.AreEqual(1, await context.Set<Contract>().CountAsync(CancellationToken));
             Assert.AreEqual(1, await context.Set<OrderLine>().CountAsync(CancellationToken));
+            var kept = await context.Set<Cylinder>().SingleAsync(CancellationToken);
+            Assert.AreEqual(("REAL-1", null), (kept.SerialNumber, kept.LastOrderId));
         }
     }
 

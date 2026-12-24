@@ -636,7 +636,9 @@
         "questions": [
           {
             "q": "¿Cuándo puedo recoger mi pedido?",
-            "a": ["A partir de las 24 horas del pago, en el horario del punto de entrega elegido."]
+            "a": [
+              "A partir de las 24 horas del pago, en el horario del punto de entrega elegido."
+            ]
           },
           {
             "q": "¿Qué tengo que llevar al punto?",
@@ -652,7 +654,9 @@
           },
           {
             "q": "¿Puede recogerlo otra persona?",
-            "a": ["Por ahora, el pedido se entrega solo al titular del contrato."]
+            "a": [
+              "Por ahora, el pedido se entrega solo al titular del contrato."
+            ]
           },
           {
             "q": "¿Y si no lo recojo a tiempo?",
@@ -1000,7 +1004,12 @@
   },
   "privacyPage": {
     "title": "Política de privacidad",
-    "tableHeaders": ["Si eres…", "Datos", "Para qué", "Por qué podemos"],
+    "tableHeaders": [
+      "Si eres…",
+      "Datos",
+      "Para qué",
+      "Por qué podemos"
+    ],
     "table": [
       [
         "Titular del contrato",
@@ -1092,7 +1101,10 @@
   },
   "termsPage": {
     "title": "Condiciones del servicio y de venta",
-    "partsTitle": ["Condiciones del contrato de servicio", "Condiciones de venta"],
+    "partsTitle": [
+      "Condiciones del contrato de servicio",
+      "Condiciones de venta"
+    ],
     "service": [
       {
         "title": "Partes",
@@ -1150,7 +1162,9 @@
     "sale": [
       {
         "title": "Vendedor",
-        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."]
+        "text": [
+          "ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."
+        ]
       },
       {
         "title": "Productos y precios",
@@ -1184,7 +1198,9 @@
       },
       {
         "title": "Cancelaciones y reembolsos",
-        "text": ["[[política de cancelaciones y reembolsos, por definir con el cliente]]"]
+        "text": [
+          "[[política de cancelaciones y reembolsos, por definir con el cliente]]"
+        ]
       },
       {
         "title": "Reclamaciones",
@@ -1291,7 +1307,8 @@
       "managers": "Gestores",
       "products": "Productos y precios",
       "pickupPoints": "Puntos de entrega",
-      "municipalities": "Municipios con servicio"
+      "municipalities": "Municipios con servicio",
+      "deliver": "Entregar un pedido"
     }
   },
   "accountPage": {
@@ -1854,5 +1871,65 @@
     "reject": "Rechazar el pago",
     "errorTitle": "No se ha podido completar: puede que este pago ya haya terminado",
     "backToOrder": "Volver al pedido"
+  },
+  "deliverOrder": {
+    "title": "Entregar un pedido",
+    "lead": "Comprueba el código de quien viene a recoger.",
+    "scanTitle": "Escanea el QR",
+    "scanHint": "Está en el correo del pedido y en «Mis pedidos».",
+    "scan": "Abrir la cámara",
+    "stopScan": "Cerrar la cámara",
+    "camera": "Imagen de la cámara",
+    "scanning": "Pon el QR dentro de la imagen.",
+    "cameraError": "No hemos podido usar la cámara. Da permiso en el navegador o escribe los códigos.",
+    "typeTitle": "O escribe los códigos",
+    "reservationCode": "Código del pedido",
+    "verificationCode": "Código de recogida",
+    "verificationCodeHint": "Los 6 caracteres que hay debajo del QR.",
+    "check": "Comprobar",
+    "orderTitle": "Entregar el pedido {{code}}",
+    "person": "Quién lo recoge",
+    "name": "Nombre",
+    "nationalId": "Carné de identidad",
+    "personHint": "Pide el carné y comprueba que coincide.",
+    "products": "Qué se lleva",
+    "cylinders": "Cilindros llenos que entregas",
+    "cylindersHint": "Pesa cada uno delante de quien recoge.",
+    "cylinder": "Cilindro {{number}}",
+    "serial": "Número del cilindro",
+    "grossWeight": "Peso en la báscula (kg)",
+    "grossWeightHint": "Lleno, por ejemplo 22,5.",
+    "tareWeight": "Tara (kg)",
+    "tareWeightHint": "El peso vacío grabado en el cilindro. Solo hace falta la primera vez que se entrega.",
+    "returned": "Cilindros vacíos que recibes",
+    "returnedHint_one": "Marca el cilindro que devuelve.",
+    "returnedHint_other": "Marca los {{count}} cilindros que devuelve.",
+    "checks": "He comprobado el carné y, delante de quien recoge, el peso, el sello y la válvula de cada cilindro.",
+    "checksId": "He comprobado el carné de quien recoge.",
+    "confirm": "Entregar el pedido",
+    "cancel": "Volver",
+    "deliverThis": "Entregar con su código",
+    "notReady": "El código es correcto, pero el pedido está en «{{status}}». Para entregarlo tiene que estar «Listo para recoger».",
+    "viewOrder": "Ver el pedido",
+    "another": "Entregar otro pedido",
+    "done": "Pedido {{code}} entregado.",
+    "errors": {
+      "verify": "No hemos podido comprobar el código. Inténtalo otra vez.",
+      "PickupCodeMismatch": "El código no corresponde a ningún pedido. Revísalo y no entregues nada hasta que coincida.",
+      "OrderAlreadyDelivered": "Este pedido ya se entregó. No entregues nada más.",
+      "TooManyRequests": "Demasiados intentos. Espera un minuto y vuelve a probar.",
+      "serial": "Escribe el número del cilindro.",
+      "weight": "Escribe un peso entre {{min}} y {{max}} kg.",
+      "returned_one": "Marca 1 cilindro vacío.",
+      "returned_other": "Marca {{count}} cilindros vacíos.",
+      "checks": "Confírmalo para entregar el pedido.",
+      "CylinderTareRequired": "Es la primera vez que se entrega el cilindro {{serial}}: escribe su tara.",
+      "CylinderUnderweight": "Al cilindro {{serial}} le falta gas: tiene que llevar 10 kg. Entrega otro o revisa los pesos.",
+      "CylinderHeldByAnotherContract": "El cilindro {{serial}} consta en poder de un cliente. Revisa el número.",
+      "DeliveredCylinderMismatch": "No puedes repetir el mismo cilindro.",
+      "ReturnedCylinderMismatch": "Los cilindros vacíos no son los de este contrato.",
+      "outdated": "El pedido ha cambiado mientras tanto. Vuelve a comprobar el código.",
+      "general": "No hemos podido guardar la entrega. Inténtalo otra vez."
+    }
   }
 }

@@ -1,0 +1,108 @@
+using Comgas.BuildingBlocks.Domain.Exceptions;
+using Comgas.Domain.Common;
+using Comgas.Domain.Contracts;
+using Comgas.Domain.Cylinders;
+using Comgas.Domain.Locations;
+using Comgas.Domain.Orders;
+using Comgas.Domain.PickupPoints;
+using Comgas.Domain.Products;
+
+namespace Comgas.Domain.Tests.Orders;
+
+[TestClass]
+public sealed class TestDelivery
+{
+    private static readonly DateTime At = new(2027, 1, 12, 15, 0, 0, DateTimeKind.Utc);
+    private readonly Order _order = RefillOrder();
+    private readonly Cylinder _empty = Cylinder.Register("VACIO-1", 10, 12.5m);
+
+    public TestDelivery() => _empty.AssignTo(_order.ContractId, null);
+
+    [TestMethod]
+    public void TheFullCylinderGoesToTheContractAndTheEmptyOneComesBack()
+    {
+        var full = Full("lleno 1");
+
+        _order.Deliver([(full, 22.4m)], [_empty], At);
+
+        Assert.AreEqual((OrderStatus.Delivered, At), (_order.Status, _order.DeliveredAt));
+        Assert.AreEqual((_order.ContractId, _order.Id), (full.ContractId, full.LastOrderId));
+        Assert.IsNull(_empty.ContractId);
+        var (delivered, returned) = (_order.DeliveryCylinders[0], _order.DeliveryCylinders[1]);
+        Assert.AreEqual((_order.Id, full.Id, "LLENO1", DeliveryCylinderDirection.Delivered, 22.4m, 9.9m), (delivered.OrderId, delivered.CylinderId, delivered.SerialNumber, delivered.Direction, delivered.GrossWeightKilograms, delivered.NetWeightKilograms));
+        Assert.AreEqual((DeliveryCylinderDirection.Returned, null, null), (returned.Direction, returned.GrossWeightKilograms, returned.NetWeightKilograms));
+        Assert.AreEqual("Lo recogió María Pérez García. Cilindros entregados: LLENO1. Vacíos recibidos: VACIO-1.", _order.Events[^1].Note);
+        Assert.AreEqual(_order.Id, _order.DomainEvents.OfType<DeliveredOrderDomainEvent>().Single().OrderId);
+        Assert.AreEqual(ComgasErrors.OrderAlreadyDelivered, Error(() => _order.Deliver([], [], At)));
+    }
+
+    [TestMethod]
+    public void EverythingHasToMatchBeforeDelivering()
+    {
+        var taken = Full("AJENO");
+        taken.AssignTo(Guid.CreateVersion7(), null);
+
+        Assert.AreEqual(ComgasErrors.ReturnedCylinderMismatch, Error(() => _order.Deliver([(Full("A"), 22.5m)], [], At)));
+        Assert.AreEqual(ComgasErrors.ReturnedCylinderMismatch, Error(() => _order.Deliver([(Full("A"), 22.5m)], [taken], At)));
+        Assert.AreEqual(ComgasErrors.DeliveredCylinderMismatch, Error(() => _order.Deliver([], [_empty], At)));
+        Assert.AreEqual(ComgasErrors.CylinderHeldByAnotherContract, Error(() => _order.Deliver([(taken, 22.5m)], [_empty], At)));
+        Assert.AreEqual(ComgasErrors.CylinderUnderweight, Error(() => _order.Deliver([(Full("A"), 22.39m)], [_empty], At)));
+        Assert.AreEqual(OrderStatus.ReadyForPickup, _order.Status);
+
+        typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(_order, OrderStatus.InWarehouse);
+        Assert.AreEqual(ComgasErrors.PickupNotYetAvailable, Error(() => _order.Deliver([(Full("A"), 22.5m)], [_empty], At)));
+        Assert.ThrowsException<ArgumentNullException>(() => _order.Deliver(null!, [], At));
+        Assert.ThrowsException<ArgumentNullException>(() => _order.Deliver([], null!, At));
+        Assert.ThrowsException<ArgumentNullException>(() => Cylinder.NormalizeSerialNumber(null!));
+    }
+
+    [TestMethod]
+    public void TheLongestDeliveryFitsInTheHistoryAndAModuleMovesNoCylinder()
+    {
+        var many = Place(ProductType.Refill, 10, CustomerSegment.Business, ("Pedro Autorizado", "90020223456"));
+        var empties = Enumerable.Range(0, 10).Select(index => Full($"VACIO-CON-UN-NUMERO-LARGO-{index:0000}")).ToList();
+        empties.ForEach(cylinder => cylinder.AssignTo(many.ContractId, null));
+        many.Deliver([.. Enumerable.Range(0, 10).Select(index => (Full($"LLENO-CON-UN-NUMERO-LARGO-{index:0000}"), 22.5m))], empties, At);
+        StringAssert.StartsWith(many.Events[^1].Note, "Lo recogió Pedro Autorizado.");
+        Assert.IsTrue(many.Events[^1].Note!.Length < OrderEvent.NoteMaxLength - 200, "Queda sitio para un nombre largo.");
+
+        var module = Place(ProductType.InstallationModule, 1);
+        module.Deliver([], [], At);
+        Assert.AreEqual("Lo recogió María Pérez García.", module.Events[^1].Note);
+    }
+
+    [TestMethod]
+    public void ACodeIsAcceptedOnlyForItsOrderFromTheQrOrTyped()
+    {
+        var reservationCode = ReservationCode.Generate();
+        var code = PickupCode.Generate(reservationCode);
+
+        Assert.AreEqual(reservationCode.Value, PickupCode.ReadReservationCode($" {code.Content} "));
+        Assert.IsNull(PickupCode.ReadReservationCode(null));
+        Assert.IsNull(PickupCode.ReadReservationCode("https://example.com/x.y"));
+        Assert.IsTrue(code.Matches($" {code.Content} ", null));
+        Assert.IsTrue(code.Matches(" ", $" {code.VerificationCode.ToLowerInvariant()} "));
+        Assert.IsFalse(code.Matches(null, null));
+        Assert.IsFalse(code.Matches(PickupCode.Generate(reservationCode).Content, code.VerificationCode));
+    }
+
+    private static Cylinder Full(string serialNumber) => Cylinder.Register(serialNumber, 10, 12.5m);
+
+    private static ComgasErrorType Error(Action action) => Assert.ThrowsException<ConflictException>(action).ErrorType;
+
+    private static Order RefillOrder() => Place(ProductType.Refill, 1);
+
+    private static Order Place(ProductType type, int quantity, CustomerSegment segment = CustomerSegment.Family, (string, string)? pickup = null)
+    {
+        var product = Product.Create("producto", "Producto", type, type == ProductType.InstallationModule ? null : 10, Money.Dollars(39), 1);
+        var municipality = new Municipality(Guid.CreateVersion7(), Guid.CreateVersion7(), "Cruces");
+        municipality.Activate();
+        var point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [product.Id], 1, true));
+        var business = segment == CustomerSegment.Business;
+        var details = new ContractDetails(segment, business ? BusinessType.Hostel : null, business ? "Hostal" : null, null, "María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", municipality.Id, "Calle 1", "es");
+        var contract = Contract.Create(ContractNumber.Create(2027, 1), details, true, "v", At, Guid.CreateVersion7());
+        var (order, _) = Order.Place(ReservationCode.Generate(), contract, point, [(product, quantity)], type == ProductType.Refill ? quantity : 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", Guid.CreateVersion7(), null, pickup);
+        typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(order, OrderStatus.ReadyForPickup);
+        return order;
+    }
+}

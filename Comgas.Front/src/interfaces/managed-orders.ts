@@ -139,3 +139,14 @@ export interface ManagedOrder {
   /** Versión que se está viendo: la API rechaza el cambio si otra persona lo modificó después. */
   rowVersion: number;
 }
+
+/** Un pedido cuyo código de recogida se ha comprobado, con lo que hace falta para entregarlo. */
+export type PickupVerification = {
+  order: ManagedOrder;
+  /** Cilindros llenos que se lleva. */
+  cylindersToDeliver: number;
+  /** Vacíos que tiene que dejar. */
+  cylindersToReturn: number;
+  /** Números de los cilindros del contrato. */
+  heldCylinders: string[];
+};

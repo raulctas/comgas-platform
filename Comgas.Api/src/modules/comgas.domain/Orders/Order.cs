@@ -2,6 +2,7 @@ using Comgas.BuildingBlocks.Domain.Entities;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.Domain.Common;
 using Comgas.Domain.Contracts;
+using Comgas.Domain.Cylinders;
 using Comgas.Domain.Emails;
 using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Products;
@@ -27,6 +28,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     private readonly List<OrderLine> _lines = [];
     private readonly List<OrderEvent> _events = [];
+    private readonly List<OrderDeliveryCylinder> _deliveryCylinders = [];
 
     /// <summary>Para EF Core.</summary>
     private Order()
@@ -129,6 +131,13 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     public IReadOnlyList<OrderLine> Lines => _lines;
 
     public IReadOnlyList<OrderEvent> Events => _events;
+
+    /// <summary>Los cilindros que han cambiado de manos al entregarlo.</summary>
+    public IReadOnlyList<OrderDeliveryCylinder> DeliveryCylinders => _deliveryCylinders;
+
+    /// <summary>Cilindros llenos que hay que entregar: los nuevos y uno por recarga.</summary>
+    public int CylindersToDeliverQuantity =>
+        _lines.Where(line => line.ProductType is ProductType.NewCylinderWithGas or ProductType.Refill).Sum(line => line.ItemsQuantity);
 
     /// <summary>A qué estados puede pasarlo ahora el gestor.</summary>
     public IReadOnlyList<OrderStatus> AllowedStatuses => ManualTransitions.GetValueOrDefault(Status, []);
@@ -280,6 +289,84 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         AddDomainEvent(new ChangedOrderStatusDomainEvent(Id, target, at));
     }
 
+    /// <summary>
+    /// Entrega el pedido en el punto. Tiene que estar listo para recoger; van tantos cilindros llenos como se compraron,
+    /// ninguno con otro dueño y todos con su gas, y vuelven tantos vacíos del contrato como recargas. Los llenos pasan a
+    /// ser del contrato y los vacíos, del almacén.
+    /// </summary>
+    public void Deliver(
+        IReadOnlyCollection<(Cylinder Cylinder, decimal GrossWeightKilograms)> delivered,
+        IReadOnlyCollection<Cylinder> returned,
+        DateTime at)
+    {
+        ArgumentNullException.ThrowIfNull(delivered);
+        ArgumentNullException.ThrowIfNull(returned);
+        EnsureCanBeDelivered();
+        if (returned.Count != ExpectedReturnedCylindersQuantity || returned.Any(cylinder => cylinder.ContractId != ContractId))
+        {
+            throw new ConflictException(ComgasErrors.ReturnedCylinderMismatch, "The empty cylinders are not the ones this contract has to return.");
+        }
+
+        if (delivered.Count != CylindersToDeliverQuantity)
+        {
+            throw new ConflictException(ComgasErrors.DeliveredCylinderMismatch, $"{CylindersToDeliverQuantity} cylinders have to be delivered.");
+        }
+
+        foreach (var (cylinder, grossWeight) in delivered)
+        {
+            var serialNumber = new Dictionary<string, object?> { ["serialNumber"] = cylinder.SerialNumber };
+            if (cylinder.ContractId is not null)
+            {
+                throw new ConflictException(ComgasErrors.CylinderHeldByAnotherContract, "The cylinder already belongs to a contract.", serialNumber);
+            }
+
+            if (!cylinder.IsFull(grossWeight))
+            {
+                throw new ConflictException(ComgasErrors.CylinderUnderweight, "The cylinder does not have all its gas.", serialNumber);
+            }
+
+            cylinder.AssignTo(ContractId, Id);
+            _deliveryCylinders.Add(new OrderDeliveryCylinder(Id, cylinder, DeliveryCylinderDirection.Delivered, grossWeight));
+        }
+
+        foreach (var cylinder in returned)
+        {
+            cylinder.ReturnFrom(ContractId);
+            _deliveryCylinders.Add(new OrderDeliveryCylinder(Id, cylinder, DeliveryCylinderDirection.Returned, null));
+        }
+
+        _events.Add(OrderEvent.StatusChanged(Id, Status, OrderStatus.Delivered, isVisibleToPayer: true, DescribeDelivery()));
+        Status = OrderStatus.Delivered;
+        DeliveredAt = at;
+        AddDomainEvent(new DeliveredOrderDomainEvent(Id, at));
+    }
+
+    /// <summary>Solo se entrega un pedido listo para recoger, y una vez.</summary>
+    public void EnsureCanBeDelivered()
+    {
+        if (Status == OrderStatus.Delivered)
+        {
+            throw new ConflictException(ComgasErrors.OrderAlreadyDelivered, "The order was already delivered.");
+        }
+
+        if (Status != OrderStatus.ReadyForPickup)
+        {
+            throw new ConflictException(ComgasErrors.PickupNotYetAvailable, "The order is not ready for pickup.");
+        }
+    }
+
+    /// <summary>Para el historial del equipo: quién lo recogió y qué cilindros cambiaron de manos.</summary>
+    private string DescribeDelivery()
+    {
+        string List(DeliveryCylinderDirection direction) =>
+            string.Join(", ", _deliveryCylinders.Where(item => item.Direction == direction).Select(item => item.SerialNumber));
+        var delivered = List(DeliveryCylinderDirection.Delivered);
+        var returned = List(DeliveryCylinderDirection.Returned);
+        return $"Lo recogió {PickupFullName ?? Holder.FullName}."
+            + (delivered.Length > 0 ? $" Cilindros entregados: {delivered}." : string.Empty)
+            + (returned.Length > 0 ? $" Vacíos recibidos: {returned}." : string.Empty);
+    }
+
     /// <summary>Si lleva demasiado tiempo pagado o en almacén.</summary>
     public static bool IsDelayed(OrderStatus status, DateTime since, DateTime now) =>
         status is OrderStatus.Paid or OrderStatus.InWarehouse && since < now - DelayedAfter;
@@ -391,6 +478,8 @@ public sealed class OrderEvent : Entity
     public string? EventData { get; private set; }
 
     public bool IsVisibleToPayer { get; private set; }
+
+    public const int NoteMaxLength = 1000;
 
     internal static OrderEvent StatusChanged(Guid orderId, OrderStatus? from, OrderStatus to, bool isVisibleToPayer, string? note = null) =>
         new(orderId, OrderEventType.StatusChanged, from, to, note, isVisibleToPayer);

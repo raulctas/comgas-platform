@@ -636,7 +636,9 @@
         "questions": [
           {
             "q": "When can I pick up my order?",
-            "a": ["From 24 hours after payment, during the chosen pickup point’s opening hours."]
+            "a": [
+              "From 24 hours after payment, during the chosen pickup point’s opening hours."
+            ]
           },
           {
             "q": "What do I need to bring to the point?",
@@ -652,7 +654,9 @@
           },
           {
             "q": "Can someone else pick it up?",
-            "a": ["For now, the order is only handed over to the contract holder."]
+            "a": [
+              "For now, the order is only handed over to the contract holder."
+            ]
           },
           {
             "q": "What if I don’t pick it up in time?",
@@ -1000,7 +1004,12 @@
   },
   "privacyPage": {
     "title": "Privacy policy",
-    "tableHeaders": ["If you are…", "Data", "What for", "Legal basis"],
+    "tableHeaders": [
+      "If you are…",
+      "Data",
+      "What for",
+      "Legal basis"
+    ],
     "table": [
       [
         "Contract holder",
@@ -1092,7 +1101,10 @@
   },
   "termsPage": {
     "title": "Terms of service and sale",
-    "partsTitle": ["Service contract terms", "Terms of sale"],
+    "partsTitle": [
+      "Service contract terms",
+      "Terms of sale"
+    ],
     "service": [
       {
         "title": "Parties",
@@ -1150,7 +1162,9 @@
     "sale": [
       {
         "title": "Seller",
-        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."]
+        "text": [
+          "ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."
+        ]
       },
       {
         "title": "Products and prices",
@@ -1184,7 +1198,9 @@
       },
       {
         "title": "Cancellations and refunds",
-        "text": ["[[cancellation and refund policy, to be defined with the client]]"]
+        "text": [
+          "[[cancellation and refund policy, to be defined with the client]]"
+        ]
       },
       {
         "title": "Complaints",
@@ -1291,7 +1307,8 @@
       "managers": "Managers",
       "products": "Products and prices",
       "pickupPoints": "Pickup points",
-      "municipalities": "Municipalities with service"
+      "municipalities": "Municipalities with service",
+      "deliver": "Hand over an order"
     }
   },
   "accountPage": {
@@ -1854,5 +1871,65 @@
     "reject": "Reject the payment",
     "errorTitle": "It could not be completed: this payment may have already finished",
     "backToOrder": "Back to the order"
+  },
+  "deliverOrder": {
+    "title": "Hand over an order",
+    "lead": "Check the code of the person collecting.",
+    "scanTitle": "Scan the QR code",
+    "scanHint": "It is in the order email and in “My orders”.",
+    "scan": "Open the camera",
+    "stopScan": "Close the camera",
+    "camera": "Camera image",
+    "scanning": "Place the QR code inside the image.",
+    "cameraError": "We couldn't use the camera. Allow it in the browser or type the codes.",
+    "typeTitle": "Or type the codes",
+    "reservationCode": "Order code",
+    "verificationCode": "Pickup code",
+    "verificationCodeHint": "The 6 characters below the QR code.",
+    "check": "Check",
+    "orderTitle": "Hand over order {{code}}",
+    "person": "Who is collecting",
+    "name": "Name",
+    "nationalId": "ID card number",
+    "personHint": "Ask for the ID card and check that it matches.",
+    "products": "What they take",
+    "cylinders": "Full cylinders you hand over",
+    "cylindersHint": "Weigh each one in front of the person collecting.",
+    "cylinder": "Cylinder {{number}}",
+    "serial": "Cylinder number",
+    "grossWeight": "Weight on the scale (kg)",
+    "grossWeightHint": "Full, for example 22.5.",
+    "tareWeight": "Tare (kg)",
+    "tareWeightHint": "The empty weight engraved on the cylinder. Only needed the first time it is handed over.",
+    "returned": "Empty cylinders you receive",
+    "returnedHint_one": "Tick the cylinder they return.",
+    "returnedHint_other": "Tick the {{count}} cylinders they return.",
+    "checks": "I have checked the ID card and, in front of the person collecting, the weight, seal and valve of each cylinder.",
+    "checksId": "I have checked the ID card of the person collecting.",
+    "confirm": "Hand over the order",
+    "cancel": "Back",
+    "deliverThis": "Hand over with its code",
+    "notReady": "The code is correct, but the order is “{{status}}”. It has to be “Ready for pickup” to be handed over.",
+    "viewOrder": "View the order",
+    "another": "Hand over another order",
+    "done": "Order {{code}} handed over.",
+    "errors": {
+      "verify": "We couldn't check the code. Please try again.",
+      "PickupCodeMismatch": "The code doesn't match any order. Check it and don't hand over anything until it matches.",
+      "OrderAlreadyDelivered": "This order was already handed over. Don't hand over anything else.",
+      "TooManyRequests": "Too many attempts. Wait a minute and try again.",
+      "serial": "Enter the cylinder number.",
+      "weight": "Enter a weight between {{min}} and {{max}} kg.",
+      "returned_one": "Tick 1 empty cylinder.",
+      "returned_other": "Tick {{count}} empty cylinders.",
+      "checks": "Confirm this to hand over the order.",
+      "CylinderTareRequired": "It is the first time cylinder {{serial}} is handed over: enter its tare.",
+      "CylinderUnderweight": "Cylinder {{serial}} is short of gas: it must hold 10 kg. Hand over another one or check the weights.",
+      "CylinderHeldByAnotherContract": "Cylinder {{serial}} is recorded as held by a customer. Check the number.",
+      "DeliveredCylinderMismatch": "You can't repeat the same cylinder.",
+      "ReturnedCylinderMismatch": "The empty cylinders are not the ones of this contract.",
+      "outdated": "The order has changed in the meantime. Check the code again.",
+      "general": "We couldn't save the handover. Please try again."
+    }
   }
 }
