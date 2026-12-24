@@ -2,11 +2,12 @@ using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Payments;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Orders;
+using Comgas.Domain.Payments;
 
 namespace Comgas.Application.Business.Orders;
 
 /// <summary>Arma el detalle del pedido para el pagador con los datos de catálogo (punto y municipio).</summary>
-public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentGateway gateway)
+public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentRepository payments, IPaymentGateway gateway)
 {
     public async Task<OrderDetailDto> Map(Order order, Contract contract, CancellationToken cancellationToken)
     {
@@ -14,6 +15,7 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentGa
         ArgumentNullException.ThrowIfNull(contract);
         var location = await catalog.FindMunicipalityLocation(contract.MunicipalityId, cancellationToken);
         var point = await catalog.FindPickupPoint(order.PickupPointId, cancellationToken);
+        var charges = await payments.GetCharges(order.Id, cancellationToken);
         var currency = order.Total.CurrencyId;
         return new OrderDetailDto(
             order.ReservationCode.Value,
@@ -45,6 +47,8 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentGa
             [.. order.Events.Where(item => item.IsVisibleToPayer).OrderBy(item => item.CreatedAt)
                 .Select(item => new TimelineEventDto(item.CreatedAt, item.Type.ToString(), item.StatusTo, null))],
             order.Status == OrderStatus.Placed && gateway.IsAvailable,
-            order.Status == OrderStatus.Placed ? order.CreatedAt + Order.PaymentExpiresAfter : null);
+            order.Status == OrderStatus.Placed ? order.CreatedAt + Order.PaymentExpiresAfter : null,
+            new MoneyDto(charges.Sum(charge => charge.RefundedAmount), currency),
+            new MoneyDto(charges.Sum(charge => charge.RefundableAmount), currency));
     }
 }

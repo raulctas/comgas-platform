@@ -3,10 +3,12 @@ action?hasAccount: View my order | {webUrl}/account/my-orders/{reservationCode}
 ---
 Hello {recipientName},
 
-Order **{reservationCode}** has been cancelled: {reason}.
+Order **{reservationCode}** has been cancelled.
+
+?reason Reason: {reason}.
 
 ?notCharged You have not been charged. If you still need it, you can place another order at {webUrl}/buy.
 
-?refundAmount We are refunding {refundAmount} USD to the same payment method; it may take a few days to show depending on your bank.
+?refundAmount {refundAmount} USD will be refunded to the original payment method. We will send another email when it is done.
 
-?noRefund Under the terms of sale, this case has no refund.
+?byTeam If you have any questions, write to us at {webUrl}/contact.

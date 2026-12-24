@@ -927,12 +927,31 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
 
+  /management/orders/{reservationCode}/cancellations:
+    post:
+      tags: [Management - Orders]
+      operationId: cancelOrder
+      description: 'Gestores y administradores. Hasta la entrega; el dinero se devuelve aparte. Errores: OrderInvalidStatusTransition (409).'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - $ref: '#/components/parameters/ReservationCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CancelOrderCommand'}
+      responses:
+        '200': {$ref: '#/components/responses/ManagedOrder'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /management/orders/{reservationCode}/refunds:
     post:
       tags: [Management - Orders]
       operationId: refundOrder
-      description: 'Rol: Admin. Total: solo pedidos cancelados (pasa a Refunded). Parcial: cualquier pedido pagado, también entregado, sin cambiar el estado. Cada reembolso crea en Pending la nota de crédito
-        electrónica (e-CF tipo 34) que referencia la factura del pedido.'
+      description: 'Solo administradores. Devuelve todo o una parte de lo cobrado. Todo, solo si está cancelado (pasa a Refunded) o entregado. Errores (409): RefundExceedsPaidAmount, RefundNeedsCancellation, PaymentNotAvailable y PaymentGatewayError (la pasarela no ha devuelto todo). La nota de crédito llegará con las facturas.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -1733,6 +1752,7 @@ components:
         - PaymentGatewayError
         - InvalidSignature
         - RefundExceedsPaidAmount
+        - RefundNeedsCancellation
         - InvoiceAlreadyIssued
         - InvoiceIssuerNotConfigured
         - InvalidNationalId
@@ -2191,6 +2211,8 @@ components:
         - expectedReturnedCylindersQuantity
         - timeline
         - canRetryPayment
+        - refunded
+        - refundable
       properties:
         reservationCode: {$ref: '#/components/schemas/ReservationCode'}
         status: {$ref: '#/components/schemas/OrderStatus'}
@@ -2244,6 +2266,8 @@ components:
           type: array
           items: {$ref: '#/components/schemas/TimelineEventDto'}
         canRetryPayment: {type: boolean}
+        refunded: {$ref: '#/components/schemas/Money'}
+        refundable: {$ref: '#/components/schemas/Money'}
         paymentDueAt: {type: [string, 'null'], format: date-time, description: Hasta cuándo espera el pago; después se cancela solo. null si ya no lo espera}
     PickupCodeDto:
       type: object
@@ -2393,7 +2417,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/OrderDetailDto'
         - type: object
-          required: [contractId, holder, fullPayer, fullPickupPerson, isDelayed, statusSince, contactAttempts, allowedStatuses, replaceableCylinders, rowVersion]
+          required: [contractId, holder, fullPayer, fullPickupPerson, isDelayed, statusSince, contactAttempts, allowedStatuses, replaceableCylinders, canBeCancelled, rowVersion]
           properties:
             isDelayed: {type: boolean, description: Más de 48 horas pagado o en almacén}
             statusSince: {type: string, format: date-time, description: Desde cuándo está en su estado}
@@ -2436,6 +2460,7 @@ components:
               type: array
               description: A qué estados puede pasarlo ahora el gestor
               items: {$ref: '#/components/schemas/OrderTargetStatus'}
+            canBeCancelled: {type: boolean}
             replaceableCylinders:
               type: array
               description: Números de los cilindros entregados con este pedido que el cliente todavía tiene
@@ -2543,6 +2568,12 @@ components:
       required: [note]
       properties:
         note: {type: string, minLength: 1, maxLength: 500}
+    CancelOrderCommand:
+      type: object
+      required: [reason, rowVersion]
+      properties:
+        reason: {type: string, maxLength: 500, description: Solo lo ve el equipo}
+        rowVersion: {type: integer}
     RefundOrderCommand:
       type: object
       required: [amount, reason, rowVersion]

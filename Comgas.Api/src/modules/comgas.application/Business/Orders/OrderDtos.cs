@@ -36,7 +36,9 @@ public sealed record OrderDetailDto(
     int ExpectedReturnedCylindersQuantity,
     IReadOnlyList<TimelineEventDto> Timeline,
     bool CanRetryPayment,
-    DateTime? PaymentDueAt);
+    DateTime? PaymentDueAt,
+    MoneyDto Refunded,
+    MoneyDto Refundable);
 
 /// <summary>Respuesta de POST ~/orders: el token de acceso solo viaja aquí (vacío si la compra se repite).</summary>
 public sealed record PlacedOrderDto(string ReservationCode, string AccessToken, MoneyDto Total, OrderDetailDto Order);

@@ -37,6 +37,24 @@ public sealed class TestPayment
         Assert.AreEqual(PaymentStatus.Pending, payment.Status);
     }
 
+    [TestMethod]
+    public void ACollectedPaymentIsRefundedInPartsUpToItsAmount()
+    {
+        var charge = Payment.Start(Guid.CreateVersion7(), Money.Dollars(105), PaymentProvider.Fake);
+        Assert.AreEqual(ComgasErrors.RefundExceedsPaidAmount, Error(() => charge.StartRefund(1)), "Todavía no se ha cobrado.");
+        charge.Complete(true, "R-1", Money.Dollars(105), "{}", At);
+
+        var refund = charge.StartRefund(100);
+
+        Assert.AreEqual((PaymentKind.Refund, PaymentStatus.Pending, charge.Id, charge.OrderId, Money.Dollars(100)), (refund.Kind, refund.Status, refund.RefundedPaymentId, refund.OrderId, refund.Amount));
+        Assert.AreEqual((100m, 5m, 0m), (charge.RefundedAmount, charge.RefundableAmount, refund.RefundableAmount));
+        Assert.AreEqual(ComgasErrors.RefundExceedsPaidAmount, Error(() => charge.StartRefund(5.01m)));
+        Assert.AreEqual(ComgasErrors.RefundExceedsPaidAmount, Error(() => charge.StartRefund(0)));
+        charge.ReleaseRefund(refund);
+        Assert.AreEqual(105m, charge.RefundableAmount);
+        Assert.ThrowsException<ArgumentNullException>(() => charge.ReleaseRefund(null!));
+    }
+
     private static ComgasErrorType? Error(Action action)
     {
         try

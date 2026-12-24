@@ -11,6 +11,8 @@ export {
   useOrderPickupPoints,
   useOrderStatusCounts,
   useRegisterContact,
+  useCancelOrder,
+  useRefundOrder,
   useReplaceCylinder,
   useVerifyPickupCode,
 } from './use-managed-orders';

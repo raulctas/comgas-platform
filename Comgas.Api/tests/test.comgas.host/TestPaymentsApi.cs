@@ -193,6 +193,59 @@ public sealed class TestPaymentsApi
     }
 
     [TestMethod]
+    public async Task AManagerCancelsAPaidOrderAndOnlyAnAdministratorRefundsIt()
+    {
+        using var client = await Factory.CreateCustomerClient();
+        using var manager = Factory.CreateHttpsClient();
+        using var signInManager = await manager.GetAsync(Relative("probe/sign-in/Manager"));
+        await ComgasApiFactory.RefreshToken(manager);
+        using var admin = Factory.CreateHttpsClient();
+        using var signInAdmin = await admin.GetAsync(Relative("probe/sign-in/Administrator"));
+        await ComgasApiFactory.RefreshToken(admin);
+        var code = await PlaceOrder(client, await TestOrdersApi.NewContract(client));
+
+        // Pagado dos veces: el cobro de más se devuelve sin cancelar el pedido.
+        var (paid, duplicated) = (await Start(client, code), await Start(client, code));
+        await Complete(client, paid, true, HttpStatusCode.NoContent);
+        await Complete(client, duplicated, true, HttpStatusCode.NoContent);
+        var order = await Json(await admin.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK);
+        Assert.AreEqual(210m, order.GetProperty("refundable").GetProperty("amount").GetDecimal());
+
+        async Task<JsonElement> Refund(HttpClient user, decimal amount, JsonElement seen, HttpStatusCode expected)
+        {
+            using var response = await user.PostAsJsonAsync(Relative($"management/orders/{code}/refunds"), new { Amount = amount, Reason = "Motivo interno", RowVersion = seen.GetProperty("rowVersion").GetInt32() });
+            return await Json(response, expected);
+        }
+
+        Assert.AreEqual("RefundNeedsCancellation", (await Refund(admin, 210, order, HttpStatusCode.Conflict)).GetProperty("code").GetString());
+        await Refund(admin, 0, order, HttpStatusCode.BadRequest);
+        order = await Refund(admin, 105, order, HttpStatusCode.OK);
+        Assert.AreEqual("Paid", order.GetProperty("status").GetString());
+
+        using var cancelled = await manager.PostAsJsonAsync(Relative($"management/orders/{code}/cancellations"), new { Reason = "Motivo interno", RowVersion = order.GetProperty("rowVersion").GetInt32() });
+        order = await Json(cancelled, HttpStatusCode.OK);
+        Assert.AreEqual(("Cancelled", false), (order.GetProperty("status").GetString(), order.GetProperty("canBeCancelled").GetBoolean()));
+        using var forbidden = await manager.PostAsJsonAsync(Relative($"management/orders/{code}/refunds"), new { Amount = 105, Reason = "x", RowVersion = 1 });
+        Assert.AreEqual(HttpStatusCode.Forbidden, forbidden.StatusCode);
+        order = await Refund(admin, 105, order, HttpStatusCode.OK);
+        Assert.AreEqual("Refunded", order.GetProperty("status").GetString());
+
+        var seenByCustomer = await Order(client, code);
+        Assert.AreEqual((210m, 0m), (seenByCustomer.GetProperty("refunded").GetProperty("amount").GetDecimal(), seenByCustomer.GetProperty("refundable").GetProperty("amount").GetDecimal()));
+        Assert.IsFalse(seenByCustomer.GetRawText().Contains("Motivo interno", StringComparison.Ordinal));
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
+        var renderer = scope.ServiceProvider.GetRequiredService<IEmailRenderer>();
+        var email = (await Emails(context, EmailTemplateCode.OrderCancelled, code))[0];
+        var text = renderer.Render(email.TemplateCode, "es", email.TemplateData).TextBody;
+        StringAssert.Contains(text, "Se devolverán 105.00 USD");
+        Assert.IsFalse(text.Contains("Motivo", StringComparison.Ordinal));
+        var refunds = await Emails(context, EmailTemplateCode.OrderRefunded, code);
+        Assert.AreEqual(2, refunds.Count);
+        StringAssert.Contains(renderer.Render(refunds[0].TemplateCode, "es", refunds[0].TemplateData).TextBody, "Te devolvemos 105.00 USD");
+    }
+
+    [TestMethod]
     public async Task OrdersThatNobodyPaysInADayAreCancelledUnlessTheyAreBeingPaid()
     {
         using var client = await Factory.CreateCustomerClient();

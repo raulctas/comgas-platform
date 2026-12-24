@@ -76,4 +76,7 @@ public sealed record ManagedOrderDetailDto(
     IReadOnlyList<ContactAttemptDto> ContactAttempts,
     IReadOnlyList<OrderStatus> AllowedStatuses,
     IReadOnlyList<string> ReplaceableCylinders,
+    bool CanBeCancelled,
+    MoneyDto Refunded,
+    MoneyDto Refundable,
     int RowVersion);

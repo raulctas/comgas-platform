@@ -6,7 +6,7 @@ using Comgas.Domain.Common;
 namespace Comgas.Domain.Payments;
 
 /// <summary>
-/// Un intento de cobro de un pedido en la pasarela. Solo la notificación firmada de la pasarela lo da por cobrado; la
+/// Un intento de cobro de un pedido en la pasarela, o la devolución de uno (entera o una parte). Solo la notificación firmada de la pasarela lo da por cobrado; la
 /// vuelta del navegador no cuenta.
 /// </summary>
 public sealed class Payment : AggregateRoot, IHasRowVersion
@@ -19,10 +19,10 @@ public sealed class Payment : AggregateRoot, IHasRowVersion
         Amount = Money.Dollars(0);
     }
 
-    private Payment(Guid orderId, Money amount, PaymentProvider provider)
+    private Payment(Guid orderId, Money amount, PaymentProvider provider, PaymentKind kind)
     {
         OrderId = orderId;
-        Kind = PaymentKind.Payment;
+        Kind = kind;
         Provider = provider;
         Amount = amount;
         Status = PaymentStatus.Pending;
@@ -41,6 +41,15 @@ public sealed class Payment : AggregateRoot, IHasRowVersion
 
     public PaymentStatus Status { get; private set; }
 
+    /// <summary>En una devolución, el cobro que se devuelve.</summary>
+    public Guid? RefundedPaymentId { get; private set; }
+
+    /// <summary>En un cobro, lo devuelto o que se está devolviendo.</summary>
+    public decimal RefundedAmount { get; private set; }
+
+    /// <summary>Lo que todavía se puede devolver de un cobro.</summary>
+    public decimal RefundableAmount => Kind == PaymentKind.Payment && Status == PaymentStatus.Succeeded ? Amount.Amount - RefundedAmount : 0;
+
     /// <summary>La notificación de la pasarela tal cual (JSON), para conciliar.</summary>
     public string? ProviderNotification { get; private set; }
 
@@ -52,7 +61,29 @@ public sealed class Payment : AggregateRoot, IHasRowVersion
     public static Payment Start(Guid orderId, Money total, PaymentProvider provider)
     {
         ArgumentNullException.ThrowIfNull(total);
-        return new Payment(orderId, total, provider);
+        return new Payment(orderId, total, provider, PaymentKind.Payment);
+    }
+
+    /// <summary>
+    /// Empieza a devolver una parte de este cobro. Lo aparta desde ahora: con la versión del cobro, dos devoluciones a la
+    /// vez no pueden pasar de lo cobrado.
+    /// </summary>
+    public Payment StartRefund(decimal amount)
+    {
+        if (amount <= 0 || amount > RefundableAmount)
+        {
+            throw new ConflictException(ComgasErrors.RefundExceedsPaidAmount, "The refund is more than what is left of the payment.");
+        }
+
+        RefundedAmount += amount;
+        return new Payment(OrderId, new Money(amount, Amount.CurrencyId), Provider, PaymentKind.Refund) { RefundedPaymentId = Id };
+    }
+
+    /// <summary>La pasarela no ha aceptado la devolución: ese dinero se puede volver a devolver.</summary>
+    public void ReleaseRefund(Payment refund)
+    {
+        ArgumentNullException.ThrowIfNull(refund);
+        RefundedAmount -= refund.Amount.Amount;
     }
 
     /// <summary>
@@ -87,4 +118,8 @@ public sealed class Payment : AggregateRoot, IHasRowVersion
     }
 }
 
-public interface IPaymentRepository : IRepository<Payment>;
+public interface IPaymentRepository : IRepository<Payment>
+{
+    /// <summary>Los cobros hechos de un pedido, el más reciente primero: más de uno si se pagó dos veces.</summary>
+    Task<IReadOnlyList<Payment>> GetCharges(Guid orderId, CancellationToken cancellationToken);
+}

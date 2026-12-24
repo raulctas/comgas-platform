@@ -1490,6 +1490,41 @@
         "outdated": "El pedido ha cambiado mientras tanto. Revísalo y vuelve a intentarlo.",
         "general": "No hemos podido guardar el cambio. Inténtalo otra vez."
       }
+    },
+    "cancelOrder": {
+      "title": "Cancelar el pedido",
+      "text": "El cliente dejará de poder recogerlo y le avisaremos por correo. No se puede deshacer.",
+      "textPaid": "El cliente dejará de poder recogerlo y le avisaremos por correo. Está pagado: después, un administrador tiene que devolver el dinero. No se puede deshacer.",
+      "reason": "Motivo",
+      "reasonHint": "Solo lo ve el equipo.",
+      "open": "Cancelar el pedido",
+      "confirm": "Sí, cancelarlo",
+      "back": "No, volver",
+      "conflict": "El pedido ha cambiado mientras tanto. Revísalo antes de cancelarlo.",
+      "error": "No hemos podido cancelarlo. Inténtalo otra vez."
+    },
+    "refund": {
+      "title": "Devolución",
+      "pending": "Faltan por devolver {{amount}}.",
+      "pendingManager": "Faltan por devolver {{amount}}. Lo hace un administrador.",
+      "refunded": "Devuelto",
+      "open": "Devolver dinero",
+      "amount": "Importe (US$)",
+      "amountHint": "Como mucho, {{amount}}.",
+      "reason": "Motivo",
+      "reasonHint": "Solo lo ve el equipo.",
+      "confirm": "Devolver",
+      "event": "Dinero devuelto",
+      "done": "Dinero devuelto. Se avisará por correo a quien pagó.",
+      "errors": {
+        "amount": "Escribe un importe de hasta {{amount}}.",
+        "reason": "Escribe el motivo.",
+        "RefundNeedsCancellation": "Para devolver todo, cancela antes el pedido.",
+        "PaymentGatewayError": "La pasarela no ha devuelto todo el dinero. Mira cuánto falta y vuelve a intentarlo.",
+        "PaymentNotAvailable": "Aquí no hay pasarela de pago, así que no se puede devolver.",
+        "conflict": "El pedido ha cambiado mientras tanto. Revísalo y vuelve a intentarlo.",
+        "general": "No hemos podido devolver el dinero. Recarga la página y mira cuánto falta antes de repetirlo."
+      }
     }
   },
   "signupPage": {
@@ -1862,6 +1897,10 @@
     "placedPay": {
       "title": "Falta pagarlo",
       "text": "Págalo antes del {{date}} (hora de tu dispositivo) y empezaremos a prepararlo. Si no, se cancelará solo."
+    },
+    "cancelledRefund": {
+      "title": "Pedido cancelado",
+      "text": "Vamos a devolver {{amount}} al medio con el que se pagó. Te avisaremos cuando esté hecho."
     }
   },
   "testPayment": {

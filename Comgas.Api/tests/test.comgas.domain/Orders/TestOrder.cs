@@ -152,6 +152,58 @@ public sealed class TestOrder
     }
 
     [TestMethod]
+    [DataRow(OrderStatus.Placed, true)]
+    [DataRow(OrderStatus.Paid, true)]
+    [DataRow(OrderStatus.InWarehouse, true)]
+    [DataRow(OrderStatus.ReadyForPickup, true)]
+    [DataRow(OrderStatus.Incident, true)]
+    [DataRow(OrderStatus.Delivered, false)]
+    [DataRow(OrderStatus.Cancelled, false)]
+    [DataRow(OrderStatus.Refunded, false)]
+    public void TheTeamCancelsAnOrderUntilItIsDelivered(OrderStatus status, bool allowed)
+    {
+        var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
+        var order = InStatus(status);
+        Assert.AreEqual(ComgasErrors.NoteRequired, Error(() => order.Cancel(" ", at)));
+        Assert.AreEqual(allowed, order.CanBeCancelled);
+        if (!allowed)
+        {
+            Assert.AreEqual(ComgasErrors.OrderInvalidStatusTransition, Error(() => order.Cancel("Se arrepintió", at)));
+            return;
+        }
+
+        order.Cancel(" Se arrepintió ", at);
+
+        Assert.AreEqual((OrderStatus.Cancelled, at), (order.Status, order.CancelledAt));
+        Assert.AreEqual((status, OrderStatus.Cancelled, "Se arrepintió", true), (order.Events[^1].StatusFrom, order.Events[^1].StatusTo, order.Events[^1].Note, order.Events[^1].IsVisibleToPayer));
+        Assert.AreEqual(order.PaidAt is not null, order.DomainEvents.OfType<CancelledOrderDomainEvent>().Single().WasPaid);
+    }
+
+    [TestMethod]
+    public void AllTheMoneyIsRefundedOnlyIfNobodyCanCollectTheOrder()
+    {
+        var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
+        var order = InStatus(OrderStatus.Paid);
+        Assert.AreEqual(ComgasErrors.RefundExceedsPaidAmount, Error(() => order.EnsureCanBeRefunded(0, 105)));
+        Assert.AreEqual(ComgasErrors.RefundExceedsPaidAmount, Error(() => order.EnsureCanBeRefunded(106, 105)));
+        Assert.AreEqual(ComgasErrors.RefundNeedsCancellation, Error(() => order.EnsureCanBeRefunded(105, 105)));
+        order.EnsureCanBeRefunded(5, 105);
+        InStatus(OrderStatus.Delivered).EnsureCanBeRefunded(105, 105);
+
+        order.RegisterRefund(Money.Dollars(5), 100, " Descuento ", at);
+        Assert.AreEqual((OrderStatus.Paid, OrderEventType.Refund, "5.00 USD. Descuento", false), (order.Status, order.Events[^1].Type, order.Events[^1].Note, order.Events[^1].IsVisibleToPayer));
+        order.Cancel("Se arrepintió", at);
+        order.RegisterRefund(Money.Dollars(40), 60, "Una parte", at);
+        Assert.AreEqual(OrderStatus.Cancelled, order.Status);
+        order.EnsureCanBeRefunded(60, 60);
+        order.RegisterRefund(Money.Dollars(60), 0, "El resto", at);
+
+        Assert.AreEqual((OrderStatus.Refunded, OrderStatus.Refunded, true), (order.Status, order.Events[^1].StatusTo, order.Events[^1].IsVisibleToPayer));
+        CollectionAssert.AreEqual(new[] { 5m, 40m, 60m }, order.DomainEvents.OfType<RefundedOrderDomainEvent>().Select(item => item.Amount).ToArray());
+        Assert.ThrowsException<ArgumentNullException>(() => order.RegisterRefund(null!, 0, "x", at));
+    }
+
+    [TestMethod]
     public void AnUnpaidOrderExpiresOnce()
     {
         var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);

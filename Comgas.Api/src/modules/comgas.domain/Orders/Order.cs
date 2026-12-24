@@ -142,6 +142,9 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     /// <summary>A qué estados puede pasarlo ahora el gestor.</summary>
     public IReadOnlyList<OrderStatus> AllowedStatuses => ManualTransitions.GetValueOrDefault(Status, []);
 
+    /// <summary>El equipo puede cancelarlo hasta que se entrega.</summary>
+    public bool CanBeCancelled => Status is OrderStatus.Placed or OrderStatus.Paid or OrderStatus.InWarehouse or OrderStatus.ReadyForPickup or OrderStatus.Incident;
+
     /// <summary>Desde cuándo está en su estado, según el historial.</summary>
     public DateTime StatusSince => _events.Where(item => item.StatusTo == Status).Max(item => item.CreatedAt);
 
@@ -255,6 +258,61 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         CancelledAt = at;
         AddDomainEvent(new ExpiredOrderDomainEvent(Id, at));
         return true;
+    }
+
+    /// <summary>El equipo cancela el pedido, con su motivo. El dinero, si se había pagado, se devuelve aparte.</summary>
+    public void Cancel(string reason, DateTime at)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new ComgasException(ComgasErrors.NoteRequired, "The reason is empty.");
+        }
+
+        if (!CanBeCancelled)
+        {
+            throw new ConflictException(ComgasErrors.OrderInvalidStatusTransition, $"An order in {Status} cannot be cancelled.");
+        }
+
+        _events.Add(OrderEvent.StatusChanged(Id, Status, OrderStatus.Cancelled, isVisibleToPayer: true, reason.Trim()));
+        Status = OrderStatus.Cancelled;
+        CancelledAt = at;
+        AddDomainEvent(new CancelledOrderDomainEvent(Id, PaidAt is not null, at));
+    }
+
+    /// <summary>
+    /// Comprueba que se puede devolver ese importe. Devolver todo lo que queda de un pedido en marcha dejaría que alguien
+    /// lo recogiera gratis: antes hay que cancelarlo.
+    /// </summary>
+    public void EnsureCanBeRefunded(decimal amount, decimal refundable)
+    {
+        if (amount <= 0 || amount > refundable)
+        {
+            throw new ConflictException(ComgasErrors.RefundExceedsPaidAmount, "The refund is more than what is left to refund.");
+        }
+
+        if (amount == refundable && CanBeCancelled)
+        {
+            throw new ConflictException(ComgasErrors.RefundNeedsCancellation, "Cancel the order before refunding all of it.");
+        }
+    }
+
+    /// <summary>La pasarela ha devuelto dinero. Un pedido cancelado del que ya no queda nada por devolver pasa a Refunded.</summary>
+    public void RegisterRefund(Money amount, decimal left, string reason, DateTime at)
+    {
+        ArgumentNullException.ThrowIfNull(amount);
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        var note = $"{amount}. {reason.Trim()}";
+        if (Status == OrderStatus.Cancelled && left == 0)
+        {
+            _events.Add(OrderEvent.StatusChanged(Id, Status, OrderStatus.Refunded, isVisibleToPayer: true, note));
+            Status = OrderStatus.Refunded;
+        }
+        else
+        {
+            _events.Add(OrderEvent.Refunded(Id, note));
+        }
+
+        AddDomainEvent(new RefundedOrderDomainEvent(Id, amount.Amount, at));
     }
 
     /// <summary>
@@ -530,6 +588,9 @@ public sealed class OrderEvent : Entity
 
     internal static OrderEvent InternalNote(Guid orderId, string note) =>
         new(orderId, OrderEventType.Note, null, null, note, isVisibleToPayer: false);
+
+    internal static OrderEvent Refunded(Guid orderId, string note) =>
+        new(orderId, OrderEventType.Refund, null, null, note, isVisibleToPayer: false);
 
     internal static OrderEvent CylinderReplaced(Guid orderId, string note) =>
         new(orderId, OrderEventType.CylinderReplaced, null, null, note, isVisibleToPayer: false);

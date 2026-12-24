@@ -3724,6 +3724,15 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(100)")
                         .HasColumnName("Provider_Reference");
 
+                    b.Property<decimal>("RefundedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("Refunded_Amount");
+
+                    b.Property<Guid?>("RefundedPaymentId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Refunded_Payment");
+
                     b.Property<int>("RowVersion")
                         .IsConcurrencyToken()
                         .HasColumnType("int")
@@ -3763,6 +3772,9 @@ namespace Comgas.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Kind")
                         .HasDatabaseName("IDX_Payments_ID_Payment_Kind");
+
+                    b.HasIndex("RefundedPaymentId")
+                        .HasDatabaseName("IDX_Payments_ID_Refunded_Payment");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("IDX_Payments_ID_Payment_Status");
@@ -4663,6 +4675,12 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_Payments_PaymentProviders");
+
+                    b.HasOne("Comgas.Domain.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("RefundedPaymentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Payments_Payments");
 
                     b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Payments.PaymentStatus>", null)
                         .WithMany()

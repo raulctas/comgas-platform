@@ -3,10 +3,12 @@ action?hasAccount: Ver mi pedido | {webUrl}/account/my-orders/{reservationCode}
 ---
 Hola {recipientName}:
 
-El pedido **{reservationCode}** se ha cancelado: {reason}.
+El pedido **{reservationCode}** se ha cancelado.
+
+?reason Motivo: {reason}.
 
 ?notCharged No se te ha cobrado nada. Si todavía lo necesitas, puedes hacer otro pedido en {webUrl}/buy.
 
-?refundAmount Te devolvemos {refundAmount} USD al mismo medio de pago; puede tardar unos días en aparecer según tu banco.
+?refundAmount Se devolverán {refundAmount} USD al medio con el que se pagó. Enviaremos otro correo cuando esté hecho.
 
-?noRefund Según las condiciones de venta, este caso no tiene reembolso.
+?byTeam Si tienes dudas, escríbenos desde {webUrl}/contact.

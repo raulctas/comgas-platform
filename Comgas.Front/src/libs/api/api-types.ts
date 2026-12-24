@@ -757,6 +757,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/management/orders/{reservationCode}/cancellations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Gestores y administradores. Hasta la entrega; el dinero se devuelve aparte. Errores: OrderInvalidStatusTransition (409). */
+    post: operations['cancelOrder'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/management/orders/{reservationCode}/refunds': {
     parameters: {
       query?: never;
@@ -766,7 +783,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Admin. Total: solo pedidos cancelados (pasa a Refunded). Parcial: cualquier pedido pagado, también entregado, sin cambiar el estado. Cada reembolso crea en Pending la nota de crédito electrónica (e-CF tipo 34) que referencia la factura del pedido. */
+    /** @description Solo administradores. Devuelve todo o una parte de lo cobrado. Todo, solo si está cancelado (pasa a Refunded) o entregado. Errores (409): RefundExceedsPaidAmount, RefundNeedsCancellation, PaymentNotAvailable y PaymentGatewayError (la pasarela no ha devuelto todo). La nota de crédito llegará con las facturas. */
     post: operations['refundOrder'];
     delete?: never;
     options?: never;
@@ -1276,6 +1293,7 @@ export interface components {
       | 'PaymentGatewayError'
       | 'InvalidSignature'
       | 'RefundExceedsPaidAmount'
+      | 'RefundNeedsCancellation'
       | 'InvoiceAlreadyIssued'
       | 'InvoiceIssuerNotConfigured'
       | 'InvalidNationalId'
@@ -1687,6 +1705,8 @@ export interface components {
       } | null;
       timeline: components['schemas']['TimelineEventDto'][];
       canRetryPayment: boolean;
+      refunded: components['schemas']['Money'];
+      refundable: components['schemas']['Money'];
       /**
        * Format: date-time
        * @description Hasta cuándo espera el pago; después se cancela solo. null si ya no lo espera
@@ -1832,6 +1852,7 @@ export interface components {
       };
       /** @description A qué estados puede pasarlo ahora el gestor */
       allowedStatuses: components['schemas']['OrderTargetStatus'][];
+      canBeCancelled: boolean;
       /** @description Números de los cilindros entregados con este pedido que el cliente todavía tiene */
       replaceableCylinders: string[];
       rowVersion: number;
@@ -1909,6 +1930,11 @@ export interface components {
     };
     AddOrderNoteCommand: {
       note: string;
+    };
+    CancelOrderCommand: {
+      /** @description Solo lo ve el equipo */
+      reason: string;
+      rowVersion: number;
     };
     RefundOrderCommand: {
       amount: number;
@@ -3400,6 +3426,29 @@ export interface operations {
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
+    };
+  };
+  cancelOrder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reservationCode: components['parameters']['ReservationCode'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CancelOrderCommand'];
+      };
+    };
+    responses: {
+      200: components['responses']['ManagedOrder'];
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
     };
   };
   refundOrder: {

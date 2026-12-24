@@ -56,6 +56,9 @@ const order = (overrides: object = {}) => ({
   allowedStatuses: ['Incident'],
   expectedReturnedCylindersQuantity: 1,
   replaceableCylinders: [],
+  canBeCancelled: true,
+  refunded: { amount: 0, currencyId: 'USD' },
+  refundable: { amount: 0, currencyId: 'USD' },
   rowVersion: 7,
   ...overrides,
 });

@@ -37,6 +37,9 @@ public static class ComgasErrors
     public static readonly ComgasErrorType PaymentNotAvailable = new(nameof(PaymentNotAvailable));
     public static readonly ComgasErrorType PaymentAlreadyCompleted = new(nameof(PaymentAlreadyCompleted));
     public static readonly ComgasErrorType PaymentAmountMismatch = new(nameof(PaymentAmountMismatch));
+    public static readonly ComgasErrorType PaymentGatewayError = new(nameof(PaymentGatewayError));
+    public static readonly ComgasErrorType RefundExceedsPaidAmount = new(nameof(RefundExceedsPaidAmount));
+    public static readonly ComgasErrorType RefundNeedsCancellation = new(nameof(RefundNeedsCancellation));
     public static readonly ComgasErrorType InvalidSignature = new(nameof(InvalidSignature));
     public static readonly ComgasErrorType InvalidCredentials = new(nameof(InvalidCredentials));
     public static readonly ComgasErrorType AccountLocked = new(nameof(AccountLocked));

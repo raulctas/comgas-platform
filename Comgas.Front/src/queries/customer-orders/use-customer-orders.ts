@@ -46,6 +46,9 @@ export interface CustomerOrder {
   pickupPerson: { fullName: string; nationalIdMasked: string; isHolder: boolean };
   lines: { slug: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
   total: Money;
+  /** Lo ya devuelto y lo que falta por devolver si se cancela. */
+  refunded: Money;
+  refundable: Money;
   /** Pendiente de pago, y aquí se puede pagar en línea. */
   canPay: boolean;
   /** Hasta cuándo espera el pago; después se cancela solo. */
@@ -97,6 +100,8 @@ export const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder =
     lineTotal: toMoney(line.lineTotal),
   })),
   total: toMoney(dto.total),
+  refunded: toMoney(dto.refunded),
+  refundable: toMoney(dto.refundable),
   canPay: dto.canRetryPayment,
   paymentDueAt: dto.paymentDueAt ?? null,
   hasPickupCode: dto.hasPickupCode,

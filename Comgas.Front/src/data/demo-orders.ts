@@ -47,6 +47,8 @@ export const DEMO_ORDER: Schemas['OrderDetailDto'] = {
     { occurredAt: '2026-12-08T14:30:00Z', type: 'StatusChanged', status: 'Delivered', note: null },
   ],
   canRetryPayment: false,
+  refunded: { amount: 0, currencyId: 'USD' },
+  refundable: { amount: 0, currencyId: 'USD' },
   paymentDueAt: null,
 };
 

@@ -103,6 +103,7 @@ export interface ManagedOrderEvent {
   isContact: boolean;
   isNotCollected: boolean;
   isCylinderReplaced: boolean;
+  isRefund: boolean;
   status: OrderStatus | null;
   note: string | null;
   /** Quién lo hizo. */
@@ -135,6 +136,10 @@ export interface ManagedOrder {
   timeline: ManagedOrderEvent[];
   /** Intentos de hablar con el titular, del más antiguo al más reciente. */
   contacts: OrderContact[];
+  canBeCancelled: boolean;
+  /** Lo ya devuelto y lo que todavía se puede devolver de lo cobrado. */
+  refunded: Money;
+  refundable: Money;
   /** Los cilindros entregados que el cliente todavía tiene. */
   replaceableCylinders: string[];
   /** A qué estados puede pasarlo ahora el gestor. */

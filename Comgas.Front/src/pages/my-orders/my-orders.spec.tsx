@@ -84,6 +84,8 @@ const detail = {
     { occurredAt: '2026-12-20T18:05:00Z', type: 'StatusChanged', status: 'Placed', note: null },
   ],
   canRetryPayment: false,
+  refunded: { amount: 0, currencyId: 'USD' },
+  refundable: { amount: 0, currencyId: 'USD' },
   paymentDueAt: null,
 };
 
@@ -196,6 +198,11 @@ describe('MyOrder', () => {
     [{ status: 'Delivered', deliveredAt: '2026-12-22T13:00:00Z' }, 'Pedido entregado', 'Entregado'],
     [{ status: 'Incident' }, 'Hay una incidencia con tu pedido', null],
     [{ status: 'Cancelled', pickupPoint: null }, 'Pedido cancelado', null],
+    [
+      { status: 'Cancelled', refundable: { amount: 105, currencyId: 'USD' } },
+      'Vamos a devolver 105 US$ al medio con el que se pagó. Te avisaremos cuando esté hecho.',
+      null,
+    ],
     [{ status: 'Refunded' }, 'Pedido reembolsado', null],
   ])('dice qué toca hacer: %o', async (changes, text, currentStep) => {
     mockApi(customer, () => ({ ...detail, ...changes }));
@@ -213,6 +220,16 @@ describe('MyOrder', () => {
       expect(progress).not.toBeInTheDocument();
     }
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('dice cuánto se ha devuelto', async () => {
+    mockApi(customer, () => ({
+      ...detail,
+      status: 'Refunded',
+      refunded: { amount: 105, currencyId: 'USD' },
+    }));
+    renderAt('/account/my-orders/ABCDEFGHJK');
+    expect(await screen.findByText('Devuelto')).toBeInTheDocument();
   });
 
   it('dice quién tiene que ir si no recoge el titular, y no pide cilindros si no hay recargas', async () => {

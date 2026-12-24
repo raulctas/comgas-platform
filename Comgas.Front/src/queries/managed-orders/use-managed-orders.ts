@@ -251,13 +251,13 @@ export const useDeliverOrder = (reservationCode: string) => {
   });
 };
 
-/** POST ~/management/orders/{código}/cylinder-replacements. Si falla, se ve cómo está ahora el pedido. */
-export const useReplaceCylinder = (reservationCode: string) => {
+/** Una acción sobre un pedido que devuelve su ficha. Si falla, se ve cómo está ahora. */
+const useOrderAction = <Input>(reservationCode: string, action: string) => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (input: Schemas['ReplaceDeliveredCylinderCommand']) => {
+    mutationFn: async (input: Input) => {
       const { data } = await apiClient.post<Schemas['ManagedOrderDetailDto']>(
-        `/management/orders/${encodeURIComponent(reservationCode)}/cylinder-replacements`,
+        `/management/orders/${encodeURIComponent(reservationCode)}/${action}`,
         input,
       );
       return toManagedOrder(data);
@@ -266,3 +266,16 @@ export const useReplaceCylinder = (reservationCode: string) => {
     onError: () => client.invalidateQueries({ queryKey: detailKey(reservationCode) }),
   });
 };
+
+export const useReplaceCylinder = (reservationCode: string) =>
+  useOrderAction<Schemas['ReplaceDeliveredCylinderCommand']>(
+    reservationCode,
+    'cylinder-replacements',
+  );
+
+export const useCancelOrder = (reservationCode: string) =>
+  useOrderAction<Schemas['CancelOrderCommand']>(reservationCode, 'cancellations');
+
+/** Solo administradores. */
+export const useRefundOrder = (reservationCode: string) =>
+  useOrderAction<Schemas['RefundOrderCommand']>(reservationCode, 'refunds');

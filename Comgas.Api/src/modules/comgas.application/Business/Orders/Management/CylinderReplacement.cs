@@ -44,12 +44,7 @@ public sealed class ReplaceDeliveredCylinderCommandHandler(
     public override async Task<ManagedOrderDetailDto> Handle(ReplaceDeliveredCylinderCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var order = (ReservationCode.TryParse(command.ReservationCode, out var code) ? await orders.FindByReservationCode(code, cancellationToken) : null)
-            ?? throw new NotFoundException(nameof(Order), command.ReservationCode);
-        if (order.RowVersion != command.RowVersion)
-        {
-            throw new ConcurrentUpdateException(nameof(Order), order.ReservationCode.Value);
-        }
+        var order = await orders.GetVersion(command.ReservationCode, command.RowVersion, cancellationToken);
 
         var returned = await cylinders.FindBySerialNumber(Cylinder.NormalizeSerialNumber(command.ReturnedSerialNumber), cancellationToken)
             ?? throw new ConflictException(ComgasErrors.CylinderNotInOrder, "The returned cylinder does not exist.");

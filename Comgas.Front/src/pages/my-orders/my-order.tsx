@@ -199,6 +199,14 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                   label={t('managedOrders.detail.cancelledAt')}
                   value={date(order.data.cancelledAt)}
                 />
+                <Row
+                  label={t('managedOrders.refund.refunded')}
+                  value={
+                    order.data.refunded.amount > 0
+                      ? formatMoney(order.data.refunded, i18n.language)
+                      : null
+                  }
+                />
                 <Row label={t('managedOrders.detail.contract')} value={order.data.contractNumber} />
                 <Row label={t('managedOrders.detail.holder')} value={order.data.holderMaskedName} />
                 <Row

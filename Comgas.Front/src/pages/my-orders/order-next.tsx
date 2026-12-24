@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { Alert, AlertVariant } from 'components/alert';
 import { routes } from 'constants/routes';
-import { formatDateTime } from 'libs/format';
+import { formatDateTime, formatMoney } from 'libs/format';
 import type { CustomerOrder } from 'queries/customer-orders';
 
 /** Qué toca ahora, según el estado: la clave del texto, su tono y la fecha que lleva. */
@@ -30,7 +30,7 @@ const nextOf = (order: CustomerOrder): [string, AlertVariant, string | null] => 
     case 'Delivered':
       return ['delivered', 'success', order.deliveredAt];
     case 'Cancelled':
-      return ['cancelled', 'info', null];
+      return [order.refundable.amount > 0 ? 'cancelledRefund' : 'cancelled', 'info', null];
     case 'Refunded':
       return ['refunded', 'info', null];
   }
@@ -47,6 +47,7 @@ export const OrderNext = ({ order }: { order: CustomerOrder }) => {
       {t(`orderNext.${key}.text`, {
         date: date ? formatDateTime(date, i18n.language) : '',
         point: order.pickupPoint?.name ?? '',
+        amount: formatMoney(order.refundable, i18n.language),
       })}
       {needsHelp && (
         <>

@@ -1490,6 +1490,41 @@
         "outdated": "The order has changed in the meantime. Check it and try again.",
         "general": "We couldn't save the replacement. Please try again."
       }
+    },
+    "cancelOrder": {
+      "title": "Cancel the order",
+      "text": "The customer will no longer be able to collect it and we will email them. This cannot be undone.",
+      "textPaid": "The customer will no longer be able to collect it and we will email them. It is paid: an administrator has to refund it afterwards. This cannot be undone.",
+      "reason": "Reason",
+      "reasonHint": "Only the team sees it.",
+      "open": "Cancel the order",
+      "confirm": "Yes, cancel it",
+      "back": "No, go back",
+      "conflict": "The order has changed in the meantime. Check it before cancelling.",
+      "error": "We couldn't cancel it. Please try again."
+    },
+    "refund": {
+      "title": "Refund",
+      "pending": "{{amount}} still to be refunded.",
+      "pendingManager": "{{amount}} still to be refunded. An administrator does it.",
+      "refunded": "Refunded",
+      "open": "Refund money",
+      "amount": "Amount (US$)",
+      "amountHint": "Up to {{amount}}.",
+      "reason": "Reason",
+      "reasonHint": "Only the team sees it.",
+      "confirm": "Refund",
+      "event": "Money refunded",
+      "done": "Money refunded. The payer will be told by email.",
+      "errors": {
+        "amount": "Enter an amount up to {{amount}}.",
+        "reason": "Enter the reason.",
+        "RefundNeedsCancellation": "To refund everything, cancel the order first.",
+        "PaymentGatewayError": "The gateway did not refund all the money. Check how much is left and try again.",
+        "PaymentNotAvailable": "There is no payment gateway here, so it cannot be refunded.",
+        "conflict": "The order has changed in the meantime. Check it and try again.",
+        "general": "We couldn't refund the money. Reload the page and check how much is left before trying again."
+      }
     }
   },
   "signupPage": {
@@ -1862,6 +1897,10 @@
     "placedPay": {
       "title": "Payment pending",
       "text": "Pay for it before {{date}} (your device's time) and we will start preparing it. Otherwise it will be cancelled automatically."
+    },
+    "cancelledRefund": {
+      "title": "Order cancelled",
+      "text": "We are going to refund {{amount}} to the original payment method. We will let you know when it is done."
     }
   },
   "testPayment": {

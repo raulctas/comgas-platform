@@ -17,12 +17,21 @@ public interface IPaymentGateway
     /// <summary>Adónde mandar al pagador para pagar.</summary>
     Task<PaymentRedirectDto> Start(Payment payment, string reservationCode, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Devuelve el importe al medio con el que se pagó. El id de la devolución sirve para no repetirla en la pasarela. Si
+    /// no contesta, la devolución se queda pendiente y su importe apartado, hasta comprobarlo.
+    /// </summary>
+    Task<RefundResult> Refund(Payment refund, string chargeReference, CancellationToken cancellationToken);
+
     /// <summary>Comprueba la firma y lee la notificación; InvalidSignature si no es de la pasarela.</summary>
     PaymentNotification ReadNotification(string body, IReadOnlyDictionary<string, string> headers);
 }
 
 /// <param name="Url">La página de pago: absoluta, o una ruta de la propia web en la pasarela simulada.</param>
 public sealed record PaymentRedirectDto(string Url);
+
+/// <param name="Raw">La respuesta tal cual (JSON), para guardarla.</param>
+public sealed record RefundResult(bool Succeeded, string Reference, string Raw);
 
 /// <param name="Raw">La notificación tal cual, para guardarla.</param>
 public sealed record PaymentNotification(Guid PaymentId, bool Succeeded, string Reference, Money Amount, string Raw);
