@@ -128,8 +128,13 @@ if (command == "change-email")
     await using var scope = app.Services.CreateAsyncScope();
     try
     {
-        await scope.ServiceProvider.GetRequiredService<ManualEmailChange>().ChangeAsync(email, newEmail, CancellationToken.None);
+        var mustConfirm = await scope.ServiceProvider.GetRequiredService<ManualEmailChange>().ChangeAsync(email, newEmail, CancellationToken.None);
         Console.WriteLine("Correo cambiado. La contraseña sigue siendo la misma.");
+        if (mustConfirm)
+        {
+            Console.WriteLine("Es de un cliente: para que pueda comprar, falta confirmar el correo nuevo (confirm-email).");
+        }
+
         return 0;
     }
     catch (InvalidOperationException exception)

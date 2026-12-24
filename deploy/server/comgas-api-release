@@ -16,8 +16,9 @@
 #                                                      Quita el doble factor de una cuenta: vuelve a entrar
 #                                                      solo con su contraseña
 #   comgas-api-release change-email <entorno> <correo> <correo nuevo>
-#                                                      Cambia el correo con el que entra un gestor o un
-#                                                      administrador; la contraseña no cambia
+#                                                      Cambia el correo con el que entra una cuenta; la
+#                                                      contraseña no cambia. El de un cliente hay que
+#                                                      confirmarlo después (confirm-email)
 #   comgas-api-release create-sample-orders test [correo de un cliente]
 #   comgas-api-release delete-sample-orders test      Crea o borra pedidos de ejemplo, solo en pruebas; con el
 #                                                      correo, también dos de ese cliente
