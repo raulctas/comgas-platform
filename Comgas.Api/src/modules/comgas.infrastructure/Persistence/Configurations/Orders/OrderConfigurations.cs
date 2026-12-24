@@ -41,6 +41,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(order => order.PickupFullName).HasColumnName("Pickup_Full_Name").HasMaxLength(PayerDetails.FullNameMaxLength);
         builder.Property(order => order.PickupNationalId).HasColumnName("Pickup_National_ID").HasMaxLength(11).IsFixedLength();
         builder.Property(order => order.AccessTokenHash).HasMaxLength(64).IsFixedLength();
+        builder.Property(order => order.ProtectedPickupCode).HasMaxLength(500);
+        builder.Ignore(order => order.HasPickupCode);
         builder.HasEnumeration(order => order.Status);
         builder.ComplexProperty(order => order.Subtotal, money =>
         {

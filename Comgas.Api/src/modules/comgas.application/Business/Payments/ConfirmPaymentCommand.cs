@@ -1,8 +1,10 @@
+using Comgas.Application.Business.Orders;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Orders;
 using Comgas.Domain.Payments;
+using Comgas.Domain.PickupPoints;
 
 namespace Comgas.Application.Business.Payments;
 
@@ -11,14 +13,16 @@ public sealed record ConfirmPaymentCommand(string Body, IReadOnlyDictionary<stri
 
 /// <summary>
 /// Comprueba la firma y guarda el resultado. Si se ha cobrado, el pedido pasa a Paid; si no, sigue en Placed y se puede
-/// reintentar. Una notificación repetida no repite nada. Si el pedido ya estaba pagado (dos pagos a la vez), lo apunta en
-/// sus notas para que el equipo devuelva el segundo.
+/// reintentar. Una notificación repetida no repite nada. Si el pedido ya estaba pagado (dos pagos a la vez) o cancelado, lo
+/// apunta en sus notas para que el equipo devuelva el dinero.
 /// </summary>
 public sealed class ConfirmPaymentCommandHandler(
     IUnitOfWork unitOfWork,
     IPaymentGateway gateway,
     IPaymentRepository payments,
     IOrderRepository orders,
+    IPickupPointRepository pickupPoints,
+    PickupCodes pickupCodes,
     IDateTimeProvider clock) : CommandHandler<ConfirmPaymentCommand>(unitOfWork)
 {
     public override async Task Handle(ConfirmPaymentCommand command, CancellationToken cancellationToken)
@@ -36,14 +40,24 @@ public sealed class ConfirmPaymentCommandHandler(
             var order = await orders.GetById(payment.OrderId, cancellationToken);
             if (order.Status == OrderStatus.Placed)
             {
-                order.MarkAsPaid(clock.UtcNow);
+                order.MarkAsPaid(clock.UtcNow, await PickupFrom(order, cancellationToken), pickupCodes.Issue(order.ReservationCode), notification.Reference);
             }
             else
             {
-                order.AddNote($"Se ha cobrado otra vez: hay que devolver el pago {notification.Reference}.");
+                var reason = order.Status == OrderStatus.Cancelled ? "Se ha cobrado con el pedido ya cancelado" : "Se ha cobrado otra vez";
+                order.AddNote($"{reason}: hay que devolver el pago {notification.Reference}.");
             }
         }
 
         await UnitOfWork.CommitAsync(cancellationToken);
+    }
+
+    private async Task<DateTime> PickupFrom(Order order, CancellationToken cancellationToken)
+    {
+        var point = await pickupPoints.GetById(order.PickupPointId, cancellationToken);
+        var prepared = clock.UtcNow + PickupWindow.PreparationTime;
+        return prepared + PickupWindow.UntilOpen(
+            clock.ToBusinessTime(prepared),
+            [.. point.OpeningHours.Select(hours => new OpeningHours(hours.WeekDay, hours.OpensAt, hours.ClosesAt))]);
     }
 }

@@ -1,12 +1,15 @@
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.Domain.Cylinders;
 using Comgas.Domain.Orders;
+using Comgas.Domain.Payments;
 using Microsoft.EntityFrameworkCore;
 
 namespace Comgas.Infrastructure.Persistence.Repositories;
 
 public sealed class OrderRepository(ComgasDbContext context) : EfRepository<Order>(context), IOrderRepository
 {
+    private readonly DbSet<Payment> _payments = context.Set<Payment>();
+
     protected override IQueryable<Order> Query => Set.Include(order => order.Lines).Include(order => order.Events).AsSplitQuery();
 
     public Task<Order?> FindByReservationCode(ReservationCode reservationCode, CancellationToken cancellationToken) =>
@@ -21,6 +24,16 @@ public sealed class OrderRepository(ComgasDbContext context) : EfRepository<Orde
             .OrderBy(order => order.PickupAvailableFrom)
             .Take(maxCount)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Order>> GetUnpaid(DateTime placedBefore, DateTime paymentStartedAfter, int maxCount, CancellationToken cancellationToken)
+    {
+        var inProgress = _payments.Where(payment => payment.Status == PaymentStatus.Pending && payment.CreatedAt > paymentStartedAfter);
+        return await Query
+            .Where(order => order.Status == OrderStatus.Placed && order.CreatedAt <= placedBefore && !inProgress.Any(payment => payment.OrderId == order.Id))
+            .OrderBy(order => order.CreatedAt)
+            .Take(maxCount)
+            .ToListAsync(cancellationToken);
+    }
 
     public Task<bool> ReservationCodeExists(ReservationCode reservationCode, CancellationToken cancellationToken) =>
         Set.IgnoreQueryFilters().AnyAsync(order => order.ReservationCode == reservationCode, cancellationToken);

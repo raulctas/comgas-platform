@@ -10,7 +10,9 @@ import type { CustomerOrder } from 'queries/customer-orders';
 const nextOf = (order: CustomerOrder): [string, AlertVariant, string | null] => {
   switch (order.status) {
     case 'Placed':
-      return [order.canPay ? 'placedPay' : 'placed', 'warning', null];
+      return order.canPay && order.paymentDueAt
+        ? ['placedPay', 'warning', order.paymentDueAt]
+        : ['placed', 'warning', null];
     case 'Paid':
     case 'InWarehouse':
       return order.pickupAvailableFrom

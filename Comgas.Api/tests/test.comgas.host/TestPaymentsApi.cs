@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Comgas.Application.Business.Emails;
+using Comgas.Application.Business.Orders;
 using Comgas.Application.Business.Payments;
+using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.Domain.Emails;
 using Comgas.Domain.Orders;
 using Comgas.Domain.Payments;
 using Comgas.Infrastructure.Payments;
@@ -29,7 +33,9 @@ public sealed class TestPaymentsApi
         var options = await Json(await client.GetAsync(Relative($"contracts/{number}/purchase-options")), HttpStatusCode.OK);
         Assert.IsTrue(options.GetProperty("isPaymentAvailable").GetBoolean());
         var code = await PlaceOrder(client, number);
-        Assert.IsTrue((await Order(client, code)).GetProperty("canRetryPayment").GetBoolean());
+        var placed = await Order(client, code);
+        Assert.IsTrue(placed.GetProperty("canRetryPayment").GetBoolean());
+        Assert.AreEqual(placed.GetProperty("createdAt").GetDateTime().AddHours(24), placed.GetProperty("paymentDueAt").GetDateTime());
 
         var rejected = await Start(client, code);
         await Complete(client, rejected, false, HttpStatusCode.NoContent);
@@ -58,6 +64,72 @@ public sealed class TestPaymentsApi
         var payments = await scope.ServiceProvider.GetRequiredService<ComgasDbContext>().Set<Payment>().AsNoTracking().Where(item => item.OrderId == saved.Id).ToListAsync();
         CollectionAssert.AreEquivalent(new[] { PaymentStatus.Failed, PaymentStatus.Succeeded, PaymentStatus.Succeeded }, payments.Select(item => item.Status).ToArray());
         Assert.IsTrue(payments.All(item => item.Amount.Amount == 105m && item.CompletedAt is not null && item.ProviderNotification is not null));
+    }
+
+    [TestMethod]
+    public async Task APaidOrderHasAPickupCodeThatOnlyItsBuyerSeesAndThatIsSentByEmail()
+    {
+        using var client = await Factory.CreateCustomerClient();
+        var code = await PlaceOrder(client, await TestOrdersApi.NewContract(client));
+        var url = Relative($"orders/{code}/pickup-code");
+        using var unpaid = await client.GetAsync(url);
+        Assert.AreEqual(HttpStatusCode.NotFound, unpaid.StatusCode);
+        await Complete(client, await Start(client, code), true, HttpStatusCode.NoContent);
+
+        var order = await Order(client, code);
+        Assert.IsTrue(order.GetProperty("hasPickupCode").GetBoolean());
+        Assert.AreEqual(JsonValueKind.Null, order.GetProperty("paymentDueAt").ValueKind);
+        using var response = await client.GetAsync(url);
+        Assert.IsTrue(response.Headers.CacheControl!.NoStore);
+        var pickup = await Json(response, HttpStatusCode.OK);
+        StringAssert.StartsWith(pickup.GetProperty("qrSvg").GetString(), "<svg");
+        var verificationCode = pickup.GetProperty("verificationCode").GetString()!;
+        Assert.AreEqual(6, verificationCode.Length);
+        Assert.IsTrue(pickup.GetProperty("pickupAvailableFrom").GetDateTime() >= order.GetProperty("paidAt").GetDateTime().AddHours(24));
+        using var other = await Factory.CreateCustomerClient();
+        using var foreign = await other.GetAsync(url);
+        Assert.AreEqual(HttpStatusCode.NotFound, foreign.StatusCode);
+
+        // El correo lleva el QR incrustado y el código; guardado en el pedido va cifrado.
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
+        var emails = await Emails(context, EmailTemplateCode.OrderPaid, code);
+        Assert.AreNotEqual(0, emails.Count);
+        var rendered = scope.ServiceProvider.GetRequiredService<IEmailRenderer>().Render(emails[0].TemplateCode, emails[0].LanguageCode, emails[0].TemplateData);
+        StringAssert.Contains(rendered.HtmlBody, "cid:qr");
+        StringAssert.Contains(rendered.TextBody, verificationCode);
+        var provider = scope.ServiceProvider.GetServices<IEmailAttachmentProvider>().Single(item => item.Kind == emails[0].AttachmentKind);
+        Assert.AreEqual("qr", (await provider.GetAttachments(emails[0], CancellationToken.None)).Single().ContentId);
+        var saved = (await scope.ServiceProvider.GetRequiredService<IOrderRepository>().FindByReservationCode(ReservationCode.Parse(code), CancellationToken.None))!;
+        Assert.IsFalse(saved.ProtectedPickupCode!.Contains(verificationCode, StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public async Task OrdersThatNobodyPaysInADayAreCancelledUnlessTheyAreBeingPaid()
+    {
+        using var client = await Factory.CreateCustomerClient();
+        var number = await TestOrdersApi.NewContract(client);
+        var forgotten = await PlaceOrder(client, number);
+        var paying = await PlaceOrder(client, number);
+        var recent = await PlaceOrder(client, number);
+        var paymentId = await Start(client, paying);
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
+        List<ReservationCode> old = [ReservationCode.Parse(forgotten), ReservationCode.Parse(paying)];
+        await context.Set<Order>().Where(order => old.Contains(order.ReservationCode))
+            .ExecuteUpdateAsync(change => change.SetProperty(order => order.CreatedAt, DateTime.UtcNow.AddHours(-25)));
+
+        Assert.AreEqual(1, (await scope.ServiceProvider.GetRequiredService<ICommandSender>().Send(new ExpireUnpaidOrdersCommand(), CancellationToken.None)).Cancelled);
+
+        var cancelled = await Order(client, forgotten);
+        Assert.AreEqual("Cancelled", cancelled.GetProperty("status").GetString());
+        Assert.IsFalse(cancelled.GetProperty("canRetryPayment").GetBoolean());
+        Assert.AreEqual("Placed", (await Order(client, recent)).GetProperty("status").GetString());
+        await Complete(client, paymentId, true, HttpStatusCode.NoContent);
+        Assert.AreEqual("Paid", (await Order(client, paying)).GetProperty("status").GetString());
+        var email = (await Emails(context, EmailTemplateCode.OrderCancelled, forgotten)).Single();
+        var rendered = scope.ServiceProvider.GetRequiredService<IEmailRenderer>().Render(email.TemplateCode, "es", email.TemplateData);
+        StringAssert.Contains(rendered.TextBody, "No se te ha cobrado nada.");
     }
 
     [TestMethod]
@@ -97,6 +169,11 @@ public sealed class TestPaymentsApi
         await Assert.ThrowsExceptionAsync<Comgas.BuildingBlocks.Domain.Exceptions.NotFoundException>(() =>
             scope.ServiceProvider.GetRequiredService<FakePayments>().CompleteAsync(paymentId, true, CancellationToken.None));
     }
+
+    /// <summary>Los correos en cola sobre un pedido.</summary>
+    private static async Task<List<OutboxEmail>> Emails(ComgasDbContext context, string templateCode, string code) =>
+        [.. (await context.Set<OutboxEmail>().AsNoTracking().Where(item => item.TemplateCode == templateCode).ToListAsync())
+            .Where(item => item.TemplateData.Contains(code, StringComparison.Ordinal))];
 
     private static HttpRequestMessage Notification(string body, string signature)
     {

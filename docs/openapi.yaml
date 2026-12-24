@@ -507,7 +507,7 @@ paths:
     get:
       tags: [Orders]
       operationId: getOrderPickupCode
-      summary: QR de recogida y código de verificación (Cache-Control no-store)
+      summary: QR de recogida y código de verificación, desde el pago hasta la entrega (Cache-Control no-store)
       security: [orderAccessToken: [], session: []]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -2189,7 +2189,7 @@ components:
         status: {$ref: '#/components/schemas/OrderStatus'}
         createdAt: {type: string, format: date-time}
         paidAt: {type: [string, 'null'], format: date-time}
-        pickupAvailableFrom: {type: [string, 'null'], format: date-time, description: Pago + 24 h, llevado a la siguiente apertura del punto: null}
+        pickupAvailableFrom: {type: [string, 'null'], format: date-time, description: 'Pago + 24 h, llevado a la siguiente apertura del punto; null si no está pagado'}
         isNotCollected: {type: boolean, description: Marcado "Sin recoger" (más de 72 h sin recoger)}
         deliveredAt: {type: [string, 'null'], format: date-time}
         cancelledAt: {type: [string, 'null'], format: date-time}
@@ -2237,6 +2237,7 @@ components:
           type: array
           items: {$ref: '#/components/schemas/TimelineEventDto'}
         canRetryPayment: {type: boolean}
+        paymentDueAt: {type: [string, 'null'], format: date-time, description: Hasta cuándo espera el pago; después se cancela solo. null si ya no lo espera}
     PickupCodeDto:
       type: object
       required: [qrSvg, verificationCode, pickupAvailableFrom, pickupPoint]

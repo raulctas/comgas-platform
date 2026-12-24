@@ -11,8 +11,10 @@ Horario: {openingHours}.
 
 ?pickupPointDirections Cómo llegar: {pickupPointDirections}
 
-Lo recoge {collectedBy}, con su carné de identidad y el código del pedido: **{reservationCode}**.
+Lo recoge {collectedBy}, con su carné de identidad y este código QR, en el móvil o impreso.
 
 ?emptyCylinders Hay que entregar {emptyCylinders} cilindro(s) vacío(s).
 
-?qr [image:qr]
+?verificationCode [image:qr]
+
+?verificationCode Código de verificación, por si el QR no se lee: **{verificationCode}**.

@@ -90,10 +90,12 @@ maintenance() { # maintenance <entorno> <carpeta de la versión> <argumentos...>
     # shellcheck disable=SC1090
     source "$1"
     set +a
+    # Las claves del servicio: lo que cifra una orden (los QR de ejemplo) lo tiene que leer la API.
+    export DataProtection__KeysPath="$3"
     cd "$2"
-    shift 2
+    shift 3
     ./Comgas.Host "$@"
-  ' maintenance "${etc}/api-${environment}.env" "${dir}/api" "$@"
+  ' maintenance "${etc}/api-${environment}.env" "${dir}/api" "/var/lib/comgas/${environment}/keys" "$@"
 }
 
 api_port() {

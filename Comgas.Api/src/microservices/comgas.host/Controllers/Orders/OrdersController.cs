@@ -35,4 +35,14 @@ public sealed class OrdersController(ICommandSender commandSender, IQuerySender 
         [FromHeader(Name = "X-Order-Access-Token")] string? accessToken,
         CancellationToken cancellationToken) =>
         QuerySender.Send(new GetOrderByReservationCodeQuery(reservationCode, accessToken), cancellationToken);
+
+    /// <summary>El QR de recogida, para los mismos que ven el pedido. Quien lo tiene se lleva el pedido: no se guarda en ninguna caché.</summary>
+    [HttpGet("~/orders/{reservationCode}/pickup-code")]
+    [AllowAnonymous]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public Task<PickupCodeDto> GetPickupCode(
+        string reservationCode,
+        [FromHeader(Name = "X-Order-Access-Token")] string? accessToken,
+        CancellationToken cancellationToken) =>
+        QuerySender.Send(new GetOrderPickupCodeQuery(reservationCode, accessToken), cancellationToken);
 }

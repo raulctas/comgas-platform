@@ -140,11 +140,29 @@ public sealed class TestOrder
         var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
         var order = InStatus(OrderStatus.Placed);
 
-        order.MarkAsPaid(at);
+        Assert.IsFalse(order.HasPickupCode);
+        order.MarkAsPaid(at, at.AddDays(1), "cifrado", "R-1");
 
-        Assert.AreEqual((OrderStatus.Paid, at), (order.Status, order.PaidAt));
+        Assert.AreEqual((OrderStatus.Paid, at, at.AddDays(1)), (order.Status, order.PaidAt, order.PickupAvailableFrom));
+        Assert.IsTrue(order.HasPickupCode);
+        Assert.AreEqual(new PaidOrderDomainEvent(order.Id, "R-1", at), order.DomainEvents.OfType<PaidOrderDomainEvent>().Single());
         Assert.AreEqual((OrderStatus.Placed, OrderStatus.Paid, true), (order.Events[^1].StatusFrom, order.Events[^1].StatusTo, order.Events[^1].IsVisibleToPayer));
-        Assert.AreEqual(ComgasErrors.OrderInvalidStatusTransition, Error(() => order.MarkAsPaid(at)));
+        Assert.AreEqual(ComgasErrors.OrderInvalidStatusTransition, Error(() => order.MarkAsPaid(at, at, "cifrado", "R-1")));
+        Assert.IsFalse(order.ExpireUnpaid(at), "Ya no espera el pago.");
+    }
+
+    [TestMethod]
+    public void AnUnpaidOrderExpiresOnce()
+    {
+        var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
+        var order = InStatus(OrderStatus.Placed);
+
+        Assert.IsTrue(order.ExpireUnpaid(at));
+        Assert.IsFalse(order.ExpireUnpaid(at));
+
+        Assert.AreEqual((OrderStatus.Cancelled, at), (order.Status, order.CancelledAt));
+        Assert.AreEqual((OrderStatus.Placed, OrderStatus.Cancelled, true), (order.Events[^1].StatusFrom, order.Events[^1].StatusTo, order.Events[^1].IsVisibleToPayer));
+        Assert.AreEqual(order.Id, order.DomainEvents.OfType<ExpiredOrderDomainEvent>().Single().OrderId);
     }
 
     [TestMethod]

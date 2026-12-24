@@ -3264,6 +3264,11 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("binary(16)")
                         .HasColumnName("ID_Pickup_Point");
 
+                    b.Property<string>("ProtectedPickupCode")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("Protected_Pickup_Code");
+
                     b.Property<string>("ReservationCode")
                         .IsRequired()
                         .HasMaxLength(10)

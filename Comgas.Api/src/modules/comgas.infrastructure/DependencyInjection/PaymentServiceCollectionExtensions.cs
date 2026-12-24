@@ -1,6 +1,8 @@
+using Comgas.Application.Business.Emails;
 using Comgas.Application.Business.Orders;
 using Comgas.Application.Business.Payments;
 using Comgas.Domain.Payments;
+using Comgas.Infrastructure.Orders;
 using Comgas.Infrastructure.Payments;
 using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Repositories;
@@ -38,6 +40,8 @@ public static class PaymentServiceCollectionExtensions
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<OrderAccess>();
         services.AddScoped<OrderDetailMapper>();
+        services.AddSingleton<IQrCodeRenderer, QrCodeRenderer>();
+        services.AddScoped<IEmailAttachmentProvider, PickupCodeAttachmentProvider>();
         return services;
     }
 }

@@ -47,6 +47,7 @@ export const DEMO_ORDER: Schemas['OrderDetailDto'] = {
     { occurredAt: '2026-12-08T14:30:00Z', type: 'StatusChanged', status: 'Delivered', note: null },
   ],
   canRetryPayment: false,
+  paymentDueAt: null,
 };
 
 /** La fila de «Mis pedidos» de un pedido. */
@@ -59,3 +60,10 @@ export const toOrderSummary = (order: Schemas['OrderDetailDto']): Schemas['Order
   total: order.total,
   itemsQuantity: order.lines.reduce((sum, { itemsQuantity }) => sum + itemsQuantity, 0),
 });
+
+/** El QR de los pedidos del modo simulado: un dibujo de muestra, no un código que se pueda leer. */
+export const DEMO_PICKUP_CODE = {
+  qrSvg:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h9v9H0z"/><path d="M1 1h3v3H1zM5 1h3v3H5zM1 5h3v3H1zM5 5h1v1H5zM7 5h1v1H7zM6 6h1v1H6zM5 7h1v1H5zM7 7h1v1H7z"/></svg>',
+  verificationCode: 'ABC234',
+};

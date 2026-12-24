@@ -4,6 +4,16 @@
   gap: var(--space-3);
 }
 
+.pickupCode img {
+  max-width: 100%;
+  height: auto;
+}
+
+.pickupCode strong {
+  font-size: var(--font-size-lg);
+  letter-spacing: 0.15em;
+}
+
 /* Camino del pedido: en columna en el móvil, en fila a partir de tableta. */
 .progress {
   display: flex;

@@ -417,7 +417,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** QR de recogida y código de verificación (Cache-Control no-store) */
+    /** QR de recogida y código de verificación, desde el pago hasta la entrega (Cache-Control no-store) */
     get: operations['getOrderPickupCode'];
     put?: never;
     post?: never;
@@ -1638,7 +1638,7 @@ export interface components {
       paidAt?: string | null;
       /**
        * Format: date-time
-       * @description Pago + 24 h
+       * @description Pago + 24 h, llevado a la siguiente apertura del punto; null si no está pagado
        */
       pickupAvailableFrom?: string | null;
       /** @description Marcado "Sin recoger" (más de 72 h sin recoger) */
@@ -1681,6 +1681,11 @@ export interface components {
       } | null;
       timeline: components['schemas']['TimelineEventDto'][];
       canRetryPayment: boolean;
+      /**
+       * Format: date-time
+       * @description Hasta cuándo espera el pago; después se cancela solo. null si ya no lo espera
+       */
+      paymentDueAt?: string | null;
     };
     PickupCodeDto: {
       /** @description QR ya dibujado en SVG; solo contiene un código opaco */

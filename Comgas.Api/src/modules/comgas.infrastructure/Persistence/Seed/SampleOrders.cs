@@ -1,4 +1,5 @@
 using System.Globalization;
+using Comgas.Application.Business.Orders;
 using Comgas.BuildingBlocks.Domain.Entities;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Contracts;
@@ -24,6 +25,7 @@ public sealed class SampleOrders(
     IProductRepository products,
     IPickupPointRepository pickupPoints,
     IUserRepository users,
+    PickupCodes pickupCodes,
     IDateTimeProvider clock)
 {
     public const string ProductionDatabase = "comgas_production";
@@ -217,6 +219,12 @@ public sealed class SampleOrders(
             previous = status;
         }
 
+        if (order.PaidAt is not null)
+        {
+            Set(nameof(Order.ProtectedPickupCode), pickupCodes.Issue(order.ReservationCode));
+            Set(nameof(Order.PickupAvailableFrom), placedAt.AddHours(24));
+        }
+
         if (sample.IsNotCollected)
         {
             var at = placedAt.AddHours(24 + 72);
@@ -243,7 +251,7 @@ public sealed class SampleOrders(
             OrderStatus.ReadyForPickup => [paid, inWarehouse, ready],
             OrderStatus.Incident => [paid, inWarehouse, (OrderStatus.Incident, 20, null)],
             OrderStatus.Delivered => [paid, inWarehouse, ready, (OrderStatus.Delivered, 48, nameof(Order.DeliveredAt))],
-            OrderStatus.Cancelled => [(OrderStatus.Cancelled, 5, nameof(Order.CancelledAt))],
+            OrderStatus.Cancelled => [(OrderStatus.Cancelled, 24, nameof(Order.CancelledAt))],
             OrderStatus.Refunded => [paid, (OrderStatus.Refunded, 30, null)],
             _ => [],
         };

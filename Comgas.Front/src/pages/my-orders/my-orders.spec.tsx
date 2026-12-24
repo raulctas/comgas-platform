@@ -84,6 +84,7 @@ const detail = {
     { occurredAt: '2026-12-20T18:05:00Z', type: 'StatusChanged', status: 'Placed', note: null },
   ],
   canRetryPayment: false,
+  paymentDueAt: null,
 };
 
 const mockApi = (user: unknown, respond: (url: string, config?: unknown) => unknown) =>
@@ -226,6 +227,37 @@ describe('MyOrder', () => {
     expect(screen.queryByText(/cilindros? vacío/)).not.toBeInTheDocument();
   });
 
+  it('un pedido pagado enseña su QR de recogida y el código por si no se lee', async () => {
+    const get = mockApi(customer, (url) =>
+      url.endsWith('/pickup-code')
+        ? { qrSvg: '<svg viewBox="0 0 1 1"/>', verificationCode: 'ABC234' }
+        : { ...detail, status: 'Paid', hasPickupCode: true },
+    );
+    const { container } = renderAt('/account/my-orders/ABCDEFGHJK');
+
+    const qr = await screen.findByRole('img', {
+      name: 'Código QR para recoger el pedido ABCDEFGHJK',
+    });
+    expect(qr).toHaveAttribute(
+      'src',
+      `data:image/svg+xml,${encodeURIComponent('<svg viewBox="0 0 1 1"/>')}`,
+    );
+    expect(screen.getByText('ABC234')).toBeInTheDocument();
+    expect(screen.getByText(/El código QR de este pedido/)).toBeInTheDocument();
+    expect(get).toHaveBeenCalledWith('/orders/ABCDEFGHJK/pickup-code');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('avisa si no se puede cargar el QR', async () => {
+    mockApi(customer, (url) => {
+      if (url.endsWith('/pickup-code')) throw new ApiError(404);
+      return { ...detail, status: 'Paid', hasPickupCode: true };
+    });
+    renderAt('/account/my-orders/ABCDEFGHJK');
+
+    expect(await screen.findByText(/No hemos podido cargar tu código/)).toBeInTheDocument();
+  });
+
   it('avisa si el pedido no es de la cuenta', async () => {
     vi.spyOn(apiClient, 'get').mockImplementation(async (url: string) => {
       if (url === '/accounts/me') return { data: customer };
@@ -256,14 +288,16 @@ describe('MyOrder', () => {
   });
 
   it('una pasarela de verdad se abre en su propia dirección', async () => {
-    mockApi(customer, () => ({ ...detail, canRetryPayment: true }));
+    mockApi(customer, () => ({
+      ...detail,
+      canRetryPayment: true,
+      paymentDueAt: '2026-12-21T18:05:00Z',
+    }));
     vi.spyOn(apiClient, 'post').mockResolvedValue({ data: { url: 'https://pasarela.example/1' } });
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign });
     renderAt('/account/my-orders/ABCDEFGHJK');
-    expect(
-      await screen.findByText('Cuando lo pagues empezaremos a prepararlo.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Págalo antes del .* se cancelará solo\./)).toBeInTheDocument();
 
     await userEvent.setup().click(screen.getByRole('button', { name: /Pagar 15/ }));
 

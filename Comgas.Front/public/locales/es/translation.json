@@ -1545,14 +1545,23 @@
       "otherId": "El carné de identidad de {{name}}, que es quien recoge.",
       "code": "El código del pedido: {{code}}.",
       "cylinders_one": "{{count}} cilindro vacío y en buen estado. Sin él no se entrega la recarga.",
-      "cylinders_other": "{{count}} cilindros vacíos y en buen estado. Sin ellos no se entregan las recargas."
+      "cylinders_other": "{{count}} cilindros vacíos y en buen estado. Sin ellos no se entregan las recargas.",
+      "qr": "El código QR de este pedido, en el móvil o impreso."
     },
     "payment": {
       "okTitle": "Pago recibido",
-      "okText": "Gracias por tu compra. Aquí puedes seguir tu pedido.",
+      "okText": "Gracias por tu compra. Aquí tienes tu código para recogerlo.",
       "failedTitle": "El pago no se completó",
       "failedText": "No se ha cobrado nada. Tu pedido está guardado: puedes volver a intentarlo.",
       "startError": "No hemos podido abrir la página de pago. Inténtalo de nuevo en unos minutos."
+    },
+    "pickupCode": {
+      "title": "Tu código de recogida",
+      "loading": "Cargando tu código…",
+      "error": "No hemos podido cargar tu código. Recarga la página en unos minutos.",
+      "alt": "Código QR para recoger el pedido {{code}}",
+      "verification": "Si el QR no se lee, di este código:",
+      "warning": "Con él se entrega el pedido: envíaselo solo a quien lo recoge."
     }
   },
   "staffDashboard": {
@@ -1833,7 +1842,7 @@
     "contact": "Contactar",
     "placedPay": {
       "title": "Falta pagarlo",
-      "text": "Cuando lo pagues empezaremos a prepararlo."
+      "text": "Págalo antes del {{date}} (hora de tu dispositivo) y empezaremos a prepararlo. Si no, se cancelará solo."
     }
   },
   "testPayment": {

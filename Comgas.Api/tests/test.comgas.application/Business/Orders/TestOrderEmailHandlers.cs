@@ -103,7 +103,7 @@ public sealed class TestQueueStatusEmailWhenChangedOrderStatusDomainEventHandler
     public async Task HandleNeedsTheEventAndThePickupPoint()
     {
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
-        await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => new OrderEmails(null!, null!, null!, null!).Queue(null!, EmailTemplateCode.OrderIncident, CancellationToken));
+        await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => new OrderEmails(null!, null!, null!, null!, null!).Queue(null!, EmailTemplateCode.OrderIncident, CancellationToken));
         SetPoint(null);
         await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Event(OrderEmailSamples.Order(), OrderStatus.Incident), CancellationToken));
     }
@@ -153,7 +153,12 @@ internal static class OrderEmailSamples
         ],
         [], null, null);
 
-    public static Order Order(string payerEmail = "ana@example.com", string language = "es", Guid? customerUserId = null, (string FullName, string NationalId)? pickup = null, int refills = 0)
+    public static (Order Order, PickupPoint Point) OrderAndPoint() => Create("ana@example.com", "es", null, null, 0);
+
+    public static Order Order(string payerEmail = "ana@example.com", string language = "es", Guid? customerUserId = null, (string FullName, string NationalId)? pickup = null, int refills = 0) =>
+        Create(payerEmail, language, customerUserId, pickup, refills).Order;
+
+    private static (Order Order, PickupPoint Point) Create(string payerEmail, string language, Guid? customerUserId, (string FullName, string NationalId)? pickup, int refills)
     {
         var product = refills > 0
             ? Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 1)
@@ -161,7 +166,7 @@ internal static class OrderEmailSamples
         var municipality = new Municipality(ContractSamples.Municipality, ContractSamples.Province, "Cruces");
         municipality.Activate();
         var point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [product.Id], 1, true));
-        return Domain.Orders.Order.Place(ReservationCode.Generate(), ContractSamples.Family(), point, [(product, Math.Max(refills, 1))], refills, new PayerDetails("Ana Pagadora", payerEmail, null, "ES"), language, "v", Guid.CreateVersion7(), customerUserId, pickup).Order;
+        return (Domain.Orders.Order.Place(ReservationCode.Generate(), ContractSamples.Family(), point, [(product, Math.Max(refills, 1))], refills, new PayerDetails("Ana Pagadora", payerEmail, null, "ES"), language, "v", Guid.CreateVersion7(), customerUserId, pickup).Order, point);
     }
 
     public static void Set(Order order, string property, object value) => typeof(Order).GetProperty(property)!.SetValue(order, value);

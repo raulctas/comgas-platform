@@ -1,3 +1,4 @@
+using Comgas.Application.Business.Orders;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Time;
@@ -11,6 +12,8 @@ using Comgas.Domain.Users;
 using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Repositories;
 using Comgas.Infrastructure.Persistence.Seed;
+using Comgas.Infrastructure.Security;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -45,6 +48,7 @@ public sealed class TestSampleOrders : IntegrationTesterBase
                 Assert.IsTrue(order.CreatedAt < Now && order.Events.All(item => item.CreatedAt <= Now), $"{order.Status}: nada en el futuro.");
                 Assert.AreEqual(order.Status, order.Events.Where(item => item.StatusTo is not null).MaxBy(item => item.CreatedAt)!.StatusTo);
                 Assert.AreEqual(order.Status is not (OrderStatus.Placed or OrderStatus.Cancelled), order.PaidAt is not null);
+                Assert.AreEqual(order.PaidAt is not null, order.ProtectedPickupCode is not null);
             }
 
             // Un pedido de verdad sobre un contrato de ejemplo: ni él ni su contrato se borran.
@@ -137,6 +141,7 @@ public sealed class TestSampleOrders : IntegrationTesterBase
         new ProductRepository(context),
         new PickupPointRepository(context),
         new UserRepository(context),
+        new PickupCodes(new DataProtectionSecretProtector(new EphemeralDataProtectionProvider())),
         Clock());
 
     private static UnitOfWork UnitOfWork(ComgasDbContext context) =>

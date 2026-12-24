@@ -12,23 +12,45 @@ namespace Comgas.Application.Business.Orders.Events;
 
 /// <summary>
 /// Deja en cola un correo sobre un pedido para quien paga y para el titular (uno solo si comparten dirección), cada uno
-/// con su nombre. El botón para ver el pedido solo lo lleva quien lo compró con su cuenta: los demás no podrían abrirlo.
+/// con su nombre. El código de recogida va en los correos de pagado y de listo para recoger. El botón para ver el pedido solo lo lleva quien lo compró con su cuenta: los demás no podrían abrirlo.
 /// </summary>
-public sealed class OrderEmails(ICatalogReadRepository catalog, IUserRepository users, IOutboxEmailRepository outboxEmails, IDateTimeProvider clock)
+public sealed class OrderEmails(
+    ICatalogReadRepository catalog,
+    IUserRepository users,
+    IOutboxEmailRepository outboxEmails,
+    IDateTimeProvider clock,
+    PickupCodes pickupCodes)
 {
-    public async Task Queue(Order order, string templateCode, CancellationToken cancellationToken)
+    /// <param name="order">El pedido.</param>
+    /// <param name="templateCode">Qué correo es.</param>
+    /// <param name="cancellationToken">Para cancelar.</param>
+    /// <param name="extra">Los datos que solo lleva ese correo.</param>
+    /// <param name="onlyPayer">Solo a quien paga: al titular no le dice nada.</param>
+    public async Task Queue(
+        Order order,
+        string templateCode,
+        CancellationToken cancellationToken,
+        IReadOnlyDictionary<string, string>? extra = null,
+        bool onlyPayer = false)
     {
         ArgumentNullException.ThrowIfNull(order);
         var data = await Data(order, cancellationToken);
+        foreach (var (key, value) in extra ?? new Dictionary<string, string>())
+        {
+            data[key] = value;
+        }
+
+        var code = templateCode is EmailTemplateCode.OrderPaid or EmailTemplateCode.OrderReadyForPickup ? pickupCodes.Find(order) : null;
+        data["verificationCode"] = code?.VerificationCode ?? string.Empty;
         var accountEmail = order.CustomerUserId is { } userId
             ? (await users.FindById(userId, cancellationToken))?.Email
             : null;
         (string Name, string Email)[] recipients = [(order.Payer.FullName, order.Payer.Email), (order.Holder.FullName, order.Holder.Email)];
-        foreach (var (name, email) in recipients.DistinctBy(recipient => recipient.Email, StringComparer.OrdinalIgnoreCase))
+        foreach (var (name, email) in recipients.Take(onlyPayer ? 1 : 2).DistinctBy(recipient => recipient.Email, StringComparer.OrdinalIgnoreCase))
         {
             data["recipientName"] = name;
             data["hasAccount"] = string.Equals(email, accountEmail, StringComparison.OrdinalIgnoreCase) ? "1" : string.Empty;
-            outboxEmails.Insert(OutboxEmail.Queue(email, templateCode, order.LanguageCode, JsonSerializer.Serialize(data)));
+            outboxEmails.Insert(OutboxEmail.Queue(email, templateCode, order.LanguageCode, JsonSerializer.Serialize(data), attachmentKind: code is null ? null : PickupCodeAttachmentProvider.AttachmentKind));
         }
     }
 
@@ -51,13 +73,16 @@ public sealed class OrderEmails(ICatalogReadRepository catalog, IUserRepository 
             ["pickupPointPhone"] = point.Phone ?? string.Empty,
             ["openingHours"] = Describe(point.OpeningHours, english, culture),
             ["pickupFrom"] = order.PickupAvailableFrom is { } from
-                ? clock.ToBusinessTime(from).ToString(english ? "MMMM d, HH:mm" : "d 'de' MMMM, HH:mm", culture)
+                ? DescribeDate(clock.ToBusinessTime(from), order.LanguageCode)
                 : string.Empty,
             ["emptyCylinders"] = order.ExpectedReturnedCylindersQuantity > 0
                 ? order.ExpectedReturnedCylindersQuantity.ToString(CultureInfo.InvariantCulture)
                 : string.Empty,
         };
     }
+
+    internal static string DescribeDate(DateTime local, string languageCode) =>
+        local.ToString(languageCode == EmailLanguage.English ? "MMMM d, HH:mm" : "d 'de' MMMM, HH:mm", CultureInfo.GetCultureInfo(languageCode));
 
     /// <summary>Junta los días seguidos con el mismo horario: «lunes a viernes de 08:00 a 16:00; sábado de 08:00 a 12:00».</summary>
     private static string Describe(IReadOnlyList<OpeningHourDto> hours, bool english, CultureInfo culture)

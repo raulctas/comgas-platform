@@ -58,6 +58,9 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         Total = Money.Dollars(0);
     }
 
+    /// <summary>Cuánto espera el pago antes de cancelarse solo.</summary>
+    public static readonly TimeSpan PaymentExpiresAfter = TimeSpan.FromHours(24);
+
     /// <summary>Listo durante más tiempo: "Sin recoger".</summary>
     public static readonly TimeSpan NotCollectedAfter = TimeSpan.FromHours(72);
 
@@ -103,6 +106,13 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     public Guid IdempotencyKey { get; private set; }
 
     public DateTime? PaidAt { get; private set; }
+
+    /// <summary>El código de recogida, cifrado; null hasta que se paga.</summary>
+    public string? ProtectedPickupCode { get; private set; }
+
+    /// <summary>Si el código de recogida sirve ahora: desde el pago hasta la entrega.</summary>
+    public bool HasPickupCode =>
+        ProtectedPickupCode is not null && Status is OrderStatus.Paid or OrderStatus.InWarehouse or OrderStatus.ReadyForPickup or OrderStatus.Incident;
 
     public DateTime? PickupAvailableFrom { get; private set; }
 
@@ -203,9 +213,13 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         return (order, accessToken);
     }
 
-    /// <summary>La pasarela ha cobrado el total: el pedido pasa de Placed a Paid y se puede preparar.</summary>
-    public void MarkAsPaid(DateTime at)
+    /// <summary>
+    /// La pasarela ha cobrado el total: el pedido pasa de Placed a Paid y se puede preparar. Desde ahora tiene código de
+    /// recogida (ya cifrado) y una fecha desde la que se puede recoger.
+    /// </summary>
+    public void MarkAsPaid(DateTime at, DateTime pickupFrom, string protectedPickupCode, string paymentReference)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(protectedPickupCode);
         if (Status != OrderStatus.Placed)
         {
             throw new ConflictException(ComgasErrors.OrderInvalidStatusTransition, "Only placed orders can be paid.");
@@ -214,6 +228,24 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         _events.Add(OrderEvent.StatusChanged(Id, Status, OrderStatus.Paid, isVisibleToPayer: true));
         Status = OrderStatus.Paid;
         PaidAt = at;
+        PickupAvailableFrom = pickupFrom;
+        ProtectedPickupCode = protectedPickupCode;
+        AddDomainEvent(new PaidOrderDomainEvent(Id, paymentReference, at));
+    }
+
+    /// <summary>Cancela el pedido que nadie ha pagado a tiempo. Devuelve false si ya no espera el pago.</summary>
+    public bool ExpireUnpaid(DateTime at)
+    {
+        if (Status != OrderStatus.Placed)
+        {
+            return false;
+        }
+
+        _events.Add(OrderEvent.StatusChanged(Id, Status, OrderStatus.Cancelled, isVisibleToPayer: true));
+        Status = OrderStatus.Cancelled;
+        CancelledAt = at;
+        AddDomainEvent(new ExpiredOrderDomainEvent(Id, at));
+        return true;
     }
 
     /// <summary>

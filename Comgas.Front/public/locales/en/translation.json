@@ -1545,14 +1545,23 @@
       "otherId": "The ID card of {{name}}, who is picking it up.",
       "code": "The order code: {{code}}.",
       "cylinders_one": "{{count}} empty cylinder in good condition. Without it the refill is not handed over.",
-      "cylinders_other": "{{count}} empty cylinders in good condition. Without them the refills are not handed over."
+      "cylinders_other": "{{count}} empty cylinders in good condition. Without them the refills are not handed over.",
+      "qr": "The QR code of this order, on your phone or printed."
     },
     "payment": {
       "okTitle": "Payment received",
-      "okText": "Thank you for your purchase. You can follow your order here.",
+      "okText": "Thank you for your purchase. Here is your code to collect it.",
       "failedTitle": "The payment was not completed",
       "failedText": "Nothing was charged. Your order is saved: you can try again.",
       "startError": "We could not open the payment page. Try again in a few minutes."
+    },
+    "pickupCode": {
+      "title": "Your pickup code",
+      "loading": "Loading your code…",
+      "error": "We could not load your code. Reload the page in a few minutes.",
+      "alt": "QR code to collect order {{code}}",
+      "verification": "If the QR cannot be read, give this code:",
+      "warning": "The order is handed over with it: only send it to the person who collects it."
     }
   },
   "staffDashboard": {
@@ -1833,7 +1842,7 @@
     "contact": "Contact us",
     "placedPay": {
       "title": "Payment pending",
-      "text": "We will start preparing it once you pay."
+      "text": "Pay for it before {{date}} (your device's time) and we will start preparing it. Otherwise it will be cancelled automatically."
     }
   },
   "testPayment": {

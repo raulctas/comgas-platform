@@ -7,7 +7,7 @@ import {
   DEMO_CUSTOMER_PASSWORD,
 } from 'data/demo-customer';
 import { MUNICIPALITIES, PROVINCES } from 'data/coverage';
-import { DEMO_ORDER, toOrderSummary } from 'data/demo-orders';
+import { DEMO_ORDER, DEMO_PICKUP_CODE, toOrderSummary } from 'data/demo-orders';
 import { MockPickupPoint, PICKUP_POINTS } from 'data/pickup-points';
 import { PRODUCTS } from 'data/products';
 
@@ -191,6 +191,8 @@ const statusEvent = (status: Schemas['OrderStatus']) => ({
   note: null,
 });
 
+const inOneDay = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
 /** POST ~/orders simulado: el pedido queda pendiente de pago. */
 const placeMockOrder = (body: unknown): MockResponse => {
   const command = body as Schemas['PlaceOrderCommand'];
@@ -241,6 +243,7 @@ const placeMockOrder = (body: unknown): MockResponse => {
       .reduce((sum, { itemsQuantity }) => sum + itemsQuantity, 0),
     timeline: [statusEvent('Placed')],
     canRetryPayment: true,
+    paymentDueAt: inOneDay(),
   };
   saveMockOrder(order);
   const placed: Schemas['PlacedOrderDto'] = {
@@ -280,6 +283,9 @@ const completeMockPayment = (code: string, body: unknown): MockResponse => {
       paidAt: new Date().toISOString(),
       timeline: [...order.timeline, statusEvent('Paid')],
       canRetryPayment: false,
+      paymentDueAt: null,
+      pickupAvailableFrom: inOneDay(),
+      hasPickupCode: true,
     });
   }
   return { status: 204, data: undefined };
@@ -327,6 +333,18 @@ export const MOCK_ROUTES: MockRoute[] = [
     method: 'PUT',
     pattern: /^\/fake-payments\/(?<paymentId>[\w-]+)\/result$/,
     handle: ({ params, body }) => completeMockPayment(params.paymentId, body),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/orders\/(?<reservationCode>[\w-]+)\/pickup-code$/,
+    handle: ({ params }) => {
+      if (!hasMockSession()) return problem(401);
+      const order = mockOrders().find((item) => item.reservationCode === params.reservationCode);
+      const { pickupPoint, pickupAvailableFrom } = order ?? {};
+      return order?.hasPickupCode
+        ? ok({ ...DEMO_PICKUP_CODE, pickupPoint, pickupAvailableFrom })
+        : problem(404, 'NotFound');
+    },
   },
   {
     method: 'GET',
