@@ -45,6 +45,7 @@ public static class AccountServiceCollectionExtensions
         services.AddScoped<ManagerInvitation>();
         services.AddScoped<ManualEmailConfirmation>();
         services.AddScoped<ManualTwoFactorReset>();
+        services.AddScoped<ManualEmailChange>();
         services.AddScoped<SampleOrders>();
         services.AddScoped<ManagedOrderDetailMapper>();
         services.AddSingleton<PickupCodes>();

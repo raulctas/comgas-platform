@@ -43,6 +43,16 @@ public sealed class ManagedOrdersController(ICommandSender commandSender, IQuery
     public Task<ManagedOrderDetailDto> RegisterDelivery(string reservationCode, RegisterOrderDeliveryCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);
 
+    [HttpPost("~/management/orders/{reservationCode}/cancellations")]
+    public Task<ManagedOrderDetailDto> Cancel(string reservationCode, CancelOrderCommand command, CancellationToken cancellationToken) =>
+        CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);
+
+    /// <summary>Solo el administrador devuelve dinero.</summary>
+    [HttpPost("~/management/orders/{reservationCode}/refunds")]
+    [Authorize(Policy = AuthorizationPolicies.Administration)]
+    public Task<ManagedOrderDetailDto> Refund(string reservationCode, RefundOrderCommand command, CancellationToken cancellationToken) =>
+        CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);
+
     [HttpPost("~/management/orders/{reservationCode}/cylinder-replacements")]
     public Task<ManagedOrderDetailDto> ReplaceCylinder(string reservationCode, ReplaceDeliveredCylinderCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);

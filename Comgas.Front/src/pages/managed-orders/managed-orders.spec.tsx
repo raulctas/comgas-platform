@@ -105,6 +105,9 @@ const detail = {
   canRetryPayment: true,
   allowedStatuses: [],
   replaceableCylinders: [] as string[],
+  canBeCancelled: false,
+  refunded: { amount: 0, currencyId: 'USD' },
+  refundable: { amount: 0, currencyId: 'USD' },
   contractId: 'c-1',
   holder: {
     holderFullName: 'María Pérez García',
@@ -678,6 +681,149 @@ describe('ManagedOrder', () => {
     expect(await screen.findByText('El titular del contrato')).toBeInTheDocument();
     expect(screen.getAllByText('85010112345')).toHaveLength(1);
     expect(screen.getByText('Sin recoger')).toBeInTheDocument();
+  });
+
+  it('filtra en el historial los cancelados con dinero por devolver', async () => {
+    const get = mockApi(manager, () => ({
+      pageIndex: 0,
+      totalCount: 1,
+      totalPages: 1,
+      items: [
+        {
+          ...summary('ABCDEFGHJK', 'Cancelled', 'María Pérez García'),
+          pendingRefund: { amount: 39, currencyId: 'USD' },
+        },
+      ],
+    }));
+    renderAt('/account/orders?tab=history&status=RefundPending');
+    expect(await screen.findByText('Faltan por devolver 39 US$.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Estado' })).toHaveDisplayValue('Por devolver');
+    expect(get).toHaveBeenCalledWith(
+      '/management/orders',
+      expect.objectContaining({
+        params: expect.objectContaining({
+          isRefundPending: true,
+          statuses: ['Delivered', 'Cancelled', 'Refunded'],
+        }),
+      }),
+    );
+  });
+
+  it('cancela un pedido pagado con su motivo, y el gestor no puede devolver el dinero', async () => {
+    const user = userEvent.setup();
+    const paid = { ...detail, status: 'Paid', paidAt: detail.createdAt, canBeCancelled: true };
+    mockApi(manager, () => paid);
+    const post = vi.spyOn(apiClient, 'post');
+    const { container } = renderAt('/account/orders/ABCDEFGHJK');
+    await user.click(await screen.findByRole('button', { name: 'Cancelar el pedido' }));
+    await user.click(screen.getByRole('button', { name: 'No, volver' }));
+    await user.click(screen.getByRole('button', { name: 'Cancelar el pedido' }));
+    expect(screen.getByText(/un administrador tiene que devolver el dinero/)).toBeInTheDocument();
+    const confirm = screen.getByRole('button', { name: 'Sí, cancelarlo' });
+    expect(confirm).toBeDisabled();
+    await user.type(screen.getByLabelText(/Motivo/), 'Se arrepintió');
+    expect(await axe(container)).toHaveNoViolations();
+    post.mockRejectedValueOnce(new ApiError(409));
+    await user.click(confirm);
+    expect(await screen.findByText(/Revísalo antes de cancelarlo/)).toBeInTheDocument();
+    post.mockRejectedValueOnce(new ApiError(500));
+    await user.click(confirm);
+    expect(await screen.findByText(/No hemos podido cancelarlo/)).toBeInTheDocument();
+    post.mockResolvedValueOnce({
+      data: {
+        ...paid,
+        status: 'Cancelled',
+        canBeCancelled: false,
+        refundable: { amount: 105, currencyId: 'USD' },
+      },
+    });
+    await user.click(confirm);
+    expect(
+      await screen.findByText('Faltan por devolver 105 US$. Lo hace un administrador.'),
+    ).toBeInTheDocument();
+    expect(post).toHaveBeenLastCalledWith('/management/orders/ABCDEFGHJK/cancellations', {
+      reason: 'Se arrepintió',
+      rowVersion: 1,
+    });
+    expect(screen.queryByRole('button', { name: 'Devolver dinero' })).not.toBeInTheDocument();
+  });
+
+  it('el administrador devuelve el dinero de un pedido cancelado', async () => {
+    const user = userEvent.setup();
+    const cancelled = {
+      ...detail,
+      status: 'Cancelled',
+      refundable: { amount: 105, currencyId: 'USD' },
+    };
+    mockApi({ ...manager, role: 'Administrator' }, () => cancelled);
+    const post = vi.spyOn(apiClient, 'post');
+    const { container } = renderAt('/account/orders/ABCDEFGHJK');
+    await user.click(await screen.findByRole('button', { name: 'Devolver dinero' }));
+    const amount = screen.getByLabelText(/Importe/);
+    expect(amount).toHaveValue('105');
+    const save = screen.getByRole('button', { name: 'Devolver' });
+    for (const wrong of ['106', '0', '1,234', 'x']) {
+      await user.clear(amount);
+      await user.type(amount, wrong);
+      await user.click(save);
+      expect(screen.getByText('Escribe un importe de hasta 105 US$.')).toBeInTheDocument();
+    }
+    expect(screen.getByText('Escribe el motivo.')).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+    expect(post).not.toHaveBeenCalled();
+
+    await user.clear(amount);
+    await user.type(amount, '105,00');
+    await user.type(screen.getByLabelText(/Motivo/), 'Se arrepintió');
+    for (const [error, text] of [
+      [new ApiError(409, { code: 'PaymentGatewayError' }), /La pasarela no ha devuelto todo/],
+      [new ApiError(409, { code: 'ConcurrentUpdate' }), /El pedido ha cambiado mientras tanto/],
+      [new ApiError(500), /No hemos podido devolver el dinero/],
+    ] as const) {
+      post.mockRejectedValueOnce(error);
+      await user.click(save);
+      expect(await screen.findByText(text)).toBeInTheDocument();
+    }
+    post.mockResolvedValueOnce({
+      data: {
+        ...cancelled,
+        status: 'Refunded',
+        refunded: { amount: 105, currencyId: 'USD' },
+        refundable: { amount: 0, currencyId: 'USD' },
+      },
+    });
+    await user.click(save);
+    expect(await screen.findByText(/^Dinero devuelto\. Se avisará/)).toBeInTheDocument();
+    expect(screen.getByText('Devuelto: 105 US$')).toBeInTheDocument();
+    expect(post).toHaveBeenLastCalledWith('/management/orders/ABCDEFGHJK/refunds', {
+      amount: 105,
+      reason: 'Se arrepintió',
+      rowVersion: 1,
+    });
+  });
+
+  it('una devolución parcial se escribe a mano, se puede cerrar y queda en el historial', async () => {
+    const user = userEvent.setup();
+    mockApi({ ...manager, role: 'Administrator' }, () => ({
+      ...detail,
+      status: 'Delivered',
+      refunded: { amount: 5, currencyId: 'USD' },
+      refundable: { amount: 100, currencyId: 'USD' },
+      timeline: [
+        {
+          occurredAt: '2026-12-22T19:00:00Z',
+          type: 'Refund',
+          status: null,
+          note: '5.00 USD. Descuento',
+        },
+      ],
+    }));
+    renderAt('/account/orders/ABCDEFGHJK');
+    expect(await screen.findByText('Dinero devuelto — 5.00 USD. Descuento')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Devolver dinero' }));
+    expect(screen.getByLabelText(/Importe/)).toHaveValue('');
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByLabelText(/Importe/)).not.toBeInTheDocument();
   });
 
   it('cambia un cilindro defectuoso y lo deja en el historial', async () => {

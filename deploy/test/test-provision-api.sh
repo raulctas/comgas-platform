@@ -166,6 +166,13 @@ check "doble factor: queda sin clave" "0	NULL" \
 check "doble factor: quitarlo dos veces no cambia nada" "no tenía el doble factor" \
   "$(run_in comgas-api-release disable-two-factor test perucho@comgas.example 2>&1 || true)"
 check "deploy no puede quitar el doble factor" "0" "$(run_in sudo -l -U deploy | grep -c disable-two-factor || true)"
+check "correo del personal cambiado a mano" "Correo cambiado." \
+  "$(run_in comgas-api-release change-email test perucho@comgas.example gestor@comgas.example 2>&1 || true)"
+check "correo del personal: queda el nuevo" "1" \
+  "$(run_in mysql -N -e "SELECT COUNT(*) FROM comgas_test.Users WHERE Email = 'gestor@comgas.example'")"
+check "correo del personal: uno en uso, no" "already belongs" \
+  "$(run_in comgas-api-release change-email test gestor@comgas.example cliente@comgas.example 2>&1 || true)"
+check "deploy no puede cambiar correos" "0" "$(run_in sudo -l -U deploy | grep -c change-email || true)"
 check "pedidos de ejemplo: creados" "Pedidos de ejemplo creados: 16." \
   "$(run_in comgas-api-release create-sample-orders test 2>&1 || true)"
 check "pedidos de ejemplo: borrados" "Pedidos de ejemplo borrados: 16." \

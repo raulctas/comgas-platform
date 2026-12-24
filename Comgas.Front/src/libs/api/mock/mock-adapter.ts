@@ -127,7 +127,7 @@ export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
   {
     method: 'POST',
     pattern:
-      /^\/management\/orders\/[\w-]+\/(status-changes|notes|contact-attempts|deliveries|cylinder-replacements)$/,
+      /^\/management\/orders\/[\w-]+\/(status-changes|notes|contact-attempts|deliveries|cylinder-replacements|cancellations|refunds)$/,
   },
   { method: 'POST', pattern: /^\/management\/pickup-codes\/verifications$/ },
 ];

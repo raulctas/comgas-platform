@@ -75,6 +75,21 @@ public sealed class TestUser
     }
 
     [TestMethod]
+    public void OnlyStaffEmailsAreChangedByHand()
+    {
+        var customer = User.RegisterCustomer("cliente@comgas.example", "Cliente", "hash", null, "ES", "es", "v1", DateTime.UtcNow);
+
+        Assert.ThrowsException<InvalidOperationException>(() => customer.ChangeStaffEmail("otro@comgas.example"));
+        Assert.AreEqual("cliente@comgas.example", customer.Email);
+        foreach (var role in new[] { AccountRole.Manager, AccountRole.Administrator })
+        {
+            var staff = User.InviteStaff("antes@comgas.example", "Equipo", role, "es");
+            staff.ChangeStaffEmail(" Despues@Comgas.Example ");
+            Assert.AreEqual("despues@comgas.example", staff.Email);
+        }
+    }
+
+    [TestMethod]
     public void TwoFactorIsSetUpBeforeItIsEnabledAndACodeIsNeverReused()
     {
         var user = Staff();

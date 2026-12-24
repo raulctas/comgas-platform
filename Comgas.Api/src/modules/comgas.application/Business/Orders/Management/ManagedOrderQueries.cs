@@ -34,6 +34,9 @@ public sealed record GetOrdersByFiltersQuery : Query<ManagedOrderSummaryPageDto>
     /// <summary>True: solo los que llevan más de 48 horas pagados o en almacén; false: solo los demás.</summary>
     public bool? IsDelayed { get; init; }
 
+    /// <summary>True: solo los cancelados con dinero por devolver; false: solo los demás.</summary>
+    public bool? IsRefundPending { get; init; }
+
     [Range(0, int.MaxValue)]
     public int PageIndex { get; init; }
 

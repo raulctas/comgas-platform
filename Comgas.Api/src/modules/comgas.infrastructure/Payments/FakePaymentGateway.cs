@@ -46,6 +46,14 @@ public sealed class FakePaymentGateway(IOptions<PaymentGatewayOptions> options) 
             $"/test-payment/{payment.Id}?order={reservationCode}&amount={payment.Amount.Amount:0.00}&currency={payment.Amount.CurrencyId}")));
     }
 
+    /// <summary>Siempre lo acepta.</summary>
+    public Task<RefundResult> Refund(Payment refund, string chargeReference, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(refund);
+        var reference = $"FAKE-R-{refund.Id:N}";
+        return Task.FromResult(new RefundResult(true, reference, JsonSerializer.Serialize(new { reference, chargeReference }, Json)));
+    }
+
     public PaymentNotification ReadNotification(string body, IReadOnlyDictionary<string, string> headers)
     {
         ArgumentNullException.ThrowIfNull(body);

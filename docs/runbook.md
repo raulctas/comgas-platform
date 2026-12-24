@@ -359,6 +359,16 @@ sudo comgas-api-release disable-two-factor test <correo>
 
 La cuenta vuelve a entrar solo con su contraseña. `deploy` no puede ejecutarlo.
 
+### Cambiar el correo de un gestor o un administrador
+
+```bash
+sudo comgas-api-release change-email test <correo> <correo nuevo>
+```
+
+La cuenta conserva su contraseña y su historial, y entra con el correo nuevo. Los enlaces de contraseña enviados
+antes dejan de valer. Usa solo un buzón que controles: ahí llegan los enlaces para recuperar la contraseña. No
+sirve para clientes, y `deploy` no puede ejecutarlo.
+
 ### Pedidos de ejemplo (solo pruebas)
 
 Para probar el panel del gestor con pedidos en todos los estados, sin hacer cada compra:

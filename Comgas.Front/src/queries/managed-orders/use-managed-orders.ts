@@ -25,6 +25,7 @@ type OrdersParams = {
   statuses?: OrderStatus[];
   isNotCollected?: boolean;
   isDelayed?: boolean;
+  isRefundPending?: boolean;
   search?: string;
   pickupPointId?: string;
   pageIndex: number;
@@ -70,11 +71,17 @@ export const useManagedOrders = ({
     queryFn: () => {
       const isNotCollected = filter === 'NotCollected' || undefined;
       const isDelayed = filter === 'Delayed' || undefined;
-      const status = isNotCollected ? 'ReadyForPickup' : filter;
+      const isRefundPending = filter === 'RefundPending' || undefined;
+      const status = ORDER_STATUSES_BY_TAB[tab].find((item) => item === filter);
       return getOrders({
-        statuses: status && status !== 'Delayed' ? [status] : ORDER_STATUSES_BY_TAB[tab],
+        statuses: isNotCollected
+          ? ['ReadyForPickup']
+          : status
+            ? [status]
+            : ORDER_STATUSES_BY_TAB[tab],
         isNotCollected,
         isDelayed,
+        isRefundPending,
         search: search || undefined,
         pickupPointId: pickupPointId || undefined,
         pageIndex,
@@ -121,6 +128,20 @@ export const useDelayedOrders = () =>
     queryFn: () =>
       getOrders({
         isDelayed: true,
+        pageIndex: 0,
+        pageSize: DASHBOARD_ORDERS,
+        sortBy: 'PaidAt',
+        sortDirection: 'Asc',
+      }),
+  });
+
+/** Los cancelados con dinero por devolver, primero los que se pagaron antes. */
+export const usePendingRefundOrders = () =>
+  useQuery({
+    queryKey: ['management', 'orders', 'refund-pending'],
+    queryFn: () =>
+      getOrders({
+        isRefundPending: true,
         pageIndex: 0,
         pageSize: DASHBOARD_ORDERS,
         sortBy: 'PaidAt',
@@ -251,13 +272,13 @@ export const useDeliverOrder = (reservationCode: string) => {
   });
 };
 
-/** POST ~/management/orders/{código}/cylinder-replacements. Si falla, se ve cómo está ahora el pedido. */
-export const useReplaceCylinder = (reservationCode: string) => {
+/** Una acción sobre un pedido que devuelve su ficha. Si falla, se ve cómo está ahora. */
+const useOrderAction = <Input>(reservationCode: string, action: string) => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (input: Schemas['ReplaceDeliveredCylinderCommand']) => {
+    mutationFn: async (input: Input) => {
       const { data } = await apiClient.post<Schemas['ManagedOrderDetailDto']>(
-        `/management/orders/${encodeURIComponent(reservationCode)}/cylinder-replacements`,
+        `/management/orders/${encodeURIComponent(reservationCode)}/${action}`,
         input,
       );
       return toManagedOrder(data);
@@ -266,3 +287,16 @@ export const useReplaceCylinder = (reservationCode: string) => {
     onError: () => client.invalidateQueries({ queryKey: detailKey(reservationCode) }),
   });
 };
+
+export const useReplaceCylinder = (reservationCode: string) =>
+  useOrderAction<Schemas['ReplaceDeliveredCylinderCommand']>(
+    reservationCode,
+    'cylinder-replacements',
+  );
+
+export const useCancelOrder = (reservationCode: string) =>
+  useOrderAction<Schemas['CancelOrderCommand']>(reservationCode, 'cancellations');
+
+/** Solo administradores. */
+export const useRefundOrder = (reservationCode: string) =>
+  useOrderAction<Schemas['RefundOrderCommand']>(reservationCode, 'refunds');

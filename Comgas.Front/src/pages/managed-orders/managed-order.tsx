@@ -14,10 +14,12 @@ import { useManagedOrder } from 'queries/managed-orders';
 
 import { ChangeStatusForm } from './change-status';
 import styles from './managed-orders.module.css';
+import { CancelOrder } from './cancel-order';
 import { OrderContacts } from './order-contacts';
 import { OrderCylinders } from './order-cylinders';
 import { OrderData } from './order-data';
 import { OrderNotes } from './order-notes';
+import { OrderRefund } from './order-refund';
 import { OrderStatusBadge } from './order-status-badge';
 import { StaffOnly } from './staff-only';
 
@@ -25,6 +27,7 @@ import { StaffOnly } from './staff-only';
 const eventLabel = (event: ManagedOrderData['timeline'][number]) => {
   if (event.status) return `orderStatus.${event.status}`;
   if (event.isNotCollected) return 'managedOrders.detail.notCollectedEvent';
+  if (event.isRefund) return 'managedOrders.refund.event';
   if (event.isCylinderReplaced) return 'managedOrders.cylinders.event';
   return 'managedOrders.detail.event';
 };
@@ -38,6 +41,9 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const money = formatMoney;
   // Las notas y los contactos tienen su propio apartado.
   const history = order.data?.timeline.filter((event) => !event.isNote && !event.isContact) ?? [];
+
+  // Al cancelarlo, lo primero es el dinero; en el resto queda a un lado.
+  const isCancelled = order.data?.status === 'Cancelled' || order.data?.status === 'Refunded';
 
   return (
     <div className={styles.page}>
@@ -75,6 +81,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
               {conflict && (
                 <Alert variant="error">{t('managedOrders.changeStatus.conflict')}</Alert>
               )}
+              {isCancelled && <OrderRefund order={order.data} />}
               {order.data.allowedStatuses.length > 0 && (
                 <section className={styles.card} aria-labelledby="change-status">
                   <h2 id="change-status">{t('managedOrders.changeStatus.title')}</h2>
@@ -157,6 +164,8 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
               <OrderCylinders order={order.data} />
               <OrderContacts order={order.data} />
               <OrderNotes order={order.data} />
+              {!isCancelled && <OrderRefund order={order.data} />}
+              {order.data.canBeCancelled && <CancelOrder order={order.data} />}
             </div>
           </div>
         </>

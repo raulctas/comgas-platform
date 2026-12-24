@@ -27,6 +27,7 @@ export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): Man
     isDelayed: item.isDelayed,
     statusSince: item.statusSince,
     lastContact: item.lastContact ?? null,
+    pendingRefund: item.pendingRefund ? toMoney(item.pendingRefund) : null,
     allowedStatuses: item.allowedStatuses,
     rowVersion: item.rowVersion,
   })),
@@ -38,6 +39,7 @@ export const toOrderStatusCounts = (dto: Schemas['OrderStatusCountDto'][]): Orde
     orders: item.ordersQuantity,
     notCollected: item.notCollectedQuantity,
     delayed: item.delayedQuantity,
+    refundPending: item.refundPendingQuantity,
   }));
 
 export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOrder => ({
@@ -93,6 +95,7 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     isContact: event.type === 'ContactAttempt',
     isNotCollected: event.type === 'NotCollected',
     isCylinderReplaced: event.type === 'CylinderReplaced',
+    isRefund: event.type === 'Refund',
     status: event.status ?? null,
     note: event.note ?? null,
     author: event.createdByName ?? null,
@@ -105,6 +108,9 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     author: contact.createdByName ?? null,
   })),
   allowedStatuses: dto.allowedStatuses,
+  canBeCancelled: dto.canBeCancelled,
+  refunded: toMoney(dto.refunded),
+  refundable: toMoney(dto.refundable),
   replaceableCylinders: dto.replaceableCylinders,
   rowVersion: dto.rowVersion,
 });

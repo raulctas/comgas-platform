@@ -22,6 +22,7 @@ public sealed record ManagedOrderSummaryDto(
     bool IsDelayed,
     DateTime StatusSince,
     LastContactDto? LastContact,
+    MoneyDto? PendingRefund,
     IReadOnlyList<OrderStatus> AllowedStatuses,
     int RowVersion);
 
@@ -32,8 +33,8 @@ public sealed record ContactAttemptDto(DateTime OccurredAt, ContactChannel Chann
 
 public sealed record ManagedOrderSummaryPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<ManagedOrderSummaryDto> Items);
 
-/// <summary>Cuántos pedidos hay en un estado, cuántos llevan más de 72 horas sin recoger y cuántos están atascados.</summary>
-public sealed record OrderStatusCountDto(OrderStatus Status, int OrdersQuantity, int NotCollectedQuantity, int DelayedQuantity);
+/// <summary>Cuántos pedidos hay en un estado, cuántos llevan más de 72 horas sin recoger, cuántos están atascados y cuántos tienen dinero por devolver.</summary>
+public sealed record OrderStatusCountDto(OrderStatus Status, int OrdersQuantity, int NotCollectedQuantity, int DelayedQuantity, int RefundPendingQuantity);
 
 /// <summary>Un punto con pedidos, para filtrar el listado.</summary>
 public sealed record OrderPickupPointDto(Guid PickupPointId, string Name);
@@ -76,4 +77,7 @@ public sealed record ManagedOrderDetailDto(
     IReadOnlyList<ContactAttemptDto> ContactAttempts,
     IReadOnlyList<OrderStatus> AllowedStatuses,
     IReadOnlyList<string> ReplaceableCylinders,
+    bool CanBeCancelled,
+    MoneyDto Refunded,
+    MoneyDto Refundable,
     int RowVersion);

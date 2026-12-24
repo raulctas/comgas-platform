@@ -10,7 +10,10 @@ export {
   useNotCollectedOrders,
   useOrderPickupPoints,
   useOrderStatusCounts,
+  usePendingRefundOrders,
   useRegisterContact,
+  useCancelOrder,
+  useRefundOrder,
   useReplaceCylinder,
   useVerifyPickupCode,
 } from './use-managed-orders';

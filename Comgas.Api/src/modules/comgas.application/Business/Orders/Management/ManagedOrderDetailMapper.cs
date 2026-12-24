@@ -56,6 +56,9 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
             [.. order.Events.Where(item => item.Type == OrderEventType.ContactAttempt).OrderBy(item => item.CreatedAt).Select(ToContactAttempt)],
             order.AllowedStatuses,
             [.. order.GetReplaceable(held).Select(cylinder => cylinder.SerialNumber)],
+            order.CanBeCancelled,
+            detail.Refunded,
+            detail.Refundable,
             order.RowVersion);
     }
 }

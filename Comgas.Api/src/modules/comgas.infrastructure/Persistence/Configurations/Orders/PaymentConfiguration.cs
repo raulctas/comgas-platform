@@ -21,6 +21,9 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             money.Property(value => value.Amount).HasColumnName("Amount").IsAmount();
             money.Property(value => value.CurrencyId).HasColumnName("ID_Currency").IsCurrency();
         });
+        builder.HasOne<Payment>().WithMany().HasForeignKey(payment => payment.RefundedPaymentId);
+        builder.Property(payment => payment.RefundedAmount).IsAmount();
+        builder.Ignore(payment => payment.RefundableAmount);
         builder.Property(payment => payment.ProviderNotification).HasColumnType("json");
         builder.HasIndex(payment => new { payment.Provider, payment.ProviderReference }).IsUnique().HasDatabaseName("UK_Payments_ID_Payment_Provider_Provider_Reference");
         builder.HasIndex(payment => new { payment.OrderId, payment.Status });

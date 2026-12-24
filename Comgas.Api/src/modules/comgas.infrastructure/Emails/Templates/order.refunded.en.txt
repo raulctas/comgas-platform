@@ -1,8 +1,6 @@
 subject: Refund for order {reservationCode}
-action: View my order | {orderUrl}
+action?hasAccount: View my order | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hello {payerName},
+Hello {recipientName},
 
 We are refunding {refundAmount} USD of order **{reservationCode}** to the same payment method; it may take a few days to show depending on your bank.
-
-?reason Reason: {reason}.

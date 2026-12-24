@@ -15,13 +15,16 @@
 #   comgas-api-release disable-two-factor <entorno> <correo>
 #                                                      Quita el doble factor de una cuenta: vuelve a entrar
 #                                                      solo con su contraseña
+#   comgas-api-release change-email <entorno> <correo> <correo nuevo>
+#                                                      Cambia el correo con el que entra un gestor o un
+#                                                      administrador; la contraseña no cambia
 #   comgas-api-release create-sample-orders test [correo de un cliente]
 #   comgas-api-release delete-sample-orders test      Crea o borra pedidos de ejemplo, solo en pruebas; con el
 #                                                      correo, también dos de ese cliente
 #
 # Se ejecuta como root: el usuario deploy solo puede lanzarlo con sudo (provision-api.sh),
-# y las órdenes de usuarios (create-admin, create-manager, confirm-email, disable-two-factor)
-# y de pedidos de ejemplo, ni eso.
+# y las órdenes de usuarios (create-admin, create-manager, confirm-email, disable-two-factor,
+# change-email) y de pedidos de ejemplo, ni eso.
 # Al activar:
 #   1. Comgas.Host migrate y Comgas.Host seed --reference-data, como el usuario comgas
 #      y con /etc/comgas/api-<entorno>.env. Si fallan, no cambia nada.
@@ -226,6 +229,18 @@ disable_two_factor() { # disable_two_factor <entorno> <correo>
     fail "${environment}: no se ha quitado el doble factor"
 }
 
+change_email() { # change_email <entorno> <correo> <correo nuevo>
+  local environment="$1" email="$2" new_email="$3" dir current
+  check_environment "$environment"
+  dir="$(env_dir "$environment")"
+  current="$(current_release "$dir")"
+  [[ -n "$current" ]] || fail "${environment} no tiene ninguna versión activa de la API"
+  [[ "$email" == *@*.* ]] || fail "el correo no es válido: '${email}'"
+  [[ "$new_email" == *@*.* ]] || fail "el correo no es válido: '${new_email}'"
+  maintenance "$environment" "${dir}/releases/${current}" change-email --email "$email" --new-email "$new_email" ||
+    fail "${environment}: no se ha cambiado el correo"
+}
+
 sample_orders() { # sample_orders <create-sample-orders|delete-sample-orders> <entorno> [correo]
   local order="$1" environment="$2" email="${3:-}" dir current options=()
   [[ "$environment" == test ]] || fail "los pedidos de ejemplo solo existen en test"
@@ -267,6 +282,10 @@ case "${1:-}" in
     [[ $# -eq 3 ]] || fail "uso: comgas-api-release disable-two-factor <entorno> <correo>"
     disable_two_factor "$2" "$3"
     ;;
+  change-email)
+    [[ $# -eq 4 ]] || fail "uso: comgas-api-release change-email <entorno> <correo> <correo nuevo>"
+    change_email "$2" "$3" "$4"
+    ;;
   create-sample-orders)
     [[ $# -eq 2 || $# -eq 3 ]] || fail "uso: comgas-api-release create-sample-orders test [correo de un cliente]"
     sample_orders "$1" "$2" "${3:-}"
@@ -275,5 +294,5 @@ case "${1:-}" in
     [[ $# -eq 2 ]] || fail "uso: comgas-api-release delete-sample-orders test"
     sample_orders "$1" "$2"
     ;;
-  *) sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
