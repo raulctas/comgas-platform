@@ -1,21 +1,85 @@
-.panel {
-  position: absolute;
-  inset-inline: 0;
-  top: 100%;
-  max-height: calc(100vh - var(--space-16));
-  overflow-y: auto;
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-lg);
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
 }
 
-.inner {
+.backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background-color: rgb(0 0 0 / 60%);
+  cursor: pointer;
+  animation: fade-in var(--transition-fast);
+}
+
+/* En móvil deja ver un borde de la página, donde se puede pulsar para cerrar. */
+.drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  max-width: var(--container-max-width);
-  margin: 0 auto;
-  padding: var(--space-5) var(--container-padding) var(--space-8);
+  width: min(23rem, 88vw);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  animation: slide-in 200ms ease-out;
+}
+
+.top {
+  --color-focus: var(--color-accent);
+
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--space-16);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-6);
+  background-color: var(--color-primary);
+}
+
+.greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--control-height-md);
+  color: var(--color-text-on-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.greeting:hover {
+  text-decoration: underline;
+}
+
+.close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-height-md);
+  min-height: var(--control-height-md);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-on-primary);
+  cursor: pointer;
+}
+
+.close:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mobileActions {
@@ -23,34 +87,26 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
-}
-
-.sections {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-6);
-  padding: 0;
-  list-style: none;
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
 }
 
-.sectionTitle {
-  font-family: var(--font-body);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-accent-text);
+.section + .section {
+  border-top: 1px solid var(--color-border);
 }
 
-.items {
-  display: flex;
-  flex-direction: column;
+.section h2 {
+  margin: 0 0 var(--space-1);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-lg);
+}
+
+.section ul {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -58,27 +114,50 @@
 .item {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   min-height: var(--control-height-md);
-  padding: var(--space-2);
-  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
-  color: var(--color-primary);
-  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
   text-decoration: none;
 }
 
-.item:hover {
+.item svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.item:hover,
+.item[aria-current='page'] {
   background-color: var(--color-surface-muted);
-  text-decoration: underline;
+  color: var(--color-primary);
+}
+
+.item[aria-current='page'] {
+  font-weight: var(--font-weight-semibold);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .backdrop {
+    animation: none;
+  }
 }
 
 @media (width >= 768px) {
   .mobileActions {
     display: none;
-  }
-
-  .sections {
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-8) var(--space-6);
   }
 }
