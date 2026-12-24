@@ -2,6 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
+import { MENU_SECTIONS } from 'constants/navigation';
+import { apiClient } from 'libs/api/api-client';
 import { NotFound } from 'pages/not-found';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
@@ -69,7 +71,10 @@ describe('PublicLayout', () => {
   });
 
   describe('menú', () => {
-    it('se abre con los siete apartados y se cierra con Escape devolviendo el foco', async () => {
+    const menuDialog = () => screen.getByRole('dialog', { name: 'Menú' });
+    const closeButton = () => within(menuDialog()).getByRole('button', { name: 'Cerrar menú' });
+
+    it('se abre en un lateral con todos los enlaces y se cierra con Escape devolviendo el foco', async () => {
       const user = userEvent.setup();
       renderLayout();
 
@@ -77,17 +82,50 @@ describe('PublicLayout', () => {
       await user.click(menuButton());
 
       expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
+      expect(closeButton()).toHaveFocus();
       const menu = within(screen.getByRole('navigation', { name: 'Menú principal' }));
-      expect(menu.getAllByRole('heading', { level: 2 })).toHaveLength(7);
-      expect(menu.getByRole('link', { name: 'Puntos de entrega' })).toHaveAttribute(
-        'href',
-        '/pickup-points',
+      expect(menu.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+        'Productos y servicios',
+        'Contratación y compras',
+        'Localización y contactos',
+        'Ayuda e información',
+      ]);
+      expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
+        MENU_SECTIONS.flatMap(({ items }) => items.map(({ to }) => to)),
       );
 
       await user.keyboard('{Escape}');
 
-      expect(screen.queryByRole('navigation', { name: 'Menú principal' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(menuButton()).toHaveFocus();
+    });
+
+    it('sin sesión invita a identificarse', async () => {
+      const user = userEvent.setup();
+      renderLayout();
+
+      await user.click(menuButton());
+
+      expect(screen.getByRole('link', { name: 'Hola, identifícate' })).toHaveAttribute(
+        'href',
+        '/login',
+      );
+    });
+
+    it('con sesión saluda por el nombre y lleva a la cuenta', async () => {
+      vi.spyOn(apiClient, 'get').mockResolvedValue({
+        data: { userId: '1', email: 'ana@example.com', fullName: 'Ana Pérez', role: 'Customer' },
+      });
+      const user = userEvent.setup();
+      renderLayout();
+
+      await user.click(menuButton());
+
+      expect(await screen.findByRole('link', { name: 'Hola, Ana' })).toHaveAttribute(
+        'href',
+        '/account',
+      );
+      vi.restoreAllMocks();
     });
 
     it('se cierra al navegar a un apartado', async () => {
@@ -99,20 +137,54 @@ describe('PublicLayout', () => {
         within(screen.getByRole('banner')).getByRole('link', { name: 'Preguntas frecuentes' }),
       );
 
-      expect(screen.queryByRole('navigation', { name: 'Menú principal' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(
         screen.getByRole('heading', { level: 1, name: 'Página no encontrada' }),
       ).toBeInTheDocument();
     });
 
-    it('se cierra al pulsar fuera', async () => {
+    it('se cierra al pulsar el enlace de la página en la que ya se está', async () => {
+      const user = userEvent.setup();
+      renderLayout({ route: '/faq' });
+
+      await user.click(menuButton());
+      const current = within(menuDialog()).getByRole('link', { name: 'Preguntas frecuentes' });
+      expect(current).toHaveAttribute('aria-current', 'page');
+      await user.click(current);
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('se cierra con la X y al pulsar fuera, y mientras tanto la página no se desplaza', async () => {
       const user = userEvent.setup();
       renderLayout();
 
       await user.click(menuButton());
-      await user.click(screen.getByRole('heading', { level: 1, name: 'Portada' }));
+      expect(document.body).toHaveStyle({ overflow: 'hidden' });
+      await user.click(closeButton());
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(document.body).not.toHaveStyle({ overflow: 'hidden' });
 
-      expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+      await user.click(menuButton());
+      // El primero es el fondo oscurecido; el segundo, la X.
+      await user.click(screen.getAllByRole('button', { name: 'Cerrar menú' })[0]);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(menuButton()).toHaveFocus();
+    });
+
+    it('el tabulador no sale del menú', async () => {
+      const user = userEvent.setup();
+      renderLayout();
+      await user.click(menuButton());
+      const greeting = screen.getByRole('link', { name: 'Hola, identifícate' });
+      const last = within(menuDialog()).getByRole('link', { name: 'Preguntas frecuentes' });
+
+      await user.tab({ shift: true });
+      expect(greeting).toHaveFocus();
+      await user.tab({ shift: true });
+      expect(last).toHaveFocus();
+      await user.tab();
+      expect(greeting).toHaveFocus();
     });
 
     it('no tiene problemas de accesibilidad abierto', async () => {
@@ -126,17 +198,15 @@ describe('PublicLayout', () => {
   });
 
   describe('buscador', () => {
-    it('al abrirse pone el foco en el campo, sugiere contenidos y cierra el menú', async () => {
+    it('al abrirse pone el foco en el campo y sugiere contenidos', async () => {
       const user = userEvent.setup();
       renderLayout();
 
-      await user.click(menuButton());
       await user.click(searchButton());
 
       expect(screen.getByRole('searchbox', { name: '¿Qué buscas?' })).toHaveFocus();
       expect(screen.getByRole('status')).toHaveTextContent('Lo más buscado');
       expect(screen.getAllByRole('listitem')).not.toHaveLength(0);
-      expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('encuentra contenidos sin tener en cuenta tildes ni mayúsculas', async () => {

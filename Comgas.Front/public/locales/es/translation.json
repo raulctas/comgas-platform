@@ -105,6 +105,10 @@
   "nav": {
     "menu": "Menú",
     "mainNavigation": "Menú principal",
+    "close": "Cerrar menú",
+    "greetingSignIn": "Hola, identifícate",
+    "greeting": "Hola, {{name}}",
+    "helpAndInformation": "Ayuda e información",
     "contract": "Contratar",
     "buy": "Comprar",
     "sections": {

@@ -75,17 +75,25 @@ public sealed class TestUser
     }
 
     [TestMethod]
-    public void OnlyStaffEmailsAreChangedByHand()
+    public void AChangedEmailIsConfirmedAgainOnlyByCustomers()
     {
         var customer = User.RegisterCustomer("cliente@comgas.example", "Cliente", "hash", null, "ES", "es", "v1", DateTime.UtcNow);
 
-        Assert.ThrowsException<InvalidOperationException>(() => customer.ChangeStaffEmail("otro@comgas.example"));
-        Assert.AreEqual("cliente@comgas.example", customer.Email);
+        var token = customer.IssueEmailConfirmationToken(DateTime.UtcNow.AddDays(1));
+        customer.ChangeEmail(" Otro@Comgas.Example ");
+        Assert.AreEqual("otro@comgas.example", customer.Email);
+        Assert.ThrowsException<ComgasException>(() => customer.ConfirmEmail(token, DateTime.UtcNow));
+
+        customer.MarkEmailConfirmed();
+        customer.ChangeEmail("nuevo@comgas.example");
+        Assert.IsFalse(customer.IsEmailConfirmed);
         foreach (var role in new[] { AccountRole.Manager, AccountRole.Administrator })
         {
             var staff = User.InviteStaff("antes@comgas.example", "Equipo", role, "es");
-            staff.ChangeStaffEmail(" Despues@Comgas.Example ");
+            staff.MarkEmailConfirmed();
+            staff.ChangeEmail(" Despues@Comgas.Example ");
             Assert.AreEqual("despues@comgas.example", staff.Email);
+            Assert.IsTrue(staff.IsEmailConfirmed);
         }
     }
 

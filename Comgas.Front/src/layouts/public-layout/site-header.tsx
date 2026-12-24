@@ -67,6 +67,11 @@ export const SiteHeader = () => {
   const toggle = (panel: Exclude<Panel, null>) =>
     setOpenPanel((current) => (current === panel ? null : panel));
 
+  const closeMenu = () => {
+    setOpenPanel(null);
+    menuButtonRef.current?.focus();
+  };
+
   const isMenuOpen = openPanel === 'menu';
   const isSearchOpen = openPanel === 'search';
 
@@ -78,12 +83,13 @@ export const SiteHeader = () => {
         <button
           ref={menuButtonRef}
           type="button"
-          className={`${styles.menuButton} ${isMenuOpen ? styles.active : ''}`}
+          className={styles.menuButton}
+          aria-haspopup="dialog"
           aria-expanded={isMenuOpen}
           aria-controls={menuId}
           onClick={() => toggle('menu')}
         >
-          {isMenuOpen ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
+          <Menu aria-hidden="true" size={22} />
           <span className={styles.menuLabel}>{t('nav.menu')}</span>
         </button>
 
@@ -118,7 +124,7 @@ export const SiteHeader = () => {
         </div>
       </div>
 
-      {isMenuOpen && <SiteMenu id={menuId} />}
+      {isMenuOpen && <SiteMenu id={menuId} onClose={closeMenu} />}
       {isSearchOpen && <SiteSearch id={searchId} inputRef={searchInputRef} />}
     </header>
   );

@@ -12,14 +12,14 @@ using Moq;
 
 namespace Comgas.Integration.Tests.Persistence;
 
-/// <summary>comgas.host change-email: cambiar a mano el correo de un gestor o un administrador, contra MySQL.</summary>
+/// <summary>comgas.host change-email: cambiar a mano el correo de una cuenta, contra MySQL.</summary>
 [TestClass]
 public sealed class TestManualEmailChange : IntegrationTesterBase
 {
     private static readonly DateTime Now = new(2026, 12, 21, 9, 0, 0, DateTimeKind.Utc);
 
     [TestMethod]
-    public async Task AStaffAccountKeepsItsPasswordAndEntersWithTheNewEmail()
+    public async Task AnAccountKeepsItsPasswordAndEntersWithTheNewEmail()
     {
         await using var context = await NewDatabase("comgas_change_email");
         var users = new UserRepository(context);
@@ -34,15 +34,17 @@ public sealed class TestManualEmailChange : IntegrationTesterBase
         users.Insert(former);
         await UnitOfWork(context).CommitAsync(CancellationToken);
 
-        await Change(context, " Admin@Comgas.Example ", " Nuevo@Comgas.Example ");
+        Assert.IsFalse(await Change(context, " Admin@Comgas.Example ", " Nuevo@Comgas.Example "));
+        Assert.IsTrue(await Change(context, "cliente@comgas.example", "clienta@comgas.example"));
 
         await using var check = await Context("comgas_change_email");
         var saved = await check.Set<User>().SingleAsync(user => user.Id == admin.Id);
         Assert.AreEqual(("nuevo@comgas.example", "hash", null, null), (saved.Email, saved.PasswordHash, saved.PasswordTokenHash, saved.PasswordTokenExpiresAt));
+        Assert.IsTrue(await check.Set<User>().AnyAsync(user => user.Email == "clienta@comgas.example" && user.PasswordHash == "hash" && !user.IsEmailConfirmed));
         await Fails(context, "nuevo@comgas.example", "gestor@comgas.example", "already belongs");
         foreach (var email in new[] { "admin@comgas.example", "cliente@comgas.example", "antiguo@comgas.example" })
         {
-            await Fails(context, email, "otro@comgas.example", "no active manager or administrator");
+            await Fails(context, email, "otro@comgas.example", "no active account");
         }
     }
 
@@ -52,7 +54,7 @@ public sealed class TestManualEmailChange : IntegrationTesterBase
         StringAssert.Contains(error.Message, message);
     }
 
-    private Task Change(ComgasDbContext context, string email, string newEmail) =>
+    private Task<bool> Change(ComgasDbContext context, string email, string newEmail) =>
         new ManualEmailChange(UnitOfWork(context), new UserRepository(context)).ChangeAsync(email, newEmail, CancellationToken);
 
     private static UnitOfWork UnitOfWork(ComgasDbContext context)

@@ -283,17 +283,15 @@ public sealed class User : AggregateRoot, IHasRowVersion
     }
 
     /// <summary>
-    /// Cambia el correo con el que entra un gestor o un administrador (comgas.host change-email). La contraseña sigue
-    /// igual; los enlaces enviados al correo anterior dejan de valer.
+    /// Cambia el correo con el que se entra (comgas.host change-email). La contraseña sigue igual; los enlaces enviados
+    /// al correo anterior dejan de valer. El de un cliente queda sin confirmar, como al darse de alta.
     /// </summary>
-    public void ChangeStaffEmail(string email)
+    public void ChangeEmail(string email)
     {
-        if (!IsStaff)
-        {
-            throw new InvalidOperationException("Only staff emails are changed by hand.");
-        }
-
         Email = NormalizeEmail(email);
+        IsEmailConfirmed = IsEmailConfirmed && IsStaff;
+        EmailTokenHash = null;
+        EmailTokenExpiresAt = null;
         PasswordTokenHash = null;
         PasswordTokenExpiresAt = null;
     }
