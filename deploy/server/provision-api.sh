@@ -133,6 +133,7 @@ if ! id "$service_user" >/dev/null 2>&1; then
 fi
 
 step "Bases de datos y configuración por entorno"
+restart_test_api=no
 for environment in test production; do
   env_file="${etc}/api-${environment}.env"
   database="comgas_${environment}"
@@ -165,6 +166,13 @@ EOF
     echo "   ${environment}: creada ${env_file}"
   else
     echo "   ${environment}: ${env_file} ya existe; no se toca"
+  fi
+  # Pagos simulados, solo en pruebas: se compra sin cobrar nada. La API los rechaza con la base
+  # de datos de producción. Para quitarlos: PaymentGateway__Provider= (vacío) y reiniciar.
+  if [[ "$environment" == test ]] && ! grep -q '^PaymentGateway__Provider=' "$env_file"; then
+    echo 'PaymentGateway__Provider=Fake' >>"$env_file"
+    echo "   ${environment}: pagos simulados activados"
+    restart_test_api=yes
   fi
   mysql -e "CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"
   mysql -e "GRANT ALL PRIVILEGES ON \`${database}\`.* TO '${database}'@'127.0.0.1'"
@@ -226,6 +234,11 @@ service_do daemon-reload
 for environment in test production; do
   service_do enable "comgas-api@${environment}.service" "comgas-worker@${environment}.service"
 done
+
+if [[ "$restart_test_api" == yes ]]; then
+  # Si la API de pruebas ya está en marcha, para que lea su configuración nueva.
+  service_do try-restart comgas-api@test
+fi
 
 step "Herramientas de la API"
 install -m 755 "${here}/comgas-api-release" /usr/local/sbin/comgas-api-release

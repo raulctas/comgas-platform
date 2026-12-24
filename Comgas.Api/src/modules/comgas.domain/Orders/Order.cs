@@ -203,6 +203,19 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         return (order, accessToken);
     }
 
+    /// <summary>La pasarela ha cobrado el total: el pedido pasa de Placed a Paid y se puede preparar.</summary>
+    public void MarkAsPaid(DateTime at)
+    {
+        if (Status != OrderStatus.Placed)
+        {
+            throw new ConflictException(ComgasErrors.OrderInvalidStatusTransition, "Only placed orders can be paid.");
+        }
+
+        _events.Add(OrderEvent.StatusChanged(Id, Status, OrderStatus.Paid, isVisibleToPayer: true));
+        Status = OrderStatus.Paid;
+        PaidAt = at;
+    }
+
     /// <summary>
     /// Cambio de estado del gestor, según <see cref="AllowedStatuses"/>; si no toca, OrderInvalidStatusTransition (409). Al
     /// entrar en Incident y al salir hace falta explicar por qué (NoteRequired). Al pasar a ReadyForPickup, también tras una
@@ -231,6 +244,8 @@ public sealed class Order : AggregateRoot, IHasRowVersion
             PickupAvailableFrom = PickupAvailableFrom > at ? PickupAvailableFrom : at;
             NotCollectedAt = null;
         }
+
+        AddDomainEvent(new ChangedOrderStatusDomainEvent(Id, target, at));
     }
 
     /// <summary>Si lleva demasiado tiempo pagado o en almacén.</summary>
@@ -247,6 +262,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
         NotCollectedAt = at;
         _events.Add(OrderEvent.NotCollected(Id));
+        AddDomainEvent(new NotCollectedOrderDomainEvent(Id, at));
         return true;
     }
 

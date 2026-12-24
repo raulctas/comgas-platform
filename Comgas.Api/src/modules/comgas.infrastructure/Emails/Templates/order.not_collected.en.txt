@@ -1,10 +1,20 @@
-subject: Your order {reservationCode} is waiting for you at {pickupPointName}
-action: View my order | {orderUrl}
+subject: Your order {reservationCode} is waiting at {pickupPointName}
+action?hasAccount: View my order | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hello {holderName},
+Hello {recipientName},
 
-Your order **{reservationCode}** has been ready since {pickupFrom} at {pickupPointName} ({pickupPointAddress}) and has not been collected yet. You can come during opening hours {openingHours} with the QR code and your ID card.
+Order **{reservationCode}** for {holderName} has been ready since {pickupFrom} (Cuba time) at {pickupPointName} ({pickupPointAddress}) and has not been collected yet.
 
-[image:qr]
+Opening hours: {openingHours}.
 
-If you cannot go or prefer another point, reply to this email or call {pickupPointPhone}.
+?pickupPointPhone Pickup point phone: {pickupPointPhone}.
+
+?pickupPointDirections How to get there: {pickupPointDirections}
+
+It will be collected by {collectedBy}, with their ID card and the order code: **{reservationCode}**.
+
+?emptyCylinders {emptyCylinders} empty cylinder(s) must be returned.
+
+?qr [image:qr]
+
+If it cannot be collected, reply to this email and we will find a solution.

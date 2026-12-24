@@ -1,10 +1,8 @@
-subject: Necesitamos tu ayuda con el pedido {reservationCode}
-action: Ver mi pedido | {orderUrl}
+subject: Hay un problema con tu pedido {reservationCode}
+action?hasAccount: Ver mi pedido | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hola:
+Hola {recipientName}:
 
-Hay un problema con el pedido **{reservationCode}**: {reason}.
+Ha surgido un problema con el pedido **{reservationCode}** de {holderName} y lo estamos resolviendo.
 
-?action Para resolverlo, {action}.
-
-Puedes responder a este correo.
+Por ahora no hay que ir a recogerlo: te avisaremos por correo cuando esté listo. Si tienes dudas, responde a este correo.

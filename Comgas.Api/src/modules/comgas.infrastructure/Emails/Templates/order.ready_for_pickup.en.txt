@@ -1,12 +1,18 @@
 subject: Your order {reservationCode} is now at {pickupPointName}
-action: View my order | {orderUrl}
+action?hasAccount: View my order | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hello {payerName},
+Hello {recipientName},
 
-Order **{reservationCode}** is now at {pickupPointName} ({pickupPointAddress}, {municipality}). It can be collected from {pickupFrom}, during opening hours {openingHours}.
+Order **{reservationCode}** for {holderName} is now at {pickupPointName} ({pickupPointAddress}). It can be collected from {pickupFrom} (Cuba time).
 
-Bring the QR code (on your phone or printed) and the contract holder's ID card.
+Opening hours: {openingHours}.
 
-?emptyCylinders Also bring {emptyCylinders} empty cylinder(s).
+?pickupPointPhone Pickup point phone: {pickupPointPhone}.
 
-[image:qr]
+?pickupPointDirections How to get there: {pickupPointDirections}
+
+It will be collected by {collectedBy}, with their ID card and the order code: **{reservationCode}**.
+
+?emptyCylinders {emptyCylinders} empty cylinder(s) must be returned.
+
+?qr [image:qr]

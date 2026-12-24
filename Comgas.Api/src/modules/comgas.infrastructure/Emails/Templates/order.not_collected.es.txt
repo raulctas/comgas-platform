@@ -1,10 +1,20 @@
 subject: Tu pedido {reservationCode} te espera en {pickupPointName}
-action: Ver mi pedido | {orderUrl}
+action?hasAccount: Ver mi pedido | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hola {holderName}:
+Hola {recipientName}:
 
-Tu pedido **{reservationCode}** está listo desde el {pickupFrom} en {pickupPointName} ({pickupPointAddress}) y todavía no lo has recogido. Puedes pasar en horario {openingHours} con el QR y tu carné.
+El pedido **{reservationCode}** de {holderName} está listo desde el {pickupFrom} (hora de Cuba) en {pickupPointName} ({pickupPointAddress}) y todavía no se ha recogido.
 
-[image:qr]
+Horario: {openingHours}.
 
-Si no puedes ir o prefieres otro punto, responde a este correo o llama al {pickupPointPhone}.
+?pickupPointPhone Teléfono del punto: {pickupPointPhone}.
+
+?pickupPointDirections Cómo llegar: {pickupPointDirections}
+
+Lo recoge {collectedBy}, con su carné de identidad y el código del pedido: **{reservationCode}**.
+
+?emptyCylinders Hay que entregar {emptyCylinders} cilindro(s) vacío(s).
+
+?qr [image:qr]
+
+Si no se puede recoger, responde a este correo y buscamos una solución.

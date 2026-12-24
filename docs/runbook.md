@@ -373,6 +373,17 @@ sudo comgas-api-release delete-sample-orders test                      # los bor
 - Repetir `create-sample-orders` los sustituye, con fechas nuevas. Borrarlos no toca ningún otro pedido ni contrato.
 - En producción se niega. `deploy` no puede ejecutarlo.
 
+### Pagos simulados (solo pruebas)
+
+En pruebas, «Pagar» lleva a una página que aprueba o rechaza el pago sin cobrar nada, para recorrer la compra entera. Lo activa `provision-api.sh`, que añade esta línea a `/etc/comgas/api-test.env` (se puede repetir en un servidor ya preparado):
+
+```
+PaymentGateway__Provider=Fake
+```
+
+- Para quitarlos, deja el valor vacío (`PaymentGateway__Provider=`) y ejecuta `sudo systemctl restart comgas-api@test`. Si borras la línea, `provision-api.sh` la vuelve a poner.
+- En producción no hay pasarela y «Pagar» sale desactivado. La API ignora la simulada con la base de datos `comgas_production`, aunque se configure.
+
 ### Copias de seguridad
 
 Cada día a las 07:30 UTC, `comgas-db-backup` copia las dos bases de datos en

@@ -26,6 +26,10 @@ public static class ComgasErrors
     public static readonly ComgasErrorType CylinderLimitExceeded = new(nameof(CylinderLimitExceeded));
     public static readonly ComgasErrorType RefillExceedsHeldCylinders = new(nameof(RefillExceedsHeldCylinders));
     public static readonly ComgasErrorType CylinderHeldByAnotherContract = new(nameof(CylinderHeldByAnotherContract));
+    public static readonly ComgasErrorType PaymentNotAvailable = new(nameof(PaymentNotAvailable));
+    public static readonly ComgasErrorType PaymentAlreadyCompleted = new(nameof(PaymentAlreadyCompleted));
+    public static readonly ComgasErrorType PaymentAmountMismatch = new(nameof(PaymentAmountMismatch));
+    public static readonly ComgasErrorType InvalidSignature = new(nameof(InvalidSignature));
     public static readonly ComgasErrorType InvalidCredentials = new(nameof(InvalidCredentials));
     public static readonly ComgasErrorType AccountLocked = new(nameof(AccountLocked));
     public static readonly ComgasErrorType TwoFactorCodeRequired = new(nameof(TwoFactorCodeRequired));

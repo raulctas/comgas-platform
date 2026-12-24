@@ -1,0 +1,23 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.data div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.data dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}

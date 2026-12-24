@@ -1,10 +1,8 @@
-subject: We need your help with order {reservationCode}
-action: View my order | {orderUrl}
+subject: There is a problem with your order {reservationCode}
+action?hasAccount: View my order | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hello,
+Hello {recipientName},
 
-There is a problem with order **{reservationCode}**: {reason}.
+There is a problem with order **{reservationCode}** for {holderName} and we are solving it.
 
-?action To solve it, {action}.
-
-You can reply to this email.
+Please do not go to collect it for now: we will email you when it is ready. If you have any questions, reply to this email.

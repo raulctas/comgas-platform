@@ -6,6 +6,7 @@ using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Emails;
 using Comgas.Domain.Orders;
+using Comgas.Domain.Payments;
 using Comgas.Domain.Users;
 using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Repositories;
@@ -53,6 +54,9 @@ public sealed class TestSampleOrders : IntegrationTesterBase
             var payer = new PayerDetails("Ana Payer", "ana@example.com", null, "ES");
             var (real, _) = Order.Place(ReservationCode.Generate(), contract, point, [(product, 1)], 0, payer, "es", "2026-12", Guid.CreateVersion7(), null);
             new OrderRepository(context).Insert(real);
+            // Un pedido de ejemplo con un pago también se borra.
+            var unpaid = orders.First(order => order.Status == OrderStatus.Placed);
+            new PaymentRepository(context).Insert(Payment.Start(unpaid.Id, unpaid.Total, PaymentProvider.Fake));
             await UnitOfWork(context).CommitAsync(CancellationToken);
         }
 

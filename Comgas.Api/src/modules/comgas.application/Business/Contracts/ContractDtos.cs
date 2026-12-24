@@ -19,7 +19,8 @@ public sealed record ContractPurchaseOptionsDto(
     string ProvinceName,
     Guid? SuggestedPickupPointId,
     int HeldCylindersQuantity,
-    IReadOnlyList<PurchaseOptionDto> Options);
+    IReadOnlyList<PurchaseOptionDto> Options,
+    bool IsPaymentAvailable);
 
 /// <summary>Sección Contracts: versión vigente de las condiciones de venta y privacidad que se aceptan al darse de alta.</summary>
 public sealed class ContractOptions

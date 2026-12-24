@@ -1,12 +1,18 @@
 subject: Tu pedido {reservationCode} ya está en {pickupPointName}
-action: Ver mi pedido | {orderUrl}
+action?hasAccount: Ver mi pedido | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hola {payerName}:
+Hola {recipientName}:
 
-El pedido **{reservationCode}** ya está en {pickupPointName} ({pickupPointAddress}, {municipality}). Puedes recogerlo desde el {pickupFrom}, en horario {openingHours}.
+El pedido **{reservationCode}** de {holderName} ya está en {pickupPointName} ({pickupPointAddress}). Se puede recoger desde el {pickupFrom} (hora de Cuba).
 
-Lleva el QR (en el móvil o impreso) y el carné del titular.
+Horario: {openingHours}.
 
-?emptyCylinders Lleva también {emptyCylinders} cilindro(s) vacío(s).
+?pickupPointPhone Teléfono del punto: {pickupPointPhone}.
 
-[image:qr]
+?pickupPointDirections Cómo llegar: {pickupPointDirections}
+
+Lo recoge {collectedBy}, con su carné de identidad y el código del pedido: **{reservationCode}**.
+
+?emptyCylinders Hay que entregar {emptyCylinders} cilindro(s) vacío(s).
+
+?qr [image:qr]

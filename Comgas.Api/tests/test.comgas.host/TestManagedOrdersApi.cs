@@ -1,10 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Comgas.Application.Business.Emails;
 using Comgas.Application.Business.Orders.Management;
 using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.Domain.Emails;
+using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Comgas.Host.Tests;
@@ -145,6 +149,9 @@ public sealed class TestManagedOrdersApi
         Assert.AreEqual(1, (await sender.Send(new MarkUncollectedOrdersCommand(), CancellationToken.None)).Marked);
         Assert.AreEqual(0, (await sender.Send(new MarkUncollectedOrdersCommand(), CancellationToken.None)).Marked);
         Assert.AreEqual((5, 3, 0), (await Counts())["ReadyForPickup"]);
+        var reminders = await Emails(scope.ServiceProvider);
+        Assert.AreEqual(2, reminders.Count, "Un aviso a quien paga y otro al titular.");
+        Assert.IsTrue(reminders.All(email => email.Subject.Contains("te espera en", StringComparison.Ordinal)));
     }
 
     [TestMethod]
@@ -190,6 +197,22 @@ public sealed class TestManagedOrdersApi
         var last = saved.GetProperty("timeline").EnumerateArray().Last();
         Assert.AreEqual("Cilindro golpeado", last.GetProperty("note").GetString());
         Assert.AreEqual("Probe", last.GetProperty("createdByName").GetString());
+
+        // Un correo por cambio a quien paga y otro al titular; los intentos rechazados no avisan y el motivo no sale.
+        var emails = await Emails(scope.ServiceProvider);
+        CollectionAssert.AreEquivalent(
+            new[] { $"Estamos preparando tu pedido {code}", $"Estamos preparando tu pedido {code}", $"Hay un problema con tu pedido {code}", $"Hay un problema con tu pedido {code}" },
+            emails.Select(email => email.Subject).ToArray());
+        Assert.IsFalse(emails.Any(email => email.TextBody.Contains("golpeado", StringComparison.Ordinal)));
+    }
+
+    /// <summary>Los correos de pedidos en cola, ya redactados: si a una plantilla le faltara un dato, fallaría aquí.</summary>
+    private static async Task<List<RenderedEmail>> Emails(IServiceProvider services)
+    {
+        var renderer = services.GetRequiredService<IEmailRenderer>();
+        var queued = await services.GetRequiredService<ComgasDbContext>().Set<OutboxEmail>().AsNoTracking()
+            .Where(email => email.TemplateCode.StartsWith("order.")).ToListAsync();
+        return [.. queued.Select(email => renderer.Render(email.TemplateCode, email.LanguageCode, email.TemplateData))];
     }
 
     [TestMethod]

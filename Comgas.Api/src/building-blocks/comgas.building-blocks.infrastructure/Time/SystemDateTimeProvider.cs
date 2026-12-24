@@ -20,5 +20,7 @@ public sealed class SystemDateTimeProvider(IOptions<BusinessTimeOptions> options
 
     public DateTime UtcNow => timeProvider.GetUtcNow().UtcDateTime;
 
-    public DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(UtcNow, _businessTimeZone));
+    public DateOnly Today => DateOnly.FromDateTime(ToBusinessTime(UtcNow));
+
+    public DateTime ToBusinessTime(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, _businessTimeZone);
 }

@@ -49,12 +49,13 @@ export const DEMO_ORDER: Schemas['OrderDetailDto'] = {
   canRetryPayment: false,
 };
 
-export const DEMO_ORDER_SUMMARY: Schemas['OrderSummaryDto'] = {
-  reservationCode: DEMO_ORDER.reservationCode,
-  createdAt: DEMO_ORDER.createdAt,
-  status: DEMO_ORDER.status,
-  contractNumber: DEMO_ORDER.contract.contractNumber,
-  municipalityName: DEMO_ORDER.contract.municipalityName,
-  total,
-  itemsQuantity: 2,
-};
+/** La fila de «Mis pedidos» de un pedido. */
+export const toOrderSummary = (order: Schemas['OrderDetailDto']): Schemas['OrderSummaryDto'] => ({
+  reservationCode: order.reservationCode,
+  createdAt: order.createdAt,
+  status: order.status,
+  contractNumber: order.contract.contractNumber,
+  municipalityName: order.contract.municipalityName,
+  total: order.total,
+  itemsQuantity: order.lines.reduce((sum, { itemsQuantity }) => sum + itemsQuantity, 0),
+});

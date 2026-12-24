@@ -7,7 +7,7 @@ import {
   DEMO_CUSTOMER_PASSWORD,
 } from 'data/demo-customer';
 import { MUNICIPALITIES, PROVINCES } from 'data/coverage';
-import { DEMO_ORDER, DEMO_ORDER_SUMMARY } from 'data/demo-orders';
+import { DEMO_ORDER, toOrderSummary } from 'data/demo-orders';
 import { MockPickupPoint, PICKUP_POINTS } from 'data/pickup-points';
 import { PRODUCTS } from 'data/products';
 
@@ -92,6 +92,7 @@ const purchaseOptions = (contractNumber: string) => {
       price,
       maxItemsQuantity: maxFor(type),
     })),
+    isPaymentAvailable: true,
   };
   return ok(options);
 };
@@ -164,6 +165,126 @@ const mockLogin = (body: unknown): MockResponse => {
   return ok(DEMO_CUSTOMER);
 };
 
+/** Los pedidos hechos en el modo simulado: sobreviven a una recarga, como en la API. */
+const MOCK_ORDERS_KEY = 'comgas.mock-orders';
+type OrderDetail = Schemas['OrderDetailDto'];
+const mockOrders = (): OrderDetail[] => [
+  ...(JSON.parse(sessionStorage.getItem(MOCK_ORDERS_KEY) ?? '[]') as OrderDetail[]),
+  DEMO_ORDER,
+];
+const saveMockOrder = (order: OrderDetail) =>
+  sessionStorage.setItem(
+    MOCK_ORDERS_KEY,
+    JSON.stringify([
+      order,
+      ...mockOrders().filter(
+        ({ reservationCode }) =>
+          reservationCode !== order.reservationCode &&
+          reservationCode !== DEMO_ORDER.reservationCode,
+      ),
+    ]),
+  );
+const statusEvent = (status: Schemas['OrderStatus']) => ({
+  occurredAt: new Date().toISOString(),
+  type: 'StatusChanged' as const,
+  status,
+  note: null,
+});
+
+/** POST ~/orders simulado: el pedido queda pendiente de pago. */
+const placeMockOrder = (body: unknown): MockResponse => {
+  const command = body as Schemas['PlaceOrderCommand'];
+  const contract = CONTRACTS.find((item) => item.contractNumber === command.contractNumber);
+  const point = PICKUP_POINTS.find((item) => item.pickupPointId === command.pickupPointId);
+  if (!contract || !point) {
+    return problem(404, contract ? 'PickupPointNotFound' : 'ContractNotFound');
+  }
+  const { municipality, province } = contractLocation(contract);
+  const lines = command.lines.map(({ productId, itemsQuantity }) => {
+    const { slug, type, price } = PRODUCTS.find((item) => item.productId === productId)!;
+    return {
+      productId,
+      slug,
+      type,
+      unitPrice: price,
+      itemsQuantity,
+      lineTotal: { ...price, amount: price.amount * itemsQuantity },
+    };
+  });
+  const total = {
+    amount: lines.reduce((sum, { lineTotal }) => sum + lineTotal.amount, 0),
+    currencyId: lines[0].unitPrice.currencyId,
+  };
+  const order: OrderDetail = {
+    ...DEMO_ORDER,
+    reservationCode: `DEMPED${String(mockOrders().length + 1).padStart(4, '2')}`,
+    status: 'Placed',
+    createdAt: new Date().toISOString(),
+    paidAt: null,
+    pickupAvailableFrom: null,
+    deliveredAt: null,
+    contract: {
+      contractNumber: contract.contractNumber,
+      holderMaskedName: contract.holderMaskedName,
+      municipalityName: municipality.name,
+      provinceName: province.name,
+    },
+    pickupPoint: toPickupPointDto(point),
+    pickupPerson: command.pickup
+      ? { fullName: command.pickup.fullName, nationalIdMasked: '*******0000', isHolder: false }
+      : { ...DEMO_ORDER.pickupPerson, fullName: contract.holderMaskedName },
+    lines,
+    subtotal: total,
+    total,
+    expectedReturnedCylindersQuantity: lines
+      .filter(({ type }) => type === 'Refill')
+      .reduce((sum, { itemsQuantity }) => sum + itemsQuantity, 0),
+    timeline: [statusEvent('Placed')],
+    canRetryPayment: true,
+  };
+  saveMockOrder(order);
+  const placed: Schemas['PlacedOrderDto'] = {
+    reservationCode: order.reservationCode,
+    accessToken: '',
+    total,
+    order,
+  };
+  return { status: 201, data: placed };
+};
+
+/** Empieza un pago simulado: su id es el código del pedido. */
+const startMockPayment = (code: string): MockResponse => {
+  const order = mockOrders().find((item) => item.reservationCode === code);
+  if (!order?.canRetryPayment) {
+    return order ? problem(409, 'OrderInvalidStatusTransition') : problem(404, 'NotFound');
+  }
+  const { amount, currencyId } = order.total;
+  return {
+    status: 201,
+    data: { url: `/test-payment/${code}?order=${code}&amount=${amount}&currency=${currencyId}` },
+  };
+};
+
+const completeMockPayment = (code: string, body: unknown): MockResponse => {
+  const order = mockOrders().find((item) => item.reservationCode === code);
+  if (!order) {
+    return problem(404, 'NotFound');
+  }
+  if (!order.canRetryPayment) {
+    return problem(409, 'PaymentAlreadyCompleted');
+  }
+  if ((body as Schemas['FakePaymentResultForm']).succeeded) {
+    saveMockOrder({
+      ...order,
+      status: 'Paid',
+      paidAt: new Date().toISOString(),
+      timeline: [...order.timeline, statusEvent('Paid')],
+      canRetryPayment: false,
+    });
+  }
+  return { status: 204, data: undefined };
+};
+
 /** Una ruta que exige la sesión del cliente de ejemplo. */
 const withSession = (handle: () => MockResponse) => () =>
   hasMockSession() ? handle() : problem(401);
@@ -187,18 +308,33 @@ export const MOCK_ROUTES: MockRoute[] = [
   {
     method: 'GET',
     pattern: /^\/orders$/,
-    handle: withSession(() =>
-      ok({ pageIndex: 0, totalCount: 1, totalPages: 1, items: [DEMO_ORDER_SUMMARY] }),
-    ),
+    handle: withSession(() => {
+      const items = mockOrders().map(toOrderSummary);
+      return ok({ pageIndex: 0, totalCount: items.length, totalPages: 1, items });
+    }),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/orders$/,
+    handle: ({ body }) => (hasMockSession() ? placeMockOrder(body) : problem(401)),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/orders\/(?<reservationCode>[\w-]+)\/payments$/,
+    handle: ({ params }) => startMockPayment(params.reservationCode),
+  },
+  {
+    method: 'PUT',
+    pattern: /^\/fake-payments\/(?<paymentId>[\w-]+)\/result$/,
+    handle: ({ params, body }) => completeMockPayment(params.paymentId, body),
   },
   {
     method: 'GET',
     pattern: /^\/orders\/(?<reservationCode>[\w-]+)$/,
     handle: ({ params }) => {
       if (!hasMockSession()) return problem(401);
-      return params.reservationCode === DEMO_ORDER.reservationCode
-        ? ok(DEMO_ORDER)
-        : problem(404, 'NotFound');
+      const order = mockOrders().find((item) => item.reservationCode === params.reservationCode);
+      return order ? ok(order) : problem(404, 'NotFound');
     },
   },
   {

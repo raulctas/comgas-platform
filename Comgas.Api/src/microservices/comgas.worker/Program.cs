@@ -19,6 +19,7 @@ builder.Services.AddComgasPersistence(builder.Configuration);
 builder.Services.AddComgasEmails(builder.Configuration);
 // Los casos de uso de cuentas también se registran aquí; las claves son las de la API (DataProtection:KeysPath).
 builder.Services.AddComgasAccounts(builder.Configuration);
+builder.Services.AddComgasPayments(builder.Configuration);
 builder.Services.AddSingleton<ISessionManager, NoSessionManager>();
 builder.Services.AddHostedService<OutboxEmailsWorker>();
 builder.Services.AddHostedService<UncollectedOrdersWorker>();

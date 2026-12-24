@@ -46,6 +46,8 @@ export interface CustomerOrder {
   pickupPerson: { fullName: string; nationalIdMasked: string; isHolder: boolean };
   lines: { slug: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
   total: Money;
+  /** Pendiente de pago, y aquí se puede pagar en línea. */
+  canPay: boolean;
   timeline: { occurredAt: string; status: OrderStatus | null }[];
 }
 
@@ -91,6 +93,7 @@ export const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder =
     lineTotal: toMoney(line.lineTotal),
   })),
   total: toMoney(dto.total),
+  canPay: dto.canRetryPayment,
   timeline: dto.timeline.map((event) => ({
     occurredAt: event.occurredAt,
     status: event.status ?? null,

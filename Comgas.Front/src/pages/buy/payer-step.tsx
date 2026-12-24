@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock } from 'lucide-react';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
@@ -11,31 +12,55 @@ import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { countryOptions, payerCountry } from 'constants/countries';
 import { routes } from 'constants/routes';
-import { PurchaseForm, purchaseSchema, translateError } from 'libs/validation';
+import type { PurchaseOptions } from 'interfaces/catalog';
+import { ApiError } from 'libs/api/api-error';
+import { savePurchase } from 'libs/purchase-storage';
+import { PayerInput, PurchaseForm, purchaseSchema, translateError } from 'libs/validation';
 import type { CurrentUser } from 'queries/accounts';
+import { PlaceOrderInput, usePayOrder, usePlaceOrder } from 'queries/payments';
 
 import styles from './buy.module.css';
 
 interface PayerStepProps {
   /** Total ya formateado, para el botón. */
   totalText: string;
-  /** Titular del contrato, enmascarado, para la opción «recoge el titular». */
-  holderMaskedName: string;
+  /** El contrato: su titular, enmascarado, y si aquí se puede pagar. */
+  options: PurchaseOptions;
+  lines: PlaceOrderInput['lines'];
+  pickupPointId: string;
   /** Quien compra: sus datos rellenan los del pagador, que se pueden cambiar. */
   user: CurrentUser;
 }
 
+/** Lo elegido ha dejado de valer mientras se compraba (otra compra, un punto cerrado...). */
+const CHANGED_ERRORS = [
+  'ContractNotActive',
+  'CylinderLimitExceeded',
+  'RefillExceedsHeldCylinders',
+  'PickupPointNotActive',
+  'PickupPointNotFound',
+  'ProductNotAvailableAtPickupPoint',
+];
+
 /**
  * Paso 4: quién paga (por defecto, quien tiene la cuenta), quién recoge (el titular o
- * una persona autorizada, con su carné) y las condiciones de venta. El botón Pagar se
- * ve, desactivado: el pago llegará más adelante.
+ * una persona autorizada, con su carné) y las condiciones de venta. Pagar crea el pedido
+ * y lleva a la pasarela; donde no la hay, el botón se ve desactivado.
  */
-export const PayerStep = ({ totalText, holderMaskedName, user }: PayerStepProps) => {
+export const PayerStep = ({ totalText, options, lines, pickupPointId, user }: PayerStepProps) => {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const placeOrder = usePlaceOrder();
+  const pay = usePayOrder();
+  // La misma compra lleva siempre la misma clave: repetir el envío no crea dos pedidos.
+  const sent = useRef({ purchase: '', key: '' });
+  const { holderMaskedName, isPaymentAvailable } = options;
+  const canPay = isPaymentAvailable && user.isEmailConfirmed;
   const {
     register,
+    handleSubmit,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<PurchaseForm>({
     resolver: zodResolver(purchaseSchema),
     defaultValues: {
@@ -52,8 +77,48 @@ export const PayerStep = ({ totalText, holderMaskedName, user }: PayerStepProps)
   });
   const pickupMode = watch('pickupMode');
 
+  // El resolver ya entrega la salida del esquema, aunque react-hook-form la tipe como el formulario.
+  const onSubmit = async (values: PurchaseForm) => {
+    const { fullName, email, phone, countryId } = values as unknown as PayerInput;
+    const purchase = {
+      contractNumber: options.contractNumber,
+      pickupPointId,
+      lines,
+      payer: { fullName, email, phone, countryId },
+      pickup:
+        values.pickupMode === 'other'
+          ? { fullName: values.pickupFullName, nationalId: values.pickupNationalId }
+          : null,
+      languageCode: i18n.resolvedLanguage === 'en' ? ('en' as const) : ('es' as const),
+      acceptsTerms: true as const,
+    };
+    const text = JSON.stringify(purchase);
+    if (sent.current.purchase !== text) {
+      sent.current = { purchase: text, key: crypto.randomUUID() };
+    }
+    let code: string;
+    try {
+      code = await placeOrder.mutateAsync({ ...purchase, idempotencyKey: sent.current.key });
+    } catch {
+      return; // El aviso sale del estado de la mutación.
+    }
+    savePurchase(null);
+    try {
+      await pay.mutateAsync(code);
+    } catch {
+      // El pedido ya existe: se paga desde su página.
+      navigate(routes.myOrder(code));
+    }
+  };
+
+  const submitError = placeOrder.error ? ApiError.from(placeOrder.error) : null;
+
   return (
-    <form className={styles.payer} noValidate onSubmit={(event) => event.preventDefault()}>
+    <form
+      className={styles.payer}
+      noValidate
+      onSubmit={(event) => void handleSubmit(onSubmit)(event)}
+    >
       <p className={styles.muted}>{t('buyPage.payer.lead')}</p>
       <TextField
         label={t('contactPage.fields.name')}
@@ -146,20 +211,32 @@ export const PayerStep = ({ totalText, holderMaskedName, user }: PayerStepProps)
         </Alert>
       )}
 
+      {submitError && (
+        <Alert variant="error" title={t('buyPage.payer.errorTitle')}>
+          {t(
+            CHANGED_ERRORS.includes(submitError.code ?? '')
+              ? 'buyPage.payer.errorChanged'
+              : 'buyPage.payer.errorGeneric',
+          )}
+        </Alert>
+      )}
+
       <div className={styles.pay}>
         <Button
           type="submit"
           size="lg"
           fullWidth
-          disabled
-          aria-describedby="buy-pay-soon"
+          disabled={!canPay || isSubmitting}
+          aria-describedby={isPaymentAvailable ? undefined : 'buy-pay-soon'}
           iconStart={<Lock aria-hidden="true" size={18} />}
         >
           {t('buyPage.payer.pay', { total: totalText })}
         </Button>
-        <p id="buy-pay-soon" className={styles.paySoon}>
-          {t('buyPage.payer.paySoon')}
-        </p>
+        {!isPaymentAvailable && (
+          <p id="buy-pay-soon" className={styles.paySoon}>
+            {t('buyPage.payer.paySoon')}
+          </p>
+        )}
         <p className={styles.seller}>{t('buyPage.payer.seller')}</p>
       </div>
     </form>

@@ -34,6 +34,7 @@ builder.Services.AddComgasMediator(ApplicationAssembly.Reference);
 builder.Services.AddComgasPersistence(builder.Configuration);
 builder.Services.AddComgasEmails(builder.Configuration);
 builder.Services.AddComgasAccounts(builder.Configuration);
+builder.Services.AddComgasPayments(builder.Configuration);
 builder.Services.AddComgasSessions();
 if (builder.Environment.IsDevelopment())
 {

@@ -119,6 +119,20 @@ public sealed partial class TestEmailTemplateRenderer
     }
 
     [TestMethod]
+    public void TheOrderButtonIsOnlyForTheAccountThatBoughtIt()
+    {
+        const string Data = "\"recipientName\":\"Ana\",\"holderName\":\"Luis\",\"reservationCode\":\"R1\",\"pickupPointName\":\"Punto\"";
+
+        var account = _renderer.Render(EmailTemplateCode.OrderInWarehouse, "es", $"{{{Data},\"hasAccount\":\"1\"}}");
+        var guest = _renderer.Render(EmailTemplateCode.OrderInWarehouse, "es", $"{{{Data},\"hasAccount\":\"\"}}");
+
+        StringAssert.Contains(account.HtmlBody, "href=\"https://comgas.example/account/my-orders/R1\"");
+        StringAssert.Contains(account.TextBody, "Ver mi pedido: https://comgas.example/account/my-orders/R1");
+        Assert.IsFalse(guest.HtmlBody.Contains("my-orders", StringComparison.Ordinal));
+        Assert.IsFalse(guest.TextBody.Contains("Ver mi pedido", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
     public void FooterLeavesOutWhatIsNotConfigured()
     {
         var renderer = new EmailTemplateRenderer(Microsoft.Extensions.Options.Options.Create(new EmailOptions { WebUrl = "https://comgas.example" }));

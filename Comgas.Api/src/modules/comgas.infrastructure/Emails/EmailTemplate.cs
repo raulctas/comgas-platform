@@ -6,6 +6,7 @@ namespace Comgas.Infrastructure.Emails;
 /// subject: Pedido {reservationCode} entregado
 /// subject?creditNoteNumber: Nota de crédito {creditNoteNumber}   (asunto alternativo si hay ese dato)
 /// action: Ver mi pedido | {orderUrl}                            (botón, opcional)
+/// action?hasAccount: Ver mi pedido | {orderUrl}                 (botón que solo sale si hay ese dato)
 /// ---
 /// Párrafos separados por una línea en blanco. {dato} se sustituye por su valor.
 /// ?dato Párrafo que solo sale si hay ese dato.
@@ -17,9 +18,10 @@ internal sealed class EmailTemplate
 {
     private const string Separator = "---";
 
-    private EmailTemplate(IReadOnlyList<(string? Condition, string Text)> subjects, string? actionText, string? actionUrl, IReadOnlyList<string> paragraphs)
+    private EmailTemplate(IReadOnlyList<(string? Condition, string Text)> subjects, string? actionCondition, string? actionText, string? actionUrl, IReadOnlyList<string> paragraphs)
     {
         Subjects = subjects;
+        ActionCondition = actionCondition;
         ActionText = actionText;
         ActionUrl = actionUrl;
         Paragraphs = paragraphs;
@@ -27,6 +29,9 @@ internal sealed class EmailTemplate
 
     /// <summary>Asuntos con su condición; el último sin condición es el de por defecto.</summary>
     public IReadOnlyList<(string? Condition, string Text)> Subjects { get; }
+
+    /// <summary>El dato que hace falta para que salga el botón; null si sale siempre.</summary>
+    public string? ActionCondition { get; }
 
     public string? ActionText { get; }
 
@@ -44,7 +49,7 @@ internal sealed class EmailTemplate
         }
 
         var subjects = new List<(string?, string)>();
-        string? actionText = null, actionUrl = null;
+        string? actionCondition = null, actionText = null, actionUrl = null;
         foreach (var line in lines[..separator].Where(line => line.Length > 0))
         {
             var colon = line.IndexOf(':', StringComparison.Ordinal);
@@ -58,8 +63,9 @@ internal sealed class EmailTemplate
             {
                 subjects.Insert(0, (key["subject?".Length..], value));
             }
-            else if (key == "action" && value.Contains('|', StringComparison.Ordinal))
+            else if ((key == "action" || key.StartsWith("action?", StringComparison.Ordinal)) && value.Contains('|', StringComparison.Ordinal))
             {
+                actionCondition = key == "action" ? null : key["action?".Length..];
                 actionText = value[..value.IndexOf('|', StringComparison.Ordinal)].Trim();
                 actionUrl = value[(value.IndexOf('|', StringComparison.Ordinal) + 1)..].Trim();
             }
@@ -76,6 +82,6 @@ internal sealed class EmailTemplate
 
         var paragraphs = string.Join('\n', lines[(separator + 1)..])
             .Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return new EmailTemplate(subjects, actionText, actionUrl, paragraphs);
+        return new EmailTemplate(subjects, actionCondition, actionText, actionUrl, paragraphs);
     }
 }

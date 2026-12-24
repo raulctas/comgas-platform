@@ -5,7 +5,9 @@ import { Route, Routes } from 'react-router-dom';
 import { DEMO_CUSTOMER_CONTRACTS } from 'data/demo-customer';
 import { DEMO_ORDER } from 'data/demo-orders';
 import { apiClient } from 'libs/api/api-client';
+import { ApiError } from 'libs/api/api-error';
 import { signInMockCustomer } from 'libs/api/mock/mock-routes';
+import type { Schemas } from 'libs/api/schemas';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
@@ -266,7 +268,7 @@ describe('Buy', () => {
     );
   });
 
-  it('solo deja elegir los puntos que ofrecen todo lo elegido y llega al pago desactivado', async () => {
+  it('solo deja elegir los puntos que ofrecen todo lo elegido y llega al pago', async () => {
     const user = userEvent.setup();
     await renderBuy();
     await useContract(user, 'CG-2027-000101-7');
@@ -288,8 +290,7 @@ describe('Buy', () => {
 
     const payer = within(step(/Quién paga/));
     const pay = payer.getByRole('button', { name: /Pagar 125\sUS\$/ });
-    expect(pay).toBeDisabled();
-    expect(pay).toHaveAccessibleDescription('El pago en línea estará disponible próximamente');
+    expect(pay).toBeEnabled();
     expect(screen.getByRole('complementary', { name: 'Resumen' })).toHaveTextContent(
       'Recoges en COMGAS Cruces',
     );
@@ -309,6 +310,78 @@ describe('Buy', () => {
       pickup.getByRole('button', { name: 'Ver los puntos de toda la provincia de Cienfuegos' }),
     );
     expect(await pickup.findByRole('radio', { name: /COMGAS Abreus/ })).toBeInTheDocument();
+  });
+
+  /** Elige una recarga y llega a los datos de pago. */
+  const goToPay = async (user: User) => {
+    await renderBuy();
+    await user.click(screen.getByRole('radio', { name: /CG-2027-000102-5/ }));
+    await user.click(await screen.findByRole('button', { name: 'Sí, continuar' }));
+    await user.click(screen.getByRole('button', { name: 'Añadir uno de Recarga de 10 kg' }));
+    await user.click(within(step(/Qué necesitas/)).getByRole('button', { name: 'Continuar' }));
+    const pickup = within(step(/Dónde lo recoges/));
+    await waitFor(() => expect(pickup.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked());
+    await user.click(pickup.getByRole('button', { name: 'Continuar' }));
+    return within(step(/Quién paga/));
+  };
+
+  it('Pagar crea el pedido una sola vez y lleva a la pasarela', async () => {
+    const user = userEvent.setup();
+    const post = vi.spyOn(apiClient, 'post');
+    const payer = await goToPay(user);
+    const pay = payer.getByRole('button', { name: /Pagar 39/ });
+
+    // Sin aceptar las condiciones no se envía nada.
+    await user.click(pay);
+    expect(post).not.toHaveBeenCalled();
+    await user.click(payer.getByRole('checkbox', { name: /condiciones de venta/ }));
+
+    // Falla la red: se repite con la misma clave, y con otra si cambia algo.
+    post.mockRejectedValueOnce(new Error('red'));
+    await user.click(pay);
+    expect(await payer.findByText('No hemos podido hacer el pedido')).toBeInTheDocument();
+    expect(payer.getByText(/No se ha cobrado nada/)).toBeInTheDocument();
+    post.mockRejectedValueOnce(new ApiError(400, { code: 'PickupPointNotActive' }));
+    await user.click(pay);
+    expect(await payer.findByText(/ya no está disponible/)).toBeInTheDocument();
+    await user.click(payer.getByRole('radio', { name: /Otra persona/ }));
+    await user.type(payer.getByRole('textbox', { name: /Nombre.*de quien recoge/ }), 'Pedro Gómez');
+    await user.type(payer.getByRole('textbox', { name: /Carné/ }), '90010154321');
+    await user.click(pay);
+
+    await waitFor(() =>
+      expect(post).toHaveBeenLastCalledWith(expect.stringMatching(/^\/orders\/\w+\/payments$/)),
+    );
+    const sent = post.mock.calls
+      .filter(([url]) => url === '/orders')
+      .map(([, body]) => body as Schemas['PlaceOrderCommand']);
+    expect(sent).toHaveLength(3);
+    expect(sent[1].idempotencyKey).toBe(sent[0].idempotencyKey);
+    expect(sent[2].idempotencyKey).not.toBe(sent[0].idempotencyKey);
+    expect(sent[0].pickup).toBeNull();
+    expect(sent[2]).toMatchObject({
+      contractNumber: 'CG-2027-000102-5',
+      pickup: { fullName: 'Pedro Gómez', nationalId: '90010154321' },
+      payer: { fullName: 'Lucía Rodríguez', countryId: 'ES' },
+      languageCode: 'es',
+      acceptsTerms: true,
+    });
+    await waitFor(() => expect(sessionStorage.getItem('comgas.purchase')).toBeNull());
+  });
+
+  it('donde no hay pasarela, Pagar sigue desactivado', async () => {
+    const get = apiClient.get.bind(apiClient);
+    vi.spyOn(apiClient, 'get').mockImplementation((async (url: string, config?: object) => {
+      const response = await get<object>(url, config);
+      return url.endsWith('/purchase-options')
+        ? { ...response, data: { ...response.data, isPaymentAvailable: false } }
+        : response;
+    }) as typeof apiClient.get);
+    const payer = await goToPay(userEvent.setup());
+
+    const pay = payer.getByRole('button', { name: /Pagar 39/ });
+    expect(pay).toBeDisabled();
+    expect(pay).toHaveAccessibleDescription('El pago en línea estará disponible próximamente');
   });
 
   it('el pagador se valida al salir de cada campo', async () => {

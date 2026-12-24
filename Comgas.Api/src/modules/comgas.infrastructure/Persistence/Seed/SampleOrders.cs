@@ -3,6 +3,7 @@ using Comgas.BuildingBlocks.Domain.Entities;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Orders;
+using Comgas.Domain.Payments;
 using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Products;
 using Comgas.Domain.Users;
@@ -149,6 +150,8 @@ public sealed class SampleOrders(
         var orderIds = await orders.Select(order => order.Id).ToListAsync(cancellationToken);
         await context.Set<OrderEvent>().IgnoreQueryFilters().Where(item => orderIds.Contains(item.OrderId)).ExecuteDeleteAsync(cancellationToken);
         await context.Set<OrderLine>().IgnoreQueryFilters().Where(line => orderIds.Contains(line.OrderId)).ExecuteDeleteAsync(cancellationToken);
+        // Los de un cliente se pueden pagar con la pasarela simulada.
+        await context.Set<Payment>().IgnoreQueryFilters().Where(payment => orderIds.Contains(payment.OrderId)).ExecuteDeleteAsync(cancellationToken);
         await orders.ExecuteDeleteAsync(cancellationToken);
         await context.Set<Contract>().IgnoreQueryFilters()
             .Where(contract => ContractKeys.Contains(contract.IdempotencyKey)

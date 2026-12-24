@@ -476,6 +476,7 @@ paths:
     post:
       tags: [Orders]
       operationId: startOrderPayment
+      description: 'Un pago nuevo por intento. Errores: PaymentNotAvailable (409, sin pasarela en este entorno), OrderInvalidStatusTransition (409, el pedido ya no espera el pago).'
       security: [{orderAccessToken: [], xsrf: []}, {session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -485,8 +486,8 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/PaymentRedirectDto'}
-        '400': {$ref: '#/components/responses/BadRequest'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
 
   /orders/{reservationCode}/invoice:
     get:
@@ -553,6 +554,28 @@ paths:
       responses:
         '200': {description: 'Notificación procesada'}
         '400': {$ref: '#/components/responses/BadRequest'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  /fake-payments/{paymentId}/result:
+    put:
+      tags: [Payments]
+      operationId: completeFakePayment
+      summary: Aprueba o rechaza un pago en la pasarela simulada (404 donde no se usa; nunca en producción)
+      security: [xsrf: []]
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FakePaymentResultForm'}
+      responses:
+        '204': {description: 'Resultado guardado'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
 
   # ---------------------------------------------------------------- Contacto y quejas
   /contact-messages:
@@ -1701,6 +1724,7 @@ components:
         - ElectronicInvoiceProviderUnavailable
         - ReturnedCylinderMismatch
         - CylinderHeldByAnotherContract
+        - PaymentNotAvailable
         - PaymentAmountMismatch
         - PaymentAlreadyCompleted
         - PaymentGatewayError
@@ -1912,7 +1936,7 @@ components:
         maxItemsQuantity: {type: integer, minimum: 0, description: '0 si no puede comprarlo ahora; en cilindro nuevo, límite del segmento menos cilindros que tiene'}
     ContractPurchaseOptionsDto:
       type: object
-      required: [contractNumber, segment, holderMaskedName, municipalityId, municipalityName, provinceId, provinceName, heldCylindersQuantity, options]
+      required: [contractNumber, segment, holderMaskedName, municipalityId, municipalityName, provinceId, provinceName, heldCylindersQuantity, options, isPaymentAvailable]
       properties:
         contractNumber: {$ref: '#/components/schemas/ContractNumber'}
         segment: {$ref: '#/components/schemas/CustomerSegment'}
@@ -1930,6 +1954,7 @@ components:
         options:
           type: array
           items: {$ref: '#/components/schemas/PurchaseOptionDto'}
+        isPaymentAvailable: {type: boolean, description: Si en este entorno se puede pagar en línea}
 
     # ------------------------------------------------------------ Catálogo
     ProductDto:
@@ -2102,14 +2127,17 @@ components:
         order: {$ref: '#/components/schemas/OrderDetailDto'}
     PaymentRedirectDto:
       type: object
-      required: [paymentId, method, url, formFields]
+      required: [url]
       properties:
-        paymentId: {$ref: '#/components/schemas/Guid'}
-        method: {type: string, enum: [GET, POST]}
-        url: {type: string, format: uri}
-        formFields:
-          type: object
-          additionalProperties: {type: string}
+        url:
+          type: string
+          format: uri-reference
+          description: La página de pago; en la pasarela simulada, una ruta de la propia web
+    FakePaymentResultForm:
+      type: object
+      required: [succeeded]
+      properties:
+        succeeded: {type: boolean}
     ResendOrderAccessLinkCommand:
       type: object
       required: [reservationCode, email]
