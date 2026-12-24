@@ -19,6 +19,7 @@ import { OrderStatusBadge } from '../managed-orders/order-status-badge';
 import orderStyles from './my-order.module.css';
 import { OrderNext } from './order-next';
 import { OrderProgress } from './order-progress';
+import { PickupCodeCard } from './pickup-code-card';
 import { RepeatOrderLink } from './repeat-order-link';
 
 const Row = ({ label, value }: { label: string; value: string | null }) =>
@@ -34,7 +35,7 @@ const TO_COLLECT: OrderStatus[] = ['Placed', 'Paid', 'InWarehouse', 'ReadyForPic
 
 const WhatToBring = ({ order }: { order: CustomerOrder }) => {
   const { t } = useTranslation();
-  const { pickupPerson, emptyCylinders, reservationCode } = order;
+  const { pickupPerson, emptyCylinders, reservationCode, hasPickupCode } = order;
 
   return (
     <section className={styles.card}>
@@ -45,7 +46,11 @@ const WhatToBring = ({ order }: { order: CustomerOrder }) => {
             name: pickupPerson.fullName,
           })}
         </li>
-        <li>{t('myOrders.bring.code', { code: reservationCode })}</li>
+        <li>
+          {t(hasPickupCode ? 'myOrders.bring.qr' : 'myOrders.bring.code', {
+            code: reservationCode,
+          })}
+        </li>
         {emptyCylinders > 0 && <li>{t('myOrders.bring.cylinders', { count: emptyCylinders })}</li>}
       </ul>
     </section>
@@ -129,6 +134,9 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
           </div>
 
           <div className={styles.sections}>
+            {order.data.hasPickupCode && (
+              <PickupCodeCard reservationCode={order.data.reservationCode} />
+            )}
             {order.data.pickupPoint && (
               <section aria-labelledby="order-where">
                 <h2 id="order-where" className="visually-hidden">

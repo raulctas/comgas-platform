@@ -1,16 +1,18 @@
-subject: Order {reservationCode} paid: your pickup QR
-action: View my order | {orderUrl}
+subject: Order {reservationCode} paid: your pickup code
+action?hasAccount: View my order | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hello {payerName},
+Hello {recipientName},
 
-We have received your payment of {amount} USD for order **{reservationCode}** of contract {contractNumber}. The ENERGY & COMGAS SRL invoice will reach you in another email as soon as the DGII accepts it.
+We have received the payment of {amount} USD for order **{reservationCode}**, of contract {contractNumber}.
 
-The contract holder can collect {services} at {pickupPointName} ({pickupPointAddress}, {municipality}) from {pickupFrom}, during opening hours {openingHours}. They must show this QR code and their ID card.
+It is collected at {pickupPointName} ({pickupPointAddress}), from {pickupFrom} (Cuba time). We will email you when it is there.
+
+Opening hours: {openingHours}.
+
+It will be collected by {collectedBy}, with their ID card and this QR code, on the phone or printed:
 
 [image:qr]
 
-Verification code: **{verificationCode}**. Do not forward this email: the order is only handed over to the contract holder.
+Verification code, in case the QR cannot be read: **{verificationCode}**. The order is handed over with these codes: only send them to the person who collects it.
 
-?emptyCylinders Bring {emptyCylinders} empty cylinder(s) to exchange them for full ones.
-
-If it has not been collected 72 hours later, we will get in touch. You can follow the order with the button below.
+?emptyCylinders {emptyCylinders} empty cylinder(s) must be returned.

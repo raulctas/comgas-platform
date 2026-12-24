@@ -11,8 +11,10 @@ Opening hours: {openingHours}.
 
 ?pickupPointDirections How to get there: {pickupPointDirections}
 
-It will be collected by {collectedBy}, with their ID card and the order code: **{reservationCode}**.
+It will be collected by {collectedBy}, with their ID card and this QR code, on the phone or printed.
 
 ?emptyCylinders {emptyCylinders} empty cylinder(s) must be returned.
 
-?qr [image:qr]
+?verificationCode [image:qr]
+
+?verificationCode Verification code, in case the QR cannot be read: **{verificationCode}**.

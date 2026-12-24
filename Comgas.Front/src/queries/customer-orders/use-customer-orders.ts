@@ -48,6 +48,10 @@ export interface CustomerOrder {
   total: Money;
   /** Pendiente de pago, y aquí se puede pagar en línea. */
   canPay: boolean;
+  /** Hasta cuándo espera el pago; después se cancela solo. */
+  paymentDueAt: string | null;
+  /** Pagado y sin entregar: tiene su QR de recogida. */
+  hasPickupCode: boolean;
   timeline: { occurredAt: string; status: OrderStatus | null }[];
 }
 
@@ -94,6 +98,8 @@ export const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder =
   })),
   total: toMoney(dto.total),
   canPay: dto.canRetryPayment,
+  paymentDueAt: dto.paymentDueAt ?? null,
+  hasPickupCode: dto.hasPickupCode,
   timeline: dto.timeline.map((event) => ({
     occurredAt: event.occurredAt,
     status: event.status ?? null,
@@ -125,4 +131,25 @@ export const useCustomerOrder = (reservationCode: string, enabled = true) =>
     },
     enabled,
     retry: false,
+  });
+
+export interface PickupCode {
+  /** El QR, listo para el src de una imagen. */
+  qrImage: string;
+  verificationCode: string;
+}
+
+/** GET ~/orders/{código}/pickup-code: el QR para recoger un pedido pagado. */
+export const usePickupCode = (reservationCode: string) =>
+  useQuery({
+    queryKey: ['customer', 'orders', 'pickup-code', reservationCode],
+    queryFn: async (): Promise<PickupCode> => {
+      const { data } = await apiClient.get<Schemas['PickupCodeDto']>(
+        `/orders/${encodeURIComponent(reservationCode)}/pickup-code`,
+      );
+      return {
+        qrImage: `data:image/svg+xml,${encodeURIComponent(data.qrSvg)}`,
+        verificationCode: data.verificationCode,
+      };
+    },
   });

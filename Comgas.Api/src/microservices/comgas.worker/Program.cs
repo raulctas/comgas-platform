@@ -23,6 +23,7 @@ builder.Services.AddComgasPayments(builder.Configuration);
 builder.Services.AddSingleton<ISessionManager, NoSessionManager>();
 builder.Services.AddHostedService<OutboxEmailsWorker>();
 builder.Services.AddHostedService<UncollectedOrdersWorker>();
+builder.Services.AddHostedService<ExpireUnpaidOrdersWorker>();
 builder.Services.AddScoped<IUserContextProvider, SystemUserContextProvider>();
 
 using var host = builder.Build();

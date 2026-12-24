@@ -5,4 +5,5 @@ export {
   toCustomerOrderPage,
   useCustomerOrder,
   useCustomerOrders,
+  usePickupCode,
 } from './use-customer-orders';

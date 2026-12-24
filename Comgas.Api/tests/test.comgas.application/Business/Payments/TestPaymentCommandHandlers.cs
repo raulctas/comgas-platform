@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Orders;
 using Comgas.Application.Business.Payments;
+using Comgas.Application.Business.Security;
 using Comgas.Application.Tests.Business.Orders;
 using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
@@ -7,6 +8,7 @@ using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain;
 using Comgas.Domain.Orders;
 using Comgas.Domain.Payments;
+using Comgas.Domain.PickupPoints;
 using Moq;
 
 namespace Comgas.Application.Tests.Business.Payments;
@@ -48,7 +50,7 @@ public sealed class TestStartOrderPaymentCommandHandler : CommandHandlerTesterBa
         Assert.AreEqual(ComgasErrors.PaymentNotAvailable, (await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(Command, CancellationToken))).ErrorType);
 
         GetMock<IPaymentGateway>().SetupGet(gateway => gateway.IsAvailable).Returns(true);
-        _order.MarkAsPaid(Now);
+        _order.MarkAsPaid(Now, Now, "cifrado", "R-1");
         Assert.AreEqual(ComgasErrors.OrderInvalidStatusTransition, (await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(Command, CancellationToken))).ErrorType);
 
         await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(new StartOrderPaymentCommand("no-es-un-codigo", null), CancellationToken));
@@ -61,10 +63,15 @@ public sealed class TestStartOrderPaymentCommandHandler : CommandHandlerTesterBa
 public sealed class TestConfirmPaymentCommandHandler : CommandHandlerTesterBase<ConfirmPaymentCommandHandler>
 {
     private static readonly ConfirmPaymentCommand Command = new("cuerpo", new Dictionary<string, string>());
-    private readonly Order _order = OrderEmailSamples.Order();
+    private readonly Order _order;
 
     public TestConfirmPaymentCommandHandler()
     {
+        // El punto abre los martes de 8 a 16.
+        var (order, point) = OrderEmailSamples.OrderAndPoint();
+        _order = order;
+        GetMock<IPickupPointRepository>().Setup(points => points.GetById(point.Id, CancellationToken)).ReturnsAsync(point);
+        GetMock<ISecretProtector>().Setup(protector => protector.Protect(It.IsAny<string>())).Returns<string>(secret => $"cifrado:{secret}");
         GetMock<IPaymentGateway>();
         GetMock<IPaymentRepository>();
         GetMock<IOrderRepository>().Setup(orders => orders.GetById(_order.Id, CancellationToken)).ReturnsAsync(_order);
@@ -77,12 +84,26 @@ public sealed class TestConfirmPaymentCommandHandler : CommandHandlerTesterBase<
         await Sut.Handle(Command, CancellationToken);
         await Sut.Handle(Command, CancellationToken);
         Assert.AreEqual((OrderStatus.Paid, Now), (_order.Status, _order.PaidAt));
+        StringAssert.StartsWith(_order.ProtectedPickupCode, $"cifrado:CG1.{_order.ReservationCode.Value}.");
+        Assert.IsTrue(_order.PickupAvailableFrom >= Now.AddDays(1));
         VerifyCommitted();
 
         Notified(true, "R-2");
         await Sut.Handle(Command, CancellationToken);
-        StringAssert.Contains(_order.Events[^1].Note, "R-2");
+        StringAssert.Contains(_order.Events[^1].Note, "otra vez: hay que devolver el pago R-2");
         VerifyCommitted(Times.Exactly(2));
+    }
+
+    [TestMethod]
+    public async Task HandleNotesAChargeThatArrivesAfterTheOrderExpired()
+    {
+        _order.ExpireUnpaid(Now);
+        Notified(true, "R-3");
+
+        await Sut.Handle(Command, CancellationToken);
+
+        Assert.AreEqual(OrderStatus.Cancelled, _order.Status);
+        StringAssert.Contains(_order.Events[^1].Note, "ya cancelado: hay que devolver el pago R-3");
     }
 
     [TestMethod]

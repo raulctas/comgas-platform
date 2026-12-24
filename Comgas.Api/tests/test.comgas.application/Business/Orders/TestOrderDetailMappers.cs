@@ -29,6 +29,7 @@ public sealed class TestOrderDetailMappers : ComgasTesterBase<OrderDetailMapper>
         var contract = ContractSamples.Family();
         var order = PlacedOrder(null);
         GetMock<ICatalogReadRepository>();
+        OrderEmailSamples.Set(order, nameof(Order.ProtectedPickupCode), "cifrado");
         MoveTo(order, status);
 
         var withoutLocation = await Sut.Map(order, contract, CancellationToken);
@@ -36,6 +37,7 @@ public sealed class TestOrderDetailMappers : ComgasTesterBase<OrderDetailMapper>
         var detail = await Sut.Map(order, contract, CancellationToken);
 
         Assert.AreEqual(hasPickupCode, detail.HasPickupCode);
+        Assert.AreEqual(status == OrderStatus.Placed ? order.CreatedAt.AddHours(24) : null, detail.PaymentDueAt);
         Assert.AreEqual("Cruces", detail.Contract.MunicipalityName);
         Assert.AreEqual("Cienfuegos", detail.Contract.ProvinceName);
         Assert.AreEqual(string.Empty, withoutLocation.Contract.MunicipalityName);

@@ -1,16 +1,18 @@
-subject: Pedido {reservationCode} pagado: tu QR de recogida
-action: Ver mi pedido | {orderUrl}
+subject: Pedido {reservationCode} pagado: tu código de recogida
+action?hasAccount: Ver mi pedido | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hola {payerName}:
+Hola {recipientName}:
 
-Hemos recibido tu pago de {amount} USD por el pedido **{reservationCode}** del contrato {contractNumber}. La factura de ENERGY & COMGAS SRL te llegará en otro correo en cuanto la acepte la DGII.
+Hemos recibido el pago de {amount} USD del pedido **{reservationCode}**, del contrato {contractNumber}.
 
-El titular puede recoger {services} en {pickupPointName} ({pickupPointAddress}, {municipality}) a partir del {pickupFrom}, en horario {openingHours}. Debe presentar este código QR y su carné.
+Se recoge en {pickupPointName} ({pickupPointAddress}), a partir del {pickupFrom} (hora de Cuba). Te avisaremos por correo cuando ya esté allí.
+
+Horario: {openingHours}.
+
+Lo recoge {collectedBy}, con su carné de identidad y este código QR, en el móvil o impreso:
 
 [image:qr]
 
-Código de verificación: **{verificationCode}**. No reenvíes este correo: el pedido solo se entrega al titular.
+Código de verificación, por si el QR no se lee: **{verificationCode}**. Con estos códigos se entrega el pedido: envíaselos solo a quien lo recoge.
 
-?emptyCylinders Trae {emptyCylinders} cilindro(s) vacío(s) para cambiarlos por llenos.
-
-Si 72 horas después no lo ha recogido, le contactaremos. Puedes seguir el pedido con el botón de abajo.
+?emptyCylinders Hay que entregar {emptyCylinders} cilindro(s) vacío(s).

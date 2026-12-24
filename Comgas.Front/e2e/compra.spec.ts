@@ -60,6 +60,7 @@ test.describe('compra', () => {
     await page.getByRole('button', { name: 'Aprobar el pago' }).click();
 
     await expect(main.getByText('Pago recibido')).toBeVisible();
+    await expect(main.getByRole('img', { name: /Código QR para recoger/ })).toBeVisible();
     await expect(main.getByRole('button', { name: /Pagar/ })).toHaveCount(0);
   });
 

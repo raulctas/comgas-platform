@@ -26,7 +26,7 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentGa
             order.CancelledAt,
             new OrderContractDto(contract.Number.Value, contract.HolderMaskedName, location?.MunicipalityName ?? string.Empty, location?.ProvinceName ?? string.Empty),
             point,
-            order.Status is OrderStatus.Paid or OrderStatus.InWarehouse or OrderStatus.ReadyForPickup or OrderStatus.Incident,
+            order.HasPickupCode,
             new OrderPayerDto(order.Payer.FullName, order.Payer.EmailMasked),
             order.IsCollectedByHolder
                 ? new OrderPickupPersonDto(contract.HolderMaskedName, new NationalId(order.Holder.NationalId).Masked, true)
@@ -44,6 +44,7 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentGa
             // Sin la nota: el motivo de un cambio de estado es para el equipo de COMGAS.
             [.. order.Events.Where(item => item.IsVisibleToPayer).OrderBy(item => item.CreatedAt)
                 .Select(item => new TimelineEventDto(item.CreatedAt, item.Type.ToString(), item.StatusTo, null))],
-            order.Status == OrderStatus.Placed && gateway.IsAvailable);
+            order.Status == OrderStatus.Placed && gateway.IsAvailable,
+            order.Status == OrderStatus.Placed ? order.CreatedAt + Order.PaymentExpiresAfter : null);
     }
 }

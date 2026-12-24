@@ -361,7 +361,7 @@ La cuenta vuelve a entrar solo con su contraseña. `deploy` no puede ejecutarlo.
 
 ### Pedidos de ejemplo (solo pruebas)
 
-Mientras no haya pago, desde la web no se puede terminar un pedido. Para probar el panel del gestor:
+Para probar el panel del gestor con pedidos en todos los estados, sin hacer cada compra:
 
 ```bash
 sudo comgas-api-release create-sample-orders test                      # 16 pedidos, en todos los estados
@@ -382,6 +382,8 @@ PaymentGateway__Provider=Fake
 ```
 
 - Para quitarlos, deja el valor vacío (`PaymentGateway__Provider=`) y ejecuta `sudo systemctl restart comgas-api@test`. Si borras la línea, `provision-api.sh` la vuelve a poner.
+- Al aprobar un pago, el pedido recibe su código QR de recogida. Va cifrado en la base de datos con las claves de `/var/lib/comgas/<entorno>/keys`: si se pierden, los QR de los pedidos sin entregar dejan de poder leerse.
+- Un pedido que nadie paga en 24 horas se cancela solo (lo revisa `comgas-worker` cada 10 minutos) y se avisa por correo a quien lo hizo.
 - En producción no hay pasarela y «Pagar» sale desactivado. La API ignora la simulada con la base de datos `comgas_production`, aunque se configure.
 
 ### Copias de seguridad

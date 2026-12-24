@@ -1,9 +1,11 @@
 subject: Pedido {reservationCode} cancelado
-action: Ver mi pedido | {orderUrl}
+action?hasAccount: Ver mi pedido | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hola {payerName}:
+Hola {recipientName}:
 
 El pedido **{reservationCode}** se ha cancelado: {reason}.
+
+?notCharged No se te ha cobrado nada. Si todavía lo necesitas, puedes hacer otro pedido en {webUrl}/buy.
 
 ?refundAmount Te devolvemos {refundAmount} USD al mismo medio de pago; puede tardar unos días en aparecer según tu banco.
 
