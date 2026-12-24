@@ -13,6 +13,7 @@ import {
   toManagedOrder,
   toManagedOrderPage,
   toOrderStatusCounts,
+  toPickupVerification,
 } from './managed-orders.transformer';
 
 export const MANAGED_ORDERS_PAGE_SIZE = 20;
@@ -211,5 +212,57 @@ export const useRegisterContact = (reservationCode: string) => {
       client.setQueryData(detailKey(reservationCode), order);
       return client.invalidateQueries({ queryKey: ['management', 'orders'] });
     },
+  });
+};
+
+/** El contenido del QR o, si se teclea, el código corto. */
+export type PickupCredentials = Pick<
+  Schemas['RegisterOrderDeliveryCommand'],
+  'pickupCode' | 'verificationCode'
+>;
+
+/** POST ~/management/pickup-codes/verifications: de qué pedido es el código. No cambia nada. */
+export const useVerifyPickupCode = () =>
+  useMutation({
+    mutationFn: async (input: PickupCredentials & { reservationCode?: string }) => {
+      const { data } = await apiClient.post<Schemas['PickupVerificationDto']>(
+        '/management/pickup-codes/verifications',
+        input,
+      );
+      return toPickupVerification(data);
+    },
+  });
+
+/** POST ~/management/orders/{código}/deliveries. */
+export const useDeliverOrder = (reservationCode: string) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Schemas['RegisterOrderDeliveryCommand']) => {
+      const { data } = await apiClient.post<Schemas['ManagedOrderDetailDto']>(
+        `/management/orders/${encodeURIComponent(reservationCode)}/deliveries`,
+        input,
+      );
+      return toManagedOrder(data);
+    },
+    onSuccess: (order) => {
+      client.setQueryData(detailKey(reservationCode), order);
+      return client.invalidateQueries({ queryKey: ['management'] });
+    },
+  });
+};
+
+/** POST ~/management/orders/{código}/cylinder-replacements. Si falla, se ve cómo está ahora el pedido. */
+export const useReplaceCylinder = (reservationCode: string) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Schemas['ReplaceDeliveredCylinderCommand']) => {
+      const { data } = await apiClient.post<Schemas['ManagedOrderDetailDto']>(
+        `/management/orders/${encodeURIComponent(reservationCode)}/cylinder-replacements`,
+        input,
+      );
+      return toManagedOrder(data);
+    },
+    onSuccess: (order) => client.setQueryData(detailKey(reservationCode), order),
+    onError: () => client.invalidateQueries({ queryKey: detailKey(reservationCode) }),
   });
 };

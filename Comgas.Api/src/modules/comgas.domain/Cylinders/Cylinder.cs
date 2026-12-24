@@ -52,8 +52,19 @@ public sealed class Cylinder : AggregateRoot
             throw new ArgumentOutOfRangeException(nameof(tareWeightKilograms), "The tare weight is between 5 and 30 kg.");
         }
 
-        return new Cylinder(serialNumber.Trim().ToUpperInvariant(), weightKilograms, tareWeightKilograms);
+        return new Cylinder(NormalizeSerialNumber(serialNumber), weightKilograms, tareWeightKilograms);
     }
+
+    /// <summary>Como se guarda el número: en mayúsculas y sin espacios.</summary>
+    public static string NormalizeSerialNumber(string serialNumber)
+    {
+        ArgumentNullException.ThrowIfNull(serialNumber);
+        return string.Concat(serialNumber.Where(character => !char.IsWhiteSpace(character))).ToUpperInvariant();
+    }
+
+    /// <summary>Si, con ese peso en la báscula, tiene todo su gas. Pueden faltar 100 g, por la precisión de la báscula.</summary>
+    public bool IsFull(decimal grossWeightKilograms) =>
+        grossWeightKilograms - TareWeightKilograms >= WeightKilograms - 0.1m;
 
     /// <summary>Entregado lleno a un contrato en un pedido (sin pedido en los datos de ejemplo y las altas manuales).</summary>
     public void AssignTo(Guid contractId, Guid? orderId)
@@ -82,6 +93,9 @@ public sealed class Cylinder : AggregateRoot
 public interface ICylinderRepository : IRepository<Cylinder>
 {
     Task<int> CountHeldBy(Guid contractId, CancellationToken cancellationToken);
+
+    /// <summary>Los que tiene un contrato, por número.</summary>
+    Task<IReadOnlyList<Cylinder>> GetHeldBy(Guid contractId, CancellationToken cancellationToken);
 
     Task<Cylinder?> FindBySerialNumber(string serialNumber, CancellationToken cancellationToken);
 }

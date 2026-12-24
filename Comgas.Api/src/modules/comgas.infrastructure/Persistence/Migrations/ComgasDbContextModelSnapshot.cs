@@ -3425,6 +3425,83 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.ToTable("Orders");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Orders.OrderDeliveryCylinder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Order_Delivery_Cylinder");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<Guid>("CylinderId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Cylinder");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<byte>("Direction")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Delivery_Cylinder_Direction");
+
+                    b.Property<decimal?>("GrossWeightKilograms")
+                        .HasPrecision(8, 3)
+                        .HasColumnType("decimal(8,3)")
+                        .HasColumnName("Gross_Weight_Kilograms");
+
+                    b.Property<decimal?>("NetWeightKilograms")
+                        .HasPrecision(8, 3)
+                        .HasColumnType("decimal(8,3)")
+                        .HasColumnName("Net_Weight_Kilograms");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Order");
+
+                    b.Property<string>("SerialNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("Serial_Number");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.HasKey("Id")
+                        .HasName("PK_OrderDeliveryCylinders");
+
+                    b.HasIndex("CylinderId")
+                        .HasDatabaseName("IDX_OrderDeliveryCylinders_ID_Cylinder");
+
+                    b.HasIndex("Direction")
+                        .HasDatabaseName("IDX_OrderDeliveryCylinders_ID_Delivery_Cylinder_Direction");
+
+                    b.HasIndex("OrderId")
+                        .HasDatabaseName("IDX_OrderDeliveryCylinders_ID_Order");
+
+                    b.ToTable("OrderDeliveryCylinders");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Orders.OrderEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4487,6 +4564,30 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasConstraintName("FK_Orders_OrderStatuses");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Orders.OrderDeliveryCylinder", b =>
+                {
+                    b.HasOne("Comgas.Domain.Cylinders.Cylinder", null)
+                        .WithMany()
+                        .HasForeignKey("CylinderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_OrderDeliveryCylinders_Cylinders");
+
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Orders.DeliveryCylinderDirection>", null)
+                        .WithMany()
+                        .HasForeignKey("Direction")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_OrderDeliveryCylinders_DeliveryCylinderDirections");
+
+                    b.HasOne("Comgas.Domain.Orders.Order", null)
+                        .WithMany("DeliveryCylinders")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_OrderDeliveryCylinders_Orders");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Orders.OrderEvent", b =>
                 {
                     b.HasOne("Comgas.Domain.Orders.Order", null)
@@ -4662,6 +4763,8 @@ namespace Comgas.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Comgas.Domain.Orders.Order", b =>
                 {
+                    b.Navigation("DeliveryCylinders");
+
                     b.Navigation("Events");
 
                     b.Navigation("Lines");

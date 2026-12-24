@@ -96,6 +96,7 @@ public sealed class TestOrderPersistence : IntegrationTesterBase
         var repository = new CylinderRepository(check);
 
         Assert.AreEqual(1, await repository.CountHeldBy(contract.Id, CancellationToken));
+        Assert.AreEqual("AB-1", (await repository.GetHeldBy(contract.Id, CancellationToken)).Single().SerialNumber);
         Assert.AreEqual(contract.Id, (await repository.FindBySerialNumber("AB-1", CancellationToken))!.ContractId);
         Assert.IsNull((await repository.FindBySerialNumber("AB-2", CancellationToken))!.ContractId);
         Assert.IsNull(await repository.FindBySerialNumber("AB-3", CancellationToken));

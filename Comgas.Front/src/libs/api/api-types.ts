@@ -664,7 +664,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager, 10 por minuto y usuario. Confronta el QR presentado con el generado en la compra; no cambia nada. */
+    /** @description Gestores y administradores, con el límite de los formularios. Confronta el QR presentado, o el código del pedido y el corto, con el generado al pagar; no cambia nada. Errores: PickupCodeMismatch, OrderAlreadyDelivered. */
     post: operations['verifyPickupCode'];
     delete?: never;
     options?: never;
@@ -681,7 +681,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager */
+    /** @description Gestores y administradores. El pedido tiene que estar listo para recoger. Errores: PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
     post: operations['registerOrderDelivery'];
     delete?: never;
     options?: never;
@@ -698,7 +698,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager. Solo en pedidos entregados; deja el evento CylinderReplaced. Errores: OrderInvalidStatusTransition, CylinderNotInOrder, CylinderHeldByAnotherContract, CylinderUnderweight. */
+    /** @description Gestores y administradores. Solo cilindros de replaceableCylinders; deja el evento CylinderReplaced. Errores: CylinderNotInOrder, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
     post: operations['replaceDeliveredCylinder'];
     delete?: never;
     options?: never;
@@ -1267,6 +1267,8 @@ export interface components {
       | 'ElectronicInvoiceRejected'
       | 'ElectronicInvoiceProviderUnavailable'
       | 'ReturnedCylinderMismatch'
+      | 'DeliveredCylinderMismatch'
+      | 'CylinderTareRequired'
       | 'CylinderHeldByAnotherContract'
       | 'PaymentNotAvailable'
       | 'PaymentAmountMismatch'
@@ -1313,6 +1315,10 @@ export interface components {
       /** @description Errores por campo (solo en Validation) */
       errors?: {
         [key: string]: string[];
+      };
+      /** @description Datos del error para el mensaje, como el número del cilindro (serialNumber) */
+      details?: {
+        [key: string]: unknown;
       };
     };
     PageBase: {
@@ -1826,6 +1832,8 @@ export interface components {
       };
       /** @description A qué estados puede pasarlo ahora el gestor */
       allowedStatuses: components['schemas']['OrderTargetStatus'][];
+      /** @description Números de los cilindros entregados con este pedido que el cliente todavía tiene */
+      replaceableCylinders: string[];
       rowVersion: number;
     };
     ContactAttemptDto: {
@@ -1866,31 +1874,16 @@ export interface components {
       pickupCode?: string | null;
       /** @description Si se entrega sin QR */
       verificationCode?: string | null;
-      pickupPointId: components['schemas']['Guid'];
       /** @description Tantos como cilindros nuevos + recargas; vacío si solo hay módulos */
-      deliveredCylinders: {
-        serialNumber: string;
-        /** @description Peso bruto en la báscula; neto = bruto − tara del cilindro */
-        grossWeightKilograms: number;
-        /** @description Solo si el cilindro se registra por primera vez */
-        tareWeightKilograms?: number | null;
-      }[];
+      deliveredCylinders: components['schemas']['DeliveredCylinderInput'][];
       /** @description Tantos como recargas; cualquiera de los cilindros del contrato */
       returnedCylinderSerialNumbers: string[];
-      /** @description Quién recogió, si no fue el titular */
-      receivedBy?: string | null;
-      /** Format: date-time */
-      deliveredAt?: string | null;
+      /**
+       * @description Carné comprobado y, delante de quien recoge, pesado y revisados el sello y la válvula
+       * @constant
+       */
+      checksConfirmed: true;
       rowVersion: number;
-      /** @description Comprobaciones presenciadas por quien recoge */
-      checks: {
-        /** @constant */
-        weighedInFrontOfCustomer: true;
-        /** @constant */
-        sealRemoved: true;
-        /** @constant */
-        valveChecked: true;
-      };
     };
     ChangeOrderPickupPointCommand: {
       pickupPointId: components['schemas']['Guid'];
@@ -1909,22 +1902,10 @@ export interface components {
       verificationCode?: string | null;
     };
     PickupVerificationDto: {
-      reservationCode: components['schemas']['ReservationCode'];
-      status: components['schemas']['OrderStatus'];
-      pickupPoint: {
-        pickupPointId: components['schemas']['Guid'];
-        name: string;
-      };
-      isAvailableNow: boolean;
-      /** Format: date-time */
-      pickupAvailableFrom: string;
-      holder: {
-        holderFullName: string;
-        nationalId: string;
-      };
-      lines: components['schemas']['OrderLineDto'][];
-      expectedReturnedCylindersQuantity: number;
-      rowVersion: number;
+      order: components['schemas']['ManagedOrderDetailDto'];
+      cylindersToDeliverQuantity: number;
+      /** @description Números de los cilindros del contrato, para marcar los vacíos que trae */
+      heldCylinders: string[];
     };
     AddOrderNoteCommand: {
       note: string;
@@ -2178,12 +2159,14 @@ export interface components {
     };
     DeliveredCylinderInput: {
       serialNumber: string;
+      /** @description Lo que marca la báscula; neto = bruto − tara del cilindro */
       grossWeightKilograms: number;
+      /** @description Obligatoria la primera vez que se usa el cilindro (CylinderTareRequired) */
       tareWeightKilograms?: number | null;
     };
     /** @description Sustitución sin coste de un cilindro entregado con fuga, defecto o falta de peso; no mueve dinero ni factura */
     ReplaceDeliveredCylinderCommand: {
-      /** @description Uno de los cilindros entregados en ese pedido */
+      /** @description Uno de replaceableCylinders */
       returnedSerialNumber: string;
       deliveredCylinder: components['schemas']['DeliveredCylinderInput'];
       reason: string;
@@ -3302,6 +3285,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
+      409: components['responses']['Conflict'];
       429: components['responses']['TooManyRequests'];
     };
   };

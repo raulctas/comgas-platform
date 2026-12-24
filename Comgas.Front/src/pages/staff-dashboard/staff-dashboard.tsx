@@ -1,7 +1,9 @@
+import { QrCode } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
+import { ButtonLink } from 'components/button';
 import { PageLoader } from 'components/page-loader';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
@@ -133,9 +135,14 @@ const Dashboard = () => {
 
   return (
     <div className={styles.page}>
-      <header>
-        <h1>{t('staffDashboard.title', { name: user.data?.fullName.split(' ')[0] })}</h1>
-        <p className={styles.lead}>{t('staffDashboard.lead')}</p>
+      <header className={styles.header}>
+        <div>
+          <h1>{t('staffDashboard.title', { name: user.data?.fullName.split(' ')[0] })}</h1>
+          <p className={styles.lead}>{t('staffDashboard.lead')}</p>
+        </div>
+        <ButtonLink to={routes.accountDeliver} size="lg" iconStart={<QrCode aria-hidden="true" />}>
+          {t('deliverOrder.title')}
+        </ButtonLink>
       </header>
       <Summary />
       <div className={styles.columns}>

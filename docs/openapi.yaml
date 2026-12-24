@@ -808,7 +808,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: verifyPickupCode
-      description: 'Rol: Manager, 10 por minuto y usuario. Confronta el QR presentado con el generado en la compra; no cambia nada.'
+      description: 'Gestores y administradores, con el límite de los formularios. Confronta el QR presentado, o el código del pedido y el corto, con el generado al pagar; no cambia nada. Errores: PickupCodeMismatch, OrderAlreadyDelivered.'
       security: [{session: [], xsrf: []}]
       requestBody:
         required: true
@@ -824,13 +824,14 @@ paths:
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
 
   /management/orders/{reservationCode}/deliveries:
     post:
       tags: [Management - Orders]
       operationId: registerOrderDelivery
-      description: 'Rol: Manager'
+      description: 'Gestores y administradores. El pedido tiene que estar listo para recoger. Errores: PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -850,7 +851,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: replaceDeliveredCylinder
-      description: 'Rol: Manager. Solo en pedidos entregados; deja el evento CylinderReplaced. Errores: OrderInvalidStatusTransition, CylinderNotInOrder, CylinderHeldByAnotherContract, CylinderUnderweight.'
+      description: 'Gestores y administradores. Solo cilindros de replaceableCylinders; deja el evento CylinderReplaced. Errores: CylinderNotInOrder, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -1723,6 +1724,8 @@ components:
         - ElectronicInvoiceRejected
         - ElectronicInvoiceProviderUnavailable
         - ReturnedCylinderMismatch
+        - DeliveredCylinderMismatch
+        - CylinderTareRequired
         - CylinderHeldByAnotherContract
         - PaymentNotAvailable
         - PaymentAmountMismatch
@@ -1775,6 +1778,10 @@ components:
           additionalProperties:
             type: array
             items: {type: string}
+        details:
+          type: object
+          description: Datos del error para el mensaje, como el número del cilindro (serialNumber)
+          additionalProperties: true
     PageBase:
       type: object
       required: [pageIndex, totalCount, totalPages]
@@ -2386,7 +2393,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/OrderDetailDto'
         - type: object
-          required: [contractId, holder, fullPayer, fullPickupPerson, isDelayed, statusSince, contactAttempts, allowedStatuses, rowVersion]
+          required: [contractId, holder, fullPayer, fullPickupPerson, isDelayed, statusSince, contactAttempts, allowedStatuses, replaceableCylinders, rowVersion]
           properties:
             isDelayed: {type: boolean, description: Más de 48 horas pagado o en almacén}
             statusSince: {type: string, format: date-time, description: Desde cuándo está en su estado}
@@ -2429,6 +2436,10 @@ components:
               type: array
               description: A qué estados puede pasarlo ahora el gestor
               items: {$ref: '#/components/schemas/OrderTargetStatus'}
+            replaceableCylinders:
+              type: array
+              description: Números de los cilindros entregados con este pedido que el cliente todavía tiene
+              items: {type: string}
             rowVersion: {type: integer}
     ContactAttemptDto:
       type: object
@@ -2478,38 +2489,20 @@ components:
               code: {$ref: '#/components/schemas/ComgasErrorType'}
     RegisterOrderDeliveryCommand:
       type: object
-      required: [pickupPointId, deliveredCylinders, returnedCylinderSerialNumbers, rowVersion, checks]
+      required: [deliveredCylinders, returnedCylinderSerialNumbers, rowVersion, checksConfirmed]
       properties:
         pickupCode: {type: [string, 'null'], maxLength: 80, description: Contenido del QR escaneado}
-        verificationCode: {type: [string, 'null'], minLength: 6, maxLength: 6, description: Si se entrega sin QR}
-        pickupPointId: {$ref: '#/components/schemas/Guid'}
+        verificationCode: {type: [string, 'null'], maxLength: 20, description: Si se entrega sin QR}
         deliveredCylinders:
           type: array
           description: Tantos como cilindros nuevos + recargas; vacío si solo hay módulos
-          items:
-            type: object
-            required:
-              - serialNumber
-              - grossWeightKilograms
-            properties:
-              serialNumber: {type: string, maxLength: 30}
-              grossWeightKilograms: {type: number, minimum: 5, maximum: 40, description: 'Peso bruto en la báscula; neto = bruto − tara del cilindro'}
-              tareWeightKilograms: {type: [number, 'null'], minimum: 5, maximum: 30, description: Solo si el cilindro se registra por primera vez}
+          items: {$ref: '#/components/schemas/DeliveredCylinderInput'}
         returnedCylinderSerialNumbers:
           type: array
           description: Tantos como recargas; cualquiera de los cilindros del contrato
           items: {type: string, maxLength: 30}
-        receivedBy: {type: [string, 'null'], maxLength: 120, description: 'Quién recogió, si no fue el titular'}
-        deliveredAt: {type: [string, 'null'], format: date-time}
+        checksConfirmed: {type: boolean, const: true, description: 'Carné comprobado y, delante de quien recoge, pesado y revisados el sello y la válvula'}
         rowVersion: {type: integer}
-        checks:
-          type: object
-          description: Comprobaciones presenciadas por quien recoge
-          required: [weighedInFrontOfCustomer, sealRemoved, valveChecked]
-          properties:
-            weighedInFrontOfCustomer: {type: boolean, const: true}
-            sealRemoved: {type: boolean, const: true}
-            valveChecked: {type: boolean, const: true}
       description: Uno de los dos códigos es obligatorio
     ChangeOrderPickupPointCommand:
       type: object
@@ -2537,29 +2530,14 @@ components:
         verificationCode: {type: [string, 'null'], minLength: 6, maxLength: 6}
     PickupVerificationDto:
       type: object
-      required: [reservationCode, status, pickupPoint, isAvailableNow, pickupAvailableFrom, holder, lines, expectedReturnedCylindersQuantity, rowVersion]
+      required: [order, cylindersToDeliverQuantity, heldCylinders]
       properties:
-        reservationCode: {$ref: '#/components/schemas/ReservationCode'}
-        status: {$ref: '#/components/schemas/OrderStatus'}
-        pickupPoint:
-          type: object
-          required: [pickupPointId, name]
-          properties:
-            pickupPointId: {$ref: '#/components/schemas/Guid'}
-            name: {type: string}
-        isAvailableNow: {type: boolean}
-        pickupAvailableFrom: {type: string, format: date-time}
-        holder:
-          type: object
-          required: [holderFullName, nationalId]
-          properties:
-            holderFullName: {type: string}
-            nationalId: {type: string}
-        lines:
+        order: {$ref: '#/components/schemas/ManagedOrderDetailDto'}
+        cylindersToDeliverQuantity: {type: integer}
+        heldCylinders:
           type: array
-          items: {$ref: '#/components/schemas/OrderLineDto'}
-        expectedReturnedCylindersQuantity: {type: integer}
-        rowVersion: {type: integer}
+          description: Números de los cilindros del contrato, para marcar los vacíos que trae
+          items: {type: string}
     AddOrderNoteCommand:
       type: object
       required: [note]
@@ -2868,14 +2846,14 @@ components:
       required: [serialNumber, grossWeightKilograms]
       properties:
         serialNumber: {type: string, maxLength: 30}
-        grossWeightKilograms: {type: number, minimum: 5, maximum: 40}
-        tareWeightKilograms: {type: [number, 'null'], minimum: 5, maximum: 30}
+        grossWeightKilograms: {type: number, minimum: 5, maximum: 40, description: 'Lo que marca la báscula; neto = bruto − tara del cilindro'}
+        tareWeightKilograms: {type: [number, 'null'], minimum: 5, maximum: 30, description: 'Obligatoria la primera vez que se usa el cilindro (CylinderTareRequired)'}
     ReplaceDeliveredCylinderCommand:
       type: object
       required: [returnedSerialNumber, deliveredCylinder, reason, rowVersion]
       description: Sustitución sin coste de un cilindro entregado con fuga, defecto o falta de peso; no mueve dinero ni factura
       properties:
-        returnedSerialNumber: {type: string, maxLength: 30, description: Uno de los cilindros entregados en ese pedido}
+        returnedSerialNumber: {type: string, maxLength: 30, description: Uno de replaceableCylinders}
         deliveredCylinder: {$ref: '#/components/schemas/DeliveredCylinderInput'}
         reason: {type: string, maxLength: 500}
         rowVersion: {type: integer}

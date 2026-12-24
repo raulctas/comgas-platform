@@ -4,19 +4,30 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
+import { ButtonLink } from 'components/button';
 import { PageLoader } from 'components/page-loader';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
+import type { ManagedOrder as ManagedOrderData } from 'interfaces/managed-orders';
 import { formatDateTime, formatMoney } from 'libs/format';
 import { useManagedOrder } from 'queries/managed-orders';
 
 import { ChangeStatusForm } from './change-status';
 import styles from './managed-orders.module.css';
 import { OrderContacts } from './order-contacts';
+import { OrderCylinders } from './order-cylinders';
 import { OrderData } from './order-data';
 import { OrderNotes } from './order-notes';
 import { OrderStatusBadge } from './order-status-badge';
 import { StaffOnly } from './staff-only';
+
+/** Un cambio de estado o lo que pasó sin cambiarlo. */
+const eventLabel = (event: ManagedOrderData['timeline'][number]) => {
+  if (event.status) return `orderStatus.${event.status}`;
+  if (event.isNotCollected) return 'managedOrders.detail.notCollectedEvent';
+  if (event.isCylinderReplaced) return 'managedOrders.cylinders.event';
+  return 'managedOrders.detail.event';
+};
 
 const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const { t, i18n } = useTranslation();
@@ -67,6 +78,13 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
               {order.data.allowedStatuses.length > 0 && (
                 <section className={styles.card} aria-labelledby="change-status">
                   <h2 id="change-status">{t('managedOrders.changeStatus.title')}</h2>
+                  {order.data.status === 'ReadyForPickup' && (
+                    <div className={styles.actions}>
+                      <ButtonLink to={routes.accountDeliverOrder(order.data.reservationCode)}>
+                        {t('deliverOrder.deliverThis')}
+                      </ButtonLink>
+                    </div>
+                  )}
                   <ChangeStatusForm
                     order={order.data}
                     onChanged={() => setConflict(false)}
@@ -121,13 +139,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                     <li key={`${event.occurredAt}-${event.status ?? ''}`}>
                       <time dateTime={event.occurredAt}>{date(event.occurredAt)}</time>
                       <span>
-                        {event.status
-                          ? t(`orderStatus.${event.status}`)
-                          : t(
-                              event.isNotCollected
-                                ? 'managedOrders.detail.notCollectedEvent'
-                                : 'managedOrders.detail.event',
-                            )}
+                        {t(eventLabel(event))}
                         {event.note ? ` — ${event.note}` : ''}
                       </span>
                       {event.author && (
@@ -142,6 +154,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             </div>
 
             <div className={styles.side}>
+              <OrderCylinders order={order.data} />
               <OrderContacts order={order.data} />
               <OrderNotes order={order.data} />
             </div>

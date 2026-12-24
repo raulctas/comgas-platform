@@ -11,6 +11,7 @@ interface ProblemDetails {
   code?: ComgasErrorType;
   traceId?: string;
   errors?: Record<string, string[]>;
+  details?: Record<string, unknown>;
 }
 
 /**
@@ -22,6 +23,8 @@ export class ApiError extends Error {
   readonly code?: ComgasErrorType;
   readonly traceId?: string;
   readonly fieldErrors: Record<string, string[]>;
+  /** Datos del error para el mensaje, como el número del cilindro. */
+  readonly details: Record<string, unknown>;
 
   constructor(status: number, problem: ProblemDetails = {}) {
     super(problem.title ?? `Error ${status}`);
@@ -30,6 +33,7 @@ export class ApiError extends Error {
     this.code = problem.code;
     this.traceId = problem.traceId;
     this.fieldErrors = problem.errors ?? {};
+    this.details = problem.details ?? {};
   }
 
   /** Convierte cualquier error de axios (o de red) en un ApiError. */

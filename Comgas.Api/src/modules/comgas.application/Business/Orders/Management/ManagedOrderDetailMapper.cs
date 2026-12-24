@@ -1,12 +1,13 @@
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Contracts;
+using Comgas.Domain.Cylinders;
 using Comgas.Domain.Orders;
 using Comgas.Domain.Users;
 
 namespace Comgas.Application.Business.Orders.Management;
 
 /// <summary>Arma la ficha del gestor: lo que ve el pagador, los datos completos y quién hizo cada cambio.</summary>
-public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUserRepository users, IDateTimeProvider clock)
+public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUserRepository users, ICylinderRepository cylinders, IDateTimeProvider clock)
 {
     public async Task<ManagedOrderDetailDto> Map(Order order, Contract contract, CancellationToken cancellationToken)
     {
@@ -22,6 +23,7 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
             return new ContactAttemptDto(item.CreatedAt, attempt.Channel, attempt.Result, item.Note, NameOf(item.CreatedBy));
         }
 
+        var held = order.Status == OrderStatus.Delivered ? await cylinders.GetHeldBy(order.ContractId, cancellationToken) : [];
         var detail = await payerMapper.Map(order, contract, cancellationToken);
         return new ManagedOrderDetailDto(
             detail.ReservationCode,
@@ -53,6 +55,7 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
             order.StatusSince,
             [.. order.Events.Where(item => item.Type == OrderEventType.ContactAttempt).OrderBy(item => item.CreatedAt).Select(ToContactAttempt)],
             order.AllowedStatuses,
+            [.. order.GetReplaceable(held).Select(cylinder => cylinder.SerialNumber)],
             order.RowVersion);
     }
 }

@@ -48,6 +48,8 @@ public static class AccountServiceCollectionExtensions
         services.AddScoped<SampleOrders>();
         services.AddScoped<ManagedOrderDetailMapper>();
         services.AddSingleton<PickupCodes>();
+        services.AddScoped<PickupCodeCheck>();
+        services.AddScoped<CylinderRegistry>();
         services.AddScoped<OrderEmails>();
         return services;
     }

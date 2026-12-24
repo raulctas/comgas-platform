@@ -1,10 +1,10 @@
 subject: Pedido {reservationCode} entregado
-action: Ver mi pedido | {orderUrl}
+action?hasAccount: Ver mi pedido | {webUrl}/account/my-orders/{reservationCode}
 ---
-Hola {payerName}:
+Hola {recipientName}:
 
-Entregamos el pedido **{reservationCode}** el {deliveredOn} en {pickupPointName} a {collectedBy}, con pesaje, retirada del sello y revisión de la válvula presenciados.
+Hemos entregado el pedido **{reservationCode}** en {pickupPointName} a {collectedBy}, el {deliveredOn} (hora de Cuba).
 
-?cylinders Cilindro(s) entregado(s): n.º {cylinders}; peso comprobado: {weights} kg.
+?cylinders Cilindros entregados, con el gas comprobado en la báscula: {cylinders}. Se han pesado y se han revisado el sello y la válvula delante de quien lo recogió.
 
 Gracias por confiar en COMGAS.

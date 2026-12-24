@@ -10,7 +10,7 @@ public sealed class OrderRepository(ComgasDbContext context) : EfRepository<Orde
 {
     private readonly DbSet<Payment> _payments = context.Set<Payment>();
 
-    protected override IQueryable<Order> Query => Set.Include(order => order.Lines).Include(order => order.Events).AsSplitQuery();
+    protected override IQueryable<Order> Query => Set.Include(order => order.Lines).Include(order => order.Events).Include(order => order.DeliveryCylinders).AsSplitQuery();
 
     public Task<Order?> FindByReservationCode(ReservationCode reservationCode, CancellationToken cancellationToken) =>
         Query.FirstOrDefaultAsync(order => order.ReservationCode == reservationCode, cancellationToken);
@@ -43,6 +43,9 @@ public sealed class CylinderRepository(ComgasDbContext context) : EfRepository<C
 {
     public Task<int> CountHeldBy(Guid contractId, CancellationToken cancellationToken) =>
         Set.CountAsync(cylinder => cylinder.ContractId == contractId, cancellationToken);
+
+    public async Task<IReadOnlyList<Cylinder>> GetHeldBy(Guid contractId, CancellationToken cancellationToken) =>
+        await Set.Where(cylinder => cylinder.ContractId == contractId).OrderBy(cylinder => cylinder.SerialNumber).ToListAsync(cancellationToken);
 
     public Task<Cylinder?> FindBySerialNumber(string serialNumber, CancellationToken cancellationToken) =>
         Set.FirstOrDefaultAsync(cylinder => cylinder.SerialNumber == serialNumber, cancellationToken);
