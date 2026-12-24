@@ -282,6 +282,22 @@ public sealed class User : AggregateRoot, IHasRowVersion
         return true;
     }
 
+    /// <summary>
+    /// Cambia el correo con el que entra un gestor o un administrador (comgas.host change-email). La contraseña sigue
+    /// igual; los enlaces enviados al correo anterior dejan de valer.
+    /// </summary>
+    public void ChangeStaffEmail(string email)
+    {
+        if (!IsStaff)
+        {
+            throw new InvalidOperationException("Only staff emails are changed by hand.");
+        }
+
+        Email = NormalizeEmail(email);
+        PasswordTokenHash = null;
+        PasswordTokenExpiresAt = null;
+    }
+
     public void Deactivate() => IsActive = false;
 
     public void ChangeRole(AccountRole role)

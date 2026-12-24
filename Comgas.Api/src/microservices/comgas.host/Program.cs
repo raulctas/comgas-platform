@@ -19,11 +19,13 @@ using Serilog;
 //                                        confirma a mano el correo de un cliente (mientras no haya correo)
 //   comgas.host disable-two-factor --email <correo>
 //                                        quita el doble factor de una cuenta, que vuelve a entrar solo con su contraseña
+//   comgas.host change-email --email <correo> --new-email <correo nuevo>
+//                                        cambia el correo con el que entra un gestor o un administrador
 //   comgas.host create-sample-orders [--email <correo>]
 //                                        crea pedidos de ejemplo (nunca en producción); con --email, también dos de ese cliente
 //   comgas.host delete-sample-orders     borra los pedidos y los contratos de ejemplo
 var command = args.Length > 0 ? args[0] : null;
-var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager" or "confirm-email" or "disable-two-factor" or "create-sample-orders" or "delete-sample-orders";
+var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager" or "confirm-email" or "disable-two-factor" or "change-email" or "create-sample-orders" or "delete-sample-orders";
 var builder = WebApplication.CreateBuilder(maintenance ? [] : args);
 
 // Logs según la sección Serilog de appsettings: consola y un fichero por día, con CorrelationId y UserId.
@@ -105,6 +107,29 @@ if (command == "disable-two-factor")
     {
         var disabled = await scope.ServiceProvider.GetRequiredService<ManualTwoFactorReset>().DisableAsync(email, CancellationToken.None);
         Console.WriteLine(disabled ? "Doble factor desactivado." : "La cuenta no tenía el doble factor activado.");
+        return 0;
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.Error.WriteLine(exception.Message);
+        return 2;
+    }
+}
+
+if (command == "change-email")
+{
+    var (email, newEmail) = (Option("--email"), Option("--new-email"));
+    if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(newEmail))
+    {
+        Console.Error.WriteLine("Usage: comgas.host change-email --email <email> --new-email <email>");
+        return 1;
+    }
+
+    await using var scope = app.Services.CreateAsyncScope();
+    try
+    {
+        await scope.ServiceProvider.GetRequiredService<ManualEmailChange>().ChangeAsync(email, newEmail, CancellationToken.None);
+        Console.WriteLine("Correo cambiado. La contraseña sigue siendo la misma.");
         return 0;
     }
     catch (InvalidOperationException exception)
