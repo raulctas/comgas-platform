@@ -1472,7 +1472,25 @@
       "call": "Llamar al {{phone}}",
       "saved": "Llamada apuntada en el pedido de {{name}}."
     },
-    "actionFor": "{{action}}: {{name}}"
+    "actionFor": "{{action}}: {{name}}",
+    "cylinders": {
+      "title": "Cilindros entregados",
+      "replace": "Cambiar un cilindro defectuoso",
+      "returned": "Cilindro que devuelve",
+      "choose": "Elige uno",
+      "new": "Cilindro que le das",
+      "reason": "Motivo",
+      "reasonHint": "Por ejemplo, una fuga en la válvula. Solo lo ve el equipo.",
+      "confirm": "Cambiar el cilindro",
+      "done": "Cilindro cambiado. Aparta el defectuoso para que no se entregue a nadie.",
+      "event": "Cilindro cambiado",
+      "errors": {
+        "returned": "Elige el cilindro que devuelve.",
+        "reason": "Escribe el motivo.",
+        "outdated": "El pedido ha cambiado mientras tanto. Revísalo y vuelve a intentarlo.",
+        "general": "No hemos podido guardar el cambio. Inténtalo otra vez."
+      }
+    }
   },
   "signupPage": {
     "title": "Crear cuenta",

@@ -43,6 +43,10 @@ public sealed class ManagedOrdersController(ICommandSender commandSender, IQuery
     public Task<ManagedOrderDetailDto> RegisterDelivery(string reservationCode, RegisterOrderDeliveryCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);
 
+    [HttpPost("~/management/orders/{reservationCode}/cylinder-replacements")]
+    public Task<ManagedOrderDetailDto> ReplaceCylinder(string reservationCode, ReplaceDeliveredCylinderCommand command, CancellationToken cancellationToken) =>
+        CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);
+
     [HttpPost("~/management/orders/{reservationCode}/contact-attempts")]
     public Task<ManagedOrderDetailDto> RegisterContactAttempt(string reservationCode, RegisterOrderContactAttemptCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command with { ReservationCode = reservationCode }, cancellationToken);

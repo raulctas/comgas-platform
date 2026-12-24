@@ -851,7 +851,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: replaceDeliveredCylinder
-      description: 'Rol: Manager. Solo en pedidos entregados; deja el evento CylinderReplaced. Errores: OrderInvalidStatusTransition, CylinderNotInOrder, CylinderHeldByAnotherContract, CylinderUnderweight.'
+      description: 'Gestores y administradores. Solo cilindros de replaceableCylinders; deja el evento CylinderReplaced. Errores: CylinderNotInOrder, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -2393,7 +2393,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/OrderDetailDto'
         - type: object
-          required: [contractId, holder, fullPayer, fullPickupPerson, isDelayed, statusSince, contactAttempts, allowedStatuses, rowVersion]
+          required: [contractId, holder, fullPayer, fullPickupPerson, isDelayed, statusSince, contactAttempts, allowedStatuses, replaceableCylinders, rowVersion]
           properties:
             isDelayed: {type: boolean, description: Más de 48 horas pagado o en almacén}
             statusSince: {type: string, format: date-time, description: Desde cuándo está en su estado}
@@ -2436,6 +2436,10 @@ components:
               type: array
               description: A qué estados puede pasarlo ahora el gestor
               items: {$ref: '#/components/schemas/OrderTargetStatus'}
+            replaceableCylinders:
+              type: array
+              description: Números de los cilindros entregados con este pedido que el cliente todavía tiene
+              items: {type: string}
             rowVersion: {type: integer}
     ContactAttemptDto:
       type: object
@@ -2849,7 +2853,7 @@ components:
       required: [returnedSerialNumber, deliveredCylinder, reason, rowVersion]
       description: Sustitución sin coste de un cilindro entregado con fuga, defecto o falta de peso; no mueve dinero ni factura
       properties:
-        returnedSerialNumber: {type: string, maxLength: 30, description: Uno de los cilindros entregados en ese pedido}
+        returnedSerialNumber: {type: string, maxLength: 30, description: Uno de replaceableCylinders}
         deliveredCylinder: {$ref: '#/components/schemas/DeliveredCylinderInput'}
         reason: {type: string, maxLength: 500}
         rowVersion: {type: integer}

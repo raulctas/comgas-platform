@@ -698,7 +698,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager. Solo en pedidos entregados; deja el evento CylinderReplaced. Errores: OrderInvalidStatusTransition, CylinderNotInOrder, CylinderHeldByAnotherContract, CylinderUnderweight. */
+    /** @description Gestores y administradores. Solo cilindros de replaceableCylinders; deja el evento CylinderReplaced. Errores: CylinderNotInOrder, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
     post: operations['replaceDeliveredCylinder'];
     delete?: never;
     options?: never;
@@ -1832,6 +1832,8 @@ export interface components {
       };
       /** @description A qué estados puede pasarlo ahora el gestor */
       allowedStatuses: components['schemas']['OrderTargetStatus'][];
+      /** @description Números de los cilindros entregados con este pedido que el cliente todavía tiene */
+      replaceableCylinders: string[];
       rowVersion: number;
     };
     ContactAttemptDto: {
@@ -2164,7 +2166,7 @@ export interface components {
     };
     /** @description Sustitución sin coste de un cilindro entregado con fuga, defecto o falta de peso; no mueve dinero ni factura */
     ReplaceDeliveredCylinderCommand: {
-      /** @description Uno de los cilindros entregados en ese pedido */
+      /** @description Uno de replaceableCylinders */
       returnedSerialNumber: string;
       deliveredCylinder: components['schemas']['DeliveredCylinderInput'];
       reason: string;

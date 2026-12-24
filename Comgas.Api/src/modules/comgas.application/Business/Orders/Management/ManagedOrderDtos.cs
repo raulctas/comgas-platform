@@ -75,4 +75,5 @@ public sealed record ManagedOrderDetailDto(
     DateTime StatusSince,
     IReadOnlyList<ContactAttemptDto> ContactAttempts,
     IReadOnlyList<OrderStatus> AllowedStatuses,
+    IReadOnlyList<string> ReplaceableCylinders,
     int RowVersion);

@@ -158,6 +158,20 @@ public sealed class TestPaymentsApi
         Assert.AreEqual("Delivered", done.GetProperty("status").GetString());
         Assert.AreEqual("OrderAlreadyDelivered", (await Verify(first, firstCode, HttpStatusCode.Conflict)).GetProperty("code").GetString());
 
+        // Sale con una fuga: se cambia por otro, que es el que tiene desde entonces.
+        Assert.AreEqual(serial, done.GetProperty("replaceableCylinders")[0].GetString());
+        var form = new
+        {
+            ReturnedSerialNumber = serial,
+            DeliveredCylinder = new { SerialNumber = $"{serial}-R", GrossWeightKilograms = 22.5, TareWeightKilograms = 12.5 },
+            Reason = "Fuga",
+            RowVersion = done.GetProperty("rowVersion").GetInt32(),
+        };
+        var replaced = await Json(await manager.PostAsJsonAsync(Relative($"management/orders/{first}/cylinder-replacements"), form), HttpStatusCode.OK);
+        serial += "-R";
+        Assert.AreEqual(serial, replaced.GetProperty("replaceableCylinders").EnumerateArray().Single().GetString());
+        Assert.IsFalse((await Order(client, first)).GetProperty("timeline").EnumerateArray().Any(item => item.GetProperty("type").GetString() == "CylinderReplaced"), "El cliente no ve el motivo.");
+
         // Ya tiene un cilindro: puede comprar la recarga y, al recogerla, lo entrega vacío.
         var (refill, refillCode) = await ReadyOrder("recarga-10kg");
         var second = await Verify(refill, refillCode, HttpStatusCode.OK);

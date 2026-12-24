@@ -26,6 +26,7 @@ public static class ComgasErrors
     public static readonly ComgasErrorType CylinderLimitExceeded = new(nameof(CylinderLimitExceeded));
     public static readonly ComgasErrorType RefillExceedsHeldCylinders = new(nameof(RefillExceedsHeldCylinders));
     public static readonly ComgasErrorType CylinderHeldByAnotherContract = new(nameof(CylinderHeldByAnotherContract));
+    public static readonly ComgasErrorType CylinderNotInOrder = new(nameof(CylinderNotInOrder));
     public static readonly ComgasErrorType CylinderUnderweight = new(nameof(CylinderUnderweight));
     public static readonly ComgasErrorType CylinderTareRequired = new(nameof(CylinderTareRequired));
     public static readonly ComgasErrorType DeliveredCylinderMismatch = new(nameof(DeliveredCylinderMismatch));

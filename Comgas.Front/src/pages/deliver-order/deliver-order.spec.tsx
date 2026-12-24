@@ -55,6 +55,7 @@ const order = (overrides: object = {}) => ({
   timeline: [],
   allowedStatuses: ['Incident'],
   expectedReturnedCylindersQuantity: 1,
+  replaceableCylinders: [],
   rowVersion: 7,
   ...overrides,
 });

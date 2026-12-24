@@ -92,6 +92,7 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     isNote: event.type === 'Note',
     isContact: event.type === 'ContactAttempt',
     isNotCollected: event.type === 'NotCollected',
+    isCylinderReplaced: event.type === 'CylinderReplaced',
     status: event.status ?? null,
     note: event.note ?? null,
     author: event.createdByName ?? null,
@@ -104,6 +105,7 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     author: contact.createdByName ?? null,
   })),
   allowedStatuses: dto.allowedStatuses,
+  replaceableCylinders: dto.replaceableCylinders,
   rowVersion: dto.rowVersion,
 });
 

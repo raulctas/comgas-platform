@@ -90,6 +90,59 @@ public sealed class TestRegisterOrderDeliveryCommandHandler : CommandHandlerTest
 }
 
 [TestClass]
+public sealed class TestReplaceDeliveredCylinderCommandHandler : CommandHandlerTesterBase<ReplaceDeliveredCylinderCommandHandler>
+{
+    private readonly Order _order = OrderEmailSamples.Order();
+    private readonly Cylinder _faulty = Cylinder.Register("MALO", 10, 12.5m);
+
+    public TestReplaceDeliveredCylinderCommandHandler()
+    {
+        OrderEmailSamples.Set(_order, nameof(Order.Status), OrderStatus.ReadyForPickup);
+        _order.Deliver([(_faulty, 22.5m)], [], Now);
+        GetMock<IOrderRepository>().Setup(orders => orders.FindByReservationCode(_order.ReservationCode, CancellationToken)).ReturnsAsync(_order);
+        GetMock<IContractRepository>().Setup(contracts => contracts.GetById(_order.ContractId, CancellationToken)).ReturnsAsync(ContractSamples.Family());
+        GetMock<ICylinderRepository>().Setup(cylinders => cylinders.FindBySerialNumber(It.IsAny<string>(), CancellationToken)).ReturnsAsync((Cylinder?)null);
+        GetMock<ICylinderRepository>().Setup(cylinders => cylinders.FindBySerialNumber("MALO", CancellationToken)).ReturnsAsync(_faulty);
+        GetMock<ICylinderRepository>().Setup(cylinders => cylinders.GetHeldBy(_order.ContractId, CancellationToken)).ReturnsAsync([_faulty]);
+        GetMock<ICatalogReadRepository>();
+        GetMock<IUserRepository>().Setup(users => users.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync([]);
+    }
+
+    private ReplaceDeliveredCylinderCommand Command => new()
+    {
+        ReservationCode = _order.ReservationCode.Value,
+        ReturnedSerialNumber = " malo ",
+        DeliveredCylinder = new() { SerialNumber = "bueno", GrossWeightKilograms = 22.5m, TareWeightKilograms = 12.5m },
+        Reason = "Fuga",
+        RowVersion = _order.RowVersion,
+    };
+
+    [TestMethod]
+    public async Task TheFaultyCylinderComesBackAndTheNewOneIsRegistered()
+    {
+        var detail = await Sut.Handle(Command, CancellationToken);
+
+        Assert.IsNull(_faulty.ContractId);
+        Assert.AreEqual("CylinderReplaced", detail.Timeline[^1].Type);
+        Assert.AreEqual(0, detail.ReplaceableCylinders.Count, "El que tenía ya no se puede cambiar.");
+        GetMock<ICylinderRepository>().Verify(cylinders => cylinders.Insert(It.Is<Cylinder>(cylinder => cylinder.SerialNumber == "BUENO" && cylinder.ContractId == _order.ContractId)), Times.Once);
+        VerifyCommitted();
+    }
+
+    [TestMethod]
+    public async Task ItNeedsAnExistingOrderAndCylinderAndTheLatestVersion()
+    {
+        await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command with { ReservationCode = "nada" }, CancellationToken));
+        await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command with { ReservationCode = ReservationCode.Generate().Value }, CancellationToken));
+        await Assert.ThrowsExceptionAsync<ConcurrentUpdateException>(() => Sut.Handle(Command with { RowVersion = 99 }, CancellationToken));
+        var unknown = await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(Command with { ReturnedSerialNumber = "OTRO" }, CancellationToken));
+        Assert.AreEqual(ComgasErrors.CylinderNotInOrder, unknown.ErrorType);
+        await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
+        VerifyCommitted(Times.Never());
+    }
+}
+
+[TestClass]
 public sealed class TestVerifyPickupCodeQueryHandler : ComgasTesterBase<VerifyPickupCodeQueryHandler>
 {
     [TestMethod]

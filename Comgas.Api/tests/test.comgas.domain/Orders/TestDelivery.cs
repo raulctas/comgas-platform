@@ -72,6 +72,36 @@ public sealed class TestDelivery
     }
 
     [TestMethod]
+    public void AFaultyCylinderIsReplacedOnlyWhileTheContractHoldsIt()
+    {
+        var (faulty, good) = (Full("MALO"), Full("BUENO"));
+        Assert.AreEqual(ComgasErrors.CylinderNotInOrder, Error(() => _order.ReplaceCylinder(_empty, good, 22.5m, "Fuga")));
+        _order.Deliver([(faulty, 22.5m)], [_empty], At);
+        Assert.AreEqual(ComgasErrors.NoteRequired, Assert.ThrowsException<ComgasException>(() => _order.ReplaceCylinder(faulty, good, 22.5m, " ")).ErrorType);
+        Assert.AreEqual(ComgasErrors.CylinderHeldByAnotherContract, Error(() => _order.ReplaceCylinder(faulty, faulty, 22.5m, "Fuga")));
+        Assert.AreEqual(ComgasErrors.CylinderUnderweight, Error(() => _order.ReplaceCylinder(faulty, good, 20m, "Fuga")));
+        Assert.AreEqual(faulty, _order.GetReplaceable([faulty, good, _empty]).Single());
+
+        _order.ReplaceCylinder(faulty, good, 22.5m, " Fuga en la válvula ");
+
+        Assert.IsNull(faulty.ContractId);
+        Assert.AreEqual((_order.ContractId, _order.Id), (good.ContractId, good.LastOrderId));
+        Assert.AreEqual(good, _order.GetReplaceable([faulty, good]).Single());
+        CollectionAssert.AreEqual(new[] { DeliveryCylinderDirection.ReplacementDelivered, DeliveryCylinderDirection.ReplacementReturned }, _order.DeliveryCylinders.Skip(2).Select(item => item.Direction).ToArray());
+        var replaced = _order.Events[^1];
+        Assert.AreEqual((OrderEventType.CylinderReplaced, "MALO por BUENO. Fuga en la válvula", false), (replaced.Type, replaced.Note, replaced.IsVisibleToPayer));
+        Assert.AreEqual(OrderStatus.Delivered, _order.Status);
+
+        // Reparado, vuelve a servir de recambio; devuelto en otra recarga, ya no se puede cambiar.
+        _order.ReplaceCylinder(good, faulty, 22.5m, "Otra fuga");
+        Assert.AreEqual(faulty, _order.GetReplaceable([faulty, good]).Single());
+        faulty.ReturnFrom(_order.ContractId);
+        Assert.AreEqual(ComgasErrors.CylinderNotInOrder, Error(() => _order.ReplaceCylinder(faulty, good, 22.5m, "Fuga")));
+        Assert.ThrowsException<ArgumentNullException>(() => _order.ReplaceCylinder(null!, good, 22.5m, "Fuga"));
+        Assert.ThrowsException<ArgumentNullException>(() => _order.ReplaceCylinder(faulty, null!, 22.5m, "Fuga"));
+    }
+
+    [TestMethod]
     public void ACodeIsAcceptedOnlyForItsOrderFromTheQrOrTyped()
     {
         var reservationCode = ReservationCode.Generate();

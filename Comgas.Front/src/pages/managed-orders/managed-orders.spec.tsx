@@ -104,6 +104,7 @@ const detail = {
   ],
   canRetryPayment: true,
   allowedStatuses: [],
+  replaceableCylinders: [] as string[],
   contractId: 'c-1',
   holder: {
     holderFullName: 'María Pérez García',
@@ -677,6 +678,81 @@ describe('ManagedOrder', () => {
     expect(await screen.findByText('El titular del contrato')).toBeInTheDocument();
     expect(screen.getAllByText('85010112345')).toHaveLength(1);
     expect(screen.getByText('Sin recoger')).toBeInTheDocument();
+  });
+
+  it('cambia un cilindro defectuoso y lo deja en el historial', async () => {
+    const user = userEvent.setup();
+    const delivered = {
+      ...detail,
+      status: 'Delivered',
+      replaceableCylinders: ['MALO-1', 'OTRO-2'],
+      rowVersion: 5,
+    };
+    mockApi(manager, () => delivered);
+    const post = vi.spyOn(apiClient, 'post');
+    const { container } = renderAt('/account/orders/ABCDEFGHJK');
+    await user.click(await screen.findByRole('button', { name: 'Cambiar un cilindro defectuoso' }));
+    const save = screen.getByRole('button', { name: 'Cambiar el cilindro' });
+    await user.click(save);
+    expect(screen.getByText('Elige el cilindro que devuelve.')).toBeInTheDocument();
+    expect(screen.getByText('Escribe el número del cilindro.')).toBeInTheDocument();
+    expect(screen.getByText('Escribe el motivo.')).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+    expect(post).not.toHaveBeenCalled();
+
+    await user.selectOptions(screen.getByLabelText(/Cilindro que devuelve/), 'MALO-1');
+    await user.type(screen.getByLabelText(/Número del cilindro/), 'BUENO-1');
+    await user.type(screen.getByLabelText(/Peso en la báscula/), '22,5');
+    await user.type(screen.getByLabelText(/Motivo/), 'Fuga');
+    post.mockRejectedValueOnce(
+      new ApiError(409, { code: 'CylinderUnderweight', details: { serialNumber: 'BUENO-1' } }),
+    );
+    await user.click(save);
+    expect(await screen.findByText(/Al cilindro BUENO-1 le falta gas/)).toBeInTheDocument();
+    post.mockRejectedValueOnce(new ApiError(409, { code: 'ConcurrentUpdate' }));
+    await user.click(save);
+    expect(await screen.findByText(/El pedido ha cambiado mientras tanto/)).toBeInTheDocument();
+    post.mockRejectedValueOnce(new ApiError(500));
+    await user.click(save);
+    expect(await screen.findByText(/No hemos podido guardar el cambio/)).toBeInTheDocument();
+
+    post.mockResolvedValueOnce({
+      data: {
+        ...delivered,
+        replaceableCylinders: ['BUENO-1', 'OTRO-2'],
+        timeline: [
+          {
+            occurredAt: '2026-12-22T19:00:00Z',
+            type: 'CylinderReplaced',
+            status: null,
+            note: 'MALO-1 por BUENO-1. Fuga',
+          },
+        ],
+      },
+    });
+    await user.click(save);
+    expect(await screen.findByText(/^Cilindro cambiado\. Aparta/)).toBeInTheDocument();
+    expect(screen.getByText('Cilindro cambiado — MALO-1 por BUENO-1. Fuga')).toBeInTheDocument();
+    expect(post).toHaveBeenLastCalledWith('/management/orders/ABCDEFGHJK/cylinder-replacements', {
+      returnedSerialNumber: 'MALO-1',
+      deliveredCylinder: {
+        serialNumber: 'BUENO-1',
+        grossWeightKilograms: 22.5,
+        tareWeightKilograms: null,
+      },
+      reason: 'Fuga',
+      rowVersion: 5,
+    });
+  });
+
+  it('con un solo cilindro ya sale elegido, y se puede cancelar', async () => {
+    const user = userEvent.setup();
+    mockApi(manager, () => ({ ...detail, status: 'Delivered', replaceableCylinders: ['MALO-1'] }));
+    renderAt('/account/orders/ABCDEFGHJK');
+    await user.click(await screen.findByRole('button', { name: 'Cambiar un cilindro defectuoso' }));
+    expect(screen.getByLabelText(/Cilindro que devuelve/)).toHaveValue('MALO-1');
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByLabelText(/Cilindro que devuelve/)).not.toBeInTheDocument();
   });
 
   it('avisa si el pedido no existe', async () => {

@@ -250,3 +250,19 @@ export const useDeliverOrder = (reservationCode: string) => {
     },
   });
 };
+
+/** POST ~/management/orders/{código}/cylinder-replacements. Si falla, se ve cómo está ahora el pedido. */
+export const useReplaceCylinder = (reservationCode: string) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Schemas['ReplaceDeliveredCylinderCommand']) => {
+      const { data } = await apiClient.post<Schemas['ManagedOrderDetailDto']>(
+        `/management/orders/${encodeURIComponent(reservationCode)}/cylinder-replacements`,
+        input,
+      );
+      return toManagedOrder(data);
+    },
+    onSuccess: (order) => client.setQueryData(detailKey(reservationCode), order),
+    onError: () => client.invalidateQueries({ queryKey: detailKey(reservationCode) }),
+  });
+};

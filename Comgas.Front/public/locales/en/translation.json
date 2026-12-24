@@ -1472,7 +1472,25 @@
       "call": "Call {{phone}}",
       "saved": "Call logged on {{name}}’s order."
     },
-    "actionFor": "{{action}}: {{name}}"
+    "actionFor": "{{action}}: {{name}}",
+    "cylinders": {
+      "title": "Cylinders handed over",
+      "replace": "Replace a faulty cylinder",
+      "returned": "Cylinder they return",
+      "choose": "Choose one",
+      "new": "Cylinder you give them",
+      "reason": "Reason",
+      "reasonHint": "For example, a leaking valve. Only the team sees it.",
+      "confirm": "Replace the cylinder",
+      "done": "Cylinder replaced. Set the faulty one aside so nobody receives it.",
+      "event": "Cylinder replaced",
+      "errors": {
+        "returned": "Choose the cylinder they return.",
+        "reason": "Enter the reason.",
+        "outdated": "The order has changed in the meantime. Check it and try again.",
+        "general": "We couldn't save the replacement. Please try again."
+      }
+    }
   },
   "signupPage": {
     "title": "Create account",

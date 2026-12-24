@@ -314,31 +314,75 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
         foreach (var (cylinder, grossWeight) in delivered)
         {
-            var serialNumber = new Dictionary<string, object?> { ["serialNumber"] = cylinder.SerialNumber };
-            if (cylinder.ContractId is not null)
-            {
-                throw new ConflictException(ComgasErrors.CylinderHeldByAnotherContract, "The cylinder already belongs to a contract.", serialNumber);
-            }
-
-            if (!cylinder.IsFull(grossWeight))
-            {
-                throw new ConflictException(ComgasErrors.CylinderUnderweight, "The cylinder does not have all its gas.", serialNumber);
-            }
-
-            cylinder.AssignTo(ContractId, Id);
-            _deliveryCylinders.Add(new OrderDeliveryCylinder(Id, cylinder, DeliveryCylinderDirection.Delivered, grossWeight));
+            HandOver(cylinder, grossWeight, DeliveryCylinderDirection.Delivered);
         }
 
         foreach (var cylinder in returned)
         {
-            cylinder.ReturnFrom(ContractId);
-            _deliveryCylinders.Add(new OrderDeliveryCylinder(Id, cylinder, DeliveryCylinderDirection.Returned, null));
+            TakeBack(cylinder, DeliveryCylinderDirection.Returned);
         }
 
         _events.Add(OrderEvent.StatusChanged(Id, Status, OrderStatus.Delivered, isVisibleToPayer: true, DescribeDelivery()));
         Status = OrderStatus.Delivered;
         DeliveredAt = at;
         AddDomainEvent(new DeliveredOrderDomainEvent(Id, at));
+    }
+
+    /// <summary>
+    /// Cambia sin coste un cilindro de este pedido que ha salido mal por otro lleno. El que vuelve tiene que seguir en
+    /// poder del contrato. No mueve dinero ni cambia el estado; queda en el historial del equipo con su motivo.
+    /// </summary>
+    public void ReplaceCylinder(Cylinder returned, Cylinder delivered, decimal grossWeightKilograms, string reason)
+    {
+        ArgumentNullException.ThrowIfNull(returned);
+        ArgumentNullException.ThrowIfNull(delivered);
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new ComgasException(ComgasErrors.NoteRequired, "The reason is empty.");
+        }
+
+        if (GetReplaceable([returned]).Count == 0)
+        {
+            throw new ConflictException(ComgasErrors.CylinderNotInOrder, "The contract does not hold that cylinder from this order.");
+        }
+
+        HandOver(delivered, grossWeightKilograms, DeliveryCylinderDirection.ReplacementDelivered);
+        TakeBack(returned, DeliveryCylinderDirection.ReplacementReturned);
+        _events.Add(OrderEvent.CylinderReplaced(Id, $"{returned.SerialNumber} por {delivered.SerialNumber}. {reason.Trim()}"));
+    }
+
+    /// <summary>De esos cilindros, los que se entregaron con este pedido y siguen en poder del contrato.</summary>
+    public IReadOnlyList<Cylinder> GetReplaceable(IEnumerable<Cylinder> cylinders)
+    {
+        // Uno ya cambiado puede volver a entregarse, reparado: cuenta si salió más veces de las que volvió.
+        int Balance(Cylinder cylinder) => _deliveryCylinders.Where(item => item.CylinderId == cylinder.Id)
+            .Sum(item => item.Direction is DeliveryCylinderDirection.Delivered or DeliveryCylinderDirection.ReplacementDelivered ? 1 : -1);
+        return [.. cylinders.Where(cylinder => cylinder.ContractId == ContractId && Balance(cylinder) > 0)];
+    }
+
+    /// <summary>Un cilindro lleno pasa a ser del contrato: no puede ser de nadie y lleva todo su gas.</summary>
+    private void HandOver(Cylinder cylinder, decimal grossWeightKilograms, DeliveryCylinderDirection direction)
+    {
+        var serialNumber = new Dictionary<string, object?> { ["serialNumber"] = cylinder.SerialNumber };
+        if (cylinder.ContractId is not null)
+        {
+            throw new ConflictException(ComgasErrors.CylinderHeldByAnotherContract, "The cylinder already belongs to a contract.", serialNumber);
+        }
+
+        if (!cylinder.IsFull(grossWeightKilograms))
+        {
+            throw new ConflictException(ComgasErrors.CylinderUnderweight, "The cylinder does not have all its gas.", serialNumber);
+        }
+
+        cylinder.AssignTo(ContractId, Id);
+        _deliveryCylinders.Add(new OrderDeliveryCylinder(Id, cylinder, direction, grossWeightKilograms));
+    }
+
+    /// <summary>Un cilindro del contrato vuelve al almacén.</summary>
+    private void TakeBack(Cylinder cylinder, DeliveryCylinderDirection direction)
+    {
+        cylinder.ReturnFrom(ContractId);
+        _deliveryCylinders.Add(new OrderDeliveryCylinder(Id, cylinder, direction, null));
     }
 
     /// <summary>Solo se entrega un pedido listo para recoger, y una vez.</summary>
@@ -486,6 +530,9 @@ public sealed class OrderEvent : Entity
 
     internal static OrderEvent InternalNote(Guid orderId, string note) =>
         new(orderId, OrderEventType.Note, null, null, note, isVisibleToPayer: false);
+
+    internal static OrderEvent CylinderReplaced(Guid orderId, string note) =>
+        new(orderId, OrderEventType.CylinderReplaced, null, null, note, isVisibleToPayer: false);
 
     internal static OrderEvent NotCollected(Guid orderId) =>
         new(orderId, OrderEventType.NotCollected, null, null, null, isVisibleToPayer: false);

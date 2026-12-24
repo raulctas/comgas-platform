@@ -4,16 +4,18 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
-import { TextField } from 'components/text-field';
+import {
+  CylinderFields,
+  type CylinderInput,
+  EMPTY_CYLINDER,
+  hasCylinderErrors,
+  toDeliveredCylinder,
+} from 'components/cylinder-fields';
 import type { ManagedOrder, PickupVerification } from 'interfaces/managed-orders';
 import { ApiError } from 'libs/api/api-error';
 import { type PickupCredentials, useDeliverOrder } from 'queries/managed-orders';
 
 import styles from './deliver-order.module.css';
-
-/** Los límites de la API. */
-const GROSS_WEIGHT = { min: 5, max: 40 };
-const TARE_WEIGHT = { min: 5, max: 30 };
 
 /** Lo que explica por qué no se puede entregar; el resto es un fallo general. */
 const EXPLAINED_ERRORS = [
@@ -23,14 +25,6 @@ const EXPLAINED_ERRORS = [
   'DeliveredCylinderMismatch',
   'ReturnedCylinderMismatch',
 ];
-
-type CylinderInput = { serialNumber: string; grossWeight: string; tareWeight: string };
-
-/** Peso escrito con coma o con punto, o null si no es un número dentro de los límites. */
-const parseWeight = (text: string, { min, max }: { min: number; max: number }) => {
-  const weight = Number(text.trim().replace(',', '.'));
-  return text.trim() && weight >= min && weight <= max ? weight : null;
-};
 
 type DeliveryFormProps = {
   verification: PickupVerification;
@@ -53,11 +47,7 @@ export const DeliveryForm = ({
   const { order, cylindersToDeliver, cylindersToReturn, heldCylinders } = verification;
   const deliver = useDeliverOrder(order.reservationCode);
   const [cylinders, setCylinders] = useState<CylinderInput[]>(() =>
-    Array.from({ length: cylindersToDeliver }, () => ({
-      serialNumber: '',
-      grossWeight: '',
-      tareWeight: '',
-    })),
+    Array.from({ length: cylindersToDeliver }, () => EMPTY_CYLINDER),
   );
   // Si solo puede traer esos, ya salen marcados.
   const [returned, setReturned] = useState<string[]>(
@@ -66,36 +56,20 @@ export const DeliveryForm = ({
   const [isChecked, setIsChecked] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
 
-  const change = (index: number, value: Partial<CylinderInput>) =>
-    setCylinders((current) =>
-      current.map((cylinder, item) => (item === index ? { ...cylinder, ...value } : cylinder)),
-    );
-  const errorsOf = (cylinder: CylinderInput) => ({
-    serialNumber: !cylinder.serialNumber.trim() && t('deliverOrder.errors.serial'),
-    grossWeight:
-      parseWeight(cylinder.grossWeight, GROSS_WEIGHT) === null &&
-      t('deliverOrder.errors.weight', GROSS_WEIGHT),
-    tareWeight:
-      cylinder.tareWeight.trim() !== '' &&
-      parseWeight(cylinder.tareWeight, TARE_WEIGHT) === null &&
-      t('deliverOrder.errors.weight', TARE_WEIGHT),
-  });
+  const change = (index: number, value: CylinderInput) =>
+    setCylinders((current) => current.map((cylinder, item) => (item === index ? value : cylinder)));
   const isReturnedWrong = returned.length !== cylindersToReturn;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setShowErrors(true);
-    const hasErrors = cylinders.some((cylinder) => Object.values(errorsOf(cylinder)).some(Boolean));
+    const hasErrors = cylinders.some((cylinder) => hasCylinderErrors(cylinder, t));
     if (hasErrors || isReturnedWrong || !isChecked) return;
     try {
       onDelivered(
         await deliver.mutateAsync({
           ...credentials,
-          deliveredCylinders: cylinders.map((cylinder) => ({
-            serialNumber: cylinder.serialNumber.trim(),
-            grossWeightKilograms: parseWeight(cylinder.grossWeight, GROSS_WEIGHT) ?? 0,
-            tareWeightKilograms: parseWeight(cylinder.tareWeight, TARE_WEIGHT),
-          })),
+          deliveredCylinders: cylinders.map(toDeliveredCylinder),
           returnedCylinderSerialNumbers: returned,
           checksConfirmed: true,
           rowVersion: order.rowVersion,
@@ -139,44 +113,17 @@ export const DeliveryForm = ({
         <section className={styles.card} aria-labelledby="deliver-cylinders">
           <h2 id="deliver-cylinders">{t('deliverOrder.cylinders')}</h2>
           <p>{t('deliverOrder.cylindersHint')}</p>
-          {cylinders.map((cylinder, index) => {
-            const errors = showErrors ? errorsOf(cylinder) : null;
-            return (
-              // La lista no cambia de tamaño ni de orden.
-              <fieldset key={index} className={styles.cylinder}>
-                <legend>{t('deliverOrder.cylinder', { number: index + 1 })}</legend>
-                <TextField
-                  label={t('deliverOrder.serial')}
-                  required
-                  maxLength={30}
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  value={cylinder.serialNumber}
-                  error={errors?.serialNumber}
-                  onChange={(event) => change(index, { serialNumber: event.target.value })}
-                />
-                <TextField
-                  label={t('deliverOrder.grossWeight')}
-                  hint={t('deliverOrder.grossWeightHint')}
-                  required
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={cylinder.grossWeight}
-                  error={errors?.grossWeight}
-                  onChange={(event) => change(index, { grossWeight: event.target.value })}
-                />
-                <TextField
-                  label={t('deliverOrder.tareWeight')}
-                  hint={t('deliverOrder.tareWeightHint')}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={cylinder.tareWeight}
-                  error={errors?.tareWeight}
-                  onChange={(event) => change(index, { tareWeight: event.target.value })}
-                />
-              </fieldset>
-            );
-          })}
+          {cylinders.map((cylinder, index) => (
+            // La lista no cambia de tamaño ni de orden.
+            <fieldset key={index} className={styles.cylinder}>
+              <legend>{t('deliverOrder.cylinder', { number: index + 1 })}</legend>
+              <CylinderFields
+                value={cylinder}
+                onChange={(value) => change(index, value)}
+                showErrors={showErrors}
+              />
+            </fieldset>
+          ))}
         </section>
       )}
 

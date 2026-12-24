@@ -87,6 +87,7 @@ public sealed class RegisterOrderDeliveryCommandHandler(
     PickupCodeCheck check,
     IContractRepository contracts,
     ICylinderRepository cylinders,
+    CylinderRegistry registry,
     ManagedOrderDetailMapper mapper,
     IDateTimeProvider clock) : CommandHandler<RegisterOrderDeliveryCommand, ManagedOrderDetailDto>(unitOfWork)
 {
@@ -103,9 +104,8 @@ public sealed class RegisterOrderDeliveryCommandHandler(
         var delivered = new Dictionary<string, (Cylinder Cylinder, decimal GrossWeight)>();
         foreach (var input in command.DeliveredCylinders)
         {
-            var serialNumber = Cylinder.NormalizeSerialNumber(input.SerialNumber);
             // Uno repetido se queda en uno: faltará para llegar a la cantidad del pedido.
-            delivered[serialNumber] = (await FindOrRegister(serialNumber, input, cancellationToken), input.GrossWeightKilograms!.Value);
+            delivered[Cylinder.NormalizeSerialNumber(input.SerialNumber)] = (await registry.FindOrRegister(input, cancellationToken), input.GrossWeightKilograms!.Value);
         }
 
         var returnedNumbers = command.ReturnedCylinderSerialNumbers.Select(Cylinder.NormalizeSerialNumber).ToHashSet();
@@ -113,26 +113,6 @@ public sealed class RegisterOrderDeliveryCommandHandler(
         order.Deliver([.. delivered.Values], returned, clock.UtcNow);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await mapper.Map(order, await contracts.GetById(order.ContractId, cancellationToken), cancellationToken);
-    }
-
-    private async Task<Cylinder> FindOrRegister(string serialNumber, DeliveredCylinderInput input, CancellationToken cancellationToken)
-    {
-        if (await cylinders.FindBySerialNumber(serialNumber, cancellationToken) is { } known)
-        {
-            return known;
-        }
-
-        if (input.TareWeightKilograms is not { } tare)
-        {
-            throw new ConflictException(
-                ComgasErrors.CylinderTareRequired,
-                "It is the first time this cylinder is used: its tare weight is needed.",
-                new Dictionary<string, object?> { ["serialNumber"] = serialNumber });
-        }
-
-        var cylinder = Cylinder.Register(serialNumber, Cylinder.NominalWeightKilograms, tare);
-        cylinders.Insert(cylinder);
-        return cylinder;
     }
 }
 
