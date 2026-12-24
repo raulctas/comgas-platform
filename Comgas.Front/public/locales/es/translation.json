@@ -1524,7 +1524,8 @@
         "PaymentNotAvailable": "Aquí no hay pasarela de pago, así que no se puede devolver.",
         "conflict": "El pedido ha cambiado mientras tanto. Revísalo y vuelve a intentarlo.",
         "general": "No hemos podido devolver el dinero. Recarga la página y mira cuánto falta antes de repetirlo."
-      }
+      },
+      "pendingFilter": "Por devolver"
     }
   },
   "signupPage": {
@@ -1636,7 +1637,11 @@
     "delayed": "Atascados",
     "delayedLead": "Más de 48 horas pagados o en almacén sin avanzar.",
     "noneDelayed": "No hay pedidos atascados.",
-    "viewDelayed": "Ver todos los atascados"
+    "viewDelayed": "Ver todos los atascados",
+    "refundPending": "Por devolver",
+    "refundPendingLead": "Pedidos cancelados que ya estaban pagados. Abre cada uno para devolver el dinero.",
+    "refundPendingManagerLead": "Pedidos cancelados que ya estaban pagados. Un administrador tiene que devolver el dinero.",
+    "viewRefundPending": "Ver todos los que faltan por devolver"
   },
   "customers": {
     "mine": "Mis clientes",

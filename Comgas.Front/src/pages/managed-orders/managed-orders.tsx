@@ -142,7 +142,9 @@ const OrdersList = () => {
                 ? t('managedOrders.notCollected')
                 : value === 'Delayed'
                   ? t('managedOrders.delayed')
-                  : t(`orderStatus.${value}`),
+                  : value === 'RefundPending'
+                    ? t('managedOrders.refund.pendingFilter')
+                    : t(`orderStatus.${value}`),
           }))}
           onChange={(event) => goTo({ filter: event.target.value })}
         />

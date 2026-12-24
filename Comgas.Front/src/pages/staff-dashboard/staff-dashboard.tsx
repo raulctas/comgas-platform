@@ -15,6 +15,7 @@ import {
   useLatestOrders,
   useNotCollectedOrders,
   useOrderStatusCounts,
+  usePendingRefundOrders,
 } from 'queries/managed-orders';
 
 import styles from './staff-dashboard.module.css';
@@ -40,20 +41,30 @@ const Summary = () => {
   const cards = [
     ...ORDER_STATUSES_BY_TAB.open.map((status) => ({
       key: status as string,
+      link: routes.accountOrdersByStatus(status),
       label: t(`orderStatus.${status}`),
       value: find(status)?.orders ?? 0,
       isProblem: status === 'Incident',
     })),
     {
       key: 'NotCollected',
+      link: routes.accountOrdersByStatus('NotCollected'),
       label: t('staffDashboard.notCollected'),
       value: notCollected,
       isProblem: true,
     },
     {
       key: 'Delayed',
+      link: routes.accountOrdersByStatus('Delayed'),
       label: t('staffDashboard.delayed'),
       value: delayed,
+      isProblem: true,
+    },
+    {
+      key: 'RefundPending',
+      link: routes.accountOrdersPendingRefund,
+      label: t('staffDashboard.refundPending'),
+      value: find('Cancelled')?.refundPending ?? 0,
       isProblem: true,
     },
   ];
@@ -72,10 +83,10 @@ const Summary = () => {
         </div>
       </dl>
       <ul className={styles.cards}>
-        {cards.map(({ key, label, value, isProblem }) => (
+        {cards.map(({ key, link, label, value, isProblem }) => (
           <li key={key}>
             <Link
-              to={routes.accountOrdersByStatus(key)}
+              to={link}
               className={`${styles.card} ${isProblem && value > 0 ? styles.problem : ''}`}
             >
               <span className={styles.value}>{value}</span>
@@ -92,7 +103,8 @@ type OrdersSectionProps = {
   id: string;
   title: string;
   lead?: string;
-  empty: string;
+  /** Qué decir si no hay ninguno; sin él, la sección no se muestra vacía. */
+  empty?: string;
   link: string;
   linkText: string;
   orders: ReturnType<typeof useLatestOrders>;
@@ -131,6 +143,7 @@ const Dashboard = () => {
   const latest = useLatestOrders();
   const notCollected = useNotCollectedOrders();
   const delayed = useDelayedOrders();
+  const refunds = usePendingRefundOrders();
   usePageTitle(t('staffDashboard.nav'));
 
   return (
@@ -145,6 +158,21 @@ const Dashboard = () => {
         </ButtonLink>
       </header>
       <Summary />
+      {/* Casi nunca hay: solo sale cuando falta dinero por devolver. */}
+      {refunds.data && refunds.data.items.length > 0 && (
+        <OrdersSection
+          id="dashboard-refunds"
+          title={t('staffDashboard.refundPending')}
+          lead={t(
+            `staffDashboard.${
+              user.data?.role === 'Administrator' ? 'refundPendingLead' : 'refundPendingManagerLead'
+            }`,
+          )}
+          link={routes.accountOrdersPendingRefund}
+          linkText={t('staffDashboard.viewRefundPending')}
+          orders={refunds}
+        />
+      )}
       <div className={styles.columns}>
         <OrdersSection
           id="dashboard-not-collected"

@@ -642,6 +642,10 @@ paths:
           in: query
           description: 'true: solo los atascados (más de 48 horas pagados o en almacén); false: solo los demás.'
           schema: {type: boolean}
+        - name: isRefundPending
+          in: query
+          description: 'true: solo los cancelados con dinero por devolver; false: solo los demás.'
+          schema: {type: boolean}
         - $ref: '#/components/parameters/PageIndex'
         - $ref: '#/components/parameters/PageSize'
         - name: sortBy
@@ -2375,6 +2379,11 @@ components:
           oneOf:
             - $ref: '#/components/schemas/LastContactDto'
             - type: 'null'
+        pendingRefund:
+          description: Lo que falta por devolver de un pedido cancelado
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
         allowedStatuses:
           type: array
           description: A qué estados puede pasarlo ahora el gestor
@@ -2397,12 +2406,13 @@ components:
         name: {type: string}
     OrderStatusCountDto:
       type: object
-      required: [status, ordersQuantity, notCollectedQuantity, delayedQuantity]
+      required: [status, ordersQuantity, notCollectedQuantity, delayedQuantity, refundPendingQuantity]
       properties:
         status: {$ref: '#/components/schemas/OrderStatus'}
         ordersQuantity: {type: integer}
         notCollectedQuantity: {type: integer, description: Los que llevan más de 72 horas sin recoger}
         delayedQuantity: {type: integer, description: Los que llevan más de 48 horas pagados o en almacén}
+        refundPendingQuantity: {type: integer, description: Los cancelados con dinero por devolver}
     PaymentDto:
       type: object
       required: [kind, amount, status]

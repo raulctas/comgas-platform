@@ -683,6 +683,32 @@ describe('ManagedOrder', () => {
     expect(screen.getByText('Sin recoger')).toBeInTheDocument();
   });
 
+  it('filtra en el historial los cancelados con dinero por devolver', async () => {
+    const get = mockApi(manager, () => ({
+      pageIndex: 0,
+      totalCount: 1,
+      totalPages: 1,
+      items: [
+        {
+          ...summary('ABCDEFGHJK', 'Cancelled', 'María Pérez García'),
+          pendingRefund: { amount: 39, currencyId: 'USD' },
+        },
+      ],
+    }));
+    renderAt('/account/orders?tab=history&status=RefundPending');
+    expect(await screen.findByText('Faltan por devolver 39 US$.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Estado' })).toHaveDisplayValue('Por devolver');
+    expect(get).toHaveBeenCalledWith(
+      '/management/orders',
+      expect.objectContaining({
+        params: expect.objectContaining({
+          isRefundPending: true,
+          statuses: ['Delivered', 'Cancelled', 'Refunded'],
+        }),
+      }),
+    );
+  });
+
   it('cancela un pedido pagado con su motivo, y el gestor no puede devolver el dinero', async () => {
     const user = userEvent.setup();
     const paid = { ...detail, status: 'Paid', paidAt: detail.createdAt, canBeCancelled: true };

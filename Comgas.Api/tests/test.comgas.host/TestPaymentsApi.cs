@@ -225,10 +225,23 @@ public sealed class TestPaymentsApi
         using var cancelled = await manager.PostAsJsonAsync(Relative($"management/orders/{code}/cancellations"), new { Reason = "Motivo interno", RowVersion = order.GetProperty("rowVersion").GetInt32() });
         order = await Json(cancelled, HttpStatusCode.OK);
         Assert.AreEqual(("Cancelled", false), (order.GetProperty("status").GetString(), order.GetProperty("canBeCancelled").GetBoolean()));
+
+        async Task<List<decimal>> Pending(bool isPending) =>
+            [.. (await Json(await manager.GetAsync(Relative($"management/orders?search={code}&isRefundPending={isPending}")), HttpStatusCode.OK)).GetProperty("items").EnumerateArray()
+                .Select(item => item.GetProperty("pendingRefund") is { ValueKind: JsonValueKind.Object } pending ? pending.GetProperty("amount").GetDecimal() : 0)];
+
+        async Task<int> PendingCount() =>
+            (await Json(await manager.GetAsync(Relative("management/orders/status-counts")), HttpStatusCode.OK)).EnumerateArray().Sum(item => item.GetProperty("refundPendingQuantity").GetInt32());
+
+        CollectionAssert.AreEqual(new[] { 105m }, await Pending(true));
+        Assert.AreEqual(0, (await Pending(false)).Count);
+        var pendingBefore = await PendingCount();
         using var forbidden = await manager.PostAsJsonAsync(Relative($"management/orders/{code}/refunds"), new { Amount = 105, Reason = "x", RowVersion = 1 });
         Assert.AreEqual(HttpStatusCode.Forbidden, forbidden.StatusCode);
         order = await Refund(admin, 105, order, HttpStatusCode.OK);
         Assert.AreEqual("Refunded", order.GetProperty("status").GetString());
+        CollectionAssert.AreEqual(new[] { 0m }, await Pending(false));
+        Assert.AreEqual(pendingBefore - 1, await PendingCount());
 
         var seenByCustomer = await Order(client, code);
         Assert.AreEqual((210m, 0m), (seenByCustomer.GetProperty("refunded").GetProperty("amount").GetDecimal(), seenByCustomer.GetProperty("refundable").GetProperty("amount").GetDecimal()));

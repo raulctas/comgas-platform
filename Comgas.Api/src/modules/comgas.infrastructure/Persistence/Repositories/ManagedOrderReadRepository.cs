@@ -3,6 +3,7 @@ using Comgas.Application.Business.Orders.Management;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Orders;
+using Comgas.Domain.Payments;
 using Comgas.Domain.PickupPoints;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,6 +43,12 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             rows = rows.Where(row => delayed.Contains(row.Order.Id) == isDelayed);
         }
 
+        if (filter.IsRefundPending is { } isRefundPending)
+        {
+            var pending = PendingRefunds().Select(charge => charge.OrderId);
+            rows = rows.Where(row => pending.Contains(row.Order.Id) == isRefundPending);
+        }
+
         var search = filter.Search?.Trim();
         if (!string.IsNullOrEmpty(search))
         {
@@ -75,6 +82,12 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             .Select(item => new { item.OrderId, item.Type, item.StatusTo, item.EventData, item.CreatedAt })
             .ToListAsync(cancellationToken);
 
+        var refunds = await PendingRefunds()
+            .Where(charge => orderIds.Contains(charge.OrderId))
+            .GroupBy(charge => charge.OrderId)
+            .Select(group => new { OrderId = group.Key, Amount = group.Sum(charge => charge.Amount.Amount - charge.RefundedAmount) })
+            .ToDictionaryAsync(item => item.OrderId, item => item.Amount, cancellationToken);
+
         DateTime Since(Order order) => events.Where(item => item.OrderId == order.Id && item.StatusTo == order.Status).Max(item => item.CreatedAt);
 
         LastContactDto? LastContact(Order order)
@@ -100,6 +113,7 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             Order.IsDelayed(row.Order.Status, Since(row.Order), now),
             Since(row.Order),
             LastContact(row.Order),
+            refunds.TryGetValue(row.Order.Id, out var refund) ? new MoneyDto(refund, row.Order.Total.CurrencyId) : null,
             row.Order.AllowedStatuses,
             row.Order.RowVersion)).ToList();
         return new ManagedOrderSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
@@ -116,7 +130,16 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             .GroupBy(order => order.Status)
             .Select(group => new { Status = group.Key, Orders = group.Count() })
             .ToDictionaryAsync(item => item.Status, item => item.Orders, cancellationToken);
-        return [.. counts.Select(item => new OrderStatusCountDto(item.Status, item.Orders, item.NotCollected, delayed.GetValueOrDefault(item.Status)))];
+        var refundPending = await PendingRefunds().Select(charge => charge.OrderId).Distinct().CountAsync(cancellationToken);
+        return
+        [
+            .. counts.Select(item => new OrderStatusCountDto(
+                item.Status,
+                item.Orders,
+                item.NotCollected,
+                delayed.GetValueOrDefault(item.Status),
+                item.Status == OrderStatus.Cancelled ? refundPending : 0)),
+        ];
     }
 
     public async Task<IReadOnlyList<OrderPickupPointDto>> GetPickupPoints(CancellationToken cancellationToken) =>
@@ -125,6 +148,14 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             .OrderBy(point => point.Name)
             .Select(point => new OrderPickupPointDto(point.Id, point.Name))
             .ToListAsync(cancellationToken);
+
+    /// <summary>Los cobros de pedidos cancelados a los que les queda algo por devolver.</summary>
+    private IQueryable<Payment> PendingRefunds() =>
+        context.Set<Payment>().AsNoTracking()
+            .Where(charge => charge.Kind == PaymentKind.Payment
+                && charge.Status == PaymentStatus.Succeeded
+                && charge.RefundedAmount < charge.Amount.Amount
+                && context.Set<Order>().Any(order => order.Id == charge.OrderId && order.Status == OrderStatus.Cancelled));
 
     /// <summary>Los atascados: la misma regla que Order.IsDelayed, en la base de datos.</summary>
     private IQueryable<Order> Delayed(DateTime now)

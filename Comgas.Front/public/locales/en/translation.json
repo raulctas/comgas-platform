@@ -1524,7 +1524,8 @@
         "PaymentNotAvailable": "There is no payment gateway here, so it cannot be refunded.",
         "conflict": "The order has changed in the meantime. Check it and try again.",
         "general": "We couldn't refund the money. Reload the page and check how much is left before trying again."
-      }
+      },
+      "pendingFilter": "To be refunded"
     }
   },
   "signupPage": {
@@ -1636,7 +1637,11 @@
     "delayed": "Delayed",
     "delayedLead": "Paid or in the warehouse for more than 48 hours without moving.",
     "noneDelayed": "There are no delayed orders.",
-    "viewDelayed": "See all delayed orders"
+    "viewDelayed": "See all delayed orders",
+    "refundPending": "To be refunded",
+    "refundPendingLead": "Cancelled orders that were already paid. Open each one to refund the money.",
+    "refundPendingManagerLead": "Cancelled orders that were already paid. An administrator has to refund the money.",
+    "viewRefundPending": "See all orders to be refunded"
   },
   "customers": {
     "mine": "My customers",

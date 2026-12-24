@@ -25,6 +25,7 @@ type OrdersParams = {
   statuses?: OrderStatus[];
   isNotCollected?: boolean;
   isDelayed?: boolean;
+  isRefundPending?: boolean;
   search?: string;
   pickupPointId?: string;
   pageIndex: number;
@@ -70,11 +71,17 @@ export const useManagedOrders = ({
     queryFn: () => {
       const isNotCollected = filter === 'NotCollected' || undefined;
       const isDelayed = filter === 'Delayed' || undefined;
-      const status = isNotCollected ? 'ReadyForPickup' : filter;
+      const isRefundPending = filter === 'RefundPending' || undefined;
+      const status = ORDER_STATUSES_BY_TAB[tab].find((item) => item === filter);
       return getOrders({
-        statuses: status && status !== 'Delayed' ? [status] : ORDER_STATUSES_BY_TAB[tab],
+        statuses: isNotCollected
+          ? ['ReadyForPickup']
+          : status
+            ? [status]
+            : ORDER_STATUSES_BY_TAB[tab],
         isNotCollected,
         isDelayed,
+        isRefundPending,
         search: search || undefined,
         pickupPointId: pickupPointId || undefined,
         pageIndex,
@@ -121,6 +128,20 @@ export const useDelayedOrders = () =>
     queryFn: () =>
       getOrders({
         isDelayed: true,
+        pageIndex: 0,
+        pageSize: DASHBOARD_ORDERS,
+        sortBy: 'PaidAt',
+        sortDirection: 'Asc',
+      }),
+  });
+
+/** Los cancelados con dinero por devolver, primero los que se pagaron antes. */
+export const usePendingRefundOrders = () =>
+  useQuery({
+    queryKey: ['management', 'orders', 'refund-pending'],
+    queryFn: () =>
+      getOrders({
+        isRefundPending: true,
         pageIndex: 0,
         pageSize: DASHBOARD_ORDERS,
         sortBy: 'PaidAt',

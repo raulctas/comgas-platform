@@ -120,15 +120,11 @@
 
 @media (width >= 768px) {
   .cards {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
 @media (width >= 1024px) {
-  .cards {
-    grid-template-columns: repeat(7, 1fr);
-  }
-
   .columns {
     grid-template-columns: 1fr 1fr;
     align-items: start;

@@ -45,6 +45,13 @@ export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action
             })}
           </span>
         )}
+        {order.pendingRefund && (
+          <span className={styles.warning}>
+            {t('managedOrders.refund.pending', {
+              amount: formatMoney(order.pendingRefund, i18n.language),
+            })}
+          </span>
+        )}
         {order.lastContact ? (
           <span className={styles.meta}>
             {t('managedOrders.lastContact', {

@@ -27,6 +27,7 @@ export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): Man
     isDelayed: item.isDelayed,
     statusSince: item.statusSince,
     lastContact: item.lastContact ?? null,
+    pendingRefund: item.pendingRefund ? toMoney(item.pendingRefund) : null,
     allowedStatuses: item.allowedStatuses,
     rowVersion: item.rowVersion,
   })),
@@ -38,6 +39,7 @@ export const toOrderStatusCounts = (dto: Schemas['OrderStatusCountDto'][]): Orde
     orders: item.ordersQuantity,
     notCollected: item.notCollectedQuantity,
     delayed: item.delayedQuantity,
+    refundPending: item.refundPendingQuantity,
   }));
 
 export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOrder => ({

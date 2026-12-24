@@ -1790,6 +1790,8 @@ export interface components {
        */
       statusSince: string;
       lastContact?: components['schemas']['LastContactDto'] | null;
+      /** @description Lo que falta por devolver de un pedido cancelado */
+      pendingRefund?: components['schemas']['Money'] | null;
       /** @description A qué estados puede pasarlo ahora el gestor */
       allowedStatuses: components['schemas']['OrderTargetStatus'][];
       rowVersion: number;
@@ -1808,6 +1810,8 @@ export interface components {
       notCollectedQuantity: number;
       /** @description Los que llevan más de 48 horas pagados o en almacén */
       delayedQuantity: number;
+      /** @description Los cancelados con dinero por devolver */
+      refundPendingQuantity: number;
     };
     PaymentDto: {
       kind: components['schemas']['PaymentKind'];
@@ -3088,6 +3092,8 @@ export interface operations {
         isNotCollected?: boolean;
         /** @description true: solo los atascados (más de 48 horas pagados o en almacén); false: solo los demás. */
         isDelayed?: boolean;
+        /** @description true: solo los cancelados con dinero por devolver; false: solo los demás. */
+        isRefundPending?: boolean;
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
         sortBy?: 'CreatedAt' | 'PaidAt';

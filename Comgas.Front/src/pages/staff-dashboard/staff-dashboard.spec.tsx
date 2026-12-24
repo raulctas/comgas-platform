@@ -49,6 +49,7 @@ type Data = {
   latest: unknown[];
   notCollected: unknown[];
   delayed: unknown[];
+  refunds?: unknown[];
 };
 
 const renderDashboard = (user: object, data: Data | null) => {
@@ -56,7 +57,12 @@ const renderDashboard = (user: object, data: Data | null) => {
     if (url === '/accounts/me') return { data: user };
     if (!data) throw new ApiError(500);
     if (url === '/management/orders/status-counts') return { data: data.counts };
-    const params = config?.params as { isNotCollected?: boolean; isDelayed?: boolean };
+    const params = config?.params as {
+      isNotCollected?: boolean;
+      isDelayed?: boolean;
+      isRefundPending?: boolean;
+    };
+    if (params.isRefundPending) return { data: page(data.refunds ?? []) };
     if (params.isDelayed) return { data: page(data.delayed) };
     return { data: page(params.isNotCollected ? data.notCollected : data.latest) };
   });
@@ -76,16 +82,41 @@ describe('StaffDashboard', () => {
   it('resume los pedidos, enlaza cada estado y muestra los últimos y los que nadie ha recogido', async () => {
     const { container, get } = renderDashboard(manager, {
       counts: [
-        { status: 'Placed', ordersQuantity: 2, notCollectedQuantity: 0, delayedQuantity: 0 },
-        { status: 'Paid', ordersQuantity: 2, notCollectedQuantity: 0, delayedQuantity: 1 },
-        { status: 'InWarehouse', ordersQuantity: 3, notCollectedQuantity: 0, delayedQuantity: 2 },
+        {
+          status: 'Placed',
+          ordersQuantity: 2,
+          notCollectedQuantity: 0,
+          delayedQuantity: 0,
+          refundPendingQuantity: 0,
+        },
+        {
+          status: 'Paid',
+          ordersQuantity: 2,
+          notCollectedQuantity: 0,
+          delayedQuantity: 1,
+          refundPendingQuantity: 0,
+        },
+        {
+          status: 'InWarehouse',
+          ordersQuantity: 3,
+          notCollectedQuantity: 0,
+          delayedQuantity: 2,
+          refundPendingQuantity: 0,
+        },
         {
           status: 'ReadyForPickup',
           ordersQuantity: 4,
           notCollectedQuantity: 1,
           delayedQuantity: 0,
+          refundPendingQuantity: 0,
         },
-        { status: 'Delivered', ordersQuantity: 3, notCollectedQuantity: 1, delayedQuantity: 0 },
+        {
+          status: 'Delivered',
+          ordersQuantity: 3,
+          notCollectedQuantity: 1,
+          delayedQuantity: 0,
+          refundPendingQuantity: 0,
+        },
       ],
       latest: [order('ABCDEFGHJK', 'Placed', 'María Pérez García')],
       notCollected: [order('KJHGFEDCBA', 'ReadyForPickup', 'Rosa Gómez Pérez', true)],
@@ -104,6 +135,7 @@ describe('StaffDashboard', () => {
       '0Incidencia',
       '1Sin recoger',
       '3Atascados',
+      '0Por devolver',
     ]);
     expect(summary.getByRole('link', { name: /Sin recoger/ })).toHaveAttribute(
       'href',
@@ -126,6 +158,44 @@ describe('StaffDashboard', () => {
     expect(get).toHaveBeenCalledWith(
       '/management/orders',
       expect.objectContaining({ params: expect.objectContaining({ pageSize: 5 }) }),
+    );
+    expect(screen.queryByRole('region', { name: 'Por devolver' })).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it.each([
+    ['Administrator', /Abre cada uno para devolver el dinero/],
+    ['Manager', /Un administrador tiene que devolver el dinero/],
+  ])('avisa de los cancelados con dinero por devolver (%s)', async (role, lead) => {
+    const { container } = renderDashboard(
+      { ...manager, role },
+      {
+        counts: [
+          {
+            status: 'Cancelled',
+            ordersQuantity: 3,
+            notCollectedQuantity: 0,
+            delayedQuantity: 0,
+            refundPendingQuantity: 1,
+          },
+        ],
+        latest: [],
+        notCollected: [],
+        delayed: [],
+        refunds: [
+          {
+            ...order('GHJKABCDEF', 'Cancelled', 'Alberto Díaz Martínez'),
+            pendingRefund: { amount: 39, currencyId: 'USD' },
+          },
+        ],
+      },
+    );
+    const refunds = within(await screen.findByRole('region', { name: 'Por devolver' }));
+    expect(refunds.getByText(lead)).toBeInTheDocument();
+    expect(refunds.getByText('Faltan por devolver 39 US$.')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^1 ?Por devolver$/ })).toHaveAttribute(
+      'href',
+      '/account/orders?tab=history&status=RefundPending',
     );
     expect(await axe(container)).toHaveNoViolations();
   });

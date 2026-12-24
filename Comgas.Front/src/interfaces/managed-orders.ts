@@ -22,8 +22,11 @@ export const ORDER_STATUSES_BY_TAB: Record<OrdersTab, OrderStatus[]> = {
   history: ['Delivered', 'Cancelled', 'Refunded'],
 };
 
-/** Filtro del listado: un estado de la pestaña o, entre los abiertos, los sin recoger y los atascados. */
-export type OrdersFilter = OrderStatus | 'NotCollected' | 'Delayed';
+/**
+ * Filtro del listado: un estado de la pestaña o, entre los abiertos, los sin recoger y los atascados, y en el
+ * historial, los cancelados con dinero por devolver.
+ */
+export type OrdersFilter = OrderStatus | 'NotCollected' | 'Delayed' | 'RefundPending';
 
 export type ContactChannel = 'Phone' | 'WhatsApp' | 'Email';
 
@@ -40,7 +43,7 @@ export const CONTACT_RESULTS: ContactResult[] = [
 
 export const ORDER_FILTERS_BY_TAB: Record<OrdersTab, OrdersFilter[]> = {
   open: [...ORDER_STATUSES_BY_TAB.open, 'NotCollected', 'Delayed'],
-  history: ORDER_STATUSES_BY_TAB.history,
+  history: [...ORDER_STATUSES_BY_TAB.history, 'RefundPending'],
 };
 
 export interface OrderStatusCount {
@@ -50,6 +53,8 @@ export interface OrderStatusCount {
   notCollected: number;
   /** Los que llevan más de 48 horas pagados o en almacén. */
   delayed: number;
+  /** Los cancelados con dinero por devolver. */
+  refundPending: number;
 }
 
 export interface ManagedOrderSummary {
@@ -70,6 +75,8 @@ export interface ManagedOrderSummary {
   statusSince: string;
   /** El último intento de hablar con el titular. */
   lastContact: { occurredAt: string; result: ContactResult } | null;
+  /** Lo que falta por devolver de un pedido cancelado. */
+  pendingRefund: Money | null;
   allowedStatuses: OrderTargetStatus[];
   rowVersion: number;
 }
