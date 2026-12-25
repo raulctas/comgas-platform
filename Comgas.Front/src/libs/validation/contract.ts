@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { message } from './messages';
 import { email, optionalText, requiredText } from './rules';
 
-export const NATIONAL_ID_PATTERN = /^[0-9]{11}$/;
+const NATIONAL_ID_PATTERN = /^[0-9]{11}$/;
 /** E.164: + y entre 7 y 15 dígitos. Los de Cuba (+53) tienen siempre 8 tras el prefijo. */
-export const PHONE_PATTERN = /^\+(?:53[0-9]{8}|(?!53)[1-9][0-9]{6,14})$/;
+const PHONE_PATTERN = /^\+(?:53[0-9]{8}|(?!53)[1-9][0-9]{6,14})$/;
 
 /** Un texto con formato: si falta, dice «obligatorio» y no «no válido». */
 const matching = (pattern: RegExp, key: string, clean: (value: string) => string) =>

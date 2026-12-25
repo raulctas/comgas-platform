@@ -10,7 +10,7 @@ import styles from './public-layout.module.css';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 
-export const MAIN_CONTENT_ID = 'main-content';
+const MAIN_CONTENT_ID = 'main-content';
 
 /**
  * Estructura de la zona pública: cabecera, contenido y pie. Es para visitantes y clientes: un

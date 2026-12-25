@@ -20,7 +20,7 @@ using Serilog;
 //   comgas.host disable-two-factor --email <correo>
 //                                        quita el doble factor de una cuenta, que vuelve a entrar solo con su contraseña
 //   comgas.host change-email --email <correo> --new-email <correo nuevo>
-//                                        cambia el correo con el que entra un gestor o un administrador
+//                                        cambia el correo con el que entra una cuenta (si es de un cliente, hay que confirmarlo después)
 //   comgas.host create-sample-orders [--email <correo>]
 //                                        crea pedidos de ejemplo (nunca en producción); con --email, también dos de ese cliente
 //   comgas.host delete-sample-orders     borra los pedidos y los contratos de ejemplo
@@ -46,143 +46,60 @@ if (builder.Environment.IsDevelopment())
 
 var app = builder.Build();
 
-if (command == "migrate")
+switch (command)
 {
-    await using var scope = app.Services.CreateAsyncScope();
-    await scope.ServiceProvider.GetRequiredService<ComgasDbContext>().Database.MigrateAsync();
-    return 0;
-}
+    case "migrate":
+        return await Maintain(services => services.GetRequiredService<ComgasDbContext>().Database.MigrateAsync());
 
-if (command == "seed")
-{
-    if (!args.Contains("--reference-data"))
-    {
-        Console.Error.WriteLine("Usage: comgas.host seed --reference-data");
-        return 1;
-    }
-
-    await using var scope = app.Services.CreateAsyncScope();
-    await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().LoadAsync(includeDevelopmentOnly: false, CancellationToken.None);
-    await scope.ServiceProvider.GetRequiredService<AdministratorInvitation>().LoadAsync(CancellationToken.None);
-    return 0;
-}
-
-if (command is "create-admin" or "create-manager")
-{
-    var email = Option("--email");
-    if (string.IsNullOrWhiteSpace(email))
-    {
-        Console.Error.WriteLine($"Usage: comgas.host {command} --email <email> [--name <full name>]");
-        return 1;
-    }
-
-    await using var scope = app.Services.CreateAsyncScope();
-    try
-    {
-        var link = command == "create-admin"
-            ? await scope.ServiceProvider.GetRequiredService<FirstAdministrator>().InviteAsync(email, Option("--name") ?? "Administrador", CancellationToken.None)
-            : await scope.ServiceProvider.GetRequiredService<ManagerInvitation>().InviteAsync(email, Option("--name") ?? "Gestor", CancellationToken.None);
-        Console.WriteLine($"Enlace para crear la contraseña (vale {FirstAdministrator.LinkValidity.TotalHours:0} horas):");
-        Console.WriteLine(link);
-        return 0;
-    }
-    catch (InvalidOperationException exception)
-    {
-        Console.Error.WriteLine(exception.Message);
-        return 2;
-    }
-}
-
-if (command == "disable-two-factor")
-{
-    var email = Option("--email");
-    if (string.IsNullOrWhiteSpace(email))
-    {
-        Console.Error.WriteLine("Usage: comgas.host disable-two-factor --email <email>");
-        return 1;
-    }
-
-    await using var scope = app.Services.CreateAsyncScope();
-    try
-    {
-        var disabled = await scope.ServiceProvider.GetRequiredService<ManualTwoFactorReset>().DisableAsync(email, CancellationToken.None);
-        Console.WriteLine(disabled ? "Doble factor desactivado." : "La cuenta no tenía el doble factor activado.");
-        return 0;
-    }
-    catch (InvalidOperationException exception)
-    {
-        Console.Error.WriteLine(exception.Message);
-        return 2;
-    }
-}
-
-if (command == "change-email")
-{
-    var (email, newEmail) = (Option("--email"), Option("--new-email"));
-    if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(newEmail))
-    {
-        Console.Error.WriteLine("Usage: comgas.host change-email --email <email> --new-email <email>");
-        return 1;
-    }
-
-    await using var scope = app.Services.CreateAsyncScope();
-    try
-    {
-        var mustConfirm = await scope.ServiceProvider.GetRequiredService<ManualEmailChange>().ChangeAsync(email, newEmail, CancellationToken.None);
-        Console.WriteLine("Correo cambiado. La contraseña sigue siendo la misma.");
-        if (mustConfirm)
+    case "seed":
+        return !args.Contains("--reference-data") ? Usage("seed --reference-data") : await Maintain(async services =>
         {
-            Console.WriteLine("Es de un cliente: para que pueda comprar, falta confirmar el correo nuevo (confirm-email).");
-        }
+            await services.GetRequiredService<ReferenceDataSeeder>().LoadAsync(includeDevelopmentOnly: false, CancellationToken.None);
+            await services.GetRequiredService<AdministratorInvitation>().LoadAsync(CancellationToken.None);
+        });
 
-        return 0;
-    }
-    catch (InvalidOperationException exception)
-    {
-        Console.Error.WriteLine(exception.Message);
-        return 2;
-    }
-}
+    case "create-admin" or "create-manager":
+        return Option("--email") is not { } invited ? Usage($"{command} --email <email> [--name <full name>]") : await Maintain(async services =>
+        {
+            var link = command == "create-admin"
+                ? await services.GetRequiredService<FirstAdministrator>().InviteAsync(invited, Option("--name") ?? "Administrador", CancellationToken.None)
+                : await services.GetRequiredService<ManagerInvitation>().InviteAsync(invited, Option("--name") ?? "Gestor", CancellationToken.None);
+            Console.WriteLine($"Enlace para crear la contraseña (vale {FirstAdministrator.LinkValidity.TotalHours:0} horas):");
+            Console.WriteLine(link);
+        });
 
-if (command == "confirm-email")
-{
-    var email = Option("--email");
-    if (string.IsNullOrWhiteSpace(email))
-    {
-        Console.Error.WriteLine("Usage: comgas.host confirm-email --email <email>");
-        return 1;
-    }
+    case "disable-two-factor":
+        return Option("--email") is not { } staff ? Usage("disable-two-factor --email <email>") : await Maintain(async services =>
+        {
+            var disabled = await services.GetRequiredService<ManualTwoFactorReset>().DisableAsync(staff, CancellationToken.None);
+            Console.WriteLine(disabled ? "Doble factor desactivado." : "La cuenta no tenía el doble factor activado.");
+        });
 
-    await using var scope = app.Services.CreateAsyncScope();
-    try
-    {
-        var confirmed = await scope.ServiceProvider.GetRequiredService<ManualEmailConfirmation>().ConfirmAsync(email, CancellationToken.None);
-        Console.WriteLine(confirmed ? "Correo confirmado." : "El correo ya estaba confirmado.");
-        return 0;
-    }
-    catch (InvalidOperationException exception)
-    {
-        Console.Error.WriteLine(exception.Message);
-        return 2;
-    }
-}
+    case "change-email":
+        return Option("--email") is not { } current || Option("--new-email") is not { } newEmail ? Usage("change-email --email <email> --new-email <email>") : await Maintain(async services =>
+        {
+            var mustConfirm = await services.GetRequiredService<ManualEmailChange>().ChangeAsync(current, newEmail, CancellationToken.None);
+            Console.WriteLine("Correo cambiado. La contraseña sigue siendo la misma.");
+            if (mustConfirm)
+            {
+                Console.WriteLine("Es de un cliente: para que pueda comprar, falta confirmar el correo nuevo (confirm-email).");
+            }
+        });
 
-if (command is "create-sample-orders" or "delete-sample-orders")
-{
-    await using var scope = app.Services.CreateAsyncScope();
-    var samples = scope.ServiceProvider.GetRequiredService<SampleOrders>();
-    try
-    {
-        Console.WriteLine(command == "create-sample-orders"
-            ? $"Pedidos de ejemplo creados: {await samples.CreateAsync(Option("--email"), CancellationToken.None)}."
-            : $"Pedidos de ejemplo borrados: {await samples.DeleteAsync(CancellationToken.None)}.");
-        return 0;
-    }
-    catch (InvalidOperationException exception)
-    {
-        Console.Error.WriteLine(exception.Message);
-        return 2;
-    }
+    case "confirm-email":
+        return Option("--email") is not { } customer ? Usage("confirm-email --email <email>") : await Maintain(async services =>
+        {
+            var confirmed = await services.GetRequiredService<ManualEmailConfirmation>().ConfirmAsync(customer, CancellationToken.None);
+            Console.WriteLine(confirmed ? "Correo confirmado." : "El correo ya estaba confirmado.");
+        });
+
+    case "create-sample-orders":
+        return await Maintain(async services =>
+            Console.WriteLine($"Pedidos de ejemplo creados: {await services.GetRequiredService<SampleOrders>().CreateAsync(Option("--email"), CancellationToken.None)}."));
+
+    case "delete-sample-orders":
+        return await Maintain(async services =>
+            Console.WriteLine($"Pedidos de ejemplo borrados: {await services.GetRequiredService<SampleOrders>().DeleteAsync(CancellationToken.None)}."));
 }
 
 app.UseComgasApi(requestLogging: pipeline => pipeline.UseSerilogRequestLogging());
@@ -190,8 +107,31 @@ app.UseComgasApi(requestLogging: pipeline => pipeline.UseSerilogRequestLogging()
 await app.RunAsync();
 return 0;
 
-// El valor que sigue a una opción de las órdenes de mantenimiento (--email ana@…).
-string? Option(string name) => args.SkipWhile(argument => argument != name).Skip(1).FirstOrDefault();
+// El valor que sigue a una opción de las órdenes de mantenimiento (--email ana@…); null si falta o está en blanco.
+string? Option(string name) => args.SkipWhile(argument => argument != name).Skip(1).FirstOrDefault() is { } value && !string.IsNullOrWhiteSpace(value) ? value : null;
+
+// Falta una opción: explica cómo se usa y termina con 1.
+int Usage(string usage)
+{
+    Console.Error.WriteLine($"Usage: comgas.host {usage}");
+    return 1;
+}
+
+// Hace el trabajo de una orden y termina con 0, o con 2 y el motivo si no se puede hacer.
+async Task<int> Maintain(Func<IServiceProvider, Task> work)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    try
+    {
+        await work(scope.ServiceProvider);
+        return 0;
+    }
+    catch (InvalidOperationException exception) when (command is not ("migrate" or "seed"))
+    {
+        await Console.Error.WriteLineAsync(exception.Message);
+        return 2;
+    }
+}
 
 /// <summary>Pública para los tests con WebApplicationFactory.</summary>
 public partial class Program;

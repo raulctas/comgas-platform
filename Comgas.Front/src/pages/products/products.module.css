@@ -20,14 +20,6 @@
   color: var(--color-text-muted);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-5);
-  padding: 0;
-  list-style: none;
-}
-
 .notes ul {
   display: grid;
   grid-template-columns: 1fr;
@@ -58,7 +50,6 @@
 }
 
 @media (width >= 768px) {
-  .grid,
   .notes ul {
     grid-template-columns: repeat(3, 1fr);
   }

@@ -1,4 +1,3 @@
-import { DELIVERY_STATISTICS } from 'data/delivery-statistics';
 import {
   DEMO_CONTACTS,
   DEMO_CONTRACT_NUMBER,
@@ -421,10 +420,5 @@ export const MOCK_ROUTES: MockRoute[] = [
         ),
       );
     },
-  },
-  {
-    method: 'GET',
-    pattern: /^\/delivery-statistics$/,
-    handle: () => ok(DELIVERY_STATISTICS),
   },
 ];

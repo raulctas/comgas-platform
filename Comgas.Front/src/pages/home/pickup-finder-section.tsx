@@ -10,7 +10,7 @@ import { PickupPointCard } from 'components/pickup-point-card';
 import { SelectField } from 'components/select-field';
 import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
-import { useMunicipalities, useProvinces } from 'queries/coverage';
+import { useCoverageOptions } from 'hooks/use-coverage-options';
 import { usePickupPoints } from 'queries/pickup-points';
 
 import styles from './home.module.css';
@@ -21,24 +21,13 @@ export const PickupFinderSection = () => {
   const [provinceId, setProvinceId] = useState('');
   const [municipalityId, setMunicipalityId] = useState('');
 
-  const provinces = useProvinces();
-  const municipalities = useMunicipalities(provinceId || undefined);
+  const { provinces, municipalities, provinceOptions, municipalityOptions } =
+    useCoverageOptions(provinceId);
   const province = provinces.data?.find(({ id }) => id === provinceId);
   const hasCoverage = Boolean(province?.hasCoverage);
   const pickupPoints = usePickupPoints(
     hasCoverage ? (municipalityId ? { municipalityId } : { provinceId }) : {},
   );
-
-  // Solo se ofrecen las provincias con servicio y los municipios con puntos de entrega.
-  const provinceOptions = (provinces.data ?? [])
-    .filter(({ hasCoverage: covered }) => covered)
-    .map(({ id, name }) => ({ value: id, label: name }));
-  const municipalityOptions = (municipalities.data ?? [])
-    .filter(({ pickupPointsQuantity }) => pickupPointsQuantity > 0)
-    .map(({ id, name, pickupPointsQuantity }) => ({
-      value: id,
-      label: t('home.pickupFinder.municipalityOption', { name, count: pickupPointsQuantity }),
-    }));
 
   return (
     <section className={styles.section} aria-labelledby="home-pickup">

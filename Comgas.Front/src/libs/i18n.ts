@@ -21,7 +21,6 @@ export const syncDocumentLanguage = (instance: I18n) => {
  * Inicializa i18next. Los textos se cargan desde `/locales/{{lng}}/translation.json`.
  * Orden de elección del idioma (Diseño de la web, Idiomas): `?lng=` en la URL,
  * la elección guardada en el navegador, el idioma del navegador y, si no, español.
- * El idioma de la cuenta del cliente se añade en la fase 2.
  */
 export const i18nextInit = () => {
   syncDocumentLanguage(i18n);

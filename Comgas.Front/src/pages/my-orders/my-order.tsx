@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { OrderLinesTable } from 'components/order-lines-table';
 import { PageLoader } from 'components/page-loader';
 import { PickupPointCard } from 'components/pickup-point-card';
 import { routes } from 'constants/routes';
@@ -143,34 +144,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
 
             <section className={`${styles.card} ${styles.wide}`}>
               <h2>{t('managedOrders.detail.products')}</h2>
-              <table className={styles.lines}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('managedOrders.detail.product')}</th>
-                    <th scope="col">{t('managedOrders.detail.quantity')}</th>
-                    <th scope="col">{t('managedOrders.detail.unitPrice')}</th>
-                    <th scope="col">{t('managedOrders.detail.lineTotal')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {order.data.lines.map((line) => (
-                    <tr key={line.slug}>
-                      <td>{t(`products.items.${line.slug}.name`)}</td>
-                      <td>{line.quantity}</td>
-                      <td>{formatMoney(line.unitPrice, i18n.language)}</td>
-                      <td>{formatMoney(line.lineTotal, i18n.language)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <th scope="row" colSpan={3}>
-                      {t('managedOrders.detail.total')}
-                    </th>
-                    <td>{formatMoney(order.data.total, i18n.language)}</td>
-                  </tr>
-                </tfoot>
-              </table>
+              <OrderLinesTable lines={order.data.lines} total={order.data.total} />
             </section>
 
             <section className={`${styles.card} ${styles.wide}`}>

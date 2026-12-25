@@ -26,7 +26,7 @@ const EMPTY: ContactMessageForm = {
 };
 
 /**
- * Mensaje de contacto (POST ~/contact-messages en la fase 2). En la demostración
+ * Mensaje de contacto (POST ~/contact-messages, aún sin hacer en la API). De momento
  * valida como la API y avisa de que el envío llegará pronto, sin guardar nada.
  */
 export const ContactForm = () => {

@@ -371,25 +371,6 @@
   overflow-wrap: anywhere;
 }
 
-.lines {
-  width: 100%;
-  font-size: var(--font-size-sm);
-  border-collapse: collapse;
-}
-
-.lines th,
-.lines td {
-  padding: var(--space-2) var(--space-1);
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-}
-
-.lines tfoot th,
-.lines tfoot td {
-  border-bottom: 0;
-  font-weight: var(--font-weight-bold);
-}
-
 .timeline {
   display: flex;
   flex-direction: column;
@@ -453,10 +434,6 @@
 }
 
 @media (width >= 768px) {
-  .lines {
-    font-size: inherit;
-  }
-
   .filters {
     grid-template-columns: 1fr 12rem 14rem;
     align-items: end;

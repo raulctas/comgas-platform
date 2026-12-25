@@ -1,10 +1,9 @@
-import { InternalAxiosRequestConfig } from 'axios';
+import axios, { InternalAxiosRequestConfig } from 'axios';
 
 import { PRODUCTS } from 'data/products';
 
 import { createApiClient } from './api-client';
 import { ApiError } from './api-error';
-import { createHybridAdapter, isLiveRoute } from './mock/mock-adapter';
 
 describe('apiClient en modo simulado', () => {
   const client = createApiClient({ mode: 'mock', baseURL: '/api', getLanguage: () => 'en' });
@@ -49,8 +48,8 @@ describe('apiClient en modo simulado', () => {
   });
 });
 
-describe('apiClient en modo api (fase 2)', () => {
-  it('lleva a la red solo las rutas que ya sirve la API', async () => {
+describe('apiClient en modo api', () => {
+  it('lleva todas las rutas a la red, también las que los datos simulados conocen', async () => {
     const network = vi.fn(async (config: InternalAxiosRequestConfig) => ({
       data: [{ slug: 'desde-la-api' }],
       status: 200,
@@ -58,42 +57,13 @@ describe('apiClient en modo api (fase 2)', () => {
       headers: {},
       config,
     }));
-    const adapter = createHybridAdapter(network);
-    const client = createApiClient({ mode: 'mock', baseURL: '/api', getLanguage: () => 'es' });
-    client.defaults.adapter = adapter;
+    vi.spyOn(axios, 'getAdapter').mockReturnValue(network);
+    const client = createApiClient({ mode: 'api', baseURL: '/api', getLanguage: () => 'es' });
 
     const products = await client.get('/products');
-    // Las quejas aún no están en la API: siguen simuladas.
-    const complaint = await client.get('/complaints').catch((error: unknown) => error);
+    await client.get('/no-existe');
 
     expect(products.data).toEqual([{ slug: 'desde-la-api' }]);
-    expect(network).toHaveBeenCalledTimes(1);
-    expect(complaint).toBeDefined();
-  });
-
-  it('reconoce las rutas del catálogo, del contrato y de la compra', () => {
-    const live = (method: string, url: string) =>
-      isLiveRoute({ method, url, baseURL: '/api' } as InternalAxiosRequestConfig);
-
-    expect(live('POST', '/management/orders/ABCDEFGHJK/contact-attempts')).toBe(true);
-    expect(live('get', '/products')).toBe(true);
-    expect(live('get', '/products/recarga-10kg')).toBe(true);
-    expect(live('get', '/provinces')).toBe(true);
-    expect(live('get', '/provinces/0193e2c0-0000-7000-8000-000000000006/municipalities')).toBe(
-      true,
-    );
-    expect(live('get', '/pickup-points?provinceId=1')).toBe(true);
-    expect(live('post', '/products')).toBe(false);
-    expect(live('get', '/purchase-options')).toBe(true);
-    expect(live('post', '/orders')).toBe(true);
-    expect(live('get', '/orders')).toBe(true);
-    expect(live('get', '/orders/ABCDEFGHJK')).toBe(true);
-    expect(live('post', '/complaints')).toBe(false);
-  });
-
-  it('crea el cliente con el adaptador híbrido', () => {
-    const client = createApiClient({ mode: 'api', baseURL: '/api' });
-
-    expect(typeof client.defaults.adapter).toBe('function');
+    expect(network).toHaveBeenCalledTimes(2);
   });
 });

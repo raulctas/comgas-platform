@@ -16,10 +16,10 @@ import {
   toPickupVerification,
 } from './managed-orders.transformer';
 
-export const MANAGED_ORDERS_PAGE_SIZE = 20;
+const MANAGED_ORDERS_PAGE_SIZE = 20;
 
 /** Los que se muestran en cada lista del inicio. */
-export const DASHBOARD_ORDERS = 5;
+const DASHBOARD_ORDERS = 5;
 
 type OrdersParams = {
   statuses?: OrderStatus[];

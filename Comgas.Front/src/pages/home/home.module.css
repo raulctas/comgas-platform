@@ -90,7 +90,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.productGrid,
 .pointGrid,
 .steps {
   display: grid;
@@ -157,31 +156,6 @@
   color: var(--color-text-muted);
 }
 
-/* Contador (solo con entregas reales) */
-.counter {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-8) var(--container-padding);
-  background-color: var(--color-primary);
-  color: var(--color-text-on-primary);
-  text-align: center;
-}
-
-.counterValue {
-  font-family: var(--font-heading);
-  font-size: var(--font-size-5xl);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-tight);
-  color: var(--color-accent);
-}
-
-.counterNote {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-on-primary-muted);
-}
-
 /* Cierre */
 .closing {
   padding: var(--space-12) 0;
@@ -224,7 +198,6 @@
     padding: var(--space-20) 0;
   }
 
-  .productGrid,
   .steps {
     grid-template-columns: repeat(3, 1fr);
   }
