@@ -275,7 +275,10 @@ describe('Buy', () => {
 
     await user.type(pickup.getByRole('textbox', { name: /Nombre/ }), 'Pedro Gómez');
     await user.type(pickup.getByRole('textbox', { name: /Carné/ }), '90010154321');
-    await user.type(pickup.getByRole('textbox', { name: /Teléfono/ }), '+53 5 123 4567');
+    await user.type(pickup.getByRole('textbox', { name: /Teléfono/ }), '5 123 456');
+    await next(user, WHERE);
+    expect(await pickup.findByText(/Revisa el teléfono/)).toBeInTheDocument();
+    await user.type(pickup.getByRole('textbox', { name: /Teléfono/ }), '7');
     await next(user, WHERE);
     await waitFor(() => isOpen(PAY));
     expect(step(WHERE)).toHaveTextContent('Recoge Pedro Gómez');
@@ -302,7 +305,7 @@ describe('Buy', () => {
     expect(pickup.getByText(/Queda guardado para la próxima vez/)).toBeInTheDocument();
     expect(pickup.queryByRole('radio')).not.toBeInTheDocument();
     expect(pickup.getByRole('textbox', { name: /Nombre/ })).toHaveValue('Lucía Rodríguez');
-    expect(pickup.getByRole('textbox', { name: /Teléfono/ })).toHaveValue('+5351234567');
+    expect(pickup.getByRole('textbox', { name: /Teléfono/ })).toHaveValue('51234567');
     await user.type(pickup.getByRole('textbox', { name: /Carné/ }), '90010154321');
     await next(user, WHERE);
     expect(pickup.getByRole('alert')).toBeInTheDocument();
@@ -476,7 +479,7 @@ describe('Buy', () => {
     const payer = await goToPay(user);
 
     expect(payer.getByRole('combobox', { name: /País/ })).toHaveValue('ES');
-    expect(payer.getByRole('textbox', { name: /Teléfono/ })).toHaveValue('+34 600 000 000');
+    expect(payer.getByRole('textbox', { name: /Teléfono/ })).toHaveValue('600000000');
     expect(payer.getByDisplayValue('Lucía Rodríguez')).toBeInTheDocument();
     await user.type(payer.getByRole('textbox', { name: /Correo/ }), 'no-es-correo');
     await user.tab();

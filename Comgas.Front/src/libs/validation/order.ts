@@ -1,13 +1,14 @@
 import { z } from 'zod';
 
+import { optionalPhone } from './contract';
 import { message } from './messages';
-import { email, mustAccept, optionalText, requiredText } from './rules';
+import { email, mustAccept, requiredText } from './rules';
 
 /** PayerInput + aceptación de las condiciones de venta (PlaceOrderCommand.acceptsTerms). */
 export const payerSchema = z.object({
   fullName: requiredText(2, 120),
   email: email(),
-  phone: optionalText(30),
+  phone: optionalPhone(),
   countryId: z.string().regex(/^[A-Z]{2}$/, message('country')),
   acceptsTerms: mustAccept('acceptTerms'),
 });

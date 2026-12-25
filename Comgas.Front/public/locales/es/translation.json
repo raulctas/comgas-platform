@@ -671,7 +671,7 @@
     "reservationCode": "El código de reserva tiene 10 letras y números.",
     "acceptPrivacy": "Tienes que aceptar la política de privacidad.",
     "nationalId": "El carné de identidad tiene 11 dígitos, sin espacios ni letras.",
-    "phone": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
+    "phone": "Revisa el teléfono: faltan o sobran cifras. En Cuba son 8 dígitos, por ejemplo 5 123 4567.",
     "acceptTerms": "Tienes que aceptar las condiciones.",
     "country": "Elige el país de quien paga."
   },
@@ -1841,7 +1841,7 @@
     "address": "Dirección",
     "municipalityPlaceholder": "Elige el municipio",
     "errors": {
-      "InvalidPhoneNumber": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
+      "InvalidPhoneNumber": "Revisa el teléfono: faltan o sobran cifras. En Cuba son 8 dígitos, por ejemplo 5 123 4567.",
       "InvalidNationalId": "El carné de identidad tiene que tener 11 dígitos.",
       "MunicipalityNotActive": "Todavía no entregamos en ese municipio. Elige otro o vuelve más adelante."
     }
@@ -1862,7 +1862,6 @@
     "nationalId": "Carné de identidad",
     "nationalIdHint": "11 dígitos. Se comprobará al entregar el pedido.",
     "phone": "Teléfono",
-    "phoneHint": "Con prefijo del país, por ejemplo +53 5 123 4567.",
     "save": "Guardar",
     "cancel": "Cancelar",
     "edit": "Editar",
@@ -1878,5 +1877,11 @@
   "accountInvite": {
     "signup": "Crear una cuenta",
     "login": "Iniciar sesión"
+  },
+  "phoneField": {
+    "prefix": "Prefijo del país",
+    "other": "Otro país",
+    "cubaHint": "8 dígitos, por ejemplo 5 123 4567.",
+    "otherHint": "Escribe el prefijo del país y el número, por ejemplo 81 90 1234 5678."
   }
 }

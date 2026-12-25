@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { SelectField } from 'components/select-field';
+import { PhoneField } from 'components/phone-field';
 import { TextField } from 'components/text-field';
 import { residenceOptions } from 'constants/countries';
+import { withDialingCode } from 'constants/dialing-codes';
 import { formatLanguage } from 'libs/format';
 import { CurrentUser, useUpdateProfile } from 'queries/accounts';
 
@@ -17,7 +19,7 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
   const update = useUpdateProfile();
   const [form, setForm] = useState({
     fullName: user.fullName,
-    phone: user.phone ?? '',
+    phone: withDialingCode(user.phone, user.countryId),
     countryId: user.countryId ?? '',
     languageCode: user.languageCode,
   });
@@ -29,7 +31,7 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
       onSubmit={(event) => {
         event.preventDefault();
         update.mutate(
-          { ...form, fullName: form.fullName.trim(), phone: form.phone.trim() || null },
+          { ...form, fullName: form.fullName.trim(), phone: form.phone || null },
           { onSuccess: onClose },
         );
       }}
@@ -43,15 +45,6 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
         value={form.fullName}
         onChange={set('fullName')}
       />
-      <TextField
-        label={t('signupPage.phone')}
-        hint={t('signupPage.optional')}
-        type="tel"
-        autoComplete="tel"
-        maxLength={30}
-        value={form.phone}
-        onChange={set('phone')}
-      />
       <SelectField
         label={t('signupPage.country')}
         placeholder={t('buyPage.payer.countryPlaceholder')}
@@ -59,6 +52,14 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
         options={residenceOptions(i18n.language)}
         value={form.countryId}
         onChange={set('countryId')}
+      />
+      <PhoneField
+        label={t('signupPage.phone')}
+        hint={t('signupPage.optional')}
+        autoComplete="tel"
+        defaultCountry={form.countryId}
+        value={form.phone}
+        onChange={(phone) => setForm((current) => ({ ...current, phone }))}
       />
       <SelectField
         label={t('accountPage.details.language')}

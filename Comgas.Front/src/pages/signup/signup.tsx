@@ -6,6 +6,7 @@ import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
+import { PhoneField } from 'components/phone-field';
 import { TextField } from 'components/text-field';
 import { residenceOptions } from 'constants/countries';
 import { routes } from 'constants/routes';
@@ -53,7 +54,7 @@ export const Signup = () => {
               fullName: form.fullName.trim(),
               email: form.email.trim(),
               password: form.password,
-              phone: form.phone.trim() || null,
+              phone: form.phone || null,
               countryId: form.countryId,
               languageCode: i18n.language.startsWith('en') ? 'en' : 'es',
               acceptsTerms: true,
@@ -91,15 +92,6 @@ export const Signup = () => {
           value={form.password}
           onChange={set('password')}
         />
-        <TextField
-          label={t('signupPage.phone')}
-          hint={t('signupPage.optional')}
-          type="tel"
-          autoComplete="tel"
-          maxLength={30}
-          value={form.phone}
-          onChange={set('phone')}
-        />
         <SelectField
           label={t('signupPage.country')}
           placeholder={t('buyPage.payer.countryPlaceholder')}
@@ -107,6 +99,14 @@ export const Signup = () => {
           options={residenceOptions(i18n.language)}
           value={form.countryId}
           onChange={set('countryId')}
+        />
+        <PhoneField
+          label={t('signupPage.phone')}
+          hint={t('signupPage.optional')}
+          autoComplete="tel"
+          defaultCountry={form.countryId}
+          value={form.phone}
+          onChange={(phone) => setForm((current) => ({ ...current, phone }))}
         />
         <CheckboxField
           label={

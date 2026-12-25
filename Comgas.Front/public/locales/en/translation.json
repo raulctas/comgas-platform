@@ -675,7 +675,7 @@
     "reservationCode": "The reservation code has 10 letters and numbers.",
     "acceptPrivacy": "You need to accept the privacy policy.",
     "nationalId": "The ID card number has 11 digits, with no spaces or letters.",
-    "phone": "Enter the phone number with the country code, for example +53 5 123 4567.",
+    "phone": "Check the phone number: digits are missing or extra. In Cuba it has 8 digits, for example 5 123 4567.",
     "acceptTerms": "You need to accept the terms.",
     "country": "Choose the payer’s country."
   },
@@ -1845,7 +1845,7 @@
     "address": "Address",
     "municipalityPlaceholder": "Choose the municipality",
     "errors": {
-      "InvalidPhoneNumber": "Write the phone number with the country code, for example +53 5 123 4567.",
+      "InvalidPhoneNumber": "Check the phone number: digits are missing or extra. In Cuba it has 8 digits, for example 5 123 4567.",
       "InvalidNationalId": "The ID card number has 11 digits.",
       "MunicipalityNotActive": "We do not deliver in that municipality yet. Choose another one or come back later."
     }
@@ -1866,7 +1866,6 @@
     "nationalId": "ID card number",
     "nationalIdHint": "11 digits. It will be checked when the order is handed over.",
     "phone": "Phone",
-    "phoneHint": "With the country code, for example +53 5 123 4567.",
     "save": "Save",
     "cancel": "Cancel",
     "edit": "Edit",
@@ -1882,5 +1881,11 @@
   "accountInvite": {
     "signup": "Create an account",
     "login": "Sign in"
+  },
+  "phoneField": {
+    "prefix": "Country dialling code",
+    "other": "Other country",
+    "cubaHint": "8 digits, for example 5 123 4567.",
+    "otherHint": "Enter the country code and the number, for example 81 90 1234 5678."
   }
 }

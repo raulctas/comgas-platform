@@ -30,7 +30,7 @@ export const ServicesSection = () => {
           >
             {[0, 1, 2].map((index) => (
               <li key={index}>
-                <ProductCardSkeleton />
+                <ProductCardSkeleton showImage />
               </li>
             ))}
           </ul>
@@ -50,7 +50,7 @@ export const ServicesSection = () => {
           <ul className={styles.productGrid}>
             {products.map((product) => (
               <li key={product.id}>
-                <ProductCard product={product} to={routes.productDetail(product.slug)} />
+                <ProductCard product={product} to={routes.productDetail(product.slug)} showImage />
               </li>
             ))}
           </ul>

@@ -4,8 +4,8 @@ import { message } from './messages';
 import { email, optionalText, requiredText } from './rules';
 
 export const NATIONAL_ID_PATTERN = /^[0-9]{11}$/;
-/** E.164: + y entre 7 y 15 dígitos. */
-export const PHONE_PATTERN = /^\+[1-9][0-9]{6,14}$/;
+/** E.164: + y entre 7 y 15 dígitos. Los de Cuba (+53) tienen siempre 8 tras el prefijo. */
+export const PHONE_PATTERN = /^\+(?:53[0-9]{8}|(?!53)[1-9][0-9]{6,14})$/;
 
 export const BUSINESS_TYPES = [
   'Mipyme',
@@ -36,6 +36,9 @@ const trimmed = (value: string) => value.trim();
 /** Se aceptan espacios, guiones y paréntesis al escribir un teléfono. */
 const compactPhone = (value: string) => value.replace(/[\s\-().]/g, '');
 
+/** Teléfono que puede quedar vacío. */
+export const optionalPhone = () => optionalMatching(PHONE_PATTERN, 'phone', compactPhone);
+
 /** ContactForm: quién recoge en Cuba. */
 export const contactSchema = z.object({
   fullName: requiredText(2, 120),
@@ -58,7 +61,7 @@ export type BusinessFormValues = z.input<typeof businessSchema>;
 const correction = z.object({
   holderFullName: requiredText(2, 120),
   nationalId: optionalMatching(NATIONAL_ID_PATTERN, 'nationalId', trimmed),
-  phone: optionalMatching(PHONE_PATTERN, 'phone', compactPhone),
+  phone: optionalPhone(),
   email: email(),
   provinceId: z.string(),
   municipalityId: z.string().transform((value) => value || null),
