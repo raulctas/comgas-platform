@@ -90,8 +90,8 @@ public sealed class TestAccountAdapters
         Assert.AreEqual(
             "otpauth://totp/ENERGY%20COMGAS:ana%40comgas.example?secret=ABC&issuer=ENERGY%20COMGAS&digits=6&period=30",
             Totp("ENERGY COMGAS").ProvisioningUri("ABC", "ana@comgas.example"));
-        StringAssert.StartsWith(Totp(null!).ProvisioningUri("ABC", "ana@comgas.example"), "otpauth://totp/COMGAS:");
-        StringAssert.StartsWith(Totp(string.Empty).ProvisioningUri("ABC", "ana@comgas.example"), "otpauth://totp/COMGAS:");
+        StringAssert.StartsWith(Totp(null!).ProvisioningUri("ABC", "ana@comgas.example"), "otpauth://totp/Energy%20Comgas:");
+        StringAssert.StartsWith(Totp(string.Empty).ProvisioningUri("ABC", "ana@comgas.example"), "otpauth://totp/Energy%20Comgas:");
     }
 
     [TestMethod]

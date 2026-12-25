@@ -66,6 +66,7 @@ public sealed partial class TestEmailTemplateRenderer
         StringAssert.StartsWith(spanish.TextBody, "Hola Ana <Pérez>:");
         StringAssert.Contains(spanish.TextBody, "Ver mi pedido: https://comgas.example/account/my-orders/R1");
         StringAssert.Contains(english.TextBody, "ENERGY & COMGAS SRL, RNC 130000000");
+        StringAssert.Contains(english.HtmlBody, "/logo-email.png\" alt=\"Energy Comgas\"");
     }
 
     [TestMethod]

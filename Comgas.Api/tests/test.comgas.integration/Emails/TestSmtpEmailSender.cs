@@ -67,7 +67,7 @@ public sealed class TestSmtpEmailSender
         var email = await LatestTo("ana@example.com");
         Assert.AreEqual("Pedido R1 pagado: tu QR de recogida", email.GetProperty("Subject").GetString());
         Assert.AreEqual("pedidos@comgas.example", email.GetProperty("From").GetProperty("Address").GetString());
-        Assert.AreEqual("COMGAS", email.GetProperty("From").GetProperty("Name").GetString());
+        Assert.AreEqual("Energy Comgas", email.GetProperty("From").GetProperty("Name").GetString());
         Assert.AreEqual("atencion@comgas.example", email.GetProperty("ReplyTo")[0].GetProperty("Address").GetString());
         StringAssert.Contains(email.GetProperty("HTML").GetString(), "<strong>Ana</strong>");
         StringAssert.Contains(email.GetProperty("Text").GetString(), "Hola Ana");

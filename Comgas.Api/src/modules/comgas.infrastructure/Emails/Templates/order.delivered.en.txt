@@ -7,4 +7,4 @@ We handed over order **{reservationCode}** at {pickupPointName} to {collectedBy}
 
 ?cylinders Cylinders delivered, with the gas checked on the scale: {cylinders}. They were weighed, and the seal and valve were checked, in front of the person who collected them.
 
-Thank you for trusting COMGAS.
+Thank you for trusting Energy Comgas.

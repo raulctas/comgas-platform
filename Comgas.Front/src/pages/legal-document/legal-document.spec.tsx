@@ -33,7 +33,7 @@ describe('textos legales', () => {
     expect(screen.getByText('Versión 0.1 · fecha pendiente')).toBeInTheDocument();
     expect(screen.getByText('Dato pendiente: RNC')).toBeInTheDocument();
     expect(container.querySelectorAll('mark').length).toBeGreaterThan(5);
-    expect(document.title).toBe('Aviso legal · COMGAS');
+    expect(document.title).toBe('Aviso legal · Energy Comgas');
   });
 
   it('la privacidad tiene la tabla de datos y enlaza a los otros textos', () => {

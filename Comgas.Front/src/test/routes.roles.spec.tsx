@@ -76,7 +76,7 @@ describe('qué ve cada rol', () => {
 
       // En la cabecera, solo el logotipo y la cuenta: los apartados están en el menú de la cuenta.
       expect(within(screen.getByRole('banner')).getAllByRole('link')).toHaveLength(1);
-      expect(screen.getByRole('link', { name: /COMGAS/ })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: /Energy Comgas/ })).toHaveAttribute(
         'href',
         paths.accountDashboard,
       );
@@ -94,7 +94,7 @@ describe('qué ve cada rol', () => {
 
   it('un cliente ve la web completa y, dentro de ella, sus pedidos', async () => {
     const { unmount } = renderAs('Customer', paths.products);
-    expect(await heading('Productos y servicios')).toBeInTheDocument();
+    expect(await heading('Productos')).toBeInTheDocument();
     unmount();
     vi.restoreAllMocks();
 

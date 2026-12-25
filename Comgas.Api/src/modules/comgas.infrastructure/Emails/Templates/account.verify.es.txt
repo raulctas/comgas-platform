@@ -1,8 +1,8 @@
-subject: Confirma tu correo en COMGAS
+subject: Confirma tu correo en Energy Comgas
 action: Confirmar mi correo | {confirmationUrl}
 ---
 Hola {fullName}:
 
-Para terminar de crear tu cuenta en COMGAS, confirma tu correo con el botón de abajo. El enlace vale 24 horas.
+Para terminar de crear tu cuenta en Energy Comgas, confirma tu correo con el botón de abajo. El enlace vale 24 horas.
 
 Si no has creado tú la cuenta, ignora este correo.

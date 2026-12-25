@@ -15,7 +15,7 @@ describe('NotFound', () => {
   it('pone el título de la pestaña', () => {
     renderWithProviders(<NotFound />);
 
-    expect(document.title).toBe('Página no encontrada · COMGAS');
+    expect(document.title).toBe('Página no encontrada · Energy Comgas');
   });
 });
 

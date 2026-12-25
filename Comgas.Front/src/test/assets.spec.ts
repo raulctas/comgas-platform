@@ -3,8 +3,8 @@ import { extname, join, resolve } from 'node:path';
 
 /**
  * Diseño de la web, Accesibilidad y rendimiento: imágenes en WebP con tamaño
- * declarado. Hoy la web solo usa SVG (ilustraciones y favicon); cuando lleguen las
- * fotos del cliente, estos tests impiden subirlas en otro formato o sin tamaño.
+ * declarado. Hoy la web solo usa SVG; cuando lleguen las fotos del cliente, estos tests
+ * impiden subirlas en otro formato o sin tamaño.
  */
 const ROOT = resolve(__dirname, '../..');
 
@@ -16,10 +16,39 @@ const filesIn = (folder: string): string[] =>
 
 const projectFiles = [...filesIn(join(ROOT, 'src')), ...filesIn(join(ROOT, 'public'))];
 
+/** Los iconos del teléfono, la vista previa de los enlaces y los correos no admiten WebP. */
+const BRAND_PNG = [
+  'apple-touch-icon.png',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png',
+  'logo-email.png',
+  'og-image.png',
+].map((name) => join(ROOT, 'public', name));
+
 describe('imágenes', () => {
-  it('las imágenes de mapa de bits son WebP', () => {
-    const raster = projectFiles.filter((file) =>
-      ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.avif'].includes(extname(file).toLowerCase()),
+  it('los iconos que nombran index.html y el manifiesto existen', () => {
+    const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+    const manifest = JSON.parse(readFileSync(join(ROOT, 'public/site.webmanifest'), 'utf8')) as {
+      icons: { src: string }[];
+    };
+    const named = [
+      ...[...html.matchAll(/<link rel="[^"]*"[^>]*href="([^"]+)"/g)].map(([, href]) => href),
+      ...[...html.matchAll(/content="https:\/\/www\.energycomgas\.com([^"]+)"/g)].map(
+        ([, path]) => path,
+      ),
+      ...manifest.icons.map(({ src }) => src),
+    ];
+
+    expect(named).toHaveLength(8);
+    expect(named.filter((path) => !projectFiles.includes(join(ROOT, 'public', path)))).toEqual([]);
+  });
+
+  it('las imágenes de mapa de bits son WebP, salvo las de la marca', () => {
+    const raster = projectFiles.filter(
+      (file) =>
+        !BRAND_PNG.includes(file) &&
+        ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.avif'].includes(extname(file).toLowerCase()),
     );
     expect(raster).toEqual([]);
   });

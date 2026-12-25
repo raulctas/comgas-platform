@@ -1,10 +1,9 @@
 {
   "meta": {
-    "title": "COMGAS · LPG in Cuba",
+    "title": "Energy Comgas · LPG in Cuba",
     "description": "Buy liquefied petroleum gas (LPG) for homes and businesses in Cuba, with collection at pickup points."
   },
   "common": {
-    "brandName": "COMGAS",
     "loading": "Loading",
     "homeLink": "Go to the home page",
     "languageSelector": "Website language",
@@ -26,12 +25,12 @@
       "repeatCta": "Repeat my last purchase"
     },
     "services": {
-      "eyebrow": "Services",
-      "title": "Three services, clear prices",
+      "eyebrow": "Products",
+      "title": "Three products, clear prices",
       "lead": "For families and businesses: small companies, self-employed workers, guesthouses, restaurants and more. Prices in US dollars.",
-      "loading": "Loading services",
-      "error": "We couldn't load the services.",
-      "allCta": "See all services"
+      "loading": "Loading products",
+      "error": "We couldn't load the products.",
+      "allCta": "See all products"
     },
     "howItWorks": {
       "eyebrow": "How it works",
@@ -98,7 +97,7 @@
     "helpAndInformation": "Help and information",
     "buy": "Buy",
     "sections": {
-      "products": "Products and services",
+      "products": "Products",
       "purchase": "Buying",
       "locations": "Locations and contact",
       "rights": "Rights and duties",
@@ -108,7 +107,7 @@
       "legal": "Legal information"
     },
     "items": {
-      "allProducts": "All services",
+      "allProducts": "All products",
       "newCylinder": "New cylinder with gas",
       "refill": "Cylinder refill",
       "installationModule": "Installation kit",
@@ -158,7 +157,7 @@
   "footer": {
     "tagline": "LPG for families and businesses in Cuba, bought online and collected at pickup points.",
     "links": "Links",
-    "copyright": "© {{year}} ENERGY & COMGAS",
+    "copyright": "© {{year}} Energy Comgas",
     "prices": "Prices in US dollars (USD)."
   },
   "products": {
@@ -206,12 +205,12 @@
     "phone": "Phone",
     "closed": "No opening hours published",
     "hoursLine": "{{days}}, {{opensAt}} to {{closesAt}}",
-    "services": "Services",
+    "services": "Products",
     "provisional": "Provisional details",
     "provisionalNote": "Address, opening hours and phone to be confirmed."
   },
   "productsPage": {
-    "title": "Products and services",
+    "title": "Products",
     "lead": "LPG in 10 kg cylinders and installation kits, for families and businesses. Buy online and pick up at your pickup point.",
     "notesTitle": "Before you buy",
     "notes": {
@@ -230,8 +229,8 @@
     }
   },
   "productDetail": {
-    "loading": "Loading the service",
-    "error": "We couldn't load this service.",
+    "loading": "Loading the product",
+    "error": "We couldn't load this product.",
     "buyCta": "Buy",
     "includesTitle": "What's included",
     "pickupTitle": "How pickup works",
@@ -240,9 +239,9 @@
       "how": "The person collecting shows their ID card and the QR code sent by email.",
       "invoice": "The electronic invoice arrives by email."
     },
-    "othersTitle": "Other services",
+    "othersTitle": "Other products",
     "notOnSale": "{{name}}: not on sale right now",
-    "seeOthers": "See the other services"
+    "seeOthers": "See the other products"
   },
   "pickupPointsPage": {
     "title": "Pickup points",
@@ -418,7 +417,7 @@
           },
           {
             "label": "Get help:",
-            "text": "do not try to repair the leak yourself. Contact the COMGAS emergency line (the number will be published here) or the emergency services."
+            "text": "do not try to repair the leak yourself. Contact the Energy Comgas emergency line (the number will be published here) or the emergency services."
           }
         ]
       },
@@ -451,7 +450,7 @@
   },
   "aboutUsPage": {
     "title": "About us",
-    "lead": "At ENERGY & COMGAS we bring LPG to families and businesses in Cuba: it is bought online from any country and collected at a pickup point.",
+    "lead": "At Energy Comgas we bring LPG to families and businesses in Cuba: it is bought online from any country and collected at a pickup point.",
     "missionTitle": "Mission",
     "mission": "To guarantee a reliable and safe supply of LPG in Cuba, through efficient, transparent and sustainable processes that strengthen the national economy and our customers’ trust.",
     "visionTitle": "Vision",
@@ -1299,7 +1298,7 @@
       "confirmText": "The order will go from “{{from}}” to “{{to}}”.",
       "reason": "Reason",
       "note": "Note (optional)",
-      "noteHint": "Only the COMGAS team can see it.",
+      "noteHint": "Only the Energy Comgas team can see it.",
       "confirm": "Confirm the change",
       "cancel": "Cancel",
       "conflict": "The order changed while you were looking at it. Check how it is now and try again.",
@@ -1310,7 +1309,7 @@
     "notes": {
       "title": "Internal notes",
       "label": "New note",
-      "hint": "For example: “The brother will collect it”. Only the COMGAS team sees it.",
+      "hint": "For example: “The brother will collect it”. Only the Energy Comgas team sees it.",
       "save": "Save the note",
       "error": "We couldn't save the note. Please try again.",
       "add": "Add a note"

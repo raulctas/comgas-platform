@@ -19,20 +19,14 @@ test('cambiar de idioma traduce la web, el título y lang, y se recuerda', async
 
   await (await languageSelector(page)).getByRole('button', { name: 'English' }).click();
 
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Products and services' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Products' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page).toHaveTitle('Products and services · COMGAS');
+  await expect(page).toHaveTitle('Products · Energy Comgas');
   await expect(page.getByText('$105')).toBeVisible();
 
   await page.reload();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Products and services' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Products' })).toBeVisible();
 
   await page.goto('/products?lng=es');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Productos y servicios' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Productos' })).toBeVisible();
 });

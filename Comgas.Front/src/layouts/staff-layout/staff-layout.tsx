@@ -32,7 +32,7 @@ export const StaffLayout = () => {
       </a>
       <header className={styles.header}>
         <div className={styles.bar}>
-          <BrandLogo tone="dark" compact to={routes.accountDashboard} />
+          <BrandLogo tone="dark" to={routes.accountDashboard} />
           <AccountMenu />
         </div>
       </header>

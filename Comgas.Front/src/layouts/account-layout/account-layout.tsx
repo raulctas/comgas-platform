@@ -36,7 +36,7 @@ export const AccountLayout = () => {
           <ul>
             {BENEFITS.map(({ key, Icon }) => (
               <li key={key} className={styles.benefit}>
-                <Icon className={styles.benefitIcon} aria-hidden="true" strokeWidth={1.5} />
+                <Icon className={styles.benefitIcon} aria-hidden="true" />
                 <div>
                   <h2>{t(`accountLayout.benefits.${key}.title`)}</h2>
                   <p>{t(`accountLayout.benefits.${key}.text`)}</p>

@@ -7,4 +7,4 @@ Hemos entregado el pedido **{reservationCode}** en {pickupPointName} a {collecte
 
 ?cylinders Cilindros entregados, con el gas comprobado en la báscula: {cylinders}. Se han pesado y se han revisado el sello y la válvula delante de quien lo recogió.
 
-Gracias por confiar en COMGAS.
+Gracias por confiar en Energy Comgas.
