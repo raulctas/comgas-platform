@@ -19,7 +19,7 @@
     "hero": {
       "eyebrow": "LPG in Cuba",
       "lead": "Buy gas from any country, for yourself or a relative in Cuba: choose what you need and where it is collected, create your account and pay by card.",
-      "buyCta": "Buy gas",
+      "buyCta": "Buy",
       "note": "Pick up at your point from 24 hours after payment, with your QR code and ID card.",
       "howCta": "How it works",
       "repeatCta": "Repeat my last purchase"
@@ -111,7 +111,7 @@
       "newCylinder": "New cylinder with gas",
       "refill": "Cylinder refill",
       "installationModule": "Installation kit",
-      "buy": "Buy gas",
+      "buy": "Buy",
       "trackOrder": "Track my order",
       "howItWorks": "How it works",
       "pickupPoints": "Pickup points",
@@ -743,7 +743,7 @@
     "pickup": "You pick up at {{name}} from 24 hours after payment."
   },
   "buyPage": {
-    "title": "Buy gas",
+    "title": "Buy",
     "lead": "Choose what you need, where it is collected in Cuba and who will collect it. You pay by card from any country.",
     "stepOf": "Step {{number}} of {{total}}:",
     "change": "Change",
@@ -1427,7 +1427,7 @@
   "myOrders": {
     "title": "My orders",
     "empty": "You haven't placed any orders yet.",
-    "buy": "Place an order",
+    "buy": "Buy",
     "items_one": "{{count}} item",
     "items_other": "{{count}} items",
     "back": "Back to my orders",

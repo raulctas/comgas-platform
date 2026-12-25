@@ -19,7 +19,7 @@
     "hero": {
       "eyebrow": "Gas licuado en Cuba",
       "lead": "Compra el gas desde cualquier país, para ti o para un familiar en Cuba: eliges qué necesitas y dónde se recoge, creas tu cuenta y pagas con tarjeta.",
-      "buyCta": "Comprar gas",
+      "buyCta": "Comprar",
       "note": "Recoges en tu punto a partir de las 24 horas del pago, con tu código QR y tu carné.",
       "howCta": "Cómo funciona",
       "repeatCta": "Repetir mi última compra"
@@ -111,7 +111,7 @@
       "newCylinder": "Cilindro nuevo con gas",
       "refill": "Recarga de cilindro",
       "installationModule": "Módulo de instalación",
-      "buy": "Comprar gas",
+      "buy": "Comprar",
       "trackOrder": "Seguir mi pedido",
       "howItWorks": "Cómo funciona",
       "pickupPoints": "Puntos de entrega",
@@ -739,7 +739,7 @@
     "pickup": "Recoges en {{name}} a partir de las 24 horas del pago."
   },
   "buyPage": {
-    "title": "Comprar gas",
+    "title": "Comprar",
     "lead": "Elige lo que necesitas, dónde se recoge en Cuba y quién va a recogerlo. Pagas con tarjeta desde cualquier país.",
     "stepOf": "Paso {{number}} de {{total}}:",
     "change": "Cambiar",
@@ -1423,7 +1423,7 @@
   "myOrders": {
     "title": "Mis pedidos",
     "empty": "Todavía no has hecho ningún pedido.",
-    "buy": "Hacer un pedido",
+    "buy": "Comprar",
     "items_one": "{{count}} artículo",
     "items_other": "{{count}} artículos",
     "back": "Volver a mis pedidos",

@@ -148,6 +148,11 @@ public sealed class TestContractPersistence : IntegrationTesterBase
         repository.Insert(Contact(owner, "Pedro Gómez", "90010154321"));
         await UnitOfWork(context).CommitAsync(CancellationToken);
         Assert.AreEqual(2, (await repository.GetByOwner(owner, CancellationToken)).Count);
+
+        // El borrado es lógico: sigue guardado, con la fecha, aunque no aparezca en su lista.
+        var deleted = await context.Set<Contact>().IgnoreQueryFilters().AsNoTracking().SingleAsync(contact => contact.Id == pedro.Id, CancellationToken);
+        Assert.IsTrue(deleted.Deleted);
+        Assert.IsNotNull(deleted.DeletedAt);
     }
 
     /// <summary>De varios contratos por cuenta a uno, con sus titulares como contactos.</summary>
