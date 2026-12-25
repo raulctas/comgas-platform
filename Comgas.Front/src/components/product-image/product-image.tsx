@@ -22,16 +22,13 @@ interface ProductImageProps {
   loading?: 'lazy' | 'eager';
 }
 
-/**
- * Imagen de cada producto, creada en 3D. Lleva la marca «Imagen ilustrativa» para no
- * confundirla con una foto; se quita cuando haya fotos reales.
- */
+/** Imagen de cada producto, creada en 3D hasta tener fotos reales. */
 export const ProductImage = ({ type, loading = 'lazy' }: ProductImageProps) => {
   const { t } = useTranslation();
   const { full, small } = IMAGES[type];
 
   return (
-    <figure className={styles.figure}>
+    <div className={styles.frame}>
       <img
         className={styles.image}
         src={full}
@@ -42,7 +39,6 @@ export const ProductImage = ({ type, loading = 'lazy' }: ProductImageProps) => {
         loading={loading}
         alt={t(`products.imageAlt.${type}`)}
       />
-      <figcaption className={styles.caption}>{t('products.illustrativeImage')}</figcaption>
-    </figure>
+    </div>
   );
 };

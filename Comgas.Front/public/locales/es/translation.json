@@ -166,7 +166,7 @@
       "cilindro-nuevo-10kg": {
         "name": "Cilindro nuevo con gas",
         "description": "Un cilindro nuevo con 10 kg de gas licuado. El cilindro pasa a ser tuyo.",
-        "audience": "Para familias y negocios, hasta su límite de cilindros.",
+        "audience": "Para familias y negocios, hasta dos por pedido.",
         "priceUnit": "cilindro con 10 kg",
         "includes": [
           "Un cilindro nuevo, que pasa a ser 100 % tuyo",
@@ -197,7 +197,6 @@
         ]
       }
     },
-    "illustrativeImage": "Imagen ilustrativa",
     "imageAlt": {
       "newCylinder": "Cilindro azul de 10 kg con precinto naranja",
       "refill": "Cilindro vacío que se cambia por uno lleno",
@@ -221,7 +220,7 @@
     "notes": {
       "audience": {
         "title": "Familias y negocios",
-        "text": "Hay un límite de cilindros: dos por familia y diez por negocio, por ahora."
+        "text": "Compran igual: los mismos productos y precios. Cada pedido puede llevar hasta dos cilindros nuevos."
       },
       "container": {
         "title": "En la recarga, tu cilindro vacío",
@@ -312,9 +311,9 @@
         ]
       },
       "limits": {
-        "title": "Cuántos cilindros se pueden tener",
+        "title": "Cuántos cilindros se pueden comprar",
         "text": [
-          "Se pueden comprar cilindros nuevos hasta un límite: por ahora, dos por familia y diez por negocio. Las recargas pueden ser tantas como cilindros se tengan, y los módulos de instalación se pueden comprar siempre."
+          "Cada pedido puede llevar hasta dos cilindros nuevos, y se pueden hacer varios pedidos. Las recargas pueden ser tantas como cilindros se tengan, y los módulos de instalación se pueden comprar siempre."
         ]
       }
     }
@@ -563,13 +562,13 @@
           {
             "q": "¿Pueden comprar los negocios?",
             "a": [
-              "Sí: mipymes, trabajadores por cuenta propia, iglesias, hostales, restaurantes, empresas 100 % extranjeras y otros. En la primera compra se indica el tipo de negocio, su nombre y su NIT."
+              "Sí: mipymes, trabajadores por cuenta propia, hostales, restaurantes y otros. Compran igual que cualquier persona, con los mismos productos y precios."
             ]
           },
           {
-            "q": "¿Cuántos cilindros se pueden tener?",
+            "q": "¿Cuántos cilindros se pueden comprar?",
             "a": [
-              "Por ahora, hasta dos cilindros por familia y hasta diez por negocio. Recargas, tantas como cilindros se tengan."
+              "Hasta dos cilindros nuevos en cada pedido, y se pueden hacer varios pedidos. Recargas, tantas como cilindros se tengan."
             ]
           }
         ]
@@ -716,15 +715,6 @@
       "send": "Enviar"
     }
   },
-  "businessType": {
-    "Mipyme": "Mipyme",
-    "SelfEmployed": "Trabajador por cuenta propia",
-    "Church": "Iglesia",
-    "Hostel": "Hostal",
-    "Restaurant": "Restaurante",
-    "ForeignCompany": "Empresa 100 % extranjera",
-    "Other": "Otro"
-  },
   "quantity": {
     "decrease": "Quitar uno de {{label}}",
     "increase": "Añadir uno de {{label}}",
@@ -754,24 +744,15 @@
       "text": "Lo que has elegido queda guardado y sigues justo aquí. Con la cuenta ves tus pedidos, su código QR y repites una compra en un momento."
     },
     "services": {
-      "newCylinderHint_one": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
-      "newCylinderHint_other": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
-      "newCylinderLimit_one": "Ya tienes el máximo de cilindros ({{count}}).",
-      "newCylinderLimit_other": "Ya tienes el máximo de cilindros ({{count}}).",
       "refillHint_one": "Hasta {{count}} recarga: tantas como cilindros tienes.",
       "refillHint_other": "Hasta {{count}} recargas: tantas como cilindros tienes.",
-      "noCylinders_one": "Aún no tienes cilindros: compra primero un cilindro nuevo.",
-      "noCylinders_other": "Aún no tienes cilindros: compra primero un cilindro nuevo.",
-      "unavailable_one": "Ahora no está disponible.",
-      "unavailable_other": "Ahora no está disponible.",
+      "noCylinders": "Aún no tienes cilindros: compra primero un cilindro nuevo.",
+      "unavailable": "Ahora no está disponible.",
       "refillNote": "Quien lo recoja tiene que llevar uno de tus cilindros, vacío y en buen estado. Sin él no se entrega el lleno ni se devuelve el importe.",
       "chooseOne": "Elige al menos un producto para continuar.",
       "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar.",
-      "isBusiness": "Es para un negocio en Cuba (puede tener hasta 10 cilindros)",
-      "partial": "Algo de lo que elegiste no se puede comprar con tu cuenta: ya tienes cilindros. Revisa las cantidades antes de continuar.",
       "guestRefill": "¿Ya tienes cilindros? <login>Inicia sesión</login> para recargarlos.",
-      "guestCylinderHint_one": "El cilindro pasa a ser tuyo. Puedes tener hasta {{limit}}.",
-      "guestCylinderHint_other": "El cilindro pasa a ser tuyo. Puedes tener hasta {{limit}}."
+      "newCylinderHint": "El cilindro pasa a ser tuyo. Puedes comprar hasta {{limit}} por pedido."
     },
     "pickup": {
       "rules": "Se podrá recoger a partir de 24 horas después del pago, con el código QR y el carné de quien lo recoge. Si 72 horas después no se ha recogido, te contactaremos.",
@@ -877,7 +858,7 @@
     "table": [
       [
         "Titular del contrato",
-        "Nombre, carné de identidad, teléfono, correo, domicilio y, si es un negocio, su nombre, tipo y NIT",
+        "Nombre, carné de identidad, teléfono, correo y domicilio",
         "Darte de alta, entregarte el pedido en el punto que se elija (comprobando tu carné y el código QR), avisarte si no lo recoges y controlar los cilindros",
         "Para cumplir el contrato de servicio"
       ],
@@ -1034,7 +1015,7 @@
       {
         "title": "Quién puede comprar",
         "text": [
-          "Cualquier persona mayor de edad, con un número de contrato válido y una tarjeta emitida fuera de Cuba. El pedido se entrega al titular del contrato en el punto de entrega elegido al comprar. Cada contrato puede comprar cilindros nuevos hasta el límite de su tipo (2 para familias y 10 para negocios, provisional) y tantas recargas como cilindros tenga."
+          "Cualquier persona mayor de edad, con un número de contrato válido y una tarjeta emitida fuera de Cuba. El pedido se entrega al titular del contrato en el punto de entrega elegido al comprar. Cada pedido puede llevar hasta 2 cilindros nuevos (provisional) y tantas recargas como cilindros tenga el contrato."
         ]
       },
       {
@@ -1825,16 +1806,6 @@
     }
   },
   "contractFields": {
-    "segment": "Tipo",
-    "segments": {
-      "Family": "Familia",
-      "Business": "Negocio"
-    },
-    "business": "Negocio",
-    "businessType": "Tipo de negocio",
-    "businessTypePlaceholder": "Elige el tipo de negocio",
-    "businessName": "Nombre del negocio",
-    "taxId": "NIT",
     "holder": "Cliente",
     "since": "Desde",
     "email": "Correo electrónico",

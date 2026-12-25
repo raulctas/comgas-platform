@@ -1,5 +1,4 @@
 using Comgas.Application.Business.Catalog;
-using Comgas.Domain.Contracts;
 using Comgas.Domain.Products;
 
 namespace Comgas.Application.Business.Contracts;
@@ -7,11 +6,10 @@ namespace Comgas.Application.Business.Contracts;
 public sealed record PurchaseOptionDto(Guid ProductId, string Slug, ProductType Type, MoneyDto Price, int MaxItemsQuantity);
 
 /// <summary>
-/// Lo que puede comprar un cliente. HasContract: si ya ha comprado y, por tanto, su tipo (familia o negocio) está fijado.
+/// Lo que puede comprar un cliente. HasContract: si ya ha comprado.
 /// El punto y el contacto son los de la última compra; pueden haberse cerrado o borrado después.
 /// </summary>
 public sealed record PurchaseOptionsDto(
-    CustomerSegment Segment,
     bool HasContract,
     Guid? SuggestedPickupPointId,
     Guid? SuggestedContactId,

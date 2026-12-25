@@ -28,7 +28,7 @@ interface PayerStepProps {
   /** Si en este entorno se puede pagar en línea. */
   isPaymentAvailable: boolean;
   /** Lo elegido en los pasos anteriores. */
-  purchase: Pick<PlaceOrderInput, 'pickupPointId' | 'contactId' | 'lines' | 'business'>;
+  purchase: Pick<PlaceOrderInput, 'pickupPointId' | 'contactId' | 'lines'>;
   /** Quien compra: sus datos rellenan los del pagador, que se pueden cambiar. */
   user: CurrentUser;
 }

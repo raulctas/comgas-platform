@@ -83,7 +83,7 @@ public sealed partial class TestComgasDatabase : IntegrationTesterBase
             .Where(type => type.ClrType.IsGenericType && type.ClrType.GetGenericTypeDefinition() == typeof(EnumerationRow<>))
             .ToList();
 
-        Assert.AreEqual(19, enumerationTypes.Count);
+        Assert.AreEqual(17, enumerationTypes.Count);
         foreach (var type in enumerationTypes)
         {
             var values = Enum.GetValues(type.ClrType.GetGenericArguments()[0]);

@@ -1,5 +1,4 @@
 using Comgas.Application.Business.Catalog;
-using Comgas.Domain.Contracts;
 using Comgas.Domain.Orders;
 
 namespace Comgas.Application.Business.Orders.Management;
@@ -12,7 +11,6 @@ public sealed record ManagedOrderSummaryDto(
     DateTime? PaidAt,
     DateTime? PickupAvailableFrom,
     string ContractNumber,
-    CustomerSegment Segment,
     string HolderFullName,
     string PickupFullName,
     string PickupPhone,

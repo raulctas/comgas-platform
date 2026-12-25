@@ -23,7 +23,6 @@ const order = (code: string, status: string, holder: string, isNotCollected = fa
   status,
   createdAt: '2026-12-20T18:05:00Z',
   contractNumber: 'CG-2026-000123-4',
-  segment: 'Family',
   holderFullName: holder,
   pickupFullName: 'Luis Gómez Pérez',
   pickupPhone: '+5355000001',

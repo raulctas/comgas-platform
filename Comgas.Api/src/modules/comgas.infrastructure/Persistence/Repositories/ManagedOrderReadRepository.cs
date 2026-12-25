@@ -20,7 +20,7 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             from order in context.Set<Order>().AsNoTracking()
             join contract in context.Set<Contract>().AsNoTracking() on order.ContractId equals contract.Id
             join point in context.Set<PickupPoint>().AsNoTracking() on order.PickupPointId equals point.Id
-            select new { Order = order, contract.Number, contract.Segment, PointName = point.Name };
+            select new { Order = order, contract.Number, PointName = point.Name };
 
         if (filter.Statuses is { Count: > 0 } statuses)
         {
@@ -104,7 +104,6 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             row.Order.PaidAt,
             row.Order.PickupAvailableFrom,
             row.Number.Value,
-            row.Segment,
             row.Order.Holder.FullName,
             row.Order.Pickup.FullName,
             row.Order.Pickup.Phone,

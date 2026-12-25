@@ -1,12 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using Comgas.BuildingBlocks.Application.Messaging;
-using Comgas.Domain.Contracts;
 
 namespace Comgas.Application.Business.Orders.Commands.PlaceOrder;
 
 /// <summary>
 /// POST ~/orders (HU-06): solo un cliente con el correo confirmado. Con las líneas, el punto, el contacto que recoge y
-/// quién paga. En la primera compra se crea su contrato; Business, solo entonces y si es para un negocio.
+/// quién paga. En la primera compra se crea su contrato.
 /// </summary>
 public sealed record PlaceOrderCommand : Command<PlacedOrderDto>, IValidatableObject
 {
@@ -22,9 +21,6 @@ public sealed record PlaceOrderCommand : Command<PlacedOrderDto>, IValidatableOb
 
     [Required]
     public PayerInput Payer { get; init; } = new();
-
-    /// <summary>En la primera compra, si es para un negocio. Después no cambia nada.</summary>
-    public BusinessInput? Business { get; init; }
 
     [Required]
     [RegularExpression("^(es|en)$")]
@@ -78,17 +74,4 @@ public sealed record PayerInput
     [Required]
     [StringLength(2, MinimumLength = 2)]
     public string CountryId { get; init; } = string.Empty;
-}
-
-public sealed record BusinessInput
-{
-    [Required]
-    public BusinessType? BusinessType { get; init; }
-
-    [Required]
-    [StringLength(Contract.BusinessNameMaxLength, MinimumLength = 2)]
-    public string BusinessName { get; init; } = string.Empty;
-
-    [StringLength(Contract.TaxIdMaxLength)]
-    public string? TaxId { get; init; }
 }

@@ -33,7 +33,7 @@ describe('ProductDetail', () => {
       'href',
       '/buy?product=recarga-10kg',
     );
-    expect(screen.getByText('Imagen ilustrativa')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Cilindro|Regulador/ })).toBeInTheDocument();
     expect(document.title).toBe('Recarga de 10 kg · Energy Comgas');
   });
 

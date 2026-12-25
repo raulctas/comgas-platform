@@ -54,24 +54,19 @@ public sealed class TestOrdersApi
         using var client = await Factory.CreateCustomerClient();
         var contact = await ComgasApiFactory.NewContact(client);
         var cylinder = await ProductId(client, "cilindro-nuevo-10kg");
-        var before = await Options(client, isBusiness: true);
-        Assert.AreEqual("Business", before.GetProperty("segment").GetString());
+        var before = await Options(client);
         Assert.IsFalse(before.GetProperty("hasContract").GetBoolean());
-        Assert.AreEqual("Family", (await Options(client)).GetProperty("segment").GetString());
 
-        using var withoutName = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 3) with { Business = new BusinessForm("Hostel", string.Empty) });
-        Assert.AreEqual("Validation", (await Json(withoutName, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
-        var first = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 3) with { Business = new BusinessForm("Hostel", "Hostal Sol") }), HttpStatusCode.Created);
+        var first = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 2)), HttpStatusCode.Created);
         var second = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 1)), HttpStatusCode.Created);
 
         var number = Number(first);
         Assert.AreEqual(number, Number(second));
         var options = await Options(client);
-        Assert.AreEqual("Business", options.GetProperty("segment").GetString());
         Assert.IsTrue(options.GetProperty("hasContract").GetBoolean());
         Assert.AreEqual(CrucesPoint, options.GetProperty("suggestedPickupPointId").GetString());
         Assert.AreEqual(contact, options.GetProperty("suggestedContactId").GetGuid());
-        CollectionAssert.AreEqual(new[] { 10, 0, 10 }, options.GetProperty("options").EnumerateArray().Select(option => option.GetProperty("maxItemsQuantity").GetInt32()).ToArray());
+        CollectionAssert.AreEqual(new[] { 2, 0, 10 }, options.GetProperty("options").EnumerateArray().Select(option => option.GetProperty("maxItemsQuantity").GetInt32()).ToArray());
         await using (var database = Database())
         {
             var contract = await database.Set<Contract>().SingleAsync(item => item.Number == ContractNumber.Parse(number));
@@ -198,8 +193,7 @@ public sealed class TestOrdersApi
         new PayerForm("Ana Payer", "ana@example.com", null, "ES"),
         "es",
         true,
-        Guid.CreateVersion7(),
-        null);
+        Guid.CreateVersion7());
 
     private static ComgasDbContext Database()
     {
@@ -208,8 +202,8 @@ public sealed class TestOrdersApi
         return new ComgasDbContext(options.Options);
     }
 
-    private static async Task<JsonElement> Options(HttpClient client, bool isBusiness = false) =>
-        await Json(await client.GetAsync(new Uri($"purchase-options?isBusiness={isBusiness}", UriKind.Relative)), HttpStatusCode.OK);
+    private static async Task<JsonElement> Options(HttpClient client) =>
+        await Json(await client.GetAsync(new Uri("purchase-options", UriKind.Relative)), HttpStatusCode.OK);
 
     internal static async Task<Guid> ProductId(HttpClient client, string slug)
     {
@@ -227,9 +221,7 @@ public sealed class TestOrdersApi
         }
     }
 
-    internal sealed record OrderForm(Guid ContactId, Guid PickupPointId, IReadOnlyList<OrderLineForm> Lines, PayerForm Payer, string LanguageCode, bool AcceptsTerms, Guid IdempotencyKey, BusinessForm? Business);
-
-    internal sealed record BusinessForm(string BusinessType, string BusinessName);
+    internal sealed record OrderForm(Guid ContactId, Guid PickupPointId, IReadOnlyList<OrderLineForm> Lines, PayerForm Payer, string LanguageCode, bool AcceptsTerms, Guid IdempotencyKey);
 
     internal sealed record OrderLineForm(Guid ProductId, int ItemsQuantity);
 

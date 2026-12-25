@@ -1235,17 +1235,6 @@ export interface components {
     /** @enum {string} */
     ProductType: 'NewCylinderWithGas' | 'Refill' | 'InstallationModule';
     /** @enum {string} */
-    CustomerSegment: 'Family' | 'Business';
-    /** @enum {string} */
-    BusinessType:
-      | 'Mipyme'
-      | 'SelfEmployed'
-      | 'Church'
-      | 'Hostel'
-      | 'Restaurant'
-      | 'ForeignCompany'
-      | 'Other';
-    /** @enum {string} */
     ContractStatus: 'Active' | 'Suspended' | 'Terminated';
     /** @enum {string} */
     ComplaintType: 'Contact' | 'Complaint' | 'Suggestion';
@@ -1268,7 +1257,6 @@ export interface components {
       | 'ContractNotFound'
       | 'ContractNotActive'
       | 'ContractInvalidStatusTransition'
-      | 'ContractBusinessDataRequired'
       | 'TermsNotAccepted'
       | 'CylinderLimitExceeded'
       | 'RefillExceedsHeldCylinders'
@@ -1433,11 +1421,10 @@ export interface components {
       slug: string;
       type: components['schemas']['ProductType'];
       price: components['schemas']['Money'];
-      /** @description 0 si no puede comprarlo ahora; en cilindro nuevo, límite del segmento menos cilindros que tiene */
+      /** @description 0 si no puede comprarlo ahora; en cilindro nuevo, el límite por pedido */
       maxItemsQuantity: number;
     };
     PurchaseOptionsDto: {
-      segment: components['schemas']['CustomerSegment'];
       /** @description false hasta la primera compra */
       hasContract: boolean;
       /** @description El de la última compra; puede haberse cerrado */
@@ -1552,12 +1539,6 @@ export interface components {
       /** @description provisional */
       itemsQuantity: number;
     };
-    BusinessInput: {
-      businessType: components['schemas']['BusinessType'];
-      businessName: string;
-      /** @description NIT */
-      taxId?: string | null;
-    };
     PayerInput: {
       fullName: string;
       /** Format: email */
@@ -1571,8 +1552,6 @@ export interface components {
       contactId: components['schemas']['Guid'];
       lines: components['schemas']['OrderLineInput'][];
       payer: components['schemas']['PayerInput'];
-      /** @description Solo en la primera compra y si es para un negocio */
-      business?: components['schemas']['BusinessInput'] | null;
       languageCode: components['schemas']['LanguageCode'];
       /** @constant */
       acceptsTerms: true;
@@ -1739,7 +1718,6 @@ export interface components {
       /** Format: date-time */
       pickupAvailableFrom?: string | null;
       contractNumber: components['schemas']['ContractNumber'];
-      segment: components['schemas']['CustomerSegment'];
       holderFullName: string;
       pickupFullName: string;
       pickupPhone: string;
@@ -1916,6 +1894,7 @@ export interface components {
       changedAt: string;
       authorName?: string | null;
       statusTo?: components['schemas']['ContractStatus'] | null;
+      /** @description BusinessType, BusinessName y TaxId, solo en correcciones antiguas */
       changedFields: (
         | 'HolderFullName'
         | 'NationalId'
@@ -1933,10 +1912,6 @@ export interface components {
     ManagedContractDto: {
       contractNumber: components['schemas']['ContractNumber'];
       status: components['schemas']['ContractStatus'];
-      segment: components['schemas']['CustomerSegment'];
-      businessType?: components['schemas']['BusinessType'] | null;
-      businessName?: string | null;
-      taxId?: string | null;
       holderFullName: string;
       nationalId: string | null;
       phone: string | null;
@@ -1959,9 +1934,6 @@ export interface components {
       rowVersion: number;
     };
     UpdateContractCommand: {
-      businessType?: components['schemas']['BusinessType'] | null;
-      businessName?: string | null;
-      taxId?: string | null;
       holderFullName: string;
       nationalId?: string | null;
       phone?: string | null;
@@ -2574,10 +2546,7 @@ export interface operations {
   };
   getPurchaseOptions: {
     parameters: {
-      query?: {
-        /** @description Si compra para un negocio. Solo cuenta antes de la primera compra */
-        isBusiness?: boolean;
-      };
+      query?: never;
       header?: never;
       path?: never;
       cookie?: never;

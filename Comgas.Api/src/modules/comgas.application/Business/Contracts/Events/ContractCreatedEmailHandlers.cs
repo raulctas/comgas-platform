@@ -16,13 +16,11 @@ public sealed class QueueCommercialContractCopyWhenCreatedContractDomainEventHan
     {
         ArgumentNullException.ThrowIfNull(domainEvent);
         var contract = await contracts.GetById(domainEvent.ContractId, cancellationToken);
-        var business = contract.Segment == CustomerSegment.Business;
         var data = new Dictionary<string, string>
         {
             ["contractNumber"] = contract.Number.Value,
-            ["segment"] = business ? "Negocio" : "Familia",
-            ["holderOrBusiness"] = business ? $"{contract.BusinessName} ({contract.HolderFullName})" : contract.HolderFullName,
-            ["nationalIdOrTaxId"] = contract.TaxId ?? contract.NationalId?.Value ?? string.Empty,
+            ["holderFullName"] = contract.HolderFullName,
+            ["nationalId"] = contract.NationalId?.Value ?? string.Empty,
             ["phone"] = contract.Phone?.Value ?? string.Empty,
             ["email"] = contract.Email,
         };

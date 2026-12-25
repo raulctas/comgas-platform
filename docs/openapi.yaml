@@ -270,11 +270,6 @@ paths:
         Pública. Con la sesión de un cliente cuentan sus cilindros; si su contrato está suspendido o de baja, 409 ContractNotActive. El contrato se crea solo en la
         primera compra.
       security: []
-      parameters:
-        - name: isBusiness
-          in: query
-          description: Si compra para un negocio. Solo cuenta antes de la primera compra
-          schema: {type: boolean, default: false}
       responses:
         '200':
           description: Opciones de compra
@@ -1702,12 +1697,6 @@ components:
     ProductType:
       type: string
       enum: [NewCylinderWithGas, Refill, InstallationModule]
-    CustomerSegment:
-      type: string
-      enum: [Family, Business]
-    BusinessType:
-      type: string
-      enum: [Mipyme, SelfEmployed, Church, Hostel, Restaurant, ForeignCompany, Other]
     ContractStatus:
       type: string
       enum: [Active, Suspended, Terminated]
@@ -1737,7 +1726,6 @@ components:
         - ContractNotFound
         - ContractNotActive
         - ContractInvalidStatusTransition
-        - ContractBusinessDataRequired
         - TermsNotAccepted
         - CylinderLimitExceeded
         - RefillExceedsHeldCylinders
@@ -1934,12 +1922,11 @@ components:
         slug: {type: string}
         type: {$ref: '#/components/schemas/ProductType'}
         price: {$ref: '#/components/schemas/Money'}
-        maxItemsQuantity: {type: integer, minimum: 0, description: '0 si no puede comprarlo ahora; en cilindro nuevo, límite del segmento menos cilindros que tiene'}
+        maxItemsQuantity: {type: integer, minimum: 0, description: '0 si no puede comprarlo ahora; en cilindro nuevo, el límite por pedido'}
     PurchaseOptionsDto:
       type: object
-      required: [segment, hasContract, suggestedPickupPointId, suggestedContactId, heldCylindersQuantity, options, isPaymentAvailable]
+      required: [hasContract, suggestedPickupPointId, suggestedContactId, heldCylindersQuantity, options, isPaymentAvailable]
       properties:
-        segment: {$ref: '#/components/schemas/CustomerSegment'}
         hasContract: {type: boolean, description: false hasta la primera compra}
         suggestedPickupPointId:
           description: El de la última compra; puede haberse cerrado
@@ -2084,13 +2071,6 @@ components:
       properties:
         productId: {$ref: '#/components/schemas/Guid'}
         itemsQuantity: {type: integer, minimum: 1, maximum: 10, description: provisional}
-    BusinessInput:
-      type: object
-      required: [businessType, businessName]
-      properties:
-        businessType: {$ref: '#/components/schemas/BusinessType'}
-        businessName: {type: string, minLength: 2, maxLength: 150}
-        taxId: {type: [string, 'null'], maxLength: 20, description: NIT}
     PayerInput:
       type: object
       required: [fullName, email, countryId]
@@ -2113,11 +2093,6 @@ components:
           maxItems: 3
           items: {$ref: '#/components/schemas/OrderLineInput'}
         payer: {$ref: '#/components/schemas/PayerInput'}
-        business:
-          description: Solo en la primera compra y si es para un negocio
-          oneOf:
-            - $ref: '#/components/schemas/BusinessInput'
-            - type: 'null'
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
         acceptsTerms: {type: boolean, const: true}
         idempotencyKey: {$ref: '#/components/schemas/Guid'}
@@ -2322,7 +2297,6 @@ components:
         - reservationCode
         - status
         - contractNumber
-        - segment
         - holderFullName
         - pickupFullName
         - pickupPhone
@@ -2342,7 +2316,6 @@ components:
         paidAt: {type: [string, 'null'], format: date-time}
         pickupAvailableFrom: {type: [string, 'null'], format: date-time}
         contractNumber: {$ref: '#/components/schemas/ContractNumber'}
-        segment: {$ref: '#/components/schemas/CustomerSegment'}
         holderFullName: {type: string}
         pickupFullName: {type: string}
         pickupPhone: {type: string}
@@ -2583,21 +2556,15 @@ components:
             - type: 'null'
         changedFields:
           type: array
+          description: BusinessType, BusinessName y TaxId, solo en correcciones antiguas
           items: {type: string, enum: [HolderFullName, NationalId, Phone, Email, MunicipalityId, Address, BusinessType, BusinessName, TaxId, LanguageCode]}
         note: {type: string}
     ManagedContractDto:
       type: object
-      required: [contractNumber, status, segment, holderFullName, nationalId, phone, email, provinceId, provinceName, municipalityId, municipalityName, address, languageCode, createdAt, heldCylindersQuantity, ordersQuantity, openOrdersQuantity, changes, rowVersion]
+      required: [contractNumber, status, holderFullName, nationalId, phone, email, provinceId, provinceName, municipalityId, municipalityName, address, languageCode, createdAt, heldCylindersQuantity, ordersQuantity, openOrdersQuantity, changes, rowVersion]
       properties:
         contractNumber: {$ref: '#/components/schemas/ContractNumber'}
         status: {$ref: '#/components/schemas/ContractStatus'}
-        segment: {$ref: '#/components/schemas/CustomerSegment'}
-        businessType:
-          oneOf:
-            - $ref: '#/components/schemas/BusinessType'
-            - type: 'null'
-        businessName: {type: [string, 'null']}
-        taxId: {type: [string, 'null']}
         holderFullName: {type: string}
         nationalId: {type: [string, 'null']}
         phone: {type: [string, 'null']}
@@ -2625,12 +2592,6 @@ components:
       type: object
       required: [holderFullName, email, languageCode, note, rowVersion]
       properties:
-        businessType:
-          oneOf:
-            - $ref: '#/components/schemas/BusinessType'
-            - type: 'null'
-        businessName: {type: [string, 'null'], minLength: 2, maxLength: 150}
-        taxId: {type: [string, 'null'], maxLength: 20}
         holderFullName: {type: string, minLength: 2, maxLength: 120}
         nationalId: {type: [string, 'null'], pattern: '^[0-9]{11}$'}
         phone: {type: [string, 'null'], maxLength: 30}

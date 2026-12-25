@@ -1,9 +1,8 @@
-subject: Nuevo contrato {contractNumber}: {holderOrBusiness}
+subject: Nuevo contrato {contractNumber}: {holderFullName}
 ---
 - Número de contrato: {contractNumber}
-- Segmento: {segment}
-- Cliente o negocio: {holderOrBusiness}
-?nationalIdOrTaxId - Carné o NIT: {nationalIdOrTaxId}
+- Cliente: {holderFullName}
+?nationalId - Carné: {nationalId}
 ?phone - Teléfono: {phone}
 - Correo: {email}
 

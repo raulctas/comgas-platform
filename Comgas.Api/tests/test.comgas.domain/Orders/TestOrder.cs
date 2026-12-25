@@ -382,7 +382,7 @@ public sealed class TestOrder
     private static Contract Contract() =>
         Comgas.Domain.Contracts.Contract.Create(
             ContractNumber.Create(2027, 1),
-            new ContractDetails(CustomerSegment.Family, null, null, null, "María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Guid.CreateVersion7(), "Calle 1", "es"),
+            new ContractDetails("María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Guid.CreateVersion7(), "Calle 1", "es"),
             true,
             "2026-12",
             DateTime.UtcNow,

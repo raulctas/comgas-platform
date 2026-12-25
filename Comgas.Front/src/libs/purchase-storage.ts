@@ -1,5 +1,3 @@
-import type { Schemas } from 'libs/api/schemas';
-
 /**
  * Compra en curso (Diseño de la web, Estado de la web): lo elegido, en sessionStorage para no
  * perderlo al recargar. Los datos del pagador nunca se guardan. Si el navegador no deja usar
@@ -9,8 +7,6 @@ export interface StoredPurchase {
   lines: Record<string, number>;
   pickupPointId?: string;
   contactId?: string;
-  /** Solo en la primera compra de un negocio. */
-  business?: Schemas['BusinessInput'] | null;
   /** Empezada sin cuenta: al entrar sigue en quién recoge. */
   isGuest?: boolean;
 }

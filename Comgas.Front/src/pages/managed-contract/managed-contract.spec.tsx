@@ -14,9 +14,6 @@ const NUMBER = 'CG-2027-000101-7';
 const contract = {
   contractNumber: NUMBER,
   status: 'Active',
-  segment: 'Family',
-  businessType: null as string | null,
-  businessName: null as string | null,
   taxId: null as string | null,
   holderFullName: 'María Pérez García',
   nationalId: '85010112345',
@@ -104,9 +101,6 @@ describe('ManagedContract', () => {
       role,
       get: () => ({
         ...contract,
-        segment: 'Business',
-        businessName: 'Hostal Sol',
-        businessType: 'Hostel',
         accountEmail: 'cuenta@example.com',
         changes: [
           {
@@ -131,7 +125,6 @@ describe('ManagedContract', () => {
     const { container } = renderPage();
 
     expect(await screen.findByRole('heading', { name: `Contrato ${NUMBER}` })).toBeInTheDocument();
-    expect(screen.getByText('Hostal Sol · Hostal')).toBeInTheDocument();
     expect(screen.getByText('85010112345')).toBeInTheDocument();
     expect(screen.getByText('cuenta@example.com')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '3 pedidos (1 abierto)' })).toHaveAttribute(
@@ -169,9 +162,6 @@ describe('ManagedContract', () => {
 
     expect(await screen.findByText('Datos corregidos.')).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith(`/management/contracts/${NUMBER}`, {
-      businessType: null,
-      businessName: null,
-      taxId: null,
       holderFullName: 'María Pérez García',
       nationalId: '85010112345',
       phone: '+5359999999',

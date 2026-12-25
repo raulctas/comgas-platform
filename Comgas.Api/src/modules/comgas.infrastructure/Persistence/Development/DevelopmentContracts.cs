@@ -22,12 +22,12 @@ public sealed class DevelopmentContracts(
 {
     private const int Year = 2027;
 
-    private static readonly (int Sequence, CustomerSegment Segment, string? BusinessName, string Holder, string NationalId, int Province, int Municipality, int HeldCylinders, string? PickupPointCode, ContractStatus Status)[] Samples =
+    private static readonly (int Sequence, string Holder, string NationalId, int Province, int Municipality, int HeldCylinders, string? PickupPointCode, ContractStatus Status)[] Samples =
     [
-        (101, CustomerSegment.Family, null, "María Pérez García", "85010112345", 6, 4, 0, null, ContractStatus.Active),
-        (102, CustomerSegment.Family, null, "Yamila Rodríguez López", "90020223456", 6, 1, 1, "CFG-ABR", ContractStatus.Active),
-        (103, CustomerSegment.Business, "Hostal La Ceiba", "Alberto Díaz Martínez", "75030334567", 3, 2, 3, null, ContractStatus.Active),
-        (104, CustomerSegment.Family, null, "Rosa Gómez Pérez", "68040445678", 8, 7, 1, null, ContractStatus.Suspended),
+        (101, "María Pérez García", "85010112345", 6, 4, 0, null, ContractStatus.Active),
+        (102, "Yamila Rodríguez López", "90020223456", 6, 1, 1, "CFG-ABR", ContractStatus.Active),
+        (103, "Alberto Díaz Martínez", "75030334567", 3, 2, 3, null, ContractStatus.Active),
+        (104, "Rosa Gómez Pérez", "68040445678", 8, 7, 1, null, ContractStatus.Suspended),
     ];
 
     public async Task LoadAsync(CancellationToken cancellationToken)
@@ -40,12 +40,7 @@ public sealed class DevelopmentContracts(
                 continue;
             }
 
-            var isBusiness = sample.Segment == CustomerSegment.Business;
             var details = new ContractDetails(
-                sample.Segment,
-                isBusiness ? BusinessType.Hostel : null,
-                sample.BusinessName,
-                null,
                 sample.Holder,
                 new NationalId(sample.NationalId),
                 new PhoneNumber($"+535{sample.Sequence:D7}"),
