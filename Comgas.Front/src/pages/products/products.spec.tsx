@@ -15,7 +15,7 @@ describe('Products', () => {
     expect(
       within(cards[0]).getByRole('heading', { level: 2, name: 'Cilindro nuevo con gas' }),
     ).toBeInTheDocument();
-    expect(within(cards[0]).getByText('Imagen ilustrativa')).toBeInTheDocument();
+    expect(within(cards[0]).getByRole('img', { name: /Cilindro azul/ })).toBeInTheDocument();
     expect(within(cards[1]).getByText(/^39\sUS\$$/)).toBeInTheDocument();
     expect(within(cards[2]).getByRole('link', { name: 'Módulo de instalación' })).toHaveAttribute(
       'href',

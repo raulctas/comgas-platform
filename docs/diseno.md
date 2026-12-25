@@ -43,4 +43,4 @@ espacios están en `Comgas.Front/src/styles/design-tokens.css`.
 ## Imágenes de los productos
 
 En `Comgas.Front/src/assets/products`: 1200 × 900 px y 600 × 450 px, WebP con fondo transparente. Son
-imágenes creadas en 3D: llevan la etiqueta «Imagen ilustrativa» hasta tener fotos reales.
+imágenes creadas en 3D, hasta tener fotos reales.
