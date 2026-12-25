@@ -250,8 +250,7 @@
   },
   "pickupPointsPage": {
     "title": "Pickup points",
-    "lead": "This is where you pick up your gas, from 24 hours after payment. Choose your province and municipality to see each point’s address, opening hours and products.",
-    "quickTitle": "Provinces with pickup points:",
+    "lead": "This is where you pick up your gas, from 24 hours after payment. These are the open points, with their address, opening hours and products. Choose your province to see only the ones in your area.",
     "noCoverageText": "We are expanding our network. If you would like us to reach your area, write to us.",
     "contactLink": "Write to us",
     "noPointsTitle": "There are no pickup points in {{name}} yet",
@@ -259,7 +258,8 @@
     "error": "We couldn't load the pickup points.",
     "helpTitle": "Can't find a point near you?",
     "helpText": "When buying you can choose any point, even outside your municipality. If you have questions about a point,",
-    "helpLink": "write to us"
+    "helpLink": "write to us",
+    "allProvinces": "All provinces"
   },
   "contentPage": {
     "contactTitle": "Still have questions?",

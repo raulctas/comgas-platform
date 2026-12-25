@@ -22,7 +22,8 @@ test.describe('buscador de puntos de entrega', () => {
 
   test('en su página: solo municipios con puntos y enlace compartible', async ({ page }) => {
     await page.goto('/pickup-points');
-    await page.getByRole('button', { name: 'La Habana' }).click();
+    await expect(page.getByText('11 puntos de entrega')).toBeVisible();
+    await page.getByRole('combobox', { name: 'Provincia' }).selectOption({ label: 'La Habana' });
     const municipality = page.getByRole('combobox', { name: 'Municipio' });
     await expect(municipality.getByRole('option', { name: /Playa/ })).toHaveCount(0);
     await municipality.selectOption({ label: 'Boyeros (1 punto)' });

@@ -250,8 +250,7 @@
   },
   "pickupPointsPage": {
     "title": "Puntos de entrega",
-    "lead": "Aquí recoges tu gas, a partir de las 24 horas del pago. Elige tu provincia y tu municipio para ver la dirección, el horario y los productos de cada punto.",
-    "quickTitle": "Provincias con puntos de entrega:",
+    "lead": "Aquí recoges tu gas, a partir de las 24 horas del pago. Estos son los puntos abiertos, con su dirección, su horario y sus productos. Elige tu provincia para ver solo los de tu zona.",
     "noCoverageText": "Estamos ampliando la red de puntos. Si quieres que lleguemos a tu zona, escríbenos.",
     "contactLink": "Escríbenos",
     "noPointsTitle": "En {{name}} todavía no hay puntos de entrega",
@@ -259,7 +258,8 @@
     "error": "No hemos podido cargar los puntos de entrega.",
     "helpTitle": "¿No encuentras un punto cerca?",
     "helpText": "Al comprar puedes elegir cualquier punto, aunque no sea el de tu municipio. Si tienes dudas sobre un punto,",
-    "helpLink": "escríbenos"
+    "helpLink": "escríbenos",
+    "allProvinces": "Todas las provincias"
   },
   "contentPage": {
     "contactTitle": "¿Te queda alguna duda?",

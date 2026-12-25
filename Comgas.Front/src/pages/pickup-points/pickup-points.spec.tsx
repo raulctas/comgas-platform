@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { Route, Routes, useLocation } from 'react-router-dom';
 
 import { MUNICIPALITIES, PROVINCES } from 'data/coverage';
+import { apiClient } from 'libs/api/api-client';
+import { ApiError } from 'libs/api/api-error';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
@@ -40,17 +42,48 @@ const provinceSelect = async () => {
 };
 
 describe('PickupPoints', () => {
-  it('sin provincia propone las provincias con puntos', async () => {
+  it('al entrar muestra todos los puntos abiertos, por provincia', async () => {
     const user = userEvent.setup();
-    renderPage();
+    const { container } = renderPage();
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Puntos de entrega' }),
     ).toBeInTheDocument();
-    await user.click(await screen.findByRole('button', { name: 'Sancti Spíritus' }));
+    expect(
+      await screen.findByRole('heading', { level: 2, name: '11 puntos de entrega' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(11);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((item) => item.textContent)).toEqual([
+      'Cienfuegos',
+      'La Habana',
+      'Sancti Spíritus',
+    ]);
+    expect(await axe(container)).toHaveNoViolations();
 
-    expect(await screen.findByText('COMGAS Trinidad')).toBeInTheDocument();
+    const province = await provinceSelect();
+    await user.selectOptions(province, 'Sancti Spíritus');
     expect(screen.getByTestId('search')).toHaveTextContent(`?province=${id('Sancti Spíritus')}`);
+    expect(screen.getByRole('article')).toHaveTextContent('COMGAS Trinidad');
+
+    await user.selectOptions(province, 'Todas las provincias');
+    expect(screen.getAllByRole('article')).toHaveLength(11);
+  });
+
+  it('si falla la carga, deja reintentar', async () => {
+    const get = apiClient.get.bind(apiClient);
+    const spy = vi
+      .spyOn(apiClient, 'get')
+      .mockImplementation(((url: string, config?: object) =>
+        url === '/pickup-points'
+          ? Promise.reject(new ApiError(500))
+          : get(url, config)) as typeof apiClient.get);
+    renderPage();
+
+    const retry = await screen.findByRole('button', { name: 'Reintentar' });
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    spy.mockRestore();
+    await userEvent.click(retry);
+    expect(await screen.findAllByRole('article')).toHaveLength(11);
   });
 
   it('solo ofrece las provincias con servicio y los municipios con puntos', async () => {
