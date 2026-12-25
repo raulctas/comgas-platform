@@ -6,20 +6,27 @@ import { loginAsCustomer, signIn } from './sesion';
 const newNationalId = () => `${Date.now()}`.slice(-11);
 
 test.describe('quién recoge', () => {
-  test('una persona nueva se da dentro de la compra, sin hablar de contratos', async ({ page }) => {
+  test('se empieza sin cuenta y se pide al decir quién recoge, sin hablar de contratos', async ({
+    page,
+  }) => {
     await page.goto('/');
     const main = page.getByRole('main');
     await main.getByRole('link', { name: 'Comprar gas' }).first().click();
     await expect(page).toHaveURL(/\/buy$/);
-    await main.getByRole('link', { name: 'Iniciar sesión' }).click();
-    await signIn(page);
-    await expect(page).toHaveURL(/\/buy$/);
-
     await main.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }).click();
     await main.getByRole('button', { name: 'Continuar' }).click();
     await main
       .getByRole('combobox', { name: /En qué municipio/ })
       .selectOption({ label: 'Cruces (Cienfuegos)' });
+    await expect(main.getByRole('radio', { name: /COMGAS Cruces/ })).toBeChecked();
+
+    // Con la cuenta sigue en el mismo paso, con lo que había elegido.
+    await main.getByRole('link', { name: 'Iniciar sesión' }).click();
+    await signIn(page);
+    await expect(page).toHaveURL(/\/buy$/);
+    await expect(main.getByRole('region', { name: /Qué necesitas/ })).toContainText(
+      'Módulo de instalación × 1',
+    );
     await expect(main.getByRole('radio', { name: /COMGAS Cruces/ })).toBeChecked();
     await main.getByRole('radio', { name: /Otra persona/ }).check();
     await main.getByRole('textbox', { name: /Nombre y apellidos/ }).fill('Elena Suárez Mora');

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
+import { AccountInvite } from 'components/account-invite';
 import { Alert } from 'components/alert';
 import { OrderSummary, OrderSummaryLine } from 'components/order-summary';
 import { PurchaseStep, PurchaseStepStatus } from 'components/purchase-step';
@@ -11,13 +12,12 @@ import type { PickupPoint, PurchaseOptions } from 'interfaces/catalog';
 import { ApiError } from 'libs/api/api-error';
 import { formatMoney } from 'libs/format';
 import { loadPurchase, savePurchase, type StoredPurchase } from 'libs/purchase-storage';
-import { CurrentUser } from 'queries/accounts';
+import { CurrentUser, useCurrentUser } from 'queries/accounts';
 import { type Contact, useContacts } from 'queries/contacts';
 import { CustomerOrder, useCustomerOrder } from 'queries/customer-orders';
 import { useAllPickupPoints } from 'queries/pickup-points';
 import { usePurchaseOptions } from 'queries/purchase-options';
 
-import { AccountGate } from '../account-gate';
 import styles from './buy.module.css';
 import { PayerStep } from './payer-step';
 import { PickupStep } from './pickup-step';
@@ -26,7 +26,8 @@ import { ServicesStep } from './services-step';
 type Step = 1 | 2 | 3;
 
 interface PurchaseProps {
-  user: CurrentUser;
+  /** null sin sesión: se puede empezar, y la cuenta se pide al decir quién recoge. */
+  user: CurrentUser | null;
   initialOptions: PurchaseOptions;
   points: PickupPoint[];
   contacts: Contact[];
@@ -37,40 +38,54 @@ interface PurchaseProps {
 }
 
 /**
- * La compra exige la cuenta de un cliente: sin sesión, invita a entrar o a crear la
- * cuenta y vuelve aquí después; con la de un gestor, avisa. Se carga bajo demanda desde
- * BuyPage.
+ * Se empieza sin cuenta: hace falta al decir quién recoge, y para repetir un pedido. Con la de un
+ * gestor no se puede comprar. Se carga bajo demanda desde BuyPage.
  */
 export const BuyFlow = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const user = useCurrentUser();
 
-  return (
-    <AccountGate title={t('buyPage.account.title')} text={t('buyPage.account.text')}>
-      {(user) => <PurchaseLoader user={user} />}
-    </AccountGate>
-  );
+  if (user.isPending) {
+    return <Spinner label={t('common.loading')} />;
+  }
+  if (!user.data && searchParams.has('repeat')) {
+    return (
+      <AccountInvite
+        title={t('buyPage.repeatAccount.title')}
+        text={t('buyPage.repeatAccount.text')}
+        next={`${routes.buy}?${searchParams}`}
+      />
+    );
+  }
+  if (user.data && user.data.role !== 'Customer') {
+    return <Alert variant="warning">{t('buyPage.onlyCustomers')}</Alert>;
+  }
+  // Al entrar o salir de la cuenta se empieza de nuevo, con lo guardado.
+  return <PurchaseLoader key={user.data?.userId} user={user.data ?? null} />;
 };
 
 /** Reúne lo que puede comprar, los puntos y sus contactos: así la compra empieza ya con todo puesto. */
-const PurchaseLoader = ({ user }: { user: CurrentUser }) => {
+const PurchaseLoader = ({ user }: { user: CurrentUser | null }) => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   // El pedido que se repite (?repeat=): lo que hubiera a medias no cuenta. Si no se puede leer, se compra desde cero.
   const [repeatCode] = useState(searchParams.get('repeat'));
   const [saved] = useState(() => (repeatCode ? null : loadPurchase()));
   const repeated = useCustomerOrder(repeatCode ?? '', repeatCode !== null);
-  const options = usePurchaseOptions(Boolean(saved?.business));
-  const contacts = useContacts();
+  const options = usePurchaseOptions(Boolean(saved?.business), user?.userId ?? null);
+  const contacts = useContacts(user !== null);
   const points = useAllPickupPoints();
 
   // Con datos se sigue aunque falle al volver a pedirlos: no se pierde la compra.
-  if (options.data && contacts.data && points.data && !(repeatCode && repeated.isPending)) {
+  const people = user ? contacts.data : [];
+  if (options.data && people && points.data && !(repeatCode && repeated.isPending)) {
     return (
       <Purchase
         user={user}
         initialOptions={options.data}
         points={points.data}
-        contacts={contacts.data}
+        contacts={people}
         saved={saved}
         repeated={repeated.data}
       />
@@ -110,7 +125,7 @@ const repeatLines = (order: CustomerOrder, { options }: PurchaseOptions) => {
 
 /** Con qué empieza la compra: lo que se repite, lo que estaba a medias o lo de la última vez. */
 const startOf = (
-  { initialOptions, points, contacts, saved, repeated }: PurchaseProps,
+  { user, initialOptions, points, contacts, saved, repeated }: PurchaseProps,
   productSlug: string | null,
 ) => {
   const firstOf = <T,>(ids: (string | null | undefined)[], items: T[], idOf: (item: T) => string) =>
@@ -141,10 +156,24 @@ const startOf = (
       contact.contactId === repeated.pickupPerson.contactId;
     return { lines, isPartial, point, contact, step: (isReady ? 3 : 1) as Step };
   }
-  // Desde la ficha de un servicio (?product=slug) llega marcado.
+  // Desde la ficha de un servicio (?product=slug) llega marcado, además de lo que hubiera.
   const product = initialOptions.options.find(({ slug }) => slug === productSlug);
-  const lines = saved?.lines ?? (product ? { [product.productId]: 1 } : {});
-  return { lines, isPartial: false, point, contact, step: 1 as Step };
+  const wanted: Record<string, number> = {
+    ...(product && { [product.productId]: 1 }),
+    ...saved?.lines,
+  };
+  // Empezó sin cuenta y ya ha entrado: sigue donde estaba, salvo que algo no lo pueda comprar.
+  const isBack = Boolean(user && saved?.isGuest);
+  const isPartial =
+    isBack &&
+    initialOptions.options.some(({ productId, maxQuantity }) => wanted[productId] > maxQuantity);
+  // Lo que ahora no se puede comprar no se guarda: sin cuenta, una recarga.
+  const lines = Object.fromEntries(
+    initialOptions.options.flatMap(({ productId, maxQuantity }) =>
+      productId in wanted ? [[productId, Math.min(wanted[productId], maxQuantity)]] : [],
+    ),
+  );
+  return { lines, isPartial, point, contact, step: (isBack && !isPartial ? 2 : 1) as Step };
 };
 
 /**
@@ -164,7 +193,7 @@ const Purchase = (props: PurchaseProps) => {
   const [contactId, setContactId] = useState(start.contact?.contactId);
   const [business, setBusiness] = useState(saved?.business ?? null);
   const [wantsBusiness, setWantsBusiness] = useState(business !== null);
-  const options = usePurchaseOptions(wantsBusiness).data ?? initialOptions;
+  const options = usePurchaseOptions(wantsBusiness, user?.userId ?? null).data ?? initialOptions;
   const isBusiness = wantsBusiness && !options.hasBought;
 
   // Sin ?repeat=, una recarga conserva lo que se cambie desde aquí.
@@ -178,10 +207,10 @@ const Purchase = (props: PurchaseProps) => {
   useEffect(() => {
     savePurchase(
       Object.values(chosen).some((quantity) => quantity > 0)
-        ? { lines: chosen, pickupPointId, contactId, business }
+        ? { lines: chosen, pickupPointId, contactId, business, isGuest: !user }
         : null,
     );
-  }, [chosen, pickupPointId, contactId, business]);
+  }, [chosen, pickupPointId, contactId, business, user]);
 
   // Nunca más de lo que se puede comprar ahora: cambia, por ejemplo, al dejar de ser un negocio.
   const summaryLines: OrderSummaryLine[] = options.options.flatMap(
@@ -229,11 +258,16 @@ const Purchase = (props: PurchaseProps) => {
             summary={summaryLines.map(({ name, quantity }) => `${name} × ${quantity}`).join(' · ')}
             onChange={() => setStep(1)}
           >
-            {start.isPartial && <Alert variant="info">{t('buyPage.services.partialRepeat')}</Alert>}
+            {start.isPartial && (
+              <Alert variant="info">
+                {t(`buyPage.services.${repeated ? 'partialRepeat' : 'partial'}`)}
+              </Alert>
+            )}
             <ServicesStep
+              isGuest={!user}
               options={options}
               lines={lines}
-              onChange={(productId, quantity) => setChosen({ ...lines, [productId]: quantity })}
+              onChange={(productId, quantity) => setChosen({ ...chosen, [productId]: quantity })}
               isBusiness={isBusiness}
               business={business}
               onBusinessChange={setWantsBusiness}
@@ -271,7 +305,7 @@ const Purchase = (props: PurchaseProps) => {
           </PurchaseStep>
 
           <PurchaseStep number={3} title={t('buyPage.steps.payer')} status={statusOf(3)}>
-            {pickupPointId && contactId && (
+            {user && pickupPointId && contactId && (
               <PayerStep
                 totalText={totalText}
                 isPaymentAvailable={options.isPaymentAvailable}

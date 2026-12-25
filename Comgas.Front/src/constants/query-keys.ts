@@ -11,7 +11,9 @@ export const queryKeys = {
   contacts: { all: ['contacts'] as const },
   purchaseOptions: {
     all: ['purchase-options'] as const,
-    of: (isBusiness: boolean) => [...queryKeys.purchaseOptions.all, { isBusiness }] as const,
+    /** Con la cuenta: al entrar no valen las que se pidieron sin sesión. */
+    of: (isBusiness: boolean, userId: string | null) =>
+      [...queryKeys.purchaseOptions.all, { isBusiness, userId }] as const,
   },
   coverage: {
     all: ['coverage'] as const,

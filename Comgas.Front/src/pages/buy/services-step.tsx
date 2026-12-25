@@ -2,20 +2,25 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Info } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { QuantityStepper } from 'components/quantity-stepper';
+import { routes } from 'constants/routes';
 import type { PurchaseOption, PurchaseOptions } from 'interfaces/catalog';
 import type { Schemas } from 'libs/api/schemas';
 import { formatMoney } from 'libs/format';
+import { withNext } from 'libs/next-path';
 import { type BusinessFormValues, businessSchema } from 'libs/validation';
 
 import { BusinessFields } from './business-fields';
 import styles from './buy.module.css';
 
 interface ServicesStepProps {
+  /** Sin sesión no se sabe si ya tiene cilindros: para recargar hay que entrar. */
+  isGuest: boolean;
   options: PurchaseOptions;
   lines: Record<string, number>;
   onChange: (productId: string, quantity: number) => void;
@@ -36,6 +41,7 @@ const unavailableKey = (option: PurchaseOption) =>
 
 /** Paso 1: solo lo que el cliente puede comprar, con su máximo. */
 export const ServicesStep = ({
+  isGuest,
   options,
   lines,
   onChange,
@@ -94,16 +100,29 @@ export const ServicesStep = ({
                   </span>
                 </p>
                 <p className={styles.muted}>
-                  {!available
-                    ? t(unavailableKey(option), { count: options.heldCylinders })
-                    : option.type === 'newCylinder'
-                      ? t('buyPage.services.newCylinderHint', {
-                          count: options.heldCylinders,
-                          limit: options.heldCylinders + option.maxQuantity,
-                        })
-                      : option.type === 'refill'
-                        ? t('buyPage.services.refillHint', { count: option.maxQuantity })
-                        : t(`products.items.${option.slug}.audience`)}
+                  {isGuest && option.type === 'refill' ? (
+                    <Trans
+                      i18nKey="buyPage.services.guestRefill"
+                      components={{
+                        login: (
+                          <Link
+                            to={withNext(routes.login, `${routes.buy}?product=${option.slug}`)}
+                          />
+                        ),
+                      }}
+                    />
+                  ) : !available ? (
+                    t(unavailableKey(option), { count: options.heldCylinders })
+                  ) : option.type === 'newCylinder' ? (
+                    t(`buyPage.services.${isGuest ? 'guestCylinderHint' : 'newCylinderHint'}`, {
+                      count: options.heldCylinders,
+                      limit: options.heldCylinders + option.maxQuantity,
+                    })
+                  ) : option.type === 'refill' ? (
+                    t('buyPage.services.refillHint', { count: option.maxQuantity })
+                  ) : (
+                    t(`products.items.${option.slug}.audience`)
+                  )}
                 </p>
                 {option.type === 'refill' && quantity > 0 && (
                   <p className={styles.refillNote}>

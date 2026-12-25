@@ -7,7 +7,7 @@ import { renderHookWithProviders } from 'test/test-utils';
 import { usePurchaseOptions } from './use-purchase-options';
 
 const optionsOf = async (isBusiness: boolean) => {
-  const { result } = renderHookWithProviders(() => usePurchaseOptions(isBusiness));
+  const { result } = renderHookWithProviders(() => usePurchaseOptions(isBusiness, null));
   await waitFor(() => expect(result.current.isFetching).toBe(false));
   return result.current;
 };
@@ -15,8 +15,11 @@ const optionsOf = async (isBusiness: boolean) => {
 describe('usePurchaseOptions', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('sin sesión: 401', async () => {
-    expect((await optionsOf(false)).error).toMatchObject({ status: 401 });
+  it('sin sesión: las de una primera compra', async () => {
+    const { data } = await optionsOf(false);
+
+    expect(data).toMatchObject({ hasBought: false, heldCylinders: 0, suggestedContactId: null });
+    expect(data?.options.map(({ maxQuantity }) => maxQuantity)).toEqual([2, 0, 10]);
   });
 
   it('con un cilindro: otro nuevo y una recarga, con lo de la última compra', async () => {
@@ -38,7 +41,7 @@ describe('usePurchaseOptions', () => {
     const get = vi.spyOn(apiClient, 'get');
     await optionsOf(true);
 
-    expect(get).toHaveBeenCalledWith('/accounts/me/purchase-options', {
+    expect(get).toHaveBeenCalledWith('/purchase-options', {
       params: { isBusiness: true },
     });
   });

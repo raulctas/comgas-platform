@@ -46,6 +46,7 @@ export interface CustomerOrder {
     contactId: string | null;
     fullName: string;
     nationalIdMasked: string;
+    phone: string;
   };
   lines: { slug: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
   total: Money;
@@ -92,6 +93,7 @@ export const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder =
     contactId: dto.pickupPerson.contactId,
     fullName: dto.pickupPerson.fullName,
     nationalIdMasked: dto.pickupPerson.nationalIdMasked,
+    phone: dto.pickupPerson.phone,
   },
   lines: dto.lines.map((line) => ({
     slug: line.slug,

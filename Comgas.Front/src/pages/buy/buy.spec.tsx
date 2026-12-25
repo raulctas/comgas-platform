@@ -50,7 +50,7 @@ const answer = (prefix: string, reply: (data: never) => unknown) => {
 };
 type Options = Schemas['PurchaseOptionsDto'];
 const withOptions = (changes: Partial<Options>) =>
-  answer('/accounts/me/purchase-options', (data: Options) => ({ ...data, ...changes }));
+  answer('/purchase-options', (data: Options) => ({ ...data, ...changes }));
 const withOrder = (changes: Partial<typeof DEMO_ORDER>) =>
   answer('/orders/', () => ({ ...DEMO_ORDER, ...changes }));
 
@@ -66,21 +66,83 @@ describe('Buy', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('sin sesión pide entrar o crear una cuenta, y vuelve a la compra', async () => {
+  it('sin sesión se eligen producto y punto, y la cuenta se pide al decir quién recoge', async () => {
+    const user = userEvent.setup();
     sessionStorage.clear();
-    mount('/buy?product=recarga-10kg');
+    const get = vi.spyOn(apiClient, 'get');
+    const { container, unmount } = await renderBuy('/buy?product=cilindro-nuevo-10kg');
 
-    expect(
-      await screen.findByText('Crea tu cuenta o inicia sesión para comprar'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute(
+    expect(step(WHAT)).toHaveTextContent('Puedes tener hasta 2.');
+    // Para recargar hay que tener cilindros, y eso solo se sabe con la cuenta.
+    expect(screen.getByRole('button', { name: 'Añadir uno de Recarga de 10 kg' })).toBeDisabled();
+    expect(within(step(WHAT)).getByRole('link', { name: 'Inicia sesión' })).toHaveAttribute(
       'href',
       '/login?next=%2Fbuy%3Fproduct%3Drecarga-10kg',
     );
-    expect(screen.getByRole('link', { name: 'Crear una cuenta' })).toHaveAttribute(
-      'href',
-      '/signup?next=%2Fbuy%3Fproduct%3Drecarga-10kg',
+    await next(user, WHAT);
+    const pickup = within(step(WHERE));
+    await user.selectOptions(
+      pickup.getByRole('combobox', { name: /municipio/ }),
+      'Abreus (Cienfuegos)',
     );
+    expect(pickup.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
+    expect(pickup.getByText('Crea tu cuenta para decir quién lo recoge')).toBeInTheDocument();
+    expect(pickup.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(pickup.queryByRole('button', { name: 'Continuar' })).not.toBeInTheDocument();
+    expect(pickup.getByRole('link', { name: 'Crear una cuenta' })).toHaveAttribute(
+      'href',
+      '/signup?next=%2Fbuy',
+    );
+    expect(get).not.toHaveBeenCalledWith('/accounts/me/contacts');
+    expect(await axe(container)).toHaveNoViolations();
+    unmount();
+
+    // Ya con su cuenta, sigue en el mismo paso y con lo que había elegido.
+    signInMockCustomer();
+    await renderBuy();
+    isOpen(WHERE);
+    expect(step(WHAT)).toHaveTextContent('Cilindro nuevo con gas × 1');
+    expect(screen.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
+  });
+
+  it('si al entrar algo de lo elegido no se puede comprar, vuelve a los productos y lo dice', async () => {
+    const user = userEvent.setup();
+    sessionStorage.clear();
+    const { unmount } = await renderBuy('/buy?product=cilindro-nuevo-10kg');
+    await add(user, 'Cilindro nuevo con gas');
+    unmount();
+
+    signInMockCustomer();
+    await renderBuy();
+    isOpen(WHAT);
+    expect(screen.getByText(/ya tienes cilindros. Revisa las cantidades/)).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Cilindro nuevo con gas' })).toHaveTextContent('1');
+  });
+
+  it('sin sesión no guarda una recarga que no se puede comprar', async () => {
+    sessionStorage.clear();
+    await renderBuy('/buy?product=recarga-10kg');
+
+    expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('0');
+    expect(sessionStorage.getItem('comgas.purchase')).toBeNull();
+  });
+
+  it('para repetir un pedido hay que entrar, y se vuelve a repetirlo', async () => {
+    sessionStorage.clear();
+    mount('/buy?repeat=ABCDEFGHJK');
+
+    expect(await screen.findByText('Inicia sesión para repetir el pedido')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute(
+      'href',
+      '/login?next=%2Fbuy%3Frepeat%3DABCDEFGHJK',
+    );
+  });
+
+  it('con la cuenta de un gestor no se puede comprar', async () => {
+    answer('/accounts/me', (data: object) => ({ ...data, role: 'Manager' }));
+    mount();
+
+    expect(await screen.findByText(/Con una cuenta de gestión no se puede/)).toBeInTheDocument();
   });
 
   it('son tres pasos y empieza por los productos, sin formularios ni contratos', async () => {
@@ -115,7 +177,7 @@ describe('Buy', () => {
   });
 
   it('sin cilindros no deja recargar', async () => {
-    answer('/accounts/me/purchase-options', (data: Options) => ({
+    answer('/purchase-options', (data: Options) => ({
       ...data,
       heldCylindersQuantity: 0,
       options: data.options.map((option) =>
@@ -261,7 +323,7 @@ describe('Buy', () => {
 
     await user.click(screen.getByRole('checkbox', { name: /negocio en Cuba/ }));
     await waitFor(() =>
-      expect(get).toHaveBeenCalledWith('/accounts/me/purchase-options', {
+      expect(get).toHaveBeenCalledWith('/purchase-options', {
         params: { isBusiness: true },
       }),
     );
@@ -335,7 +397,7 @@ describe('Buy', () => {
     const get = apiClient.get.bind(apiClient);
     let error = new ApiError(409, { code: 'ContractNotActive' });
     vi.spyOn(apiClient, 'get').mockImplementation(((url: string, config?: object) =>
-      url === '/accounts/me/purchase-options'
+      url === '/purchase-options'
         ? Promise.reject(error)
         : get(url, config)) as typeof apiClient.get);
     const { unmount } = mount();

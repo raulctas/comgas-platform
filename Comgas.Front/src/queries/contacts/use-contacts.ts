@@ -10,10 +10,11 @@ export type Contact = Schemas['ContactDto'];
 const URL = '/accounts/me/contacts';
 
 /** GET ~/accounts/me/contacts: por nombre. */
-export const useContacts = () =>
+export const useContacts = (enabled = true) =>
   useQuery({
     queryKey: queryKeys.contacts.all,
     queryFn: async () => (await apiClient.get<Contact[]>(URL)).data,
+    enabled,
   });
 
 /** POST o, con su id, PUT. 409 si ese carné ya está en la lista. Termina cuando la lista ya lo trae. */

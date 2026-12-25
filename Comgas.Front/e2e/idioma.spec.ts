@@ -3,6 +3,8 @@ import { expect, Page, test } from '@playwright/test';
 /** El selector de idioma está en la cabecera en escritorio y dentro del menú en móvil. */
 const languageSelector = async (page: Page) => {
   const header = page.getByRole('banner');
+  // Hasta que se pinta la cabecera, el selector tampoco se ve en escritorio.
+  await expect(header.getByRole('button', { name: 'Menú' })).toBeVisible();
   const inHeader = header.getByRole('group', { name: 'Idioma de la web' });
   if (await inHeader.isVisible()) {
     return inHeader;

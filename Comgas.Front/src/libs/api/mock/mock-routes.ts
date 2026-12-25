@@ -86,20 +86,22 @@ const saveMockContact = (body: unknown, contactId?: string): MockResponse => {
   return { status: contactId ? 200 : 201, data: saved };
 };
 
-/** GET ~/accounts/me/purchase-options: cilindros nuevos hasta el límite y recargas hasta los que tiene. */
+/** GET ~/purchase-options: sin sesión, las de una primera compra. Cilindros nuevos hasta el límite y recargas hasta los que tiene. */
 const purchaseOptions = (): Schemas['PurchaseOptionsDto'] => {
-  const last = mockOrders()[0];
+  const hasBought = hasMockSession();
+  const held = hasBought ? DEMO_HELD_CYLINDERS : 0;
+  const last = hasBought ? mockOrders()[0] : null;
   const maxFor: Record<Schemas['ProductType'], number> = {
-    NewCylinderWithGas: MAX_CYLINDERS - DEMO_HELD_CYLINDERS,
-    Refill: DEMO_HELD_CYLINDERS,
+    NewCylinderWithGas: MAX_CYLINDERS - held,
+    Refill: held,
     InstallationModule: MAX_ITEMS_PER_LINE,
   };
   return {
     segment: 'Family',
-    hasContract: true,
-    suggestedPickupPointId: last.pickupPoint.pickupPointId,
-    suggestedContactId: last.pickupPerson.contactId,
-    heldCylindersQuantity: DEMO_HELD_CYLINDERS,
+    hasContract: hasBought,
+    suggestedPickupPointId: last?.pickupPoint.pickupPointId ?? null,
+    suggestedContactId: last?.pickupPerson.contactId ?? null,
+    heldCylindersQuantity: held,
     options: PRODUCTS.map(({ productId, slug, type, price }) => ({
       productId,
       slug,
@@ -272,8 +274,8 @@ export const MOCK_ROUTES: MockRoute[] = [
   { method: 'GET', pattern: /^\/accounts\/me$/, handle: withSession(() => ok(DEMO_CUSTOMER)) },
   {
     method: 'GET',
-    pattern: /^\/accounts\/me\/purchase-options$/,
-    handle: withSession(() => ok(purchaseOptions())),
+    pattern: /^\/purchase-options$/,
+    handle: () => ok(purchaseOptions()),
   },
   {
     method: 'GET',

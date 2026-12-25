@@ -2,14 +2,16 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { PageLoader } from 'components/page-loader';
-import { usePickupCode } from 'queries/customer-orders';
+import { CustomerOrder, usePickupCode } from 'queries/customer-orders';
 
 import styles from '../managed-orders/managed-orders.module.css';
 import orderStyles from './my-order.module.css';
+import { SendPickupCode } from './send-pickup-code';
 
 /** El QR que hay que enseñar en el punto y el código por si no se lee. */
-export const PickupCodeCard = ({ reservationCode }: { reservationCode: string }) => {
+export const PickupCodeCard = ({ order }: { order: CustomerOrder }) => {
   const { t } = useTranslation();
+  const { reservationCode } = order;
   const code = usePickupCode(reservationCode);
 
   return (
@@ -29,6 +31,7 @@ export const PickupCodeCard = ({ reservationCode }: { reservationCode: string })
             {t('myOrders.pickupCode.verification')} <strong>{code.data.verificationCode}</strong>
           </p>
           <p>{t('myOrders.pickupCode.warning')}</p>
+          <SendPickupCode order={order} code={code.data} />
         </>
       )}
     </section>
