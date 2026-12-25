@@ -43,7 +43,7 @@ describe('PublicLayout', () => {
     const header = within(screen.getByRole('banner'));
 
     expect(header.getByRole('link', { name: 'Comprar' })).toHaveAttribute('href', '/buy');
-    expect(header.getByRole('link', { name: /COMGAS/ })).toHaveAttribute('href', '/');
+    expect(header.getByRole('link', { name: /Energy Comgas/ })).toHaveAttribute('href', '/');
 
     await user.click(header.getByRole('button', { name: 'English' }));
 
@@ -55,7 +55,7 @@ describe('PublicLayout', () => {
     renderLayout();
     const footer = within(screen.getByRole('contentinfo'));
 
-    expect(footer.getByText(/ENERGY & COMGAS$/)).toBeInTheDocument();
+    expect(footer.getByText(/Energy Comgas$/)).toBeInTheDocument();
     expect(footer.getByRole('link', { name: 'Aviso legal' })).toHaveAttribute('href', '/legal');
     expect(footer.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute(
       'href',
@@ -81,7 +81,7 @@ describe('PublicLayout', () => {
       expect(closeButton()).toHaveFocus();
       const menu = within(screen.getByRole('navigation', { name: 'Menú principal' }));
       expect(menu.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-        'Productos y servicios',
+        'Productos',
         'Compras',
         'Localización y contactos',
         'Ayuda e información',

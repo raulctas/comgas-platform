@@ -1,10 +1,9 @@
 {
   "meta": {
-    "title": "COMGAS · Gas licuado en Cuba",
-    "description": "Compra de gas licuado (GLP) para familias y negocios en Cuba, con recogida en puntos de entrega."
+    "title": "Energy Comgas · Gas licuado en Cuba",
+    "description": "Compra de gas licuado para familias y negocios en Cuba, con recogida en puntos de entrega."
   },
   "common": {
-    "brandName": "COMGAS",
     "loading": "Cargando",
     "homeLink": "Ir al inicio",
     "languageSelector": "Idioma de la web",
@@ -26,12 +25,12 @@
       "repeatCta": "Repetir mi última compra"
     },
     "services": {
-      "eyebrow": "Servicios",
-      "title": "Tres servicios, precios claros",
+      "eyebrow": "Productos",
+      "title": "Tres productos, precios claros",
       "lead": "Para familias y para negocios: mipymes, trabajadores por cuenta propia, hostales, restaurantes y más. Precios en dólares estadounidenses.",
-      "loading": "Cargando los servicios",
-      "error": "No hemos podido cargar los servicios.",
-      "allCta": "Ver todos los servicios"
+      "loading": "Cargando los productos",
+      "error": "No hemos podido cargar los productos.",
+      "allCta": "Ver todos los productos"
     },
     "howItWorks": {
       "eyebrow": "Cómo funciona",
@@ -98,7 +97,7 @@
     "helpAndInformation": "Ayuda e información",
     "buy": "Comprar",
     "sections": {
-      "products": "Productos y servicios",
+      "products": "Productos",
       "purchase": "Compras",
       "locations": "Localización y contactos",
       "rights": "Derechos y deberes",
@@ -108,7 +107,7 @@
       "legal": "Información legal"
     },
     "items": {
-      "allProducts": "Todos los servicios",
+      "allProducts": "Todos los productos",
       "newCylinder": "Cilindro nuevo con gas",
       "refill": "Recarga de cilindro",
       "installationModule": "Módulo de instalación",
@@ -158,7 +157,7 @@
   "footer": {
     "tagline": "Gas licuado para familias y negocios en Cuba, con compra en línea y recogida en puntos de entrega.",
     "links": "Enlaces",
-    "copyright": "© {{year}} ENERGY & COMGAS",
+    "copyright": "© {{year}} Energy Comgas",
     "prices": "Precios en dólares estadounidenses (USD)."
   },
   "products": {
@@ -206,13 +205,13 @@
     "phone": "Teléfono",
     "closed": "Sin horario publicado",
     "hoursLine": "{{days}}, de {{opensAt}} a {{closesAt}}",
-    "services": "Servicios",
+    "services": "Productos",
     "provisional": "Datos provisionales",
     "provisionalNote": "Dirección, horario y teléfono pendientes de confirmar."
   },
   "productsPage": {
-    "title": "Productos y servicios",
-    "lead": "Gas licuado (GLP) en cilindros de 10 kg y módulos de instalación, para familias y negocios. Compras en línea y recoges en tu punto de entrega.",
+    "title": "Productos",
+    "lead": "Gas licuado en cilindros de 10 kg y módulos de instalación, para familias y negocios. Compras en línea y recoges en tu punto de entrega.",
     "notesTitle": "Antes de comprar",
     "notes": {
       "audience": {
@@ -230,8 +229,8 @@
     }
   },
   "productDetail": {
-    "loading": "Cargando el servicio",
-    "error": "No hemos podido cargar este servicio.",
+    "loading": "Cargando el producto",
+    "error": "No hemos podido cargar este producto.",
     "buyCta": "Comprar",
     "includesTitle": "Qué incluye",
     "pickupTitle": "Cómo se recoge",
@@ -240,9 +239,9 @@
       "how": "Quien lo recoge presenta su carné y el código QR que llega por correo.",
       "invoice": "La factura electrónica te llega por correo."
     },
-    "othersTitle": "Otros servicios",
+    "othersTitle": "Otros productos",
     "notOnSale": "{{name}}: ahora mismo no está a la venta",
-    "seeOthers": "Ver los otros servicios"
+    "seeOthers": "Ver los otros productos"
   },
   "pickupPointsPage": {
     "title": "Puntos de entrega",
@@ -416,7 +415,7 @@
           },
           {
             "label": "Pide ayuda:",
-            "text": "no intentes reparar la fuga. Avisa al servicio de averías de COMGAS (el teléfono se publicará aquí) o a los servicios de emergencia."
+            "text": "no intentes reparar la fuga. Avisa al servicio de averías de Energy Comgas (el teléfono se publicará aquí) o a los servicios de emergencia."
           }
         ]
       },
@@ -449,11 +448,11 @@
   },
   "aboutUsPage": {
     "title": "Quiénes somos",
-    "lead": "En ENERGY & COMGAS llevamos el gas licuado a familias y negocios en Cuba: se compra en línea desde cualquier país y se recoge en un punto de entrega.",
+    "lead": "En Energy Comgas llevamos el gas licuado a familias y negocios en Cuba: se compra en línea desde cualquier país y se recoge en un punto de entrega.",
     "missionTitle": "Misión",
     "mission": "Garantizar el suministro confiable y seguro de gas licuado en Cuba, mediante procesos eficientes, transparentes y sostenibles, que fortalezcan la economía nacional y la confianza de nuestros clientes.",
     "visionTitle": "Visión",
-    "vision": "Ser el referente nacional en la comercialización de gas licuado del petróleo (GLP), destacando por innovación, seguridad energética y compromiso con el desarrollo sostenible."
+    "vision": "Ser el referente nacional en la comercialización de gas licuado, destacando por innovación, seguridad energética y compromiso con el desarrollo sostenible."
   },
   "rightsPage": {
     "title": "Derechos y deberes",
@@ -466,7 +465,7 @@
         "items": [
           {
             "label": "Seguridad y calidad:",
-            "text": "suministrar GLP que cumpla las especificaciones técnicas y de seguridad, con cilindros en buen estado, sin fugas y con el peso correcto. Un cilindro entregado con fuga, defecto o falta de peso se sustituye sin coste."
+            "text": "suministrar gas licuado que cumpla las especificaciones técnicas y de seguridad, con cilindros en buen estado, sin fugas y con el peso correcto. Un cilindro entregado con fuga, defecto o falta de peso se sustituye sin coste."
           },
           {
             "label": "Información clara:",
@@ -1295,7 +1294,7 @@
       "confirmText": "El pedido pasará de «{{from}}» a «{{to}}».",
       "reason": "Motivo",
       "note": "Nota (opcional)",
-      "noteHint": "Solo la ve el equipo de COMGAS.",
+      "noteHint": "Solo la ve el equipo de Energy Comgas.",
       "confirm": "Confirmar el cambio",
       "cancel": "Cancelar",
       "conflict": "El pedido ha cambiado mientras lo mirabas. Revisa cómo está ahora y vuelve a intentarlo.",
@@ -1306,7 +1305,7 @@
     "notes": {
       "title": "Notas internas",
       "label": "Nueva nota",
-      "hint": "Por ejemplo: «Lo recoge su hermano». Solo la ve el equipo de COMGAS.",
+      "hint": "Por ejemplo: «Lo recoge su hermano». Solo la ve el equipo de Energy Comgas.",
       "save": "Guardar la nota",
       "error": "No se ha podido guardar la nota. Inténtalo de nuevo.",
       "add": "Añadir una nota"

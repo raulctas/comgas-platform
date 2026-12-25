@@ -1,48 +1,7 @@
 .logo {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: var(--space-2);
   min-height: var(--control-height-md);
   border-radius: var(--radius-md);
-  text-decoration: none;
-}
-
-.mark {
-  flex-shrink: 0;
-  width: var(--space-10);
-  height: var(--space-10);
-}
-
-.name {
-  font-family: var(--font-heading);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.02em;
-}
-
-.large {
-  gap: var(--space-4);
-}
-
-.large .mark {
-  width: calc(var(--space-16) * 1.5);
-  height: calc(var(--space-16) * 1.5);
-}
-
-.large .name {
-  font-size: var(--font-size-5xl);
-}
-
-.light {
-  color: var(--color-primary);
-}
-
-.dark {
-  color: var(--color-text-on-primary);
-}
-
-@media (width < 420px) {
-  .compact .name {
-    display: none;
-  }
 }

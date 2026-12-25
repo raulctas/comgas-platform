@@ -1,8 +1,8 @@
-subject: Confirm your email at COMGAS
+subject: Confirm your email at Energy Comgas
 action: Confirm my email | {confirmationUrl}
 ---
 Hello {fullName},
 
-To finish creating your COMGAS account, confirm your email with the button below. The link is valid for 24 hours.
+To finish creating your Energy Comgas account, confirm your email with the button below. The link is valid for 24 hours.
 
 If you did not create this account, ignore this email.

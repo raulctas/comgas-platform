@@ -124,3 +124,11 @@
     display: inline;
   }
 }
+
+/* Móviles muy estrechos: menos separación para que quepan los cuatro botones. */
+@media (width < 360px) {
+  .bar,
+  .actions {
+    gap: var(--space-1);
+  }
+}

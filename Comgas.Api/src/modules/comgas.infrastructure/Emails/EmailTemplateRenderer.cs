@@ -17,8 +17,8 @@ namespace Comgas.Infrastructure.Emails;
 public sealed partial class EmailTemplateRenderer : IEmailRenderer
 {
     private const string ResourcePrefix = "EmailTemplates.";
-    private const string Navy = "#1b2a4a";
-    private const string Orange = "#f28c28";
+    private const string Navy = "#002A6E";
+    private const string Orange = "#FC7800";
 
     private static readonly Lazy<IReadOnlyDictionary<string, EmailTemplate>> Templates = new(LoadTemplates);
 
@@ -56,11 +56,11 @@ public sealed partial class EmailTemplateRenderer : IEmailRenderer
 
         return new RenderedEmail(
             Fill(subject, data, html: false),
-            Html(hasAction ? template : null, paragraphs, footer, data, language),
+            Html(hasAction ? template : null, paragraphs, footer, data, language, _options.WebUrl),
             Text(hasAction ? template : null, paragraphs, footer, data));
     }
 
-    private static string Html(EmailTemplate? action, IReadOnlyList<string> paragraphs, IReadOnlyList<string> footer, Dictionary<string, string> data, string language)
+    private static string Html(EmailTemplate? action, IReadOnlyList<string> paragraphs, IReadOnlyList<string> footer, Dictionary<string, string> data, string language, string webUrl)
     {
         var body = new StringBuilder();
         foreach (var paragraph in paragraphs)
@@ -83,19 +83,19 @@ public sealed partial class EmailTemplateRenderer : IEmailRenderer
 
         if (action is not null)
         {
-            body.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:24px 0\"><a href=\"{Fill(action.ActionUrl!, data, html: true)}\" style=\"background:{Orange};color:{Navy};font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:6px;display:inline-block\">{Fill(action.ActionText!, data, html: true)}</a></p>");
+            body.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:24px 0\"><a href=\"{Fill(action.ActionUrl!, data, html: true)}\" style=\"background:{Orange};color:{Navy};font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block\">{Fill(action.ActionText!, data, html: true)}</a></p>");
         }
 
         var footerHtml = string.Join("<br>", footer.Select(line => Fill(line, data, html: true)));
         return $"""
             <!DOCTYPE html>
             <html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
-            <body style="margin:0;padding:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:{Navy}">
+            <body style="margin:0;padding:0;background:#F5F8FB;font-family:Arial,Helvetica,sans-serif;color:{Navy}">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
-            <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:8px">
-            <tr><td style="background:{Navy};padding:20px 24px;border-radius:8px 8px 0 0"><span style="color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:1px">COM<span style="color:{Orange}">GAS</span></span></td></tr>
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px">
+            <tr><td style="padding:24px 24px 16px;border-bottom:4px solid {Orange}"><img src="{WebUtility.HtmlEncode(webUrl)}/logo-email.png" alt="Energy Comgas" width="154" height="50" style="display:block;color:{Navy};font-size:22px;font-weight:bold"></td></tr>
             <tr><td style="padding:24px;font-size:15px;line-height:1.5">{body}</td></tr>
-            <tr><td style="padding:16px 24px;border-top:1px solid #e1e4ea;font-size:12px;line-height:1.5;color:#5b6475">{footerHtml}</td></tr>
+            <tr><td style="padding:16px 24px;border-top:1px solid #E3E9F0;font-size:12px;line-height:1.5;color:#5A6880">{footerHtml}</td></tr>
             </table></td></tr></table></body></html>
             """;
     }

@@ -12,7 +12,7 @@ public sealed class EmailOptions
     public string FromAddress { get; set; } = string.Empty;
 
     [Required]
-    public string FromName { get; set; } = "COMGAS";
+    public string FromName { get; set; } = "Energy Comgas";
 
     /// <summary>Buzón de atención al cliente: las respuestas a los correos van aquí.</summary>
     [EmailAddress]

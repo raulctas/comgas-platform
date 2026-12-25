@@ -9,9 +9,7 @@ describe('Products', () => {
   it('muestra los tres servicios con imagen, precio y enlace a su ficha', async () => {
     renderWithProviders(<Products />, { route: '/products' });
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Productos y servicios' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Productos' })).toBeInTheDocument();
     const cards = await screen.findAllByRole('article');
     expect(cards).toHaveLength(3);
     expect(
@@ -29,7 +27,7 @@ describe('Products', () => {
     renderWithProviders(<Products />);
 
     expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/');
-    expect(document.title).toBe('Productos y servicios · COMGAS');
+    expect(document.title).toBe('Productos · Energy Comgas');
   });
 
   it('no tiene problemas de accesibilidad', async () => {

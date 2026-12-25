@@ -16,20 +16,20 @@ describe('usePageTitle', () => {
 
   it('sin página pone el título general y la descripción en el idioma activo', async () => {
     const { i18n } = renderWithProviders(<Page />);
-    expect(document.title).toBe('COMGAS · Gas licuado en Cuba');
+    expect(document.title).toBe('Energy Comgas · Gas licuado en Cuba');
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
       expect.stringContaining('gas licuado'),
     );
 
     await act(() => i18n.changeLanguage('en'));
-    expect(document.title).toBe('COMGAS · LPG in Cuba');
+    expect(document.title).toBe('Energy Comgas · LPG in Cuba');
   });
 
-  it('con página pone «<página> · COMGAS»', () => {
+  it('con página pone «<página> · Energy Comgas»', () => {
     renderWithProviders(<Page title="Productos" />);
 
-    expect(document.title).toBe('Productos · COMGAS');
+    expect(document.title).toBe('Productos · Energy Comgas');
   });
 });
 

@@ -114,7 +114,7 @@ export const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder =
 });
 
 /** GET ~/orders: los pedidos de la cuenta, los más recientes primero. */
-export const useCustomerOrders = (pageIndex: number) =>
+export const useCustomerOrders = (pageIndex: number, enabled = true) =>
   useQuery({
     queryKey: ['customer', 'orders', pageIndex],
     queryFn: async () => {
@@ -124,6 +124,7 @@ export const useCustomerOrders = (pageIndex: number) =>
       return toCustomerOrderPage(data);
     },
     placeholderData: keepPreviousData,
+    enabled,
   });
 
 /** GET ~/orders/{código}: un pedido de la cuenta. */

@@ -34,18 +34,15 @@ describe('ProductDetail', () => {
       '/buy?product=recarga-10kg',
     );
     expect(screen.getByText('Imagen ilustrativa')).toBeInTheDocument();
-    expect(document.title).toBe('Recarga de 10 kg · COMGAS');
+    expect(document.title).toBe('Recarga de 10 kg · Energy Comgas');
   });
 
   it('enlaza los otros dos servicios y las migas de pan', async () => {
     renderDetail('cilindro-nuevo-10kg');
 
-    const others = within(await screen.findByRole('region', { name: 'Otros servicios' }));
+    const others = within(await screen.findByRole('region', { name: 'Otros productos' }));
     expect(await others.findAllByRole('article')).toHaveLength(2);
-    expect(screen.getByRole('link', { name: 'Productos y servicios' })).toHaveAttribute(
-      'href',
-      '/products',
-    );
+    expect(screen.getByRole('link', { name: 'Productos' })).toHaveAttribute('href', '/products');
     expect(
       screen.getByText('Cilindro nuevo con gas', { selector: '[aria-current]' }),
     ).toBeInTheDocument();
@@ -57,7 +54,7 @@ describe('ProductDetail', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' }),
     ).toBeInTheDocument();
-    expect(document.title).toBe('Página no encontrada · COMGAS');
+    expect(document.title).toBe('Página no encontrada · Energy Comgas');
   });
 
   it('un servicio que ya no se vende lo dice y lleva a los otros', async () => {
@@ -68,7 +65,7 @@ describe('ProductDetail', () => {
     renderDetail('recarga-10kg');
 
     expect(await screen.findByText(/ahora mismo no está a la venta/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver los otros servicios' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ver los otros productos' })).toHaveAttribute(
       'href',
       '/products',
     );

@@ -12,7 +12,7 @@ import { createTestI18n, createTestQueryClient } from './test-utils';
 /** Todas las páginas públicas, con su layout (cabecera y pie), como las ve el usuario. */
 const PAGES: [string, string][] = [
   [paths.home, 'Gas licuado para tu hogar o tu negocio en Cuba'],
-  [paths.products, 'Productos y servicios'],
+  [paths.products, 'Productos'],
   [paths.productDetail('recarga-10kg'), 'Recarga de 10 kg'],
   [paths.pickupPoints, 'Puntos de entrega'],
   [paths.howItWorks, 'Cómo funciona'],

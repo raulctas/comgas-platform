@@ -44,7 +44,7 @@ test('ninguna página incumple la política de seguridad de contenido', async ({
     expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
   }
   await expect(
-    page.getByRole('region', { name: 'Tres servicios, precios claros' }).getByRole('article'),
+    page.getByRole('region', { name: 'Tres productos, precios claros' }).getByRole('article'),
   ).toHaveCount(3);
 
   // Las pantallas con más piezas distintas: formularios, carga bajo demanda, fuentes e iconos.

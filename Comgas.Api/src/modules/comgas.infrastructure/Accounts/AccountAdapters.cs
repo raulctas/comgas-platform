@@ -48,7 +48,7 @@ public sealed class TotpAuthenticator(IOptions<EmailOptions> options) : ITwoFact
 
     public string ProvisioningUri(string secret, string email)
     {
-        var issuer = Uri.EscapeDataString(options.Value.FromName is { Length: > 0 } name ? name : "COMGAS");
+        var issuer = Uri.EscapeDataString(options.Value.FromName is { Length: > 0 } name ? name : "Energy Comgas");
         return $"otpauth://totp/{issuer}:{Uri.EscapeDataString(email)}?secret={secret}&issuer={issuer}&digits=6&period=30";
     }
 

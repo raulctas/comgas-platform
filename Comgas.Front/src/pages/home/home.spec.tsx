@@ -11,7 +11,7 @@ import { renderWithProviders } from 'test/test-utils';
 import { Home } from './home';
 
 const servicesSection = () =>
-  screen.getByRole('region', { name: 'Tres servicios, precios claros' });
+  screen.getByRole('region', { name: 'Tres productos, precios claros' });
 
 describe('Home', () => {
   it('presenta la plataforma con sus llamadas a la acción', () => {

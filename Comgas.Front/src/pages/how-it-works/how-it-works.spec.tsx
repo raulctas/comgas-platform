@@ -16,7 +16,7 @@ describe('HowItWorks', () => {
     const container = within(screen.getByRole('region', { name: 'Política de envase' }));
     expect(container.getByText(/el importe no se devuelve/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Comprar gas' })).toHaveAttribute('href', '/buy');
-    expect(document.title).toBe('Cómo funciona · COMGAS');
+    expect(document.title).toBe('Cómo funciona · Energy Comgas');
   });
 
   it('se traduce al inglés', () => {
