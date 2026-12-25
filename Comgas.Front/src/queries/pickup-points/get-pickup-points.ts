@@ -8,7 +8,7 @@ export interface PickupPointsFilters {
   productId?: string;
 }
 
-/** GET ~/pickup-points: puntos activos de una provincia o un municipio (uno de los dos es obligatorio). */
+/** GET ~/pickup-points: puntos activos, todos o los de una provincia o un municipio. */
 export const getPickupPoints = async (filters: PickupPointsFilters) => {
   const { data } = await apiClient.get<Schemas['PickupPointDto'][]>('/pickup-points', {
     params: filters,

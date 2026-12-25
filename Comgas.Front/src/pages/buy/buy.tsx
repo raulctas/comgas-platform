@@ -1,30 +1,37 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { OrderSummary, OrderSummaryLine } from 'components/order-summary';
 import { PurchaseStep, PurchaseStepStatus } from 'components/purchase-step';
 import { Spinner } from 'components/spinner';
+import { routes } from 'constants/routes';
+import type { PickupPoint, PurchaseOptions } from 'interfaces/catalog';
+import { ApiError } from 'libs/api/api-error';
 import { formatMoney } from 'libs/format';
-import { loadPurchase, savePurchase } from 'libs/purchase-storage';
-import { AccountContract, personName, useAccountContracts } from 'queries/account-contracts';
+import { loadPurchase, savePurchase, type StoredPurchase } from 'libs/purchase-storage';
 import { CurrentUser } from 'queries/accounts';
-import { usePurchaseOptions } from 'queries/contracts';
+import { type Contact, useContacts } from 'queries/contacts';
 import { CustomerOrder, useCustomerOrder } from 'queries/customer-orders';
+import { useAllPickupPoints } from 'queries/pickup-points';
+import { usePurchaseOptions } from 'queries/purchase-options';
 
 import { AccountGate } from '../account-gate';
 import styles from './buy.module.css';
 import { PayerStep } from './payer-step';
-import { PersonStep } from './person-step';
 import { PickupStep } from './pickup-step';
 import { ServicesStep } from './services-step';
 
-type Step = 1 | 2 | 3 | 4;
+type Step = 1 | 2 | 3;
 
 interface PurchaseProps {
   user: CurrentUser;
-  contracts: AccountContract[];
+  initialOptions: PurchaseOptions;
+  points: PickupPoint[];
+  contacts: Contact[];
+  /** La compra a medias, si la hay. */
+  saved: StoredPurchase | null;
   /** El pedido que se repite, si se viene de «Repetir pedido». */
   repeated?: CustomerOrder;
 }
@@ -44,156 +51,165 @@ export const BuyFlow = () => {
   );
 };
 
-/** Espera a las personas de la cuenta (sus contratos): con una sola, la compra empieza ya en los servicios. */
+/** Reúne lo que puede comprar, los puntos y sus contactos: así la compra empieza ya con todo puesto. */
 const PurchaseLoader = ({ user }: { user: CurrentUser }) => {
   const { t } = useTranslation();
-  const contracts = useAccountContracts();
-  // El pedido que se repite (?repeat=). Si no se puede leer, se compra desde cero.
   const [searchParams] = useSearchParams();
+  // El pedido que se repite (?repeat=): lo que hubiera a medias no cuenta. Si no se puede leer, se compra desde cero.
   const [repeatCode] = useState(searchParams.get('repeat'));
+  const [saved] = useState(() => (repeatCode ? null : loadPurchase()));
   const repeated = useCustomerOrder(repeatCode ?? '', repeatCode !== null);
+  const options = usePurchaseOptions(Boolean(saved?.business));
+  const contacts = useContacts();
+  const points = useAllPickupPoints();
 
-  if (contracts.isPending || (repeatCode !== null && repeated.isPending)) {
-    return <Spinner label={t('common.loading')} />;
-  }
   // Con datos se sigue aunque falle al volver a pedirlos: no se pierde la compra.
-  if (!contracts.data) {
-    return <Alert variant="error">{t('accountContracts.loadErrorTitle')}</Alert>;
+  if (options.data && contacts.data && points.data && !(repeatCode && repeated.isPending)) {
+    return (
+      <Purchase
+        user={user}
+        initialOptions={options.data}
+        points={points.data}
+        contacts={contacts.data}
+        saved={saved}
+        repeated={repeated.data}
+      />
+    );
   }
-  return <Purchase user={user} contracts={contracts.data} repeated={repeated.data} />;
+  const error = options.error ?? contacts.error ?? points.error;
+  if (!error) {
+    return <Spinner label={t('buyPage.loading')} />;
+  }
+  const isSuspended = ApiError.from(error).code === 'ContractNotActive';
+  return (
+    <Alert
+      variant={isSuspended ? 'warning' : 'error'}
+      title={t(isSuspended ? 'buyPage.suspendedTitle' : 'buyPage.errorTitle')}
+    >
+      {t(isSuspended ? 'buyPage.suspendedText' : 'buyPage.errorText')}{' '}
+      <Link to={routes.contact}>{t('pickupPointsPage.contactLink')}</Link>
+    </Alert>
+  );
+};
+
+/** Lo de aquel pedido, hasta lo que hoy se puede comprar, y si algo se ha quedado fuera. */
+const repeatLines = (order: CustomerOrder, { options }: PurchaseOptions) => {
+  const wanted = order.lines.map(({ slug, quantity }) => {
+    const option = options.find((item) => item.slug === slug);
+    return { id: option?.productId, quantity, allowed: option?.maxQuantity ?? 0 };
+  });
+  return {
+    lines: Object.fromEntries(
+      wanted.flatMap(({ id, quantity, allowed }) =>
+        id && allowed > 0 ? [[id, Math.min(quantity, allowed)]] : [],
+      ),
+    ),
+    isPartial: wanted.some(({ quantity, allowed }) => quantity > allowed),
+  };
+};
+
+/** Con qué empieza la compra: lo que se repite, lo que estaba a medias o lo de la última vez. */
+const startOf = (
+  { initialOptions, points, contacts, saved, repeated }: PurchaseProps,
+  productSlug: string | null,
+) => {
+  const firstOf = <T,>(ids: (string | null | undefined)[], items: T[], idOf: (item: T) => string) =>
+    ids.map((id) => items.find((item) => idOf(item) === id)).find(Boolean);
+  const point = firstOf(
+    [repeated?.pickupPoint?.id, saved?.pickupPointId, initialOptions.suggestedPickupPointId],
+    points,
+    ({ id }) => id,
+  );
+  const contact =
+    firstOf(
+      [repeated?.pickupPerson.contactId, saved?.contactId, initialOptions.suggestedContactId],
+      contacts,
+      ({ contactId }) => contactId,
+    ) ?? (contacts.length === 1 ? contacts[0] : undefined);
+
+  if (repeated) {
+    const { lines, isPartial } = repeatLines(repeated, initialOptions);
+    const ids = Object.keys(lines);
+    // Todo sigue igual que entonces: solo queda revisarlo y pagar.
+    const isReady =
+      ids.length > 0 &&
+      !isPartial &&
+      point !== undefined &&
+      point.id === repeated.pickupPoint?.id &&
+      ids.every((id) => point.productIds.includes(id)) &&
+      contact !== undefined &&
+      contact.contactId === repeated.pickupPerson.contactId;
+    return { lines, isPartial, point, contact, step: (isReady ? 3 : 1) as Step };
+  }
+  // Desde la ficha de un servicio (?product=slug) llega marcado.
+  const product = initialOptions.options.find(({ slug }) => slug === productSlug);
+  const lines = saved?.lines ?? (product ? { [product.productId]: 1 } : {});
+  return { lines, isPartial: false, point, contact, step: 1 as Step };
 };
 
 /**
- * Los cuatro pasos de la compra y la caja de resumen. La compra en curso sobrevive a
- * una recarga (sessionStorage); los datos del pagador, no. Pagar crea el pedido y
- * lleva a la pasarela.
+ * Los tres pasos de la compra y la caja de resumen. La compra en curso sobrevive a una
+ * recarga (sessionStorage); los datos del pagador, no. Pagar crea el pedido y lleva a la
+ * pasarela.
  */
-const Purchase = ({ user, contracts, repeated }: PurchaseProps) => {
+const Purchase = (props: PurchaseProps) => {
+  const { user, initialOptions, points, contacts, saved, repeated } = props;
   const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  // Al repetir un pedido, lo que hubiera a medias no cuenta.
-  const saved = useMemo(() => (repeated ? null : loadPurchase()), [repeated]);
+  const [start] = useState(() => startOf(props, searchParams.get('product')));
 
-  // Se parte del contrato del pedido que se repite, del de la compra en curso o del único que puede
-  // comprar: así no hay que elegirlo. Un único contrato suspendido explica por qué no sirve.
-  const initial = useMemo(() => {
-    const active = contracts.filter(({ status }) => status === 'Active');
-    const wanted = [repeated?.contractNumber, saved?.contractNumber];
-    const ready =
-      wanted.map((number) => active.find((item) => item.contractNumber === number)).find(Boolean) ??
-      // Un pedido se repite con su contrato: si ya no puede comprar, se elige otro a mano.
-      (active.length === 1 && !repeated ? active[0] : undefined);
-    return {
-      contractNumber: (ready ?? (contracts.length === 1 ? contracts[0] : undefined))
-        ?.contractNumber,
-      step: (ready ? 2 : 1) as Step,
-    };
+  const [step, setStep] = useState<Step>(start.step);
+  const [chosen, setChosen] = useState<Record<string, number>>(start.lines);
+  const [pickupPointId, setPickupPointId] = useState(start.point?.id);
+  const [contactId, setContactId] = useState(start.contact?.contactId);
+  const [business, setBusiness] = useState(saved?.business ?? null);
+  const [wantsBusiness, setWantsBusiness] = useState(business !== null);
+  const options = usePurchaseOptions(wantsBusiness).data ?? initialOptions;
+  const isBusiness = wantsBusiness && !options.hasBought;
+
+  // Sin ?repeat=, una recarga conserva lo que se cambie desde aquí.
+  useEffect(() => {
+    if (repeated) {
+      setSearchParams({}, { replace: true });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al empezar
   }, []);
-  // Lo elegido antes solo vale para el mismo contrato.
-  const stored = saved?.contractNumber === initial.contractNumber ? saved : null;
-
-  const [contractNumber, setContractNumber] = useState(initial.contractNumber);
-  const [step, setStep] = useState<Step>(initial.step);
-  const [lines, setLines] = useState<Record<string, number>>(stored?.lines ?? {});
-  const [pickupPoint, setPickupPoint] = useState<{ id: string; name: string } | undefined>(
-    stored?.pickupPointId ? { id: stored.pickupPointId, name: '' } : undefined,
-  );
-  const options = usePurchaseOptions(contractNumber);
-  const preselected = useRef(false);
-  const [isPartialRepeat, setIsPartialRepeat] = useState(false);
-
-  // Si el contrato guardado ya no se puede usar (suspendido, por ejemplo), se vuelve al paso 1.
-  useEffect(() => {
-    if (step > 1 && options.isError) {
-      setStep(1);
-    }
-  }, [options.isError, step]);
-
-  // Al repetir, lo mismo de entonces, hasta lo que hoy puede comprar el contrato, y el mismo punto.
-  useEffect(() => {
-    if (!options.data || !repeated || preselected.current) {
-      return;
-    }
-    preselected.current = true;
-    if (options.data.contractNumber === repeated.contractNumber) {
-      const wanted = repeated.lines.map(({ slug, quantity }) => {
-        const option = options.data.options.find((item) => item.slug === slug);
-        return { id: option?.productId, quantity, allowed: option?.maxQuantity ?? 0 };
-      });
-      setLines(
-        Object.fromEntries(
-          wanted.flatMap(({ id, quantity, allowed }) =>
-            id && allowed > 0 ? [[id, Math.min(quantity, allowed)]] : [],
-          ),
-        ),
-      );
-      setIsPartialRepeat(wanted.some(({ quantity, allowed }) => quantity > allowed));
-      if (repeated.pickupPoint) {
-        setPickupPoint({ id: repeated.pickupPoint.id, name: '' });
-      }
-    }
-    // Sin ?repeat=, una recarga conserva lo que se cambie desde aquí.
-    setSearchParams({}, { replace: true });
-  }, [options.data, repeated, setSearchParams]);
-
-  // Desde la ficha de un servicio (?product=slug) llega marcado, si el contrato puede comprarlo.
-  useEffect(() => {
-    const slug = searchParams.get('product');
-    if (!options.data || preselected.current || !slug || Object.keys(lines).length > 0) {
-      return;
-    }
-    preselected.current = true;
-    const option = options.data.options.find((item) => item.slug === slug);
-    if (option && option.maxQuantity > 0) {
-      setLines({ [option.productId]: 1 });
-    }
-  }, [options.data, searchParams, lines]);
 
   useEffect(() => {
     savePurchase(
-      contractNumber && step > 1 ? { contractNumber, lines, pickupPointId: pickupPoint?.id } : null,
+      Object.values(chosen).some((quantity) => quantity > 0)
+        ? { lines: chosen, pickupPointId, contactId, business }
+        : null,
     );
-  }, [contractNumber, lines, pickupPoint, step]);
+  }, [chosen, pickupPointId, contactId, business]);
 
-  const person = contracts.find((contract) => contract.contractNumber === contractNumber);
-  const selectPerson = (number: string) => {
-    if (number === contractNumber) {
-      void options.refetch();
-      return;
-    }
-    // Otra persona: lo elegido antes ya no vale.
-    setIsPartialRepeat(false);
-    setLines({});
-    setPickupPoint(undefined);
-    preselected.current = false;
-    setContractNumber(number);
-  };
-
-  const summaryLines: OrderSummaryLine[] = (options.data?.options ?? [])
-    .filter(({ productId }) => (lines[productId] ?? 0) > 0)
-    .map(({ productId, slug, price }) => ({
-      id: productId,
-      name: t(`products.items.${slug}.name`),
-      quantity: lines[productId],
-      unitPrice: price,
-    }));
-  const total = summaryLines.reduce(
-    (sum, { quantity, unitPrice }) => sum + quantity * unitPrice.amount,
-    0,
+  // Nunca más de lo que se puede comprar ahora: cambia, por ejemplo, al dejar de ser un negocio.
+  const summaryLines: OrderSummaryLine[] = options.options.flatMap(
+    ({ productId, slug, price, maxQuantity }) => {
+      const quantity = Math.min(chosen[productId] ?? 0, maxQuantity);
+      return quantity > 0
+        ? [{ id: productId, name: t(`products.items.${slug}.name`), quantity, unitPrice: price }]
+        : [];
+    },
   );
+  const lines = Object.fromEntries(summaryLines.map(({ id, quantity }) => [id, quantity]));
   const totalText = formatMoney(
-    { amount: total, currency: summaryLines[0]?.unitPrice.currency ?? 'USD' },
+    {
+      amount: summaryLines.reduce(
+        (sum, { quantity, unitPrice }) => sum + quantity * unitPrice.amount,
+        0,
+      ),
+      currency: summaryLines[0]?.unitPrice.currency ?? 'USD',
+    },
     i18n.language,
   );
-  const selectedProductIds = summaryLines.map(({ id }) => id);
+  const pickupPoint = points.find(({ id }) => id === pickupPointId);
+  const contact = contacts.find((item) => item.contactId === contactId);
 
   const statusOf = (number: Step): PurchaseStepStatus =>
     number < step ? 'done' : number === step ? 'open' : 'locked';
 
-  const summary = (
-    <OrderSummary lines={summaryLines} pickupPointName={pickupPoint?.name || undefined} />
-  );
+  const summary = <OrderSummary lines={summaryLines} pickupPointName={pickupPoint?.name} />;
 
   return (
     <>
@@ -208,82 +224,66 @@ const Purchase = ({ user, contracts, repeated }: PurchaseProps) => {
         <div className={styles.steps}>
           <PurchaseStep
             number={1}
-            title={t('buyPage.steps.person')}
+            title={t('buyPage.steps.services')}
             status={statusOf(1)}
-            summary={
-              person && (
-                <>
-                  <strong>{personName(person)}</strong> · {person.municipalityName}
-                </>
-              )
-            }
+            summary={summaryLines.map(({ name, quantity }) => `${name} × ${quantity}`).join(' · ')}
             onChange={() => setStep(1)}
           >
-            <PersonStep
-              user={user}
-              contracts={contracts}
-              contractNumber={contractNumber}
-              options={options.data}
-              isLoading={options.isFetching}
-              error={options.error}
-              onSelect={selectPerson}
-              onCreated={(number) => {
-                selectPerson(number);
+            {start.isPartial && <Alert variant="info">{t('buyPage.services.partialRepeat')}</Alert>}
+            <ServicesStep
+              options={options}
+              lines={lines}
+              onChange={(productId, quantity) => setChosen({ ...lines, [productId]: quantity })}
+              isBusiness={isBusiness}
+              business={business}
+              onBusinessChange={setWantsBusiness}
+              onContinue={(data) => {
+                setBusiness(data);
                 setStep(2);
               }}
-              onConfirm={() => setStep(2)}
             />
           </PurchaseStep>
 
           <PurchaseStep
             number={2}
-            title={t('buyPage.steps.services')}
+            title={t('buyPage.steps.pickup')}
             status={statusOf(2)}
-            summary={summaryLines.map(({ name, quantity }) => `${name} × ${quantity}`).join(' · ')}
+            summary={
+              <>
+                <strong>{pickupPoint?.name}</strong> ·{' '}
+                {t('buyPage.collector.summary', { name: contact?.fullName })}
+              </>
+            }
             onChange={() => setStep(2)}
           >
-            {options.isPending && <Spinner label={t('buyPage.person.loading')} />}
-            {isPartialRepeat && <Alert variant="info">{t('buyPage.services.partialRepeat')}</Alert>}
-            {options.data && (
-              <ServicesStep
-                options={options.data}
-                lines={lines}
-                onChange={(productId, quantity) =>
-                  setLines((current) => ({ ...current, [productId]: quantity }))
-                }
-                onContinue={() => setStep(3)}
-              />
-            )}
+            <PickupStep
+              options={options}
+              points={points}
+              contacts={contacts}
+              user={user}
+              productIds={Object.keys(lines)}
+              pickupPointId={pickupPointId}
+              contactId={contactId}
+              onPointChange={setPickupPointId}
+              onContactChange={setContactId}
+              onContinue={() => setStep(3)}
+            />
           </PurchaseStep>
 
-          <PurchaseStep
-            number={3}
-            title={t('buyPage.steps.pickup')}
-            status={statusOf(3)}
-            summary={pickupPoint?.name}
-            onChange={() => setStep(3)}
-          >
-            {options.data && (
-              <PickupStep
-                options={options.data}
-                productIds={selectedProductIds}
-                pickupPointId={pickupPoint?.id}
-                onChange={(point) => setPickupPoint({ id: point.id, name: point.name })}
-                onContinue={() => setStep(4)}
-              />
-            )}
-          </PurchaseStep>
-
-          <PurchaseStep number={4} title={t('buyPage.steps.payer')} status={statusOf(4)}>
-            {options.data && (
+          <PurchaseStep number={3} title={t('buyPage.steps.payer')} status={statusOf(3)}>
+            {pickupPointId && contactId && (
               <PayerStep
                 totalText={totalText}
-                options={options.data}
-                lines={summaryLines.map(({ id, quantity }) => ({
-                  productId: id,
-                  itemsQuantity: quantity,
-                }))}
-                pickupPointId={pickupPoint?.id ?? ''}
+                isPaymentAvailable={options.isPaymentAvailable}
+                purchase={{
+                  pickupPointId,
+                  contactId,
+                  lines: summaryLines.map(({ id, quantity }) => ({
+                    productId: id,
+                    itemsQuantity: quantity,
+                  })),
+                  business: isBusiness ? business : null,
+                }}
                 user={user}
               />
             )}

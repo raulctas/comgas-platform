@@ -142,7 +142,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/accounts/me/contracts': {
+  '/accounts/me/contacts': {
     parameters: {
       query?: never;
       header?: never;
@@ -150,16 +150,62 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Contratos de la cuenta del cliente, el más reciente primero
-     * @description Los que contrató con la sesión iniciada y los que añadió después. Sin el carné del titular.
+     * Quién puede recoger los pedidos del cliente, por nombre
+     * @description Rol: Customer
      */
-    get: operations['getAccountContracts'];
+    get: operations['getContacts'];
     put?: never;
     /**
-     * Añade a la cuenta un contrato existente
-     * @description Con el número del contrato y el carné del titular. Si alguno de los dos no cuadra, 400 ContractNotLinkable (sin decir cuál). Si el contrato ya es de otra cuenta, 409 ContractAlreadyLinked. Añadirlo otra vez a la misma cuenta no cambia nada.
+     * Añade una persona que puede recoger
+     * @description Rol: Customer. Si ese carné ya está en la lista, 409 Duplicated.
      */
-    post: operations['linkAccountContract'];
+    post: operations['createContact'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/accounts/me/contacts/{contactId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        contactId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Corrige un contacto; los pedidos ya hechos conservan los datos que tenían
+     * @description Rol: Customer. El contacto de otra cuenta responde 404.
+     */
+    put: operations['updateContact'];
+    post?: never;
+    /**
+     * Quita un contacto de la lista; no cambia los pedidos ya hechos
+     * @description Rol: Customer. El contacto de otra cuenta responde 404.
+     */
+    delete: operations['deleteContact'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/accounts/me/purchase-options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Qué puede comprar el cliente
+     * @description Rol: Customer. Si su contrato está suspendido o de baja, 409 ContractNotActive. El contrato se crea solo en la primera compra.
+     */
+    get: operations['getPurchaseOptions'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -197,46 +243,6 @@ export interface paths {
     put?: never;
     /** @description Roles: Manager, Admin. Sin código devuelve la clave; con código la activa. */
     post: operations['configureTwoFactor'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/contracts': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Alta de contrato en la cuenta del cliente (5 por hora e IP)
-     * @description Rol: Customer. El contrato queda en su cuenta. Deja en cola contract.created al titular y commercial.contract_created a la Dirección Comercial de COMGAS SURL.
-     */
-    post: operations['createContract'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/contracts/{contractNumber}/purchase-options': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Lo que puede comprar un contrato de la cuenta del cliente (30 por hora e IP)
-     * @description Rol: Customer. Un contrato de otra cuenta, o de ninguna, responde 404 ContractNotFound, igual que uno que no existe.
-     */
-    get: operations['getContractPurchaseOptions'];
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -314,7 +320,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Puntos de entrega activos por provincia o municipio */
+    /** Puntos de entrega activos; todos, o los de una provincia o un municipio */
     get: operations['getPickupPoints'];
     put?: never;
     post?: never;
@@ -1358,21 +1364,17 @@ export interface components {
       /** @constant */
       acceptsTerms: true;
     };
-    AccountContractDto: {
-      contractNumber: string;
-      segment: components['schemas']['CustomerSegment'];
-      businessName: string | null;
-      holderFullName: string;
-      municipalityName: string;
-      provinceName: string;
-      status: components['schemas']['ContractStatus'];
-      heldCylindersQuantity: number;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    LinkAccountContractCommand: {
-      contractNumber: string;
+    ContactForm: {
+      fullName: string;
+      /** @description Carné de identidad */
       nationalId: string;
+      phone: string;
+    };
+    ContactDto: {
+      contactId: components['schemas']['Guid'];
+      fullName: string;
+      nationalId: string;
+      phone: string;
     };
     RegisterCustomerDto: {
       userId: components['schemas']['Guid'];
@@ -1426,43 +1428,6 @@ export interface components {
       countryId: string;
       languageCode: components['schemas']['LanguageCode'];
     };
-    /** @description Datos del contrato que se escriben al crearlo o editarlo */
-    ContractData: {
-      segment: components['schemas']['CustomerSegment'];
-      /** @description Obligatorio si segment = Business */
-      businessType?: components['schemas']['BusinessType'] | null;
-      /** @description Obligatorio si segment = Business */
-      businessName?: string | null;
-      /** @description NIT; obligatorio en negocios (provisional) */
-      taxId?: string | null;
-      holderFullName: string;
-      nationalId: string;
-      /** @description E.164 */
-      phone: string;
-      /** Format: email */
-      email: string;
-      municipalityId: components['schemas']['Guid'];
-      /** @description Domicilio de contacto; la entrega es siempre en un punto */
-      address: string;
-      languageCode: components['schemas']['LanguageCode'];
-    };
-    CreateContractCommand: components['schemas']['ContractData'] & {
-      /** @constant */
-      acceptsTerms: true;
-      /** @constant */
-      acceptsPrivacy: true;
-      /** @description Campo trampa */
-      website?: string | null;
-      idempotencyKey: components['schemas']['Guid'];
-    };
-    ContractCreatedDto: {
-      contractNumber: components['schemas']['ContractNumber'];
-      /** @example M. Pérez G. */
-      holderMaskedName: string;
-      municipalityName: string;
-      /** Format: date-time */
-      createdAt: string;
-    };
     PurchaseOptionDto: {
       productId: components['schemas']['Guid'];
       slug: string;
@@ -1471,16 +1436,14 @@ export interface components {
       /** @description 0 si no puede comprarlo ahora; en cilindro nuevo, límite del segmento menos cilindros que tiene */
       maxItemsQuantity: number;
     };
-    ContractPurchaseOptionsDto: {
-      contractNumber: components['schemas']['ContractNumber'];
+    PurchaseOptionsDto: {
       segment: components['schemas']['CustomerSegment'];
-      holderMaskedName: string;
-      municipalityId: components['schemas']['Guid'];
-      municipalityName: string;
-      provinceId: components['schemas']['Guid'];
-      provinceName: string;
-      /** @description El último punto elegido o el primero del municipio */
-      suggestedPickupPointId?: components['schemas']['Guid'] | null;
+      /** @description false hasta la primera compra */
+      hasContract: boolean;
+      /** @description El de la última compra; puede haberse cerrado */
+      suggestedPickupPointId: components['schemas']['Guid'] | null;
+      /** @description Quién recogió la última compra; puede haberse borrado */
+      suggestedContactId: components['schemas']['Guid'] | null;
       heldCylindersQuantity: number;
       options: components['schemas']['PurchaseOptionDto'][];
       /** @description Si en este entorno se puede pagar en línea */
@@ -1589,10 +1552,11 @@ export interface components {
       /** @description provisional */
       itemsQuantity: number;
     };
-    PickupPersonInput: {
-      fullName: string;
-      /** @description Carné de identidad */
-      nationalId: string;
+    BusinessInput: {
+      businessType: components['schemas']['BusinessType'];
+      businessName: string;
+      /** @description NIT */
+      taxId?: string | null;
     };
     PayerInput: {
       fullName: string;
@@ -1602,12 +1566,13 @@ export interface components {
       countryId: string;
     };
     PlaceOrderCommand: {
-      contractNumber: components['schemas']['ContractNumber'];
       pickupPointId: components['schemas']['Guid'];
+      /** @description Quién recoge, uno de los contactos del cliente */
+      contactId: components['schemas']['Guid'];
       lines: components['schemas']['OrderLineInput'][];
       payer: components['schemas']['PayerInput'];
-      /** @description Persona autorizada a recoger en lugar del titular; null, recoge el titular */
-      pickup?: components['schemas']['PickupPersonInput'] | null;
+      /** @description Solo en la primera compra y si es para un negocio */
+      business?: components['schemas']['BusinessInput'] | null;
       languageCode: components['schemas']['LanguageCode'];
       /** @constant */
       acceptsTerms: true;
@@ -1673,9 +1638,6 @@ export interface components {
       cancelledAt?: string | null;
       contract: {
         contractNumber: components['schemas']['ContractNumber'];
-        holderMaskedName: string;
-        municipalityName: string;
-        provinceName: string;
       };
       pickupPoint: components['schemas']['PickupPointDto'];
       /** @description true desde el pago hasta la entrega; el QR se pide en /pickup-code */
@@ -1684,11 +1646,13 @@ export interface components {
         fullName: string;
         emailMasked: string;
       };
-      /** @description Quién recoge; si es el titular, con el nombre enmascarado */
+      /** @description Quién recoge, con los datos que tenía al comprar */
       pickupPerson: {
+        /** @description El contacto del que salió, para repetir el pedido */
+        contactId: components['schemas']['Guid'] | null;
         fullName: string;
         nationalIdMasked: string;
-        isHolder: boolean;
+        phone: string;
       };
       lines: components['schemas']['OrderLineDto'][];
       subtotal: components['schemas']['Money'];
@@ -1726,8 +1690,8 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       status: components['schemas']['OrderStatus'];
-      contractNumber: components['schemas']['ContractNumber'];
-      municipalityName: string;
+      pickupPointName: string;
+      pickupFullName: string;
       total: components['schemas']['Money'];
       itemsQuantity: number;
     };
@@ -1777,7 +1741,8 @@ export interface components {
       contractNumber: components['schemas']['ContractNumber'];
       segment: components['schemas']['CustomerSegment'];
       holderFullName: string;
-      holderPhone: string;
+      pickupFullName: string;
+      pickupPhone: string;
       pickupPointName: string;
       productsSummary: string;
       total: components['schemas']['Money'];
@@ -1833,13 +1798,13 @@ export interface components {
       /** @description Del más antiguo al más reciente */
       contactAttempts: components['schemas']['ContactAttemptDto'][];
       contractId: components['schemas']['Guid'];
-      /** @description Para cotejar el carné en la entrega y contactar si no recoge */
+      /** @description El cliente, con los datos de su contrato */
       holder: {
         holderFullName: string;
-        nationalId: string;
-        phone: string;
+        nationalId: string | null;
+        phone: string | null;
         email: string;
-        address: string;
+        address: string | null;
       };
       fullPayer: {
         fullName: string;
@@ -1848,11 +1813,11 @@ export interface components {
         countryId: string;
         customerUserId?: components['schemas']['Guid'] | null;
       };
-      /** @description Quién recoge, con el carné completo para cotejarlo en la entrega */
+      /** @description Quién recoge, con el carné completo para cotejarlo en la entrega y el teléfono para llamar */
       fullPickupPerson: {
         fullName: string;
         nationalId: string;
-        isHolder: boolean;
+        phone: string;
       };
       /** @description A qué estados puede pasarlo ahora el gestor */
       allowedStatuses: components['schemas']['OrderTargetStatus'][];
@@ -1973,14 +1938,14 @@ export interface components {
       businessName?: string | null;
       taxId?: string | null;
       holderFullName: string;
-      nationalId: string;
-      phone: string;
+      nationalId: string | null;
+      phone: string | null;
       email: string;
-      provinceId: components['schemas']['Guid'];
-      provinceName: string;
-      municipalityId: components['schemas']['Guid'];
-      municipalityName: string;
-      address: string;
+      provinceId: components['schemas']['Guid'] | null;
+      provinceName: string | null;
+      municipalityId: components['schemas']['Guid'] | null;
+      municipalityName: string | null;
+      address: string | null;
       languageCode: components['schemas']['LanguageCode'];
       /** Format: date-time */
       createdAt: string;
@@ -1998,12 +1963,12 @@ export interface components {
       businessName?: string | null;
       taxId?: string | null;
       holderFullName: string;
-      nationalId: string;
-      phone: string;
+      nationalId?: string | null;
+      phone?: string | null;
       /** Format: email */
       email: string;
-      municipalityId: components['schemas']['Guid'];
-      address: string;
+      municipalityId?: components['schemas']['Guid'] | null;
+      address?: string | null;
       languageCode: components['schemas']['LanguageCode'];
       note: string;
       rowVersion: number;
@@ -2124,7 +2089,7 @@ export interface components {
     CustomerContractDto: {
       contractNumber: components['schemas']['ContractNumber'];
       status: components['schemas']['ContractStatus'];
-      municipalityName: string;
+      municipalityName: string | null;
       ordersQuantity: number;
       openOrdersQuantity: number;
     };
@@ -2503,7 +2468,7 @@ export interface operations {
       401: components['responses']['Unauthorized'];
     };
   };
-  getAccountContracts: {
+  getContacts: {
     parameters: {
       query?: never;
       header?: never;
@@ -2512,20 +2477,20 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Contratos de la cuenta */
+      /** @description Contactos de la cuenta */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['AccountContractDto'][];
+          'application/json': components['schemas']['ContactDto'][];
         };
       };
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
     };
   };
-  linkAccountContract: {
+  createContact: {
     parameters: {
       query?: never;
       header?: never;
@@ -2534,24 +2499,103 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['LinkAccountContractCommand'];
+        'application/json': components['schemas']['ContactForm'];
       };
     };
     responses: {
-      /** @description Contrato añadido */
-      200: {
+      /** @description Contacto añadido */
+      201: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['AccountContractDto'];
+          'application/json': components['schemas']['ContactDto'];
         };
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
       409: components['responses']['Conflict'];
-      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateContact: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        contactId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContactForm'];
+      };
+    };
+    responses: {
+      /** @description Contacto corregido */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContactDto'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  deleteContact: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        contactId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Contacto borrado */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+    };
+  };
+  getPurchaseOptions: {
+    parameters: {
+      query?: {
+        /** @description Si compra para un negocio. Solo cuenta antes de la primera compra */
+        isBusiness?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Opciones de compra */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PurchaseOptionsDto'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      409: components['responses']['Conflict'];
     };
   };
   updateCustomerProfile: {
@@ -2613,62 +2657,6 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
-    };
-  };
-  createContract: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateContractCommand'];
-      };
-    };
-    responses: {
-      /** @description Contrato activo; se envía contract.created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ContractCreatedDto'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      403: components['responses']['Forbidden'];
-      404: components['responses']['NotFound'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getContractPurchaseOptions: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        contractNumber: components['parameters']['ContractNumber'];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Opciones de compra, sin datos personales completos */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ContractPurchaseOptionsDto'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      403: components['responses']['Forbidden'];
-      404: components['responses']['NotFound'];
-      409: components['responses']['Conflict'];
-      429: components['responses']['TooManyRequests'];
     };
   };
   getProducts: {

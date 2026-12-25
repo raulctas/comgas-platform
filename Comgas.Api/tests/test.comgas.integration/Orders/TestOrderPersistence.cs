@@ -35,7 +35,7 @@ public sealed class TestOrderPersistence : IntegrationTesterBase
         var point = await new PickupPointRepository(context).GetById(CrucesPoint, CancellationToken);
         var cylinder = (await new ProductRepository(context).FindBySlug("cilindro-nuevo-10kg", CancellationToken))!;
         var code = ReservationCode.Generate();
-        var (order, token) = Order.Place(code, contract, point, [(cylinder, 1)], 0, new PayerDetails("Ana Payer", "ana@example.com", "+34600000000", "es"), "es", "2026-12", Guid.CreateVersion7(), null);
+        var (order, token) = Order.Place(code, contract, point, new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), [(cylinder, 1)], 0, new PayerDetails("Ana Payer", "ana@example.com", "+34600000000", "es"), "es", "2026-12", Guid.CreateVersion7(), null);
         new OrderRepository(context).Insert(order);
         await UnitOfWork(context).CommitAsync(CancellationToken);
 
@@ -54,6 +54,7 @@ public sealed class TestOrderPersistence : IntegrationTesterBase
         Assert.IsNull(found.Events.Single().StatusFrom);
         Assert.AreEqual("María Pérez García", found.Holder.FullName);
         Assert.AreEqual("+34600000000", found.Payer.Phone);
+        Assert.AreEqual(new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), found.Pickup);
         Assert.IsTrue(found.AcceptsAccessToken(token.Value));
         Assert.IsTrue(await repository.ReservationCodeExists(code, CancellationToken));
         Assert.IsFalse(await repository.ReservationCodeExists(ReservationCode.Generate(), CancellationToken));
@@ -71,9 +72,9 @@ public sealed class TestOrderPersistence : IntegrationTesterBase
         var cylinder = (await new ProductRepository(context).FindBySlug("cilindro-nuevo-10kg", CancellationToken))!;
         var key = Guid.CreateVersion7();
         var payer = new PayerDetails("Ana Payer", "ana@example.com", null, "es");
-        new OrderRepository(context).Insert(Order.Place(ReservationCode.Generate(), contract, point, [(cylinder, 1)], 0, payer, "es", "2026-12", key, null).Order);
+        new OrderRepository(context).Insert(Order.Place(ReservationCode.Generate(), contract, point, new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), [(cylinder, 1)], 0, payer, "es", "2026-12", key, null).Order);
         await UnitOfWork(context).CommitAsync(CancellationToken);
-        new OrderRepository(context).Insert(Order.Place(ReservationCode.Generate(), contract, point, [(cylinder, 1)], 0, payer, "es", "2026-12", key, null).Order);
+        new OrderRepository(context).Insert(Order.Place(ReservationCode.Generate(), contract, point, new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), [(cylinder, 1)], 0, payer, "es", "2026-12", key, null).Order);
 
         await Assert.ThrowsExceptionAsync<DuplicateEntryException>(() => UnitOfWork(context).CommitAsync(CancellationToken));
     }

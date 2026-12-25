@@ -65,7 +65,9 @@ export interface ManagedOrderSummary {
   pickupAvailableFrom: string | null;
   contractNumber: string;
   holderFullName: string;
-  holderPhone: string;
+  /** Quién lo recoge en Cuba, y su teléfono: a quien hay que llamar. */
+  pickupFullName: string;
+  pickupPhone: string;
   pickupPointName: string;
   productsSummary: string;
   total: Money;
@@ -73,7 +75,7 @@ export interface ManagedOrderSummary {
   isDelayed: boolean;
   /** Desde cuándo está en su estado. */
   statusSince: string;
-  /** El último intento de hablar con el titular. */
+  /** El último intento de hablar con quien recoge. */
   lastContact: { occurredAt: string; result: ContactResult } | null;
   /** Lo que falta por devolver de un pedido cancelado. */
   pendingRefund: Money | null;
@@ -130,18 +132,17 @@ export interface ManagedOrder {
   /** Desde cuándo está en su estado. */
   statusSince: string;
   contractNumber: string;
-  municipalityName: string;
-  provinceName: string;
-  holder: { fullName: string; nationalId: string; phone: string; email: string; address: string };
+  /** El cliente. */
+  holder: { fullName: string; phone: string | null; email: string };
   payer: { fullName: string; email: string; phone: string | null; countryId: string };
-  /** Quién recoge: el titular o la persona autorizada en el pedido (con su carné completo). */
-  pickupPerson: { fullName: string; nationalId: string; isHolder: boolean };
+  /** Quién recoge, con su carné completo. */
+  pickupPerson: { fullName: string; nationalId: string; phone: string };
   pickupPoint: { name: string; address: string; municipalityName: string } | null;
   lines: ManagedOrderLine[];
   subtotal: Money;
   total: Money;
   timeline: ManagedOrderEvent[];
-  /** Intentos de hablar con el titular, del más antiguo al más reciente. */
+  /** Intentos de hablar con quien recoge, del más antiguo al más reciente. */
   contacts: OrderContact[];
   canBeCancelled: boolean;
   /** Lo ya devuelto y lo que todavía se puede devolver de lo cobrado. */

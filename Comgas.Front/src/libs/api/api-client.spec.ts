@@ -36,10 +36,10 @@ describe('apiClient en modo simulado', () => {
     expect(error).toMatchObject({ status: 404, traceId: 'mock-trace-id', isNotFound: true });
   });
 
-  it('respeta las reglas del contrato: puntos sin provincia ni municipio → 400 Validation', async () => {
-    const error = await client.get('/pickup-points').catch((caught: unknown) => caught);
+  it('los puntos de entrega sin filtro son todos', async () => {
+    const { data } = await client.get<unknown[]>('/pickup-points');
 
-    expect(error).toMatchObject({ status: 400, code: 'Validation' });
+    expect(data.length).toBeGreaterThan(5);
   });
 
   it('un servicio inexistente → 404 NotFound', async () => {
@@ -84,7 +84,7 @@ describe('apiClient en modo api (fase 2)', () => {
     );
     expect(live('get', '/pickup-points?provinceId=1')).toBe(true);
     expect(live('post', '/products')).toBe(false);
-    expect(live('get', '/contracts/C-0001/purchase-options')).toBe(true);
+    expect(live('get', '/accounts/me/purchase-options')).toBe(true);
     expect(live('post', '/orders')).toBe(true);
     expect(live('get', '/orders')).toBe(true);
     expect(live('get', '/orders/ABCDEFGHJK')).toBe(true);

@@ -58,13 +58,13 @@ describe('withAntiforgery', () => {
     const { adapter, sent } = fakeNetwork();
     const network = withAntiforgery(adapter);
 
-    await network(config('post', '/contracts'));
-    await network(config('post', '/contracts'));
+    await network(config('post', '/orders'));
+    await network(config('post', '/orders'));
 
     expect(sent.map((request) => `${request.method} ${request.url}`)).toEqual([
       'get /antiforgery-token',
-      'post /contracts',
-      'post /contracts',
+      'post /orders',
+      'post /orders',
     ]);
     expect(AxiosHeaders.from(sent[1].headers).get(ANTIFORGERY_HEADER)).toBe('t1');
     expect(AxiosHeaders.from(sent[2].headers).get(ANTIFORGERY_HEADER)).toBe('t1');
@@ -77,14 +77,14 @@ describe('withAntiforgery', () => {
         : undefined,
     );
 
-    const response = await withAntiforgery(adapter)(config('post', '/contracts'));
+    const response = await withAntiforgery(adapter)(config('post', '/orders'));
 
     expect(response.data).toEqual({ done: true });
     expect(sent.map((request) => request.url)).toEqual([
       ANTIFORGERY_PATH,
-      '/contracts',
+      '/orders',
       ANTIFORGERY_PATH,
-      '/contracts',
+      '/orders',
     ]);
   });
 
@@ -109,10 +109,10 @@ describe('withAntiforgery', () => {
       return rejected(request, 'x', '<html>Bad Request</html>');
     });
 
-    await expect(withAntiforgery(adapter)(config('post', '/contracts'))).rejects.toBeInstanceOf(
+    await expect(withAntiforgery(adapter)(config('post', '/orders'))).rejects.toBeInstanceOf(
       AxiosError,
     );
-    expect(sent.filter((request) => request.url === '/contracts')).toHaveLength(1);
+    expect(sent.filter((request) => request.url === '/orders')).toHaveLength(1);
   });
 
   it('tras abrir o cerrar sesión, o crear la cuenta, pide un token nuevo, ligado al nuevo usuario', async () => {
@@ -123,7 +123,7 @@ describe('withAntiforgery', () => {
     await network(config('post', '/accounts/me/two-factor'));
     await network(config('delete', '/sessions/current'));
     await network(config('post', '/accounts'));
-    await network(config('post', '/contracts'));
+    await network(config('post', '/orders'));
 
     const tokens = sent
       .filter((request) => request.url !== ANTIFORGERY_PATH)
@@ -134,10 +134,10 @@ describe('withAntiforgery', () => {
   it('otros errores no se repiten', async () => {
     const { adapter, sent } = fakeNetwork((request) => rejected(request, 'Validation'));
 
-    await expect(withAntiforgery(adapter)(config('post', '/contracts'))).rejects.toMatchObject({
+    await expect(withAntiforgery(adapter)(config('post', '/orders'))).rejects.toMatchObject({
       response: { data: { code: 'Validation' } },
     });
-    expect(sent.filter((request) => request.url === '/contracts')).toHaveLength(1);
+    expect(sent.filter((request) => request.url === '/orders')).toHaveLength(1);
   });
 
   it('una respuesta sin token es un error, y la próxima vez lo vuelve a pedir', async () => {
@@ -149,8 +149,8 @@ describe('withAntiforgery', () => {
     });
     const network = withAntiforgery(adapter);
 
-    await expect(network(config('post', '/contracts'))).rejects.toThrow(/token/);
-    await expect(network(config('post', '/contracts'))).resolves.toMatchObject({
+    await expect(network(config('post', '/orders'))).rejects.toThrow(/token/);
+    await expect(network(config('post', '/orders'))).resolves.toMatchObject({
       data: { done: true },
     });
   });
@@ -166,10 +166,10 @@ describe('withAntiforgery', () => {
     });
     const network = withAntiforgery(adapter);
 
-    await expect(network(config('post', '/contracts'))).rejects.toMatchObject({
+    await expect(network(config('post', '/orders'))).rejects.toMatchObject({
       code: 'ERR_NETWORK',
     });
-    await expect(network(config('post', '/contracts'))).resolves.toMatchObject({
+    await expect(network(config('post', '/orders'))).resolves.toMatchObject({
       data: { done: true },
     });
   });

@@ -57,7 +57,7 @@ export const PurchaseStep = ({
           )}
         </span>
         <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.title}>
-          <span className="visually-hidden">{t('buyPage.stepOf', { number, total: 4 })} </span>
+          <span className="visually-hidden">{t('buyPage.stepOf', { number, total: 3 })} </span>
           {title}
         </h2>
         {status === 'done' && onChange && (

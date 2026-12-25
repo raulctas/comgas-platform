@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Comgas.Domain.Contracts;
 using Comgas.Infrastructure.Persistence;
-using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
 
 namespace Comgas.Host.Tests;
@@ -25,8 +24,8 @@ public sealed class TestOrdersApi
     public async Task AFamilyBuysACylinderAndRepeatingTheOrderDoesNotDuplicateIt()
     {
         using var client = await Factory.CreateCustomerClient();
-        var number = await NewContract(client);
-        var order = Order(number, await ProductId(client, "cilindro-nuevo-10kg"), 1);
+        var contact = await ComgasApiFactory.NewContact(client);
+        var order = Order(contact, await ProductId(client, "cilindro-nuevo-10kg"), 1);
 
         var first = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), order), HttpStatusCode.Created);
         var repeated = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), order), HttpStatusCode.Created);
@@ -39,71 +38,96 @@ public sealed class TestOrdersApi
         Assert.AreEqual(105m, first.GetProperty("total").GetProperty("amount").GetDecimal());
         var detail = first.GetProperty("order");
         Assert.AreEqual("Placed", detail.GetProperty("status").GetString());
-        Assert.AreEqual(number, detail.GetProperty("contract").GetProperty("contractNumber").GetString());
+        StringAssert.Matches(detail.GetProperty("contract").GetProperty("contractNumber").GetString(), new(@"^CG-\d{4}-\d{6}-\d$"));
         Assert.AreEqual("a***@example.com", detail.GetProperty("payer").GetProperty("emailMasked").GetString());
         Assert.AreEqual(CrucesPoint, detail.GetProperty("pickupPoint").GetProperty("pickupPointId").GetString());
         Assert.IsFalse(detail.GetRawText().Contains("85010112345", StringComparison.Ordinal));
         var pickup = detail.GetProperty("pickupPerson");
-        Assert.IsTrue(pickup.GetProperty("isHolder").GetBoolean());
-        Assert.AreEqual("M. Pérez G.", pickup.GetProperty("fullName").GetString());
+        Assert.AreEqual(contact, pickup.GetProperty("contactId").GetGuid());
+        Assert.AreEqual("María Pérez García", pickup.GetProperty("fullName").GetString());
         Assert.AreEqual("*******2345", pickup.GetProperty("nationalIdMasked").GetString());
     }
 
     [TestMethod]
-    public async Task OnlyAConfirmedCustomerBuysAndOnlyForTheContractsOfTheAccount()
+    public async Task TheFirstPurchaseCreatesTheOnlyContractAndTheNextOneProposesTheSame()
+    {
+        using var client = await Factory.CreateCustomerClient();
+        var contact = await ComgasApiFactory.NewContact(client);
+        var cylinder = await ProductId(client, "cilindro-nuevo-10kg");
+        var before = await Options(client, isBusiness: true);
+        Assert.AreEqual("Business", before.GetProperty("segment").GetString());
+        Assert.IsFalse(before.GetProperty("hasContract").GetBoolean());
+        Assert.AreEqual("Family", (await Options(client)).GetProperty("segment").GetString());
+
+        using var withoutName = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 3) with { Business = new BusinessForm("Hostel", string.Empty) });
+        Assert.AreEqual("Validation", (await Json(withoutName, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
+        var first = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 3) with { Business = new BusinessForm("Hostel", "Hostal Sol") }), HttpStatusCode.Created);
+        var second = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 1)), HttpStatusCode.Created);
+
+        var number = Number(first);
+        Assert.AreEqual(number, Number(second));
+        var options = await Options(client);
+        Assert.AreEqual("Business", options.GetProperty("segment").GetString());
+        Assert.IsTrue(options.GetProperty("hasContract").GetBoolean());
+        Assert.AreEqual(CrucesPoint, options.GetProperty("suggestedPickupPointId").GetString());
+        Assert.AreEqual(contact, options.GetProperty("suggestedContactId").GetGuid());
+        CollectionAssert.AreEqual(new[] { 10, 0, 10 }, options.GetProperty("options").EnumerateArray().Select(option => option.GetProperty("maxItemsQuantity").GetInt32()).ToArray());
+        await using (var database = Database())
+        {
+            var contract = await database.Set<Contract>().SingleAsync(item => item.Number == ContractNumber.Parse(number));
+            Assert.AreEqual("Lucía Rodríguez", contract.HolderFullName);
+            var emails = await database.Set<Comgas.Domain.Emails.OutboxEmail>().AsNoTracking().ToListAsync();
+            Assert.AreEqual(1, emails.Count(email => email.TemplateData.Contains(number, StringComparison.Ordinal)), "Solo la copia comercial.");
+            contract.ChangeStatus(ContractStatus.Suspended);
+            await database.SaveChangesAsync();
+        }
+
+        using var suspended = await client.GetAsync(new Uri("accounts/me/purchase-options", UriKind.Relative));
+        Assert.AreEqual("ContractNotActive", (await Json(suspended, HttpStatusCode.Conflict)).GetProperty("code").GetString());
+
+        static string Number(JsonElement placed) => placed.GetProperty("order").GetProperty("contract").GetProperty("contractNumber").GetString()!;
+    }
+
+    [TestMethod]
+    public async Task OnlyAConfirmedCustomerBuysAndOnlyForTheContactsOfTheAccount()
     {
         using var client = await Factory.CreateCustomerClient();
         var cylinder = await ProductId(client, "cilindro-nuevo-10kg");
         using var anonymous = Factory.CreateHttpsClient();
         await ComgasApiFactory.RefreshToken(anonymous);
         using var owner = await Factory.CreateCustomerClient();
-        var notMine = await NewContract(owner);
+        var notMine = await ComgasApiFactory.NewContact(owner);
         using var unconfirmed = await Factory.CreateCustomerClient(confirmed: false);
-        var unconfirmedOwn = await NewContract(unconfirmed);
+        var unconfirmedOwn = await ComgasApiFactory.NewContact(unconfirmed);
 
         using var otherAccount = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(notMine, cylinder, 1));
-        using var otherOptions = await client.GetAsync(new Uri($"contracts/{notMine}/purchase-options", UriKind.Relative));
         using var notConfirmed = await unconfirmed.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(unconfirmedOwn, cylinder, 1));
         using var withoutSession = await anonymous.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(notMine, cylinder, 1));
-        using var optionsWithoutSession = await anonymous.GetAsync(new Uri($"contracts/{notMine}/purchase-options", UriKind.Relative));
+        using var optionsWithoutSession = await anonymous.GetAsync(new Uri("accounts/me/purchase-options", UriKind.Relative));
 
-        Assert.AreEqual("ContractNotFound", (await Json(otherAccount, HttpStatusCode.NotFound)).GetProperty("code").GetString());
-        Assert.AreEqual("ContractNotFound", (await Json(otherOptions, HttpStatusCode.NotFound)).GetProperty("code").GetString());
+        Assert.AreEqual(HttpStatusCode.NotFound, otherAccount.StatusCode);
         Assert.AreEqual("EmailNotConfirmed", (await Json(notConfirmed, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
         Assert.AreEqual(HttpStatusCode.Unauthorized, withoutSession.StatusCode);
         Assert.AreEqual(HttpStatusCode.Unauthorized, optionsWithoutSession.StatusCode);
-
-        // Tampoco con un contrato sin cuenta, de cuando se contrataba sin ella: antes hay que añadirlo.
-        await using (var database = Database())
-        {
-            await database.Set<Contract>()
-                .Where(contract => contract.Number == ContractNumber.Parse(notMine))
-                .ExecuteUpdateAsync(update => update.SetProperty(contract => contract.OwnerUserId, (Guid?)null));
-        }
-
-        using var withoutOwner = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(notMine, cylinder, 1));
-        using var withoutOwnerOptions = await client.GetAsync(new Uri($"contracts/{notMine}/purchase-options", UriKind.Relative));
-        Assert.AreEqual(HttpStatusCode.NotFound, withoutOwner.StatusCode);
-        Assert.AreEqual(HttpStatusCode.NotFound, withoutOwnerOptions.StatusCode);
     }
 
     [TestMethod]
-    public async Task AnAuthorizedPersonCollectsAndTheOrdersOfTheAccountAreListedAndOpened()
+    public async Task EachOrderKeepsWhoCollectsItAndTheOrdersOfTheAccountAreListedAndOpened()
     {
         using var client = await Factory.CreateCustomerClient();
-        var number = await NewContract(client);
+        var contact = await ComgasApiFactory.NewContact(client);
         var cylinder = await ProductId(client, "cilindro-nuevo-10kg");
-        var first = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(number, cylinder, 1)), HttpStatusCode.Created);
-        var authorized = Order(number, cylinder, 1) with { Pickup = new PickupForm(" Pedro Gómez ", "90010154321") };
+        var first = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 1)), HttpStatusCode.Created);
+        var pedro = await ComgasApiFactory.NewContact(client, " Pedro Gómez ", "90010154321");
+        var authorized = Order(pedro, cylinder, 1);
         var second = await Json(await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), authorized), HttpStatusCode.Created);
-        using var badCarne = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(number, cylinder, 1) with { Pickup = new PickupForm("Pedro", "123") });
         var code = second.GetProperty("reservationCode").GetString()!;
 
         var pickup = second.GetProperty("order").GetProperty("pickupPerson");
-        Assert.IsFalse(pickup.GetProperty("isHolder").GetBoolean());
+        Assert.AreEqual(pedro, pickup.GetProperty("contactId").GetGuid());
+        Assert.AreEqual("+5351234567", pickup.GetProperty("phone").GetString());
         Assert.AreEqual("Pedro Gómez", pickup.GetProperty("fullName").GetString());
         Assert.AreEqual("*******4321", pickup.GetProperty("nationalIdMasked").GetString());
-        Assert.AreEqual("Validation", (await Json(badCarne, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
 
         var page = await Json(await client.GetAsync(new Uri("orders", UriKind.Relative)), HttpStatusCode.OK);
         var items = page.GetProperty("items").EnumerateArray().ToList();
@@ -111,14 +135,22 @@ public sealed class TestOrdersApi
         CollectionAssert.AreEqual(
             new[] { code, first.GetProperty("reservationCode").GetString() },
             items.Select(item => item.GetProperty("reservationCode").GetString()).ToArray());
-        Assert.AreEqual(number, items[0].GetProperty("contractNumber").GetString());
-        Assert.AreEqual("Cruces", items[0].GetProperty("municipalityName").GetString());
+        Assert.AreEqual("Pedro Gómez", items[0].GetProperty("pickupFullName").GetString());
+        Assert.AreEqual("María Pérez García", items[1].GetProperty("pickupFullName").GetString());
+        Assert.IsFalse(string.IsNullOrEmpty(items[0].GetProperty("pickupPointName").GetString()));
         Assert.AreEqual(1, items[0].GetProperty("itemsQuantity").GetInt32());
         Assert.AreEqual(105m, items[0].GetProperty("total").GetProperty("amount").GetDecimal());
         var placed = await Json(await client.GetAsync(new Uri("orders?status=Placed&pageSize=1", UriKind.Relative)), HttpStatusCode.OK);
         Assert.AreEqual(2, placed.GetProperty("totalPages").GetInt32());
         var none = await Json(await client.GetAsync(new Uri("orders?status=Delivered", UriKind.Relative)), HttpStatusCode.OK);
         Assert.AreEqual(0, none.GetProperty("totalCount").GetInt32());
+
+        // Corregir o borrar el contacto no cambia el pedido ya hecho.
+        using (var updated = await client.PutAsJsonAsync(new Uri($"accounts/me/contacts/{pedro}", UriKind.Relative), new { fullName = "Otro", nationalId = "90010154321", phone = "+5351111111" }))
+        using (var deleted = await client.DeleteAsync(new Uri($"accounts/me/contacts/{pedro}", UriKind.Relative)))
+        {
+            Assert.AreEqual((HttpStatusCode.OK, HttpStatusCode.NoContent), (updated.StatusCode, deleted.StatusCode));
+        }
 
         var detail = await Json(await client.GetAsync(new Uri($"orders/{code}", UriKind.Relative)), HttpStatusCode.OK);
         Assert.AreEqual("Pedro Gómez", detail.GetProperty("pickupPerson").GetProperty("fullName").GetString());
@@ -140,27 +172,27 @@ public sealed class TestOrdersApi
     public async Task ThePurchaseRulesOfTheContractAreEnforced()
     {
         using var client = await Factory.CreateCustomerClient();
-        var number = await NewContract(client);
+        var contact = await ComgasApiFactory.NewContact(client);
         var cylinder = await ProductId(client, "cilindro-nuevo-10kg");
 
-        using var tooMany = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(number, cylinder, 3));
-        using var refill = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(number, await ProductId(client, "recarga-10kg"), 1));
-        using var unknownContract = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order("CG-2027-999999-7", cylinder, 1));
-        using var unknownPoint = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(number, cylinder, 1) with { PickupPointId = Guid.CreateVersion7() });
-        using var withoutTerms = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(number, cylinder, 1) with { AcceptsTerms = false });
+        using var tooMany = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 3));
+        using var refill = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, await ProductId(client, "recarga-10kg"), 1));
+        using var unknownContact = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(Guid.CreateVersion7(), cylinder, 1));
+        using var unknownPoint = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 1) with { PickupPointId = Guid.CreateVersion7() });
+        using var withoutTerms = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 1) with { AcceptsTerms = false });
         client.DefaultRequestHeaders.Remove("X-XSRF-TOKEN");
-        using var withoutToken = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(number, cylinder, 1));
+        using var withoutToken = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(contact, cylinder, 1));
 
         Assert.AreEqual("CylinderLimitExceeded", (await Json(tooMany, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
         Assert.AreEqual("RefillExceedsHeldCylinders", (await Json(refill, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
-        Assert.AreEqual("ContractNotFound", (await Json(unknownContract, HttpStatusCode.NotFound)).GetProperty("code").GetString());
+        Assert.AreEqual(HttpStatusCode.NotFound, unknownContact.StatusCode);
         Assert.AreEqual("PickupPointNotFound", (await Json(unknownPoint, HttpStatusCode.NotFound)).GetProperty("code").GetString());
         Assert.AreEqual("Validation", (await Json(withoutTerms, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
         Assert.AreEqual(HttpStatusCode.BadRequest, withoutToken.StatusCode);
     }
 
-    internal static OrderForm Order(string contractNumber, Guid productId, int quantity) => new(
-        contractNumber,
+    internal static OrderForm Order(Guid contactId, Guid productId, int quantity) => new(
+        contactId,
         Guid.Parse(CrucesPoint),
         [new OrderLineForm(productId, quantity)],
         new PayerForm("Ana Payer", "ana@example.com", null, "ES"),
@@ -176,25 +208,8 @@ public sealed class TestOrdersApi
         return new ComgasDbContext(options.Options);
     }
 
-    internal static async Task<string> NewContract(HttpClient client)
-    {
-        var form = new
-        {
-            Segment = "Family",
-            HolderFullName = "María Pérez García",
-            NationalId = "85010112345",
-            Phone = "+53 5 123 4567",
-            Email = "maria@example.com",
-            MunicipalityId = CubaDivision.MunicipalityId(6, 4),
-            Address = "Calle 1 # 23",
-            LanguageCode = "es",
-            AcceptsTerms = true,
-            AcceptsPrivacy = true,
-            IdempotencyKey = Guid.CreateVersion7(),
-        };
-        var created = await Json(await client.PostAsJsonAsync(new Uri("contracts", UriKind.Relative), form), HttpStatusCode.Created);
-        return created.GetProperty("contractNumber").GetString()!;
-    }
+    private static async Task<JsonElement> Options(HttpClient client, bool isBusiness = false) =>
+        await Json(await client.GetAsync(new Uri($"accounts/me/purchase-options?isBusiness={isBusiness}", UriKind.Relative)), HttpStatusCode.OK);
 
     internal static async Task<Guid> ProductId(HttpClient client, string slug)
     {
@@ -212,9 +227,9 @@ public sealed class TestOrdersApi
         }
     }
 
-    internal sealed record OrderForm(string ContractNumber, Guid PickupPointId, IReadOnlyList<OrderLineForm> Lines, PayerForm Payer, string LanguageCode, bool AcceptsTerms, Guid IdempotencyKey, PickupForm? Pickup);
+    internal sealed record OrderForm(Guid ContactId, Guid PickupPointId, IReadOnlyList<OrderLineForm> Lines, PayerForm Payer, string LanguageCode, bool AcceptsTerms, Guid IdempotencyKey, BusinessForm? Business);
 
-    internal sealed record PickupForm(string FullName, string NationalId);
+    internal sealed record BusinessForm(string BusinessType, string BusinessName);
 
     internal sealed record OrderLineForm(Guid ProductId, int ItemsQuantity);
 

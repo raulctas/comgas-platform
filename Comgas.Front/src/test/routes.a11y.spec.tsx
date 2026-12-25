@@ -4,7 +4,6 @@ import { I18nextProvider } from 'react-i18next';
 import { createMemoryRouter, createRoutesFromElements, RouterProvider } from 'react-router-dom';
 
 import { routes as paths } from 'constants/routes';
-import { CONTRACTS } from 'data/contracts';
 import { routes } from 'src/routes';
 
 import { axe } from './axe';
@@ -53,9 +52,5 @@ describe('accesibilidad de todas las páginas (vitest-axe)', () => {
     ).toBeInTheDocument();
 
     expect(await axe(container)).toHaveNoViolations();
-  });
-
-  it('el primer contrato de ejemplo existe (lo usa la demostración de la compra)', () => {
-    expect(CONTRACTS[0].contractNumber).toMatch(/^CG-/);
   });
 });

@@ -1,7 +1,8 @@
 export interface CustomerContract {
   contractNumber: string;
   isActive: boolean;
-  municipalityName: string;
+  /** null si el cliente no ha dado su domicilio. */
+  municipalityName: string | null;
   /** Todos sus pedidos, y cuántos siguen abiertos. */
   orders: number;
   openOrders: number;

@@ -2,7 +2,6 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
-import { DEMO_CUSTOMER_CONTRACTS } from 'data/demo-customer';
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
 import { axe } from 'test/axe';
@@ -26,8 +25,8 @@ const summary = (code: string, status: string) => ({
   reservationCode: code,
   createdAt: '2026-12-20T18:05:00Z',
   status,
-  contractNumber: 'CG-2027-000102-5',
-  municipalityName: 'Cruces',
+  pickupPointName: 'COMGAS Cruces',
+  pickupFullName: 'Yamila Rodríguez López',
   total: { amount: 15, currencyId: 'USD' },
   itemsQuantity: 2,
 });
@@ -48,12 +47,7 @@ const detail = {
   isNotCollected: false,
   deliveredAt: null,
   cancelledAt: null,
-  contract: {
-    contractNumber: 'CG-2027-000102-5',
-    holderMaskedName: 'M. Pérez G.',
-    municipalityName: 'Cruces',
-    provinceName: 'Cienfuegos',
-  },
+  contract: { contractNumber: 'CG-2027-000102-5' },
   pickupPoint: {
     pickupPointId: 'p-1',
     code: 'CRU',
@@ -67,7 +61,12 @@ const detail = {
   },
   hasPickupCode: false,
   payer: { fullName: 'Lucía Rodríguez', emailMasked: 'c***@example.com' },
-  pickupPerson: { fullName: 'M. Pérez G.', nationalIdMasked: '*******2345', isHolder: true },
+  pickupPerson: {
+    contactId: 'c-1',
+    fullName: 'María Pérez García',
+    nationalIdMasked: '*******2345',
+    phone: '+5350000101',
+  },
   lines: [
     {
       productId: 'x',
@@ -96,7 +95,6 @@ const mockApi = (user: unknown, respond: (url: string, config?: unknown) => unkn
       if (!user) throw new ApiError(401);
       return { data: user };
     }
-    if (url === '/accounts/me/contracts') return { data: DEMO_CUSTOMER_CONTRACTS };
     return { data: await respond(url, config) };
   });
 
@@ -120,7 +118,7 @@ describe('MyOrders', () => {
 
     const row = await screen.findByRole('link', { name: /ABCDEFGHJK/ });
     expect(row).toHaveAttribute('href', '/account/my-orders/ABCDEFGHJK');
-    expect(row).toHaveTextContent('Yamila Rodríguez López · Cruces');
+    expect(row).toHaveTextContent('COMGAS Cruces · Recoge Yamila Rodríguez López');
     expect(row).not.toHaveTextContent('CG-2027');
     expect(row).toHaveTextContent('2 artículos');
     expect(row).toHaveTextContent('Pendiente de pago');
@@ -161,13 +159,13 @@ describe('MyOrders', () => {
 describe('MyOrder', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('muestra el pedido con quién recoge y sin datos completos del titular', async () => {
+  it('muestra el pedido con quién lo recoge, sin su carné completo', async () => {
     const get = mockApi(customer, () => detail);
     const { container } = renderAt('/account/my-orders/ABCDEFGHJK');
 
     expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('/orders/ABCDEFGHJK');
-    expect(screen.getByText('M. Pérez G. (*******2345)')).toBeInTheDocument();
+    expect(screen.getByText('María Pérez García (*******2345)')).toBeInTheDocument();
     expect(screen.getByText('Falta pagarlo')).toBeInTheDocument();
     expect(screen.getByText(/2 cilindros vacíos/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Repetir pedido/ })).not.toBeInTheDocument();

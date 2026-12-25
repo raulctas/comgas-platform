@@ -1,13 +1,13 @@
 import type { Schemas } from 'libs/api/schemas';
 
-import { CONTRACTS } from './contracts';
+import { DEMO_CONTACTS, DEMO_CONTRACT_NUMBER } from './demo-customer';
 import { PICKUP_POINTS } from './pickup-points';
 import { PRODUCTS } from './products';
 
-const contract = CONTRACTS.find(({ contractNumber }) => contractNumber === 'CG-2027-000102-5')!;
+const contact = DEMO_CONTACTS[1];
 const refill = PRODUCTS.find(({ slug }) => slug === 'recarga-10kg')!;
 const point = PICKUP_POINTS.find(({ name }) => name === 'COMGAS Abreus')!;
-const total = { amount: refill.price.amount * 2, currencyId: refill.price.currencyId };
+const total = refill.price;
 
 /** Un pedido entregado del cliente de ejemplo, para ver su cuenta y repetirlo en el modo simulado. */
 export const DEMO_ORDER: Schemas['OrderDetailDto'] = {
@@ -19,29 +19,29 @@ export const DEMO_ORDER: Schemas['OrderDetailDto'] = {
   isNotCollected: false,
   deliveredAt: '2026-12-08T14:30:00Z',
   cancelledAt: null,
-  contract: {
-    contractNumber: contract.contractNumber,
-    holderMaskedName: 'Y. Rodríguez L.',
-    municipalityName: 'Abreus',
-    provinceName: 'Cienfuegos',
-  },
+  contract: { contractNumber: DEMO_CONTRACT_NUMBER },
   pickupPoint: point,
   hasPickupCode: false,
   payer: { fullName: 'Lucía Rodríguez', emailMasked: 'c***@example.com' },
-  pickupPerson: { fullName: 'Y. Rodríguez L.', nationalIdMasked: '*******2345', isHolder: true },
+  pickupPerson: {
+    contactId: contact.contactId,
+    fullName: contact.fullName,
+    nationalIdMasked: '*******3456',
+    phone: contact.phone,
+  },
   lines: [
     {
       productId: refill.productId,
       slug: refill.slug,
       type: refill.type,
       unitPrice: refill.price,
-      itemsQuantity: 2,
+      itemsQuantity: 1,
       lineTotal: total,
     },
   ],
   subtotal: total,
   total,
-  expectedReturnedCylindersQuantity: 2,
+  expectedReturnedCylindersQuantity: 1,
   timeline: [
     { occurredAt: '2026-12-05T15:00:00Z', type: 'StatusChanged', status: 'Placed', note: null },
     { occurredAt: '2026-12-08T14:30:00Z', type: 'StatusChanged', status: 'Delivered', note: null },
@@ -57,8 +57,8 @@ export const toOrderSummary = (order: Schemas['OrderDetailDto']): Schemas['Order
   reservationCode: order.reservationCode,
   createdAt: order.createdAt,
   status: order.status,
-  contractNumber: order.contract.contractNumber,
-  municipalityName: order.contract.municipalityName,
+  pickupPointName: order.pickupPoint.name,
+  pickupFullName: order.pickupPerson.fullName,
   total: order.total,
   itemsQuantity: order.lines.reduce((sum, { itemsQuantity }) => sum + itemsQuantity, 0),
 });

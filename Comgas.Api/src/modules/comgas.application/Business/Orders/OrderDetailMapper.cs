@@ -6,14 +6,13 @@ using Comgas.Domain.Payments;
 
 namespace Comgas.Application.Business.Orders;
 
-/// <summary>Arma el detalle del pedido para el pagador con los datos de catálogo (punto y municipio).</summary>
+/// <summary>Arma el detalle del pedido para el pagador con los datos de catálogo (el punto).</summary>
 public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentRepository payments, IPaymentGateway gateway)
 {
     public async Task<OrderDetailDto> Map(Order order, Contract contract, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(contract);
-        var location = await catalog.FindMunicipalityLocation(contract.MunicipalityId, cancellationToken);
         var point = await catalog.FindPickupPoint(order.PickupPointId, cancellationToken);
         var charges = await payments.GetCharges(order.Id, cancellationToken);
         var currency = order.Total.CurrencyId;
@@ -26,13 +25,11 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentRe
             order.NotCollectedAt is not null,
             order.DeliveredAt,
             order.CancelledAt,
-            new OrderContractDto(contract.Number.Value, contract.HolderMaskedName, location?.MunicipalityName ?? string.Empty, location?.ProvinceName ?? string.Empty),
+            new OrderContractDto(contract.Number.Value),
             point,
             order.HasPickupCode,
             new OrderPayerDto(order.Payer.FullName, order.Payer.EmailMasked),
-            order.IsCollectedByHolder
-                ? new OrderPickupPersonDto(contract.HolderMaskedName, new NationalId(order.Holder.NationalId).Masked, true)
-                : new OrderPickupPersonDto(order.PickupFullName!, new NationalId(order.PickupNationalId!).Masked, false),
+            new OrderPickupPersonDto(order.Pickup.ContactId, order.Pickup.FullName, new NationalId(order.Pickup.NationalId).Masked, order.Pickup.Phone),
             [.. order.Lines.Select(line => new OrderLineDto(
                 line.ProductId,
                 line.ProductSlug,

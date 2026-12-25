@@ -80,7 +80,7 @@ const ContractDetail = ({ contractNumber }: { contractNumber: string }) => {
           <header className={styles.detailHeader}>
             <h1>{title}</h1>
             <span className={`${styles.status} ${TONE[contract.status]}`}>
-              {t(`accountContracts.status.${contract.status}`)}
+              {t(`contractStatus.${contract.status}`)}
             </span>
           </header>
           <div className={styles.layout}>

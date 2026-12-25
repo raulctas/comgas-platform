@@ -172,7 +172,8 @@ public sealed class TestCatalogPersistence : IntegrationTesterBase
         var crucesDto = cienfuegos.Single(municipality => municipality.Name == "Cruces");
         Assert.IsFalse(crucesDto.HasCoverage);
         Assert.AreEqual(0, crucesDto.PickupPointsQuantity);
-        Assert.IsNull(await catalog.SuggestPickupPoint(cruces.Id, null, CancellationToken), "Sin servicio no se propone un punto.");
+        Assert.AreEqual("SSP-TRI", (await catalog.FindPickupPoint(trinidad.Id, CancellationToken))!.Code);
+        Assert.IsNull(await catalog.FindPickupPoint(Guid.CreateVersion7(), CancellationToken));
         Assert.IsNull(await new MunicipalityRepository(context).FindByName("Cienfuegos", "Trinidad", CancellationToken));
     }
 

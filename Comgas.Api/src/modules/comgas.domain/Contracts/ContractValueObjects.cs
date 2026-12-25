@@ -127,6 +127,10 @@ public sealed partial class PhoneNumber : ValueObject
 
     public string Value { get; }
 
+    /// <summary>Null si está vacío o no lleva el prefijo del país.</summary>
+    public static PhoneNumber? TryCreate(string? value) =>
+        Format().IsMatch(Separators().Replace(value ?? string.Empty, string.Empty)) ? new PhoneNumber(value!) : null;
+
     public override string ToString() => Value;
 
     protected override IEnumerable<object?> GetEqualityComponents()

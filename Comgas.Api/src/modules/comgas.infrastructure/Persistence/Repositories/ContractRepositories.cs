@@ -1,6 +1,7 @@
 using System.Data;
 using System.Globalization;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
+using Comgas.Domain.Contacts;
 using Comgas.Domain.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -15,8 +16,14 @@ public sealed class ContractRepository(ComgasDbContext context) : EfRepository<C
     public Task<Contract?> FindByIdempotencyKey(Guid idempotencyKey, CancellationToken cancellationToken) =>
         Set.FirstOrDefaultAsync(contract => contract.IdempotencyKey == idempotencyKey, cancellationToken);
 
-    public async Task<IReadOnlyList<Contract>> GetByOwner(Guid userId, CancellationToken cancellationToken) =>
-        await Set.Where(contract => contract.OwnerUserId == userId).OrderByDescending(contract => contract.TermsAcceptedAt).ToListAsync(cancellationToken);
+    public Task<Contract?> FindByOwner(Guid userId, CancellationToken cancellationToken) =>
+        Set.FirstOrDefaultAsync(contract => contract.OwnerUserId == userId, cancellationToken);
+}
+
+public sealed class ContactRepository(ComgasDbContext context) : EfRepository<Contact>(context), IContactRepository
+{
+    public async Task<IReadOnlyList<Contact>> GetByOwner(Guid userId, CancellationToken cancellationToken) =>
+        await Set.Where(contact => contact.OwnerUserId == userId).OrderBy(contact => contact.FullName).ToListAsync(cancellationToken);
 }
 
 /// <summary>

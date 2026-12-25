@@ -1,11 +1,10 @@
-subject: Nuevo contrato {contractNumber}: {holderOrBusiness}, {municipality}
+subject: Nuevo contrato {contractNumber}: {holderOrBusiness}
 ---
 - Número de contrato: {contractNumber}
 - Segmento: {segment}
-- Titular o negocio: {holderOrBusiness}
-- Carné o NIT: {nationalIdOrTaxId}
-- Teléfono: {phone}
+- Cliente o negocio: {holderOrBusiness}
+?nationalIdOrTaxId - Carné o NIT: {nationalIdOrTaxId}
+?phone - Teléfono: {phone}
 - Correo: {email}
-- Municipio: {municipality}
 
 ?contractPdf Se adjunta el contrato en PDF.

@@ -16,22 +16,24 @@ export const ContractData = ({ contract }: { contract: ManagedContract }) => {
       ? ` (${t('customers.openOrders', { count: contract.openOrdersQuantity })})`
       : '';
   const rows = [
-    [t('accountContracts.segment'), t(`contractPage.segment.${contract.segment}.title`)],
+    [t('contractFields.segment'), t(`contractFields.segments.${contract.segment}`)],
     [
-      t('accountContracts.business'),
+      t('contractFields.business'),
       contract.businessName &&
         [contract.businessName, contract.businessType && t(`businessType.${contract.businessType}`)]
           .filter(Boolean)
           .join(' · '),
     ],
-    [t('contractPage.business.taxId'), contract.taxId],
-    [t('accountContracts.holder'), contract.holderFullName],
+    [t('contractFields.taxId'), contract.taxId],
+    [t('contractFields.holder'), contract.holderFullName],
     [t('managedOrders.detail.idShort'), contract.nationalId],
     [
       t('managedOrders.detail.phone'),
-      <a key="phone" href={`tel:${contract.phone}`}>
-        {contract.phone}
-      </a>,
+      contract.phone && (
+        <a key="phone" href={`tel:${contract.phone}`}>
+          {contract.phone}
+        </a>
+      ),
     ],
     [
       t('managedOrders.detail.emailShort'),
@@ -41,7 +43,12 @@ export const ContractData = ({ contract }: { contract: ManagedContract }) => {
     ],
     [
       t('managedOrders.detail.address'),
-      `${contract.address}, ${contract.municipalityName} (${contract.provinceName})`,
+      [
+        contract.address,
+        contract.municipalityName && `${contract.municipalityName} (${contract.provinceName})`,
+      ]
+        .filter(Boolean)
+        .join(', '),
     ],
     [t('managedContract.account'), contract.accountEmail ?? t('customers.noAccount')],
     [t('managedContract.cylinders'), String(contract.heldCylindersQuantity)],
@@ -62,7 +69,7 @@ export const ContractData = ({ contract }: { contract: ManagedContract }) => {
         t('customers.noOrders')
       ),
     ],
-    [t('accountContracts.since'), formatDate(contract.createdAt, i18n.language)],
+    [t('contractFields.since'), formatDate(contract.createdAt, i18n.language)],
   ] as const;
 
   return (

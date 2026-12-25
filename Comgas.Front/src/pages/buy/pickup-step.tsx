@@ -1,172 +1,246 @@
-import { ArrowRight, Clock, MapPin } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowRight, Clock, IdCard, MapPin, UserPlus } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
-import { Spinner } from 'components/spinner';
+import { SelectField } from 'components/select-field';
 import type { PickupPoint, PurchaseOptions } from 'interfaces/catalog';
 import { capitalize, formatOpeningHours } from 'libs/format';
-import { usePickupPoints } from 'queries/pickup-points';
+import type { CurrentUser } from 'queries/accounts';
+import type { Contact } from 'queries/contacts';
 
+import { ContactFields } from '../pickup-contacts/contact-fields';
+import { useContactForm } from '../pickup-contacts/use-contact-form';
 import styles from './buy.module.css';
 
 interface PickupStepProps {
   options: PurchaseOptions;
+  points: PickupPoint[];
+  contacts: Contact[];
+  user: CurrentUser;
   /** Servicios elegidos: el punto tiene que ofrecerlos todos. */
   productIds: string[];
   pickupPointId?: string;
-  onChange: (pickupPoint: PickupPoint) => void;
+  contactId?: string;
+  onPointChange: (pickupPointId: string | undefined) => void;
+  onContactChange: (contactId: string) => void;
   onContinue: () => void;
 }
 
-/** Paso 3: puntos del municipio del contrato (o de su provincia); solo se eligen los que ofrecen todo. */
+const placeOf = ({ municipalityName, provinceName }: PickupPoint) =>
+  `${municipalityName} (${provinceName})`;
+
+/**
+ * Paso 2: el punto de entrega (solo valen los que ofrecen todo lo elegido) y quién lo recoge,
+ * de la lista del cliente o alguien nuevo, que se guarda en ella al continuar.
+ */
 export const PickupStep = ({
   options,
+  points,
+  contacts,
+  user,
   productIds,
   pickupPointId,
-  onChange,
+  contactId,
+  onPointChange,
+  onContactChange,
   onContinue,
 }: PickupStepProps) => {
   const { t, i18n } = useTranslation();
-  const [wholeProvince, setWholeProvince] = useState(false);
-  const points = usePickupPoints(
-    wholeProvince ? { provinceId: options.provinceId } : { municipalityId: options.municipalityId },
-  );
-  const [showError, setShowError] = useState(false);
-
-  // Sin puntos en el municipio: se muestran los de la provincia.
-  useEffect(() => {
-    if (!wholeProvince && points.data?.length === 0) {
-      setWholeProvince(true);
-    }
-  }, [points.data, wholeProvince]);
-
   const missing = (point: PickupPoint) => productIds.filter((id) => !point.productIds.includes(id));
-  const selected = points.data?.find(({ id }) => id === pickupPointId);
-  const selectedIsValid = Boolean(selected && missing(selected).length === 0);
+  const selected = points.find(({ id }) => id === pickupPointId);
+  const isPointValid = selected !== undefined && missing(selected).length === 0;
 
-  // Viene marcado el punto ya elegido o, si no vale, el sugerido (el último elegido o el
-  // primero del municipio), siempre que ofrezca todo lo seleccionado.
-  useEffect(() => {
-    if (!points.data) {
-      return;
-    }
-    const suggested = points.data.find(({ id }) => id === options.suggestedPickupPointId);
-    const preferred = [selected, suggested].find((point) => point && missing(point).length === 0);
-    if (preferred) {
-      onChange(preferred);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al llegar los puntos
-  }, [points.data]);
+  const places = [...new Set(points.map(placeOf))].sort((a, b) => a.localeCompare(b, 'es'));
+  const [place, setPlace] = useState(selected ? placeOf(selected) : '');
+  const [isAdding, setIsAdding] = useState(contacts.length === 0);
+  const [showErrors, setShowErrors] = useState(false);
+  // Quien vive en Cuba suele recoger su propio pedido: sus datos ya salen puestos.
+  const newContact = useContactForm(
+    undefined,
+    contacts.length === 0 && user.countryId === 'CU'
+      ? { fullName: user.fullName, phone: user.phone ?? '' }
+      : undefined,
+  );
+  const hasContact = isAdding || contacts.some((contact) => contact.contactId === contactId);
 
-  const productName = (id: string) => {
-    const option = options.options.find(({ productId }) => productId === id);
-    return option ? t(`products.items.${option.slug}.name`) : '';
+  const changePlace = (next: string) => {
+    setPlace(next);
+    // Si solo hay uno que valga, no hay nada que elegir.
+    const valid = points.filter((point) => placeOf(point) === next && missing(point).length === 0);
+    onPointChange(valid.length === 1 ? valid[0].id : undefined);
+  };
+
+  const productName = (id: string) =>
+    t(`products.items.${options.options.find(({ productId }) => productId === id)?.slug}.name`);
+
+  const submit = () => {
+    setShowErrors(true);
+    if (isAdding) {
+      // Se comprueba también lo de la persona, para enseñar todos los avisos a la vez.
+      if (!isPointValid) {
+        void newContact.form.trigger();
+        return;
+      }
+      void newContact.submit((saved) => {
+        onContactChange(saved.contactId);
+        onContinue();
+      });
+    } else if (isPointValid && hasContact) {
+      onContinue();
+    }
   };
 
   return (
-    <>
-      <p className={styles.muted}>
-        {t(wholeProvince ? 'buyPage.pickup.inProvince' : 'buyPage.pickup.inMunicipality', {
-          municipality: options.municipalityName,
-          province: options.provinceName,
-        })}
-      </p>
-      <Alert variant="info">{t('buyPage.pickup.rules')}</Alert>
+    <form
+      className={styles.stepForm}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+    >
+      <SelectField
+        label={t('buyPage.pickup.place')}
+        placeholder={t('buyPage.pickup.placePlaceholder')}
+        required
+        options={places.map((value) => ({ value, label: value }))}
+        value={place}
+        onChange={(event) => changePlace(event.target.value)}
+      />
 
-      {points.isPending && <Spinner label={t('home.pickupFinder.loading')} />}
-
-      {points.data && (
+      {place && (
         <fieldset className={styles.points}>
-          <legend className="visually-hidden">{t('buyPage.steps.pickup')}</legend>
-          {points.data.map((point) => {
-            const lacking = missing(point);
-            const disabled = lacking.length > 0;
-            const hours = formatOpeningHours(point.openingHours, i18n.language);
-            return (
-              <label
-                key={point.id}
-                className={`${styles.point} ${disabled ? styles.pointDisabled : ''}`}
-              >
-                <input
-                  type="radio"
-                  name="pickupPoint"
-                  value={point.id}
-                  checked={point.id === pickupPointId}
-                  disabled={disabled}
-                  onChange={() => {
-                    setShowError(false);
-                    onChange(point);
-                  }}
-                />
-                <span className={styles.pointBody}>
-                  <span className={styles.pointName}>
-                    {point.name}
-                    {point.id === options.suggestedPickupPointId && (
-                      <span className={styles.badge}>{t('buyPage.pickup.suggested')}</span>
+          <legend className={styles.legend}>{t('buyPage.pickup.point')}</legend>
+          {points
+            .filter((point) => placeOf(point) === place)
+            .map((point) => {
+              const lacking = missing(point);
+              const isDisabled = lacking.length > 0;
+              return (
+                <label
+                  key={point.id}
+                  className={`${styles.point} ${isDisabled ? styles.pointDisabled : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="pickupPoint"
+                    value={point.id}
+                    checked={!isDisabled && point.id === pickupPointId}
+                    disabled={isDisabled}
+                    onChange={() => onPointChange(point.id)}
+                  />
+                  <span className={styles.pointBody}>
+                    <span className={styles.pointName}>
+                      {point.name}
+                      {point.id === options.suggestedPickupPointId && (
+                        <span className={styles.badge}>{t('buyPage.pickup.last')}</span>
+                      )}
+                    </span>
+                    <span className={styles.pointLine}>
+                      <MapPin aria-hidden="true" size={16} />
+                      {point.address}
+                    </span>
+                    <span className={styles.pointLine}>
+                      <Clock aria-hidden="true" size={16} />
+                      {formatOpeningHours(point.openingHours, i18n.language)
+                        .map((line) =>
+                          t('pickupPoints.hoursLine', {
+                            days: capitalize(line.days, i18n.language),
+                            opensAt: line.opensAt,
+                            closesAt: line.closesAt,
+                          }),
+                        )
+                        .join(' · ')}{' '}
+                      {t('common.cubaTime')}
+                    </span>
+                    {isDisabled && (
+                      <span className={styles.pointMissing}>
+                        {t('buyPage.pickup.missing', {
+                          services: new Intl.ListFormat(i18n.language).format(
+                            lacking.map(productName),
+                          ),
+                        })}
+                      </span>
                     )}
                   </span>
-                  <span className={styles.pointLine}>
-                    <MapPin aria-hidden="true" size={16} />
-                    {point.address}
-                  </span>
-                  <span className={styles.pointLine}>
-                    <Clock aria-hidden="true" size={16} />
-                    {hours
-                      .map((line) =>
-                        t('pickupPoints.hoursLine', {
-                          days: capitalize(line.days, i18n.language),
-                          opensAt: line.opensAt,
-                          closesAt: line.closesAt,
-                        }),
-                      )
-                      .join(' · ')}{' '}
-                    {t('common.cubaTime')}
-                  </span>
-                  {disabled && (
-                    <span className={styles.pointMissing}>
-                      {t('buyPage.pickup.missing', {
-                        services: new Intl.ListFormat(i18n.language).format(
-                          lacking.map(productName),
-                        ),
-                      })}
-                    </span>
-                  )}
-                </span>
-              </label>
-            );
-          })}
+                </label>
+              );
+            })}
         </fieldset>
       )}
-
-      <div>
-        <button
-          type="button"
-          className={styles.linkButton}
-          onClick={() => setWholeProvince((value) => !value)}
-        >
-          {t(wholeProvince ? 'buyPage.pickup.onlyMunicipality' : 'buyPage.pickup.wholeProvince', {
-            municipality: options.municipalityName,
-            province: options.provinceName,
-          })}
-        </button>
-      </div>
-
-      {showError && !selectedIsValid && (
+      {showErrors && !isPointValid && (
         <p className={styles.stepError} role="alert">
           {t('buyPage.pickup.choose')}
         </p>
       )}
 
+      <fieldset className={styles.points}>
+        <legend className={styles.legend}>{t('buyPage.collector.title')}</legend>
+        {contacts.length === 0 && <p className={styles.muted}>{t('buyPage.collector.first')}</p>}
+        {contacts.map((contact) => (
+          <label key={contact.contactId} className={styles.point}>
+            <input
+              type="radio"
+              name="contact"
+              value={contact.contactId}
+              checked={!isAdding && contact.contactId === contactId}
+              onChange={() => {
+                setIsAdding(false);
+                onContactChange(contact.contactId);
+              }}
+            />
+            <span className={styles.pointBody}>
+              <span className={styles.pointName}>{contact.fullName}</span>
+              <span className={styles.pointLine}>
+                <IdCard aria-hidden="true" size={16} />
+                {contact.nationalId}
+              </span>
+            </span>
+          </label>
+        ))}
+        {contacts.length > 0 && (
+          <label className={styles.point}>
+            <input
+              type="radio"
+              name="contact"
+              value="new"
+              checked={isAdding}
+              onChange={() => setIsAdding(true)}
+            />
+            <span className={styles.pointBody}>
+              <span className={styles.pointName}>
+                <UserPlus aria-hidden="true" size={18} />
+                {t('buyPage.collector.other')}
+              </span>
+              <span className={styles.pointLine}>{t('buyPage.collector.otherText')}</span>
+            </span>
+          </label>
+        )}
+        {isAdding && (
+          <div className={styles.fields}>
+            <ContactFields form={newContact.form} error={newContact.error} />
+          </div>
+        )}
+      </fieldset>
+      {showErrors && !hasContact && (
+        <p className={styles.stepError} role="alert">
+          {t('buyPage.collector.choose')}
+        </p>
+      )}
+
+      <Alert variant="info">{t('buyPage.pickup.rules')}</Alert>
+
       <div>
         <Button
-          onClick={() => (selectedIsValid ? onContinue() : setShowError(true))}
+          type="submit"
+          isLoading={newContact.isSaving}
           iconEnd={<ArrowRight aria-hidden="true" size={18} />}
         >
           {t('buyPage.continue')}
         </Button>
       </div>
-    </>
+    </form>
   );
 };

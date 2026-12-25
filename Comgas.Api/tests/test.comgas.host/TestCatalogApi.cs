@@ -47,12 +47,13 @@ public sealed class TestCatalogApi
         var points = await Json(client, $"pickup-points?provinceId={cienfuegos}");
         var cruces = await Json(client, $"pickup-points?municipalityId={CubaDivision.MunicipalityId(6, 4)}");
         using var unknownProvince = await client.GetAsync(new Uri($"provinces/{Guid.CreateVersion7()}/municipalities", UriKind.Relative));
-        using var withoutFilter = await client.GetAsync(new Uri("pickup-points", UriKind.Relative));
+        var all = await Json(client, "pickup-points");
 
         Assert.AreEqual(16, provinces.GetArrayLength());
         Assert.IsTrue(provinces.EnumerateArray().Single(province => province.GetProperty("name").GetString() == "Cienfuegos").GetProperty("hasCoverage").GetBoolean());
         Assert.AreEqual(8, municipalities.GetArrayLength());
         Assert.AreEqual(9, points.GetArrayLength());
+        Assert.IsTrue(all.GetArrayLength() > points.GetArrayLength());
         var point = cruces.EnumerateArray().First();
         Assert.AreEqual("CFG-CRU", point.GetProperty("code").GetString());
         Assert.IsTrue(point.GetProperty("isProvisional").GetBoolean());
@@ -60,8 +61,6 @@ public sealed class TestCatalogApi
         Assert.AreEqual("08:00", point.GetProperty("openingHours")[0].GetProperty("opensAt").GetString());
         Assert.AreEqual(3, point.GetProperty("availableProductIds").GetArrayLength());
         Assert.AreEqual(HttpStatusCode.NotFound, unknownProvince.StatusCode);
-        Assert.AreEqual(HttpStatusCode.BadRequest, withoutFilter.StatusCode);
-        StringAssert.Contains(await withoutFilter.Content.ReadAsStringAsync(), "\"code\":\"Validation\"");
     }
 
     private static async Task<JsonElement> Json(HttpClient client, string path)

@@ -19,7 +19,8 @@ export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): Man
     pickupAvailableFrom: item.pickupAvailableFrom ?? null,
     contractNumber: item.contractNumber,
     holderFullName: item.holderFullName,
-    holderPhone: item.holderPhone,
+    pickupFullName: item.pickupFullName,
+    pickupPhone: item.pickupPhone,
     pickupPointName: item.pickupPointName,
     productsSummary: item.productsSummary,
     total: toMoney(item.total),
@@ -54,14 +55,10 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
   isDelayed: dto.isDelayed,
   statusSince: dto.statusSince,
   contractNumber: dto.contract.contractNumber,
-  municipalityName: dto.contract.municipalityName,
-  provinceName: dto.contract.provinceName,
   holder: {
     fullName: dto.holder.holderFullName,
-    nationalId: dto.holder.nationalId,
     phone: dto.holder.phone,
     email: dto.holder.email,
-    address: dto.holder.address,
   },
   payer: {
     fullName: dto.fullPayer.fullName,
@@ -72,7 +69,7 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
   pickupPerson: {
     fullName: dto.fullPickupPerson.fullName,
     nationalId: dto.fullPickupPerson.nationalId,
-    isHolder: dto.fullPickupPerson.isHolder,
+    phone: dto.fullPickupPerson.phone,
   },
   pickupPoint: dto.pickupPoint
     ? {

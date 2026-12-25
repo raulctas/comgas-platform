@@ -22,7 +22,7 @@ public sealed class TestPeopleApi
         await scope.ServiceProvider.GetRequiredService<SampleOrders>().CreateAsync(null, CancellationToken.None);
         using var withContract = await factory.CreateCustomerClient();
         using var withoutContract = await factory.CreateCustomerClient(confirmed: false);
-        var number = await NewContract(withContract, "Zoila Titular Nueva");
+        var number = await Buy(withContract);
         using var manager = await SignedIn(factory, "Manager");
 
         async Task<JsonElement> Customers(string query) => await Json(await manager.GetAsync(Relative($"management/customers?{query}")), HttpStatusCode.OK);
@@ -36,7 +36,6 @@ public sealed class TestPeopleApi
         Assert.AreEqual(16, holders.Sum(item => item.GetProperty("contracts")[0].GetProperty("ordersQuantity").GetInt32()));
         Assert.AreEqual(12, holders.Sum(item => item.GetProperty("contracts")[0].GetProperty("openOrdersQuantity").GetInt32()));
         Assert.IsFalse(string.IsNullOrEmpty(holders[0].GetProperty("phone").GetString()));
-        Assert.IsFalse(Names(all).Contains("Zoila Titular Nueva"), "Su contrato está en una cuenta: sale con ella.");
 
         var account = (await Customers($"search=%20{number}%20")).GetProperty("items").EnumerateArray().Single();
         Assert.AreEqual("Lucía Rodríguez", account.GetProperty("fullName").GetString());
@@ -46,8 +45,8 @@ public sealed class TestPeopleApi
         var contract = account.GetProperty("contracts").EnumerateArray().Single();
         Assert.AreEqual(number, contract.GetProperty("contractNumber").GetString());
         Assert.AreEqual("Active", contract.GetProperty("status").GetString());
-        Assert.AreEqual("Cruces", contract.GetProperty("municipalityName").GetString());
-        Assert.AreEqual(0, contract.GetProperty("ordersQuantity").GetInt32());
+        Assert.AreEqual(JsonValueKind.Null, contract.GetProperty("municipalityName").ValueKind);
+        Assert.AreEqual(1, contract.GetProperty("ordersQuantity").GetInt32());
 
         var both = await Customers("search=Luc%C3%ADa");
         Assert.AreEqual(2, both.GetProperty("totalCount").GetInt32());
@@ -95,24 +94,15 @@ public sealed class TestPeopleApi
 
     private static Uri Relative(string path) => new(path, UriKind.Relative);
 
-    private static async Task<string> NewContract(HttpClient client, string holder)
+    private static async Task<string> Buy(HttpClient client)
     {
-        var form = new
-        {
-            Segment = "Family",
-            HolderFullName = holder,
-            NationalId = "85010112345",
-            Phone = "+53 5 123 4567",
-            Email = "zoila@example.com",
-            MunicipalityId = CubaDivision.MunicipalityId(6, 4),
-            Address = "Calle 1 # 23",
-            LanguageCode = "es",
-            AcceptsTerms = true,
-            AcceptsPrivacy = true,
-            IdempotencyKey = Guid.CreateVersion7(),
-        };
-        var created = await Json(await client.PostAsJsonAsync(Relative("contracts"), form), HttpStatusCode.Created);
-        return created.GetProperty("contractNumber").GetString()!;
+        using var profile = await client.PutAsJsonAsync(Relative("accounts/me/profile"), new { fullName = "Lucía Rodríguez", phone = "+53 5 123 4567", countryId = "ES", languageCode = "es" });
+        profile.EnsureSuccessStatusCode();
+        var order = TestOrdersApi.Order(await ComgasApiFactory.NewContact(client), await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg"), 1);
+        var placed = await Json(await client.PostAsJsonAsync(Relative("orders"), order), HttpStatusCode.Created);
+        using var withoutPhone = await client.PutAsJsonAsync(Relative("accounts/me/profile"), new { fullName = "Lucía Rodríguez", phone = (string?)null, countryId = "ES", languageCode = "es" });
+        withoutPhone.EnsureSuccessStatusCode();
+        return placed.GetProperty("order").GetProperty("contract").GetProperty("contractNumber").GetString()!;
     }
 
     private static async Task<HttpClient> SignedIn(ComgasApiFactory factory, string role)

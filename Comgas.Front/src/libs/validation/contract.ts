@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { message } from './messages';
-import { email, mustAccept, requiredText } from './rules';
+import { email, optionalText, requiredText } from './rules';
 
 export const NATIONAL_ID_PATTERN = /^[0-9]{11}$/;
 /** E.164: + y entre 7 y 15 dígitos. */
@@ -17,101 +17,64 @@ export const BUSINESS_TYPES = [
   'Other',
 ] as const;
 
-/** Teléfono con prefijo de país; se aceptan espacios, guiones y paréntesis al escribirlo. */
-const phone = () =>
+/** Un texto con formato: si falta, dice «obligatorio» y no «no válido». */
+const matching = (pattern: RegExp, key: string, clean: (value: string) => string) =>
   z
     .string()
-    .transform((value) => value.replace(/[\s\-().]/g, ''))
-    .superRefine((value, context) => {
-      const problem = !value
-        ? message('required')
-        : !PHONE_PATTERN.test(value)
-          ? message('phone')
-          : null;
-      if (problem) {
-        context.addIssue({ code: z.ZodIssueCode.custom, message: problem });
-      }
-    });
+    .transform(clean)
+    .pipe(z.string().min(1, message('required')).regex(pattern, message(key)));
 
-/** CreateContractCommand (ContractData + aceptaciones). */
-export const contractSchema = z
-  .object({
-    segment: z.enum(['Family', 'Business']),
-    businessType: z.union([z.enum(BUSINESS_TYPES), z.literal('')]),
-    businessName: z.string().trim(),
-    taxId: z.string().trim(),
-    holderFullName: requiredText(2, 120),
-    nationalId: z
-      .string()
-      .trim()
-      .superRefine((value, context) => {
-        const problem = !value
-          ? message('required')
-          : !NATIONAL_ID_PATTERN.test(value)
-            ? message('nationalId')
-            : null;
-        if (problem) {
-          context.addIssue({ code: z.ZodIssueCode.custom, message: problem });
-        }
-      }),
-    phone: phone(),
-    email: email(),
-    provinceId: z.string(),
-    municipalityId: z.string().min(1, message('municipality')),
-    address: requiredText(5, 250),
-    website: z
-      .string()
-      .max(0)
-      .transform(() => null),
-    acceptsTerms: mustAccept('acceptTerms'),
-    acceptsPrivacy: mustAccept('acceptPrivacy'),
-  })
-  .superRefine((values, context) => {
-    if (values.segment !== 'Business') {
-      return;
-    }
-    const require = (
-      path: 'businessType' | 'businessName' | 'taxId',
-      ok: boolean,
-      key: string,
-      extra?: Record<string, unknown>,
-    ) => {
-      if (!ok) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: [path],
-          message: message(key, extra),
-        });
-      }
-    };
-    require('businessType', values.businessType !== '', 'required');
-    require('businessName', values.businessName.length > 0, 'required');
-    require('businessName', values.businessName.length === 0 ||
-      values.businessName.length >= 2, 'minLength', { count: 2 });
-    require('businessName', values.businessName.length <= 150, 'maxLength', { count: 150 });
-    require('taxId', values.taxId.length > 0, 'required');
-    require('taxId', values.taxId.length <= 20, 'maxLength', { count: 20 });
-  })
-  // La provincia solo sirve para elegir el municipio: no va a la API.
-  .transform((values) => {
-    const isBusiness = values.segment === 'Business';
-    return {
-      segment: values.segment,
-      businessType: isBusiness && values.businessType ? values.businessType : null,
-      businessName: isBusiness ? values.businessName : null,
-      taxId: isBusiness ? values.taxId : null,
-      holderFullName: values.holderFullName,
-      nationalId: values.nationalId,
-      phone: values.phone,
-      email: values.email,
-      municipalityId: values.municipalityId,
-      address: values.address,
-      website: values.website,
-      acceptsTerms: values.acceptsTerms,
-      acceptsPrivacy: values.acceptsPrivacy,
-    };
-  });
+/** Lo mismo, pero puede quedar vacío: pasa a null, como lo espera la API. */
+const optionalMatching = (pattern: RegExp, key: string, clean: (value: string) => string) =>
+  z
+    .string()
+    .transform(clean)
+    .refine((value) => !value || pattern.test(value), message(key))
+    .transform((value) => value || null);
 
-export type ContractForm = z.input<typeof contractSchema>;
-/** Lo que irá a POST ~/contracts, salvo languageCode e idempotencyKey, que pone la página. */
-export type ContractCommand = z.output<typeof contractSchema>;
+const trimmed = (value: string) => value.trim();
+/** Se aceptan espacios, guiones y paréntesis al escribir un teléfono. */
+const compactPhone = (value: string) => value.replace(/[\s\-().]/g, '');
+
+/** ContactForm: quién recoge en Cuba. */
+export const contactSchema = z.object({
+  fullName: requiredText(2, 120),
+  nationalId: matching(NATIONAL_ID_PATTERN, 'nationalId', trimmed),
+  phone: matching(PHONE_PATTERN, 'phone', compactPhone),
+});
+export type ContactFormValues = z.input<typeof contactSchema>;
+
+/** BusinessInput: solo en la primera compra de un negocio. */
+export const businessSchema = z.object({
+  businessType: z
+    .union([z.enum(BUSINESS_TYPES), z.literal('')])
+    .refine((value) => value !== '', message('required')),
+  businessName: requiredText(2, 150),
+  taxId: requiredText(1, 20),
+});
+export type BusinessFormValues = z.input<typeof businessSchema>;
+
+/** UpdateContractCommand: lo que se corrige desde el panel, con su nota. Un cliente puede no haber dado el domicilio. */
+const correction = z.object({
+  holderFullName: requiredText(2, 120),
+  nationalId: optionalMatching(NATIONAL_ID_PATTERN, 'nationalId', trimmed),
+  phone: optionalMatching(PHONE_PATTERN, 'phone', compactPhone),
+  email: email(),
+  provinceId: z.string(),
+  municipalityId: z.string().transform((value) => value || null),
+  address: optionalText(250).refine(
+    (value) => value === null || value.length >= 5,
+    message('minLength', { count: 5 }),
+  ),
+  note: requiredText(1, 500),
+});
+/** La provincia solo sirve para elegir el municipio, y una familia no lleva datos de negocio. */
+export const contractCorrectionSchema = (isBusiness: boolean) =>
+  (isBusiness ? correction.merge(businessSchema) : correction).transform((values) => ({
+    businessType: null,
+    businessName: null,
+    taxId: null,
+    ...values,
+    provinceId: undefined,
+  }));
+export type ContractCorrectionForm = z.input<typeof correction> & BusinessFormValues;

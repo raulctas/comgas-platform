@@ -15,6 +15,7 @@ public sealed class TestOrder
     private static readonly Product Cylinder = Product.Create("cilindro-nuevo-10kg", "Cilindro", ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
     private static readonly Product Refill = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2);
     private static readonly Product Module = Product.Create("modulo-instalacion", "Módulo", ProductType.InstallationModule, null, Money.Dollars(20), 3);
+    private static readonly PickupPerson Collector = new(Guid.CreateVersion7(), "Pedro Gómez", "90010154321", "+5359999999");
     private static readonly PayerDetails Payer = new(" Ana Payer ", "ana@example.com", " ", "es");
 
     [TestMethod]
@@ -24,7 +25,7 @@ public sealed class TestOrder
         var point = Point(Cylinder, Refill, Module);
         var key = Guid.CreateVersion7();
 
-        var (order, token) = Order.Place(ReservationCode.Generate(), contract, point, [(Cylinder, 1), (Refill, 1), (Module, 1)], 1, Payer, "en", "2026-12", key, null);
+        var (order, token) = Order.Place(ReservationCode.Generate(), contract, point, Collector, [(Cylinder, 1), (Refill, 1), (Module, 1)], 1, Payer, "en", "2026-12", key, null);
 
         Assert.AreEqual(OrderStatus.Placed, order.Status);
         Assert.AreEqual(Money.Dollars(164), order.Total);
@@ -37,6 +38,8 @@ public sealed class TestOrder
         Assert.IsNull(order.Payer.Phone);
         Assert.AreEqual("a***@example.com", order.Payer.EmailMasked);
         Assert.AreEqual(point.Id, contract.PreferredPickupPointId);
+        Assert.AreEqual(Collector.ContactId, contract.PreferredContactId);
+        Assert.AreEqual(Collector, order.Pickup);
         Assert.IsTrue(order.AcceptsAccessToken(token.Value));
         Assert.IsFalse(order.AcceptsAccessToken("otro"));
         Assert.IsFalse(order.AcceptsAccessToken(null));
@@ -52,14 +55,14 @@ public sealed class TestOrder
         var contract = Contract();
         var point = Point(Cylinder, Refill);
 
-        Assert.AreEqual(ComgasErrors.OrderWithoutLines, Error(() => Order.Place(ReservationCode.Generate(), contract, point, [], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
-        Assert.AreEqual(ComgasErrors.CylinderLimitExceeded, Error(() => Order.Place(ReservationCode.Generate(), contract, point, [(Cylinder, 3)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
-        Assert.AreEqual(ComgasErrors.RefillExceedsHeldCylinders, Error(() => Order.Place(ReservationCode.Generate(), contract, point, [(Refill, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
-        Assert.AreEqual(ComgasErrors.ProductNotAvailableAtPickupPoint, Error(() => Order.Place(ReservationCode.Generate(), contract, point, [(Module, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
+        Assert.AreEqual(ComgasErrors.OrderWithoutLines, Error(() => Order.Place(ReservationCode.Generate(), contract, point, Collector, [], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
+        Assert.AreEqual(ComgasErrors.CylinderLimitExceeded, Error(() => Order.Place(ReservationCode.Generate(), contract, point, Collector, [(Cylinder, 3)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
+        Assert.AreEqual(ComgasErrors.RefillExceedsHeldCylinders, Error(() => Order.Place(ReservationCode.Generate(), contract, point, Collector, [(Refill, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
+        Assert.AreEqual(ComgasErrors.ProductNotAvailableAtPickupPoint, Error(() => Order.Place(ReservationCode.Generate(), contract, point, Collector, [(Module, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
         point.Deactivate();
-        Assert.AreEqual(ComgasErrors.PickupPointNotActive, Error(() => Order.Place(ReservationCode.Generate(), contract, point, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
+        Assert.AreEqual(ComgasErrors.PickupPointNotActive, Error(() => Order.Place(ReservationCode.Generate(), contract, point, Collector, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
         contract.ChangeStatus(ContractStatus.Suspended);
-        Assert.AreEqual(ComgasErrors.ContractNotActive, Error(() => Order.Place(ReservationCode.Generate(), contract, point, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
+        Assert.AreEqual(ComgasErrors.ContractNotActive, Error(() => Order.Place(ReservationCode.Generate(), contract, point, Collector, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
     }
 
     [TestMethod]
@@ -67,7 +70,7 @@ public sealed class TestOrder
     {
         var euros = Product.Create("modulo-eur", "Módulo", ProductType.InstallationModule, null, new Money(20, "EUR"), 4);
 
-        Assert.AreEqual(ComgasErrors.OrderCurrencyMismatch, Error(() => Order.Place(ReservationCode.Generate(), Contract(), Point(Module, euros), [(Module, 1), (euros, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
+        Assert.AreEqual(ComgasErrors.OrderCurrencyMismatch, Error(() => Order.Place(ReservationCode.Generate(), Contract(), Point(Module, euros), Collector, [(Module, 1), (euros, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
     }
 
     [TestMethod]
@@ -307,7 +310,7 @@ public sealed class TestOrder
     [TestMethod]
     public void OrdersAreNeverDeleted()
     {
-        var (order, _) = Order.Place(ReservationCode.Generate(), Contract(), Point(Cylinder), [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), Guid.CreateVersion7());
+        var (order, _) = Order.Place(ReservationCode.Generate(), Contract(), Point(Cylinder), Collector, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), Guid.CreateVersion7());
 
         Assert.ThrowsException<ComgasException>(order.Delete);
         Assert.IsNotNull(order.CustomerUserId);
@@ -356,7 +359,7 @@ public sealed class TestOrder
     /// <summary>El pago y la entrega todavía no están en el dominio: el estado de partida se pone a mano.</summary>
     private static Order InStatus(OrderStatus status)
     {
-        var (order, _) = Order.Place(ReservationCode.Generate(), Contract(), Point(Cylinder), [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null);
+        var (order, _) = Order.Place(ReservationCode.Generate(), Contract(), Point(Cylinder), Collector, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null);
         typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(order, status);
         return order;
     }

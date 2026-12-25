@@ -96,16 +96,4 @@ public sealed class TestGetPickupPointsQueryHandler : QueryHandlerTesterBase<Get
         Assert.AreSame(points, await Sut.Handle(new GetPickupPointsQuery(provinceId, null, productId), CancellationToken));
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
     }
-
-    [TestMethod]
-    public void QueryNeedsAProvinceOrAMunicipality()
-    {
-        var context = new ValidationContext(new object());
-
-        var none = new GetPickupPointsQuery(null, null, Guid.CreateVersion7()).Validate(context).Single();
-
-        CollectionAssert.AreEqual(new[] { "ProvinceId", "MunicipalityId" }, none.MemberNames.ToArray());
-        Assert.AreEqual(0, new GetPickupPointsQuery(Guid.CreateVersion7(), null, null).Validate(context).Count());
-        Assert.AreEqual(0, new GetPickupPointsQuery(null, Guid.CreateVersion7(), null).Validate(context).Count());
-    }
 }

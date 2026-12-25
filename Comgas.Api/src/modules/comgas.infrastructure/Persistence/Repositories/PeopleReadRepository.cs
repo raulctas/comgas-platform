@@ -29,7 +29,7 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
                 contract.Number == number
                 || contract.HolderFullName.Contains(search)
                 || contract.Email.Contains(search)
-                || ((string)(object)contract.Phone).Contains(search));
+                || ((string)(object)contract.Phone!).Contains(search));
             accounts = accounts.Where(user =>
                 user.FullName.Contains(search)
                 || user.Email.Contains(search)
@@ -49,10 +49,11 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
         var users = await context.Set<User>().AsNoTracking().Where(user => ids.Contains(user.Id)).ToDictionaryAsync(user => user.Id, cancellationToken);
         var owned = await (
             from contract in contracts
-            join municipality in context.Set<Municipality>().AsNoTracking() on contract.MunicipalityId equals municipality.Id
+            join municipality in context.Set<Municipality>().AsNoTracking() on contract.MunicipalityId equals (Guid?)municipality.Id into municipalities
+            from municipality in municipalities.DefaultIfEmpty()
             where ids.Contains(contract.Id) || ids.Contains(contract.OwnerUserId!.Value)
             orderby contract.CreatedAt
-            select new { Contract = contract, MunicipalityName = municipality.Name }).ToListAsync(cancellationToken);
+            select new { Contract = contract, MunicipalityName = municipality!.Name }).ToListAsync(cancellationToken);
         var contractIds = owned.Select(item => item.Contract.Id).ToList();
         var orders = await context.Set<Order>().AsNoTracking()
             .Where(order => contractIds.Contains(order.ContractId))
@@ -71,11 +72,11 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
             if (!row.HasAccount)
             {
                 var holder = ofCustomer[0].Contract;
-                return new CustomerSummaryDto(row.Id, false, false, holder.HolderFullName, holder.Email, holder.Phone.Value, summaries);
+                return new CustomerSummaryDto(row.Id, false, false, holder.HolderFullName, holder.Email, holder.Phone?.Value, summaries);
             }
 
             var user = users[row.Id];
-            return new CustomerSummaryDto(row.Id, true, user.IsEmailConfirmed, user.FullName, user.Email, user.Phone ?? ofCustomer.FirstOrDefault()?.Contract.Phone.Value, summaries);
+            return new CustomerSummaryDto(row.Id, true, user.IsEmailConfirmed, user.FullName, user.Email, user.Phone ?? ofCustomer.FirstOrDefault()?.Contract.Phone?.Value, summaries);
         }).ToList();
         return new CustomerSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
     }

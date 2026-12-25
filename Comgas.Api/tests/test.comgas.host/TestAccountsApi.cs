@@ -5,7 +5,6 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Comgas.Domain.Contracts;
 using Comgas.Domain.Emails;
 using Comgas.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -255,80 +254,37 @@ public sealed partial class TestAccountsApi
     }
 
     [TestMethod]
-    public async Task ACustomersContractsAreTheOnesTheyContractedAndTheOnesTheyAddWithTheHoldersId()
+    public async Task ACustomerKeepsWhoCollectsAndNobodyElseSeesThem()
     {
-        using var client = await WithToken();
-        var email = $"titular-{Guid.CreateVersion7():N}@correo.example";
-        using (var created = await client.PostAsJsonAsync(Relative("accounts"), new { email, password = Password, fullName = "Luis Pérez", countryId = "ES", languageCode = "es", acceptsTerms = true }))
-        {
-            Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
-        }
-
-        await RefreshToken(client);
-        Assert.AreEqual(0, (await Json(await client.GetAsync(Relative("accounts/me/contracts")), HttpStatusCode.OK)).GetArrayLength());
-
-        // Contratado con la sesión iniciada: queda en su cuenta.
-        var own = await NewContract(client, "85010112345");
-        // Un contrato sin cuenta, de cuando se contrataba sin ella: lo añade con el número y el carné.
-        using var anonymous = await WithToken();
         using var customers = new ComgasApiFactory();
-        using var previous = await customers.CreateCustomerClient();
-        var other = await NewContract(previous, "90020254321");
-        await WithoutOwner(other);
+        using var client = await customers.CreateCustomerClient();
+        using var stranger = await customers.CreateCustomerClient();
+        var form = new { fullName = " Pedro Gómez ", nationalId = "90010154321", phone = "+53 5 999 9999" };
 
-        Assert.AreEqual("ContractNotLinkable", await Code(await Link(client, other, "90020254320"), HttpStatusCode.BadRequest));
-        Assert.AreEqual("ContractNotLinkable", await Code(await Link(client, "CG-2027-999999-0", "90020254321"), HttpStatusCode.BadRequest));
-        Assert.AreEqual(HttpStatusCode.BadRequest, (await Link(client, other, "123")).StatusCode);
-        var linked = await Json(await Link(client, other, "90020254321"), HttpStatusCode.OK);
-        Assert.AreEqual(other, linked.GetProperty("contractNumber").GetString());
-        Assert.AreEqual(HttpStatusCode.OK, (await Link(client, other, "90020254321")).StatusCode, "Añadirlo otra vez no cambia nada.");
+        var pedro = await Json(await client.PostAsJsonAsync(Relative("accounts/me/contacts"), form), HttpStatusCode.Created);
+        await ComgasApiFactory.NewContact(client);
+        var path = Relative($"accounts/me/contacts/{pedro.GetProperty("contactId").GetGuid()}");
 
-        var contracts = await Json(await client.GetAsync(Relative("accounts/me/contracts")), HttpStatusCode.OK);
-        CollectionAssert.AreEquivalent(new[] { own, other }, contracts.EnumerateArray().Select(contract => contract.GetProperty("contractNumber").GetString()).ToArray());
-        var first = contracts.EnumerateArray().Single(contract => contract.GetProperty("contractNumber").GetString() == own);
-        Assert.AreEqual("María Pérez García", first.GetProperty("holderFullName").GetString());
-        Assert.AreEqual("Cruces", first.GetProperty("municipalityName").GetString());
-        Assert.AreEqual("Cienfuegos", first.GetProperty("provinceName").GetString());
-        Assert.AreEqual("Active", first.GetProperty("status").GetString());
-        Assert.AreEqual(0, first.GetProperty("heldCylindersQuantity").GetInt32());
-        Assert.IsFalse(contracts.GetRawText().Contains("85010112345", StringComparison.Ordinal), "Sin el carné.");
+        var contacts = await Json(await client.GetAsync(Relative("accounts/me/contacts")), HttpStatusCode.OK);
+        CollectionAssert.AreEqual(new[] { "María Pérez García", "Pedro Gómez" }, contacts.EnumerateArray().Select(contact => contact.GetProperty("fullName").GetString()).ToArray());
+        Assert.AreEqual("+5359999999", contacts[1].GetProperty("phone").GetString());
+        Assert.AreEqual("90010154321", contacts[1].GetProperty("nationalId").GetString());
+        Assert.AreEqual(0, (await Json(await stranger.GetAsync(Relative("accounts/me/contacts")), HttpStatusCode.OK)).GetArrayLength());
+        Assert.AreEqual("Duplicated", await Code(await client.PostAsJsonAsync(Relative("accounts/me/contacts"), form), HttpStatusCode.Conflict));
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Relative("accounts/me/contacts"), form with { nationalId = "123" })).StatusCode);
+        Assert.AreEqual("InvalidPhoneNumber", await Code(await client.PutAsJsonAsync(path, form with { phone = "12345" }), HttpStatusCode.BadRequest));
 
-        // Otra cuenta no puede quedarse con un contrato que ya tiene dueño.
-        using var stranger = await WithToken();
-        using (var created = await stranger.PostAsJsonAsync(Relative("accounts"), new { email = $"otro-{Guid.CreateVersion7():N}@correo.example", password = Password, fullName = "Otro", countryId = "US", languageCode = "en", acceptsTerms = true }))
-        {
-            Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
-        }
+        Assert.AreEqual(HttpStatusCode.NotFound, (await stranger.PutAsJsonAsync(path, form)).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, (await stranger.DeleteAsync(path)).StatusCode);
+        Assert.AreEqual("Pedro G.", (await Json(await client.PutAsJsonAsync(path, form with { fullName = "Pedro G." }), HttpStatusCode.OK)).GetProperty("fullName").GetString());
+        Assert.AreEqual(HttpStatusCode.NoContent, (await client.DeleteAsync(path)).StatusCode);
+        Assert.AreEqual(1, (await Json(await client.GetAsync(Relative("accounts/me/contacts")), HttpStatusCode.OK)).GetArrayLength());
 
-        await RefreshToken(stranger);
-        Assert.AreEqual("ContractAlreadyLinked", await Code(await Link(stranger, own, "85010112345"), HttpStatusCode.Conflict));
-
+        using var anonymous = await WithToken();
         using var manager = await SignedIn("Manager");
-        Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.GetAsync(Relative("accounts/me/contracts"))).StatusCode);
-        Assert.AreEqual(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(Relative("accounts/me/contracts"))).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(Relative("accounts/me/contacts"))).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.GetAsync(Relative("accounts/me/contacts"))).StatusCode);
     }
-
-    private static async Task<string> NewContract(HttpClient client, string nationalId)
-    {
-        var form = new
-        {
-            segment = "Family",
-            holderFullName = "María Pérez García",
-            nationalId,
-            phone = "+53 5 123 4567",
-            email = "maria@example.com",
-            municipalityId = Comgas.Infrastructure.Persistence.Seed.CubaDivision.MunicipalityId(6, 4),
-            address = "Calle 1 # 23",
-            languageCode = "es",
-            acceptsTerms = true,
-            acceptsPrivacy = true,
-            idempotencyKey = Guid.CreateVersion7(),
-        };
-        return (await Json(await client.PostAsJsonAsync(Relative("contracts"), form), HttpStatusCode.Created)).GetProperty("contractNumber").GetString()!;
-    }
-
-    private static Task<HttpResponseMessage> Link(HttpClient client, string contractNumber, string nationalId) =>
-        client.PostAsJsonAsync(Relative("accounts/me/contracts"), new { contractNumber, nationalId });
 
     private static Task<HttpResponseMessage> Confirm(HttpClient client, Guid userId, string token) =>
         client.PostAsJsonAsync(Relative("accounts/email-confirmations"), new { userId, token });
@@ -426,14 +382,6 @@ public sealed partial class TestAccountsApi
             Assert.AreEqual(expected, response.StatusCode, body);
             return JsonDocument.Parse(body).RootElement.Clone();
         }
-    }
-
-    private static async Task WithoutOwner(string contractNumber)
-    {
-        await using var database = Database();
-        await database.Set<Contract>()
-            .Where(contract => contract.Number == ContractNumber.Parse(contractNumber))
-            .ExecuteUpdateAsync(update => update.SetProperty(contract => contract.OwnerUserId, (Guid?)null));
     }
 
     private static ComgasDbContext Database()

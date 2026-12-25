@@ -8,6 +8,7 @@ using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Infrastructure.Time;
+using Comgas.Domain.Contacts;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Cylinders;
 using Comgas.Domain.Emails;
@@ -56,6 +57,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ICustomerOrderReadRepository, CustomerOrderReadRepository>();
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<IContractRepository, ContractRepository>();
+        services.AddScoped<IContactRepository, ContactRepository>();
         services.AddScoped<IContractNumberSequence, ContractNumberSequence>();
         services.AddScoped<ContractNumberGenerator>();
         services.AddScoped<IOrderRepository, OrderRepository>();

@@ -76,38 +76,21 @@
   font-size: var(--font-size-xl);
 }
 
-/* Paso 1 */
-.personCard {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-3) var(--space-4);
-  align-items: start;
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-secondary);
-  color: var(--color-primary);
-}
-
-.personCard > button {
-  grid-column: 1 / -1;
-  justify-self: start;
-}
-
-.personName {
-  font-family: var(--font-heading);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-}
-
-/* Sin sesión: entrar o crear la cuenta. */
-.accountActions {
+/* Un paso con su formulario. */
+.stepForm,
+.fields {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-5);
 }
 
-/* Paso 2 */
+.business {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Paso 1 */
 .options {
   display: flex;
   flex-direction: column;
@@ -166,14 +149,13 @@
   color: var(--color-error-strong);
 }
 
-/* Paso 4: quién recoge */
-.pickupLegend {
+/* Paso 2 */
+.legend {
   margin-bottom: var(--space-2);
   font-weight: var(--font-weight-semibold);
   color: var(--color-primary);
 }
 
-/* Paso 3 */
 .points {
   display: flex;
   flex-direction: column;
@@ -251,17 +233,7 @@
   font-size: var(--font-size-xs);
 }
 
-.linkButton {
-  min-height: var(--control-height-md);
-  padding: 0;
-  border: 0;
-  background-color: transparent;
-  color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: underline;
-}
-
-/* Paso 4 */
+/* Paso 3 */
 .payer {
   display: flex;
   flex-direction: column;

@@ -9,6 +9,7 @@ using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain;
 using Comgas.Domain.Common;
+using Comgas.Domain.Contacts;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Cylinders;
 using Comgas.Domain.Locations;
@@ -35,6 +36,8 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         Guid.CreateVersion7());
 
     private readonly PickupPoint _point;
+    private readonly Contact _contact;
+    private bool _hasContract = true;
     private readonly User _customer = User.RegisterCustomer("lucia@example.com", "Lucía", "hash", null, "ES", "es", "2026-12", DateTime.UtcNow);
 
     public TestPlaceOrderCommandHandler()
@@ -49,7 +52,13 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         _contract.AssignTo(_customer.Id);
         GetMock<IUserContextProvider>().Setup(users => users.GetRequiredUserId()).Returns(_customer.Id);
         GetMock<IUserRepository>().Setup(repository => repository.GetById(_customer.Id, CancellationToken)).ReturnsAsync(_customer);
-        GetMock<IContractRepository>().Setup(repository => repository.FindByNumber(_contract.Number, CancellationToken)).ReturnsAsync(_contract);
+        GetMock<IContractRepository>().Setup(repository => repository.FindByOwner(_customer.Id, CancellationToken)).ReturnsAsync(() => _hasContract ? _contract : null);
+        GetMock<IContractRepository>().Setup(repository => repository.GetById(_contract.Id, CancellationToken)).ReturnsAsync(_contract);
+        _contact = new Contact(_customer.Id, "Pedro Gómez", new NationalId("90010154321"), new PhoneNumber("+5359999999"));
+        GetMock<IContactRepository>().Setup(repository => repository.FindById(_contact.Id, CancellationToken)).ReturnsAsync(_contact);
+        var sequence = new Mock<IContractNumberSequence>();
+        sequence.Setup(numbers => numbers.Next(It.IsAny<int>(), CancellationToken)).ReturnsAsync(42);
+        Fixture.Inject(new ContractNumberGenerator(sequence.Object));
         GetMock<IPickupPointRepository>().Setup(repository => repository.FindById(_point.Id, CancellationToken)).ReturnsAsync(_point);
         GetMock<IProductRepository>().Setup(repository => repository.FindById(_cylinder.Id, CancellationToken)).ReturnsAsync(_cylinder);
         GetMock<ICylinderRepository>().Setup(repository => repository.CountHeldBy(_contract.Id, CancellationToken)).ReturnsAsync(0);
@@ -68,27 +77,38 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         Assert.AreEqual(210m, placed.Total.Amount);
         Assert.AreEqual(_point.Id, _contract.PreferredPickupPointId);
         Assert.AreEqual(_customer.Id, inserted.CustomerUserId);
-        Assert.IsTrue(inserted.IsCollectedByHolder);
-        Assert.IsTrue(placed.Order.PickupPerson.IsHolder);
-        Assert.AreEqual("*******2345", placed.Order.PickupPerson.NationalIdMasked);
+        Assert.AreEqual(_contact.Id, _contract.PreferredContactId);
+        Assert.AreEqual(_contract.Id, inserted.ContractId);
+        Assert.AreEqual(new OrderPickupPersonDto(_contact.Id, "Pedro Gómez", "*******4321", "+5359999999"), placed.Order.PickupPerson);
+        GetMock<IContractRepository>().Verify(repository => repository.Insert(It.IsAny<Contract>()), Times.Never);
         VerifyCommitted();
     }
 
     [TestMethod]
-    public async Task HandleKeepsTheAuthorizedPickupPerson()
+    [DataRow(false, "+53 5 123 4567", "+5351234567")]
+    [DataRow(true, "612 345 678", null)]
+    public async Task TheFirstPurchaseCreatesTheContractWithTheDataOfTheAccount(bool isBusiness, string accountPhone, string? contractPhone)
     {
-        Order? inserted = null;
-        GetMock<IOrderRepository>().Setup(repository => repository.Insert(It.IsAny<Order>())).Callback<Order>(order => inserted = order);
+        _hasContract = false;
+        _customer.UpdateProfile("Lucía", accountPhone, "ES", "en");
+        Contract? created = null;
+        GetMock<IContractRepository>().Setup(repository => repository.Insert(It.IsAny<Contract>())).Callback<Contract>(contract => created = contract);
+        var business = isBusiness ? new BusinessInput { BusinessType = BusinessType.Hostel, BusinessName = "Hostal Sol", TaxId = "NIT-1" } : null;
 
-        var placed = await Sut.Handle(Command() with { Pickup = new PickupPersonInput { FullName = " Pedro Gómez ", NationalId = "90010154321" } }, CancellationToken);
+        var placed = await Sut.Handle(Command() with { Business = business }, CancellationToken);
 
-        Assert.AreEqual("Pedro Gómez", inserted!.PickupFullName);
-        Assert.AreEqual("90010154321", inserted.PickupNationalId);
-        Assert.AreEqual(new OrderPickupPersonDto("Pedro Gómez", "*******4321", false), placed.Order.PickupPerson);
+        Assert.AreEqual(created!.Number.Value, placed.Order.Contract.ContractNumber);
+        Assert.AreEqual(_customer.Id, created.OwnerUserId);
+        Assert.AreEqual(("Lucía", "lucia@example.com", "en"), (created.HolderFullName, created.Email, created.LanguageCode));
+        Assert.AreEqual(contractPhone, created.Phone?.Value);
+        Assert.IsNull(created.NationalId);
+        Assert.AreEqual(isBusiness ? CustomerSegment.Business : CustomerSegment.Family, created.Segment);
+        Assert.AreEqual(isBusiness ? "Hostal Sol" : null, created.BusinessName);
+        VerifyCommitted();
     }
 
     [TestMethod]
-    public async Task HandleRequiresAConfirmedEmailAndAContractOfTheAccount()
+    public async Task HandleRequiresAConfirmedEmailAndAContactOfTheAccount()
     {
         var other = User.RegisterCustomer("otro@example.com", "Otro", "hash", null, "ES", "es", "2026-12", DateTime.UtcNow);
         GetMock<IUserRepository>().Setup(repository => repository.GetById(other.Id, CancellationToken)).ReturnsAsync(other);
@@ -96,10 +116,9 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
 
         var unconfirmed = await Assert.ThrowsExceptionAsync<ComgasException>(() => Sut.Handle(Command(), CancellationToken));
         other.MarkEmailConfirmed();
-        var notMine = await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command(), CancellationToken));
+        await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command(), CancellationToken));
 
         Assert.AreEqual(ComgasErrors.EmailNotConfirmed, unconfirmed.ErrorType);
-        Assert.AreEqual(ComgasErrors.ContractNotFound, notMine.ErrorType);
         VerifyNotCommitted();
     }
 
@@ -107,7 +126,7 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
     public async Task HandleReturnsSameOrderWhenIdempotencyKeyRepeats()
     {
         var command = Command();
-        var (existing, _) = Order.Place(ReservationCode.Generate(), _contract, _point, [(_cylinder, 1)], 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", command.IdempotencyKey, null);
+        var (existing, _) = Order.Place(ReservationCode.Generate(), _contract, _point, PickupPerson.From(_contact), [(_cylinder, 1)], 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", command.IdempotencyKey, _customer.Id);
         GetMock<IOrderRepository>().Setup(repository => repository.FindByIdempotencyKey(command.IdempotencyKey, CancellationToken)).ReturnsAsync(existing);
 
         var placed = await Sut.Handle(command, CancellationToken);
@@ -115,15 +134,19 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         Assert.AreEqual(existing.ReservationCode.Value, placed.ReservationCode);
         Assert.AreEqual(string.Empty, placed.AccessToken);
         VerifyNotCommitted();
+
+        // La clave de otro cliente no enseña su pedido.
+        OrderEmailSamples.Set(existing, nameof(Order.CustomerUserId), Guid.CreateVersion7());
+        Assert.AreNotEqual(existing.ReservationCode.Value, (await Sut.Handle(command, CancellationToken)).ReservationCode);
+        OrderEmailSamples.Set(existing, nameof(Order.CustomerUserId), null!);
+        Assert.AreNotEqual(existing.ReservationCode.Value, (await Sut.Handle(command, CancellationToken)).ReservationCode);
     }
 
     [TestMethod]
-    public async Task HandleThrowsWhenContractOrPointNotFound()
+    public async Task HandleThrowsWhenThePointIsNotFound()
     {
-        var contract = await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command() with { ContractNumber = "CG-2027-000999-0" }, CancellationToken));
         var point = await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command() with { PickupPointId = Guid.CreateVersion7() }, CancellationToken));
 
-        Assert.AreEqual(ComgasErrors.ContractNotFound, contract.ErrorType);
         Assert.AreEqual(ComgasErrors.PickupPointNotFound, point.ErrorType);
     }
 
@@ -170,7 +193,7 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
 
     private PlaceOrderCommand Command() => new()
     {
-        ContractNumber = _contract.Number.Value,
+        ContactId = _contact.Id,
         PickupPointId = _point.Id,
         Lines = [new OrderLineInput { ProductId = _cylinder.Id, ItemsQuantity = 2 }],
         Payer = new PayerInput { FullName = "Ana Payer", Email = "ana@example.com", CountryId = "ES" },

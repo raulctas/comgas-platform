@@ -42,7 +42,7 @@
         },
         "buy": {
           "title": "Buy and choose your point",
-          "text": "Tell us who the gas is for, what they need and where it is collected, and pay by card. We only ask for that person’s details the first time."
+          "text": "You choose what you need, where it is collected and who will collect it, and pay by card. Next time it is all filled in."
         },
         "pickup": {
           "title": "Pick up with your QR",
@@ -267,16 +267,15 @@
       "account": {
         "title": "1. Create your account",
         "text": [
-          "You only need your email, a password and your country. It can be the account of the person who gets the gas, or that of a relative who buys from outside Cuba."
+          "You only need your email, a password and your country. You can live in Cuba or buy from abroad for your family."
         ]
       },
       "buy": {
         "title": "2. Buy",
         "text": ["You can buy from any country, with a card issued outside Cuba."],
         "items": [
-          "Tell us who the gas is for: you, a relative or a business in Cuba. The first time we ask for their name, ID card number, a phone number, an email and their address. After that it is already saved.",
           "Choose the services: new cylinders, refills or installation kits.",
-          "Choose the pickup point where the order will be collected.",
+          "Choose the pickup point and who will collect the order. The first time we ask for their name, ID card number and a phone number. After that it is already saved.",
           "Enter the payer’s details and pay by card, in US dollars."
         ]
       },
@@ -290,7 +289,7 @@
       "pickup": {
         "title": "4. Pick up at your point",
         "text": [
-          "From 24 hours after payment, the order is collected at the chosen point, during its opening hours. The person who gets the gas collects it, or whoever you name when buying."
+          "From 24 hours after payment, the order is collected at the chosen point, during its opening hours. The person you name when buying collects it."
         ],
         "items": [
           "Show the QR code (on a phone or printed) and their ID card.",
@@ -547,13 +546,13 @@
           {
             "q": "What do I need to buy?",
             "a": [
-              "An account and the details of the person who gets the gas in Cuba: name, ID card number, phone, email and address. We ask for them during the first purchase, and they stay saved for the next ones."
+              "An account and the details of the person who will collect the order in Cuba: name, ID card number and phone. We ask for them during the first purchase, and they stay saved for the next ones."
             ]
           },
           {
             "q": "Do I have to sign a contract?",
             "a": [
-              "There is no separate paperwork. The service contract is made when you give those details and accept its terms during the purchase."
+              "There is no separate paperwork. The service contract is made when you accept the terms in your first purchase."
             ]
           },
           {
@@ -576,7 +575,7 @@
           {
             "q": "Can a relative outside Cuba buy for me?",
             "a": [
-              "Yes. Your relative creates their account and, when buying, gives your details as the person who gets the gas. They pay with a card issued outside Cuba, and you collect it, or whoever they name in the order."
+              "Yes. Your relative creates an account and, when buying, gives your details as the person who collects. They pay with a card issued outside Cuba. The cylinders are held under their account."
             ]
           },
           {
@@ -650,7 +649,7 @@
           {
             "q": "How do I send a complaint or suggestion?",
             "a": [
-              "Through the complaints and suggestions form. It asks for the contract number, which is in your account, under “Who I buy for”. We reply in writing."
+              "Through the complaints and suggestions form. It asks for the contract number, which is on the page of any of your orders. We reply in writing."
             ]
           }
         ]
@@ -670,10 +669,8 @@
     "acceptPrivacy": "You need to accept the privacy policy.",
     "nationalId": "The ID card number has 11 digits, with no spaces or letters.",
     "phone": "Enter the phone number with the country code, for example +53 5 123 4567.",
-    "municipality": "Choose the municipality of your address.",
-    "acceptTerms": "You need to accept the service contract terms.",
-    "country": "Choose the payer’s country.",
-    "acceptSaleTerms": "You need to accept the terms of sale."
+    "acceptTerms": "You need to accept the terms.",
+    "country": "Choose the payer’s country."
   },
   "contactPage": {
     "title": "Contact",
@@ -700,7 +697,7 @@
     "complaintLink": "Would you like to send us a complaint or a suggestion? Use",
     "complaint": {
       "title": "Complaints and suggestions",
-      "lead": "With the contract number we can look into your case: it is in your account, under “Who I buy for”. We give you a tracking number and reply in writing.",
+      "lead": "With the contract number we can look into your case: it is on the page of any of your orders. We give you a tracking number and reply in writing.",
       "formTitle": "Send us your complaint or suggestion",
       "otherQuestions": "For other questions, write to us from",
       "type": "What would you like to send?",
@@ -725,62 +722,6 @@
     "ForeignCompany": "100% foreign-owned company",
     "Other": "Other"
   },
-  "contractPage": {
-    "segment": {
-      "legend": "Is it for a home or a business?",
-      "Family": {
-        "title": "Family",
-        "text": "For household use."
-      },
-      "Business": {
-        "title": "Business",
-        "text": "Small companies, self-employed workers, guesthouses, restaurants and more."
-      }
-    },
-    "business": {
-      "type": "Type of business",
-      "typePlaceholder": "Choose the type of business",
-      "name": "Business name",
-      "taxId": "Tax ID (NIT)"
-    },
-    "holder": {
-      "legend": "Who gets the gas?",
-      "legendBusiness": "Business contact person",
-      "fullName": "Full name",
-      "nationalId": "ID card number",
-      "nationalIdHint": "11 digits. It is shown when collecting each order.",
-      "phone": "Phone",
-      "phoneHint": "With the country code, for example +53 5 123 4567.",
-      "email": "Email",
-      "emailHint": "Updates on each order will also arrive here.",
-      "isMe": "It is me: use my account details"
-    },
-    "address": {
-      "legend": "Their address in Cuba",
-      "hint": "It is contact information: gas is always picked up at a pickup point, which you choose later.",
-      "municipalityPlaceholder": "Choose the municipality",
-      "municipalityHint": "Only municipalities that already have a pickup point are listed.",
-      "address": "Address",
-      "addressHint": "Street, number and anything that helps find it.",
-      "seePoints": "See points",
-      "noServiceTitle": "We don't serve {{name}} yet",
-      "noServiceText": "We are expanding our network of pickup points. If you would like us to reach your area,",
-      "pointsInMunicipality_one": "There is {{count}} pickup point in {{name}}. You choose it later.",
-      "pointsInMunicipality_other": "There are {{count}} pickup points in {{name}}. You choose one later."
-    },
-    "acceptsTerms": "I accept the <terms>service contract terms</terms>.",
-    "acceptsPrivacy": "I have read the <privacy>privacy policy</privacy>, including that my details are stored outside Cuba and shared with those who make the delivery in Cuba.",
-    "error": {
-      "title": "We could not save the details",
-      "generic": "Something went wrong while sending the form. Please try again in a few minutes.",
-      "MunicipalityNotActive": "We do not deliver in that municipality yet. Choose another one or come back later.",
-      "ContractBusinessDataRequired": "A business needs its name and type.",
-      "InvalidNationalId": "The ID card number has 11 digits.",
-      "InvalidPhoneNumber": "Write the phone number with the country code, for example +53 5 123 4567.",
-      "Validation": "Please check the form details.",
-      "TooManyRequests": "You have sent too many forms in a row. Wait a few minutes and try again."
-    }
-  },
   "quantity": {
     "decrease": "Remove one {{label}}",
     "increase": "Add one {{label}}",
@@ -796,87 +737,71 @@
   },
   "buyPage": {
     "title": "Buy gas",
-    "lead": "For yourself, a relative or a business in Cuba. You pay by card from any country, and the order is collected at the pickup point you choose.",
+    "lead": "Choose what you need, where it is collected in Cuba and who will collect it. You pay by card from any country.",
     "stepOf": "Step {{number}} of {{total}}:",
     "change": "Change",
     "continue": "Continue",
     "steps": {
-      "person": "Who is it for?",
       "services": "What do you need?",
-      "pickup": "Where will you pick it up?",
-      "payer": "Who pays and who collects?"
+      "pickup": "Where, and who collects it?",
+      "payer": "Pay"
     },
     "account": {
       "title": "Create your account or sign in to buy",
       "text": "Your details and orders stay saved, and your next purchase is faster. You then continue right here."
     },
-    "person": {
-      "loading": "Checking what can be bought",
-      "segment": {
-        "family": "Family",
-        "business": "Business"
-      },
-      "held_one": "{{count}} own cylinder",
-      "held_other": "{{count}} own cylinders",
-      "notActiveTitle": "You can’t buy for this person right now",
-      "notActiveText": "Their service is suspended. To sort it out,",
-      "errorTitle": "We couldn’t check what can be bought",
-      "errorText": "Try again in a few minutes. If it still doesn’t work,",
-      "choose": "Choose who gets the gas:",
-      "addExisting": "I already have a contract number",
-      "first": "Tell us who gets the gas in Cuba. We only ask the first time: after that it is already saved.",
-      "other": "Another person or business",
-      "otherText": "We will ask for their details just this once."
-    },
     "services": {
-      "newCylinderHint_one": "The cylinder becomes theirs. They have {{count}}; the limit is {{limit}}.",
-      "newCylinderHint_other": "The cylinder becomes theirs. They have {{count}}; the limit is {{limit}}.",
-      "newCylinderLimit_one": "They already have the maximum number of cylinders ({{count}}).",
-      "newCylinderLimit_other": "They already have the maximum number of cylinders ({{count}}).",
-      "refillHint_one": "Up to {{count}} refill: as many as their cylinders.",
-      "refillHint_other": "Up to {{count}} refills: as many as their cylinders.",
-      "noCylinders_one": "They have no cylinders yet: buy a new cylinder first.",
-      "noCylinders_other": "They have no cylinders yet: buy a new cylinder first.",
+      "newCylinderHint_one": "The cylinder becomes yours. You have {{count}}; the limit is {{limit}}.",
+      "newCylinderHint_other": "The cylinder becomes yours. You have {{count}}; the limit is {{limit}}.",
+      "newCylinderLimit_one": "You already have the maximum number of cylinders ({{count}}).",
+      "newCylinderLimit_other": "You already have the maximum number of cylinders ({{count}}).",
+      "refillHint_one": "Up to {{count}} refill: as many as your cylinders.",
+      "refillHint_other": "Up to {{count}} refills: as many as your cylinders.",
+      "noCylinders_one": "You have no cylinders yet: buy a new cylinder first.",
+      "noCylinders_other": "You have no cylinders yet: buy a new cylinder first.",
       "unavailable_one": "Not available right now.",
       "unavailable_other": "Not available right now.",
-      "refillNote": "One of their cylinders must be taken to the point, empty and in good condition. Without it, the full one is not handed over and the amount is not refunded.",
+      "refillNote": "Whoever collects it must bring one of your cylinders, empty and in good condition. Without it, the full one is not handed over and the amount is not refunded.",
       "chooseOne": "Choose at least one service to continue.",
-      "partialRepeat": "Not everything in that order can be bought now. We have added what can: check it before you continue."
+      "partialRepeat": "Not everything in that order can be bought now. We have added what can: check it before you continue.",
+      "isBusiness": "It is for a business in Cuba (up to 10 cylinders)"
     },
     "pickup": {
-      "inMunicipality": "Pickup points in {{municipality}}.",
-      "inProvince": "Pickup points in {{province}} province.",
       "rules": "It can be collected from 24 hours after payment, with the QR code and the ID card of the person collecting. If it hasn’t been collected 72 hours later, we will contact you.",
-      "suggested": "Suggested",
       "missing": "Doesn’t offer: {{services}}",
-      "wholeProvince": "See pickup points in all of {{province}} province",
-      "onlyMunicipality": "See only pickup points in {{municipality}}",
-      "choose": "Choose a pickup point to continue."
+      "choose": "Choose a pickup point to continue.",
+      "place": "In which municipality?",
+      "placePlaceholder": "Choose the municipality",
+      "point": "Pickup point",
+      "last": "Same as last time"
     },
     "payer": {
-      "lead": "It can be someone else, for example a relative outside Cuba. The pickup QR code goes to their email and to that of the person who gets the gas.",
-      "emailHint": "The QR code and invoice will arrive here.",
+      "lead": "Check the payer’s details. They can be outside Cuba.",
+      "emailHint": "The QR code to collect the order will arrive here.",
       "country": "Country",
       "countryPlaceholder": "Choose the country",
-      "acceptsTerms": "I accept the <terms>terms of sale</terms>, including no refund if the empty cylinder is not handed in for a refill.",
+      "acceptsTerms": "I accept the <terms>terms of sale and service</terms>, including no refund if the empty cylinder is not handed in for a refill, and I have read the <privacy>privacy policy</privacy>.",
       "pay": "Pay {{total}}",
       "paySoon": "Online payment will be available soon",
       "errorTitle": "We could not place the order",
-      "errorChanged": "Something you chose is no longer available. Check the services and the pickup point.",
-      "errorGeneric": "Nothing was charged. Try again in a few minutes."
-    },
-    "collector": {
-      "title": "Who collects the order?",
-      "holder": "The person who gets the gas",
-      "holderText": "{{name}}, showing their ID card.",
-      "other": "Someone else",
-      "otherText": "For example, a relative. They will show the ID card you enter here.",
-      "fullName": "Full name of the person collecting",
-      "nationalId": "ID card number of the person collecting",
-      "nationalIdHint": "11 digits. It will be checked at the pickup point.",
+      "errorChanged": "Something you chose is no longer available. Check the services, the pickup point and who collects it.",
+      "errorGeneric": "Nothing was charged. Try again in a few minutes.",
       "unconfirmedTitle": "Confirm your email to be able to pay",
       "unconfirmedText": "Open the link we sent you when you created the account. Until then, orders cannot be placed."
-    }
+    },
+    "collector": {
+      "title": "Who collects it?",
+      "first": "Tell us who will collect it in Cuba. It stays saved for next time.",
+      "other": "Someone else",
+      "otherText": "Their details are saved for next time.",
+      "choose": "Choose who collects the order.",
+      "summary": "Collected by {{name}}"
+    },
+    "loading": "Getting your purchase ready",
+    "suspendedTitle": "You can’t buy right now",
+    "suspendedText": "Your service is suspended. To sort it out,",
+    "errorTitle": "We couldn’t get your purchase ready",
+    "errorText": "Try again in a few minutes. If it still doesn’t work,"
   },
   "legalDocument": {
     "draftTitle": "Draft pending review",
@@ -1215,7 +1140,7 @@
     "items": {
       "profile": "My details",
       "myOrders": "My orders",
-      "myPeople": "Who I buy for",
+      "myPeople": "Who collects",
       "openOrders": "Open orders",
       "orderHistory": "Order history",
       "contact": "Contact",
@@ -1270,7 +1195,7 @@
       "start": "Start here",
       "viewOrder": "View the order",
       "allOrders": "All my orders",
-      "noOrders": "You have not placed any order yet. Tell us who the gas is for, what they need and where it is collected."
+      "noOrders": "You have not placed any order yet. Choose what you need, where it is collected and who will collect it."
     }
   },
   "orderStatus": {
@@ -1312,7 +1237,7 @@
       "pickupFrom": "Can be collected from",
       "deliveredAt": "Delivered on",
       "cancelledAt": "Cancelled on",
-      "holder": "Contract holder",
+      "holder": "Customer",
       "contract": "Contract",
       "name": "Name",
       "nationalId": "ID card",
@@ -1332,8 +1257,6 @@
       "event": "Update",
       "pickupPerson": "Who collects",
       "collectedBy": "Collected by",
-      "collectedByHolder": "The contract holder",
-      "collectedByOther": "An authorised person",
       "by": "by {{name}}",
       "data": "Order details",
       "pickup": "Pickup",
@@ -1397,7 +1320,7 @@
       "results": {
         "NoAnswer": "No answer",
         "WillCollect": "Will collect it",
-        "Reached": "Spoke to the holder",
+        "Reached": "Spoke to the person collecting",
         "WrongNumber": "Wrong number"
       },
       "note": "Note (optional)",
@@ -1461,7 +1384,8 @@
         "general": "We couldn't refund the money. Reload the page and check how much is left before trying again."
       },
       "pendingFilter": "To be refunded"
-    }
+    },
+    "collects": "Collected by {{name}}"
   },
   "signupPage": {
     "title": "Create account",
@@ -1484,41 +1408,6 @@
     "toAccount": "Go to My account",
     "invalid": "The link is not valid, has already been used or has expired. Sign in and ask for a new one."
   },
-  "accountContracts": {
-    "title": "Who I buy for",
-    "lead": "The people and businesses who get the gas you buy. They are added the first time you buy for them.",
-    "loadErrorTitle": "We could not load who you buy for",
-    "empty": "You have not bought for anyone yet.",
-    "segment": "Type",
-    "business": "Business",
-    "holder": "Holder",
-    "municipality": "Municipality",
-    "cylinders": "Cylinders held",
-    "since": "Since",
-    "status": {
-      "Active": "Active",
-      "Suspended": "Suspended",
-      "Terminated": "Terminated"
-    },
-    "link": {
-      "title": "Did you already have a contract number?",
-      "lead": "Add it with the holder’s ID card number and you can buy for that person without giving their details again.",
-      "number": "Contract number",
-      "nationalId": "Holder’s national ID",
-      "nationalIdHint": "11 digits.",
-      "submit": "Add the contract",
-      "doneTitle": "Contract added",
-      "done": "Contract {{number}} is now in your account.",
-      "errorTitle": "We could not add it",
-      "error": {
-        "ContractNotLinkable": "The contract number or the holder’s national ID is not correct.",
-        "ContractAlreadyLinked": "That contract is already in another account. If it is yours, write to us from Contact.",
-        "generic": "Something went wrong. Please try again."
-      }
-    },
-    "contact": "Contact person",
-    "number": "Contract number"
-  },
   "myOrders": {
     "title": "My orders",
     "empty": "You haven't placed any orders yet.",
@@ -1532,12 +1421,11 @@
     "repeat": "Order again",
     "bring": {
       "title": "What to bring",
-      "holderId": "The ID card of the holder ({{name}}), who is picking it up.",
-      "otherId": "The ID card of {{name}}, who is picking it up.",
       "code": "The order code: {{code}}.",
       "cylinders_one": "{{count}} empty cylinder in good condition. Without it the refill is not handed over.",
       "cylinders_other": "{{count}} empty cylinders in good condition. Without them the refills are not handed over.",
-      "qr": "The QR code of this order, on your phone or printed."
+      "qr": "The QR code of this order, on your phone or printed.",
+      "id": "The ID card of {{name}}, who is picking it up."
     },
     "payment": {
       "okTitle": "Payment received",
@@ -1553,7 +1441,8 @@
       "alt": "QR code to collect order {{code}}",
       "verification": "If the QR cannot be read, give this code:",
       "warning": "The order is handed over with it: only send it to the person who collects it."
-    }
+    },
+    "collects": "{{point}} · Collected by {{name}}"
   },
   "staffDashboard": {
     "nav": "Home",
@@ -1913,5 +1802,56 @@
       "outdated": "The order has changed in the meantime. Check the code again.",
       "general": "We couldn't save the handover. Please try again."
     }
+  },
+  "contractFields": {
+    "segment": "Type",
+    "segments": {
+      "Family": "Family",
+      "Business": "Business"
+    },
+    "business": "Business",
+    "businessType": "Type of business",
+    "businessTypePlaceholder": "Choose the type of business",
+    "businessName": "Business name",
+    "taxId": "Tax ID (NIT)",
+    "holder": "Customer",
+    "since": "Since",
+    "email": "Email",
+    "address": "Address",
+    "municipalityPlaceholder": "Choose the municipality",
+    "errors": {
+      "InvalidPhoneNumber": "Write the phone number with the country code, for example +53 5 123 4567.",
+      "InvalidNationalId": "The ID card number has 11 digits.",
+      "MunicipalityNotActive": "We do not deliver in that municipality yet. Choose another one or come back later."
+    }
+  },
+  "contractStatus": {
+    "Active": "Active",
+    "Suspended": "Suspended",
+    "Terminated": "Terminated"
+  },
+  "contacts": {
+    "title": "Who collects",
+    "lead": "The people who can collect your orders in Cuba. You choose one of them when buying; orders already placed do not change.",
+    "empty": "You have not added anyone yet. You can do it here or when buying.",
+    "loadError": "We could not load the list. Try again in a few minutes.",
+    "add": "Add a person",
+    "new": "New person",
+    "fullName": "Full name",
+    "nationalId": "ID card number",
+    "nationalIdHint": "11 digits. It will be checked when the order is handed over.",
+    "phone": "Phone",
+    "phoneHint": "With the country code, for example +53 5 123 4567.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "editFor": "Edit {{name}}",
+    "delete": "Remove",
+    "deleteFor": "Remove {{name}}",
+    "deleteConfirm": "Remove {{name}} from the list? Their existing orders stay the same.",
+    "deleteYes": "Yes, remove",
+    "deleteError": "We could not remove this person. Please try again.",
+    "saveError": "We could not save the details. Check them and try again.",
+    "repeated": "You already have someone with that ID card number on the list."
   }
 }

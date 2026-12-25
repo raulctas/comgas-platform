@@ -70,13 +70,19 @@ public sealed class TestManagedContractsApi
         using var withoutService = await manager.PutAsJsonAsync(path, Form(active, "+5359999999", CubaDivision.MunicipalityId(1, 1)));
         StringAssert.Contains(await withoutService.Content.ReadAsStringAsync(), "MunicipalityNotActive");
 
+        // Solo hacen falta el nombre y el correo.
+        var minimal = await Json(await manager.PutAsJsonAsync(path, new { holderFullName = "María Pérez", email = "maria@example.com", languageCode = "es", note = "Sin domicilio", rowVersion = active.GetProperty("rowVersion").GetInt32() }), HttpStatusCode.OK);
+        Assert.AreEqual(JsonValueKind.Null, minimal.GetProperty("municipalityId").ValueKind);
+        Assert.AreEqual(JsonValueKind.Null, minimal.GetProperty("provinceName").ValueKind);
+        active = await Json(await manager.PutAsJsonAsync(path, Form(active, "+53 5 333 3333", rowVersion: minimal.GetProperty("rowVersion").GetInt32())), HttpStatusCode.OK);
+
         // Si su municipio se queda sin servicio, se puede corregir lo demás.
         var municipalityId = active.GetProperty("municipalityId").GetGuid();
         await Json(await admin.PutAsJsonAsync(Relative($"management/municipalities/{municipalityId}/coverage"), new { isActive = false }), HttpStatusCode.OK);
         await Json(await manager.PutAsJsonAsync(path, Form(active, "+53 5 222 2222")), HttpStatusCode.OK);
     }
 
-    private static object Form(JsonElement contract, string phone, Guid? municipalityId = null, string note = "Lo pidió por teléfono") => new
+    private static object Form(JsonElement contract, string phone, Guid? municipalityId = null, string note = "Lo pidió por teléfono", int? rowVersion = null) => new
     {
         holderFullName = contract.GetProperty("holderFullName").GetString(),
         nationalId = contract.GetProperty("nationalId").GetString(),
@@ -86,7 +92,7 @@ public sealed class TestManagedContractsApi
         address = contract.GetProperty("address").GetString(),
         languageCode = contract.GetProperty("languageCode").GetString(),
         note,
-        rowVersion = contract.GetProperty("rowVersion").GetInt32(),
+        rowVersion = rowVersion ?? contract.GetProperty("rowVersion").GetInt32(),
     };
 
     private static Task<HttpResponseMessage> ChangeStatus(HttpClient client, JsonElement contract, string targetStatus, string reason) =>

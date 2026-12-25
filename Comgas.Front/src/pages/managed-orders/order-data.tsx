@@ -17,7 +17,7 @@ const Row = ({ label, value, href }: { label: string; value: string | null; href
 
 /**
  * De quién es el pedido, dónde y quién lo recoge y quién lo paga, en una sola caja. Las fechas de
- * cada estado ya están en el historial. Si recoge el titular, no se repiten sus datos.
+ * cada estado ya están en el historial.
  */
 export const OrderData = ({ order }: { order: ManagedOrder }) => {
   const { t, i18n } = useTranslation();
@@ -32,9 +32,8 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
           <Row
             label={t('managedOrders.detail.phone')}
             value={holder.phone}
-            href={phoneHref(holder.phone)}
+            href={phoneHref(holder.phone ?? '')}
           />
-          <Row label={t('managedOrders.detail.idShort')} value={holder.nationalId} />
           <div>
             <dt>{t('managedOrders.detail.contract')}</dt>
             <dd>
@@ -48,26 +47,18 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
             value={holder.email}
             href={`mailto:${holder.email}`}
           />
-          <Row
-            label={t('managedOrders.detail.address')}
-            value={`${holder.address}, ${order.municipalityName} (${order.provinceName})`}
-          />
         </dl>
       </div>
       <div>
         <h3>{t('managedOrders.detail.pickup')}</h3>
         <dl className={styles.compact}>
+          <Row label={t('managedOrders.detail.collectedBy')} value={pickupPerson.fullName} />
           <Row
-            label={t('managedOrders.detail.collectedBy')}
-            value={
-              pickupPerson.isHolder
-                ? t('managedOrders.detail.collectedByHolder')
-                : pickupPerson.fullName
-            }
+            label={t('managedOrders.detail.phone')}
+            value={pickupPerson.phone}
+            href={phoneHref(pickupPerson.phone)}
           />
-          {!pickupPerson.isHolder && (
-            <Row label={t('managedOrders.detail.idShort')} value={pickupPerson.nationalId} />
-          )}
+          <Row label={t('managedOrders.detail.idShort')} value={pickupPerson.nationalId} />
           {pickupPoint && (
             <>
               <Row label={t('managedOrders.detail.point')} value={pickupPoint.name} />

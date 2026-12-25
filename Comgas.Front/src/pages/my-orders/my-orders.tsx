@@ -9,10 +9,9 @@ import { PageLoader } from 'components/page-loader';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { formatDateTime, formatMoney } from 'libs/format';
-import { personName, useAccountContracts } from 'queries/account-contracts';
 import { useCustomerOrders } from 'queries/customer-orders';
 
-import { CustomerOnly } from '../account-contracts/customer-only';
+import { CustomerOnly } from '../account/customer-only';
 import styles from '../managed-orders/managed-orders.module.css';
 import { RepeatOrderLink } from './repeat-order-link';
 import { OrderStatusBadge } from '../managed-orders/order-status-badge';
@@ -23,12 +22,6 @@ const OrdersList = () => {
   const [params, setParams] = useSearchParams();
   const pageIndex = Math.max(0, Number.parseInt(params.get('page') ?? '0', 10) || 0);
   const orders = useCustomerOrders(pageIndex);
-  const contracts = useAccountContracts();
-  /** Para quién es el pedido, si sigue en la cuenta, y su municipio. */
-  const destination = (contractNumber: string, municipalityName: string) => {
-    const contract = contracts.data?.find((item) => item.contractNumber === contractNumber);
-    return contract ? `${personName(contract)} · ${municipalityName}` : municipalityName;
-  };
   const goTo = (page: number) => setParams(page ? { page: String(page) } : {});
 
   return (
@@ -55,7 +48,10 @@ const OrdersList = () => {
                   <span className={styles.rowMain}>
                     <span className={styles.holder}>{order.reservationCode}</span>
                     <span className={styles.meta}>
-                      {destination(order.contractNumber, order.municipalityName)}
+                      {t('myOrders.collects', {
+                        point: order.pickupPointName,
+                        name: order.pickupFullName,
+                      })}
                     </span>
                     <span className={styles.meta}>
                       {t('myOrders.items', { count: order.itemsQuantity })}

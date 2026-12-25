@@ -13,3 +13,11 @@ export const usePickupPoints = (filters: PickupPointsFilters) =>
     enabled: Boolean(filters.provinceId || filters.municipalityId),
     staleTime: 5 * 60_000,
   });
+
+/** Todos los puntos abiertos, para elegir uno al comprar. */
+export const useAllPickupPoints = () =>
+  useQuery({
+    queryKey: queryKeys.pickupPoints.everywhere(),
+    queryFn: async () => (await getPickupPoints({})).map(toPickupPoint),
+    staleTime: 5 * 60_000,
+  });

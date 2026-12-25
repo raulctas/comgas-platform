@@ -30,14 +30,14 @@ public sealed record ManagedContractDto(
     string? BusinessName,
     string? TaxId,
     string HolderFullName,
-    string NationalId,
-    string Phone,
+    string? NationalId,
+    string? Phone,
     string Email,
-    Guid ProvinceId,
-    string ProvinceName,
-    Guid MunicipalityId,
-    string MunicipalityName,
-    string Address,
+    Guid? ProvinceId,
+    string? ProvinceName,
+    Guid? MunicipalityId,
+    string? MunicipalityName,
+    string? Address,
     string LanguageCode,
     DateTime CreatedAt,
     string? AccountEmail,
@@ -75,11 +75,10 @@ public sealed record UpdateContractCommand : Command<ManagedContractDto>
     [StringLength(Contract.HolderFullNameMaxLength, MinimumLength = Contract.HolderFullNameMinLength)]
     public string? HolderFullName { get; init; }
 
-    [Required]
+    /// <summary>Opcional, como el teléfono y el domicilio: el cliente puede vivir fuera de Cuba.</summary>
     [RegularExpression("^[0-9]{11}$")]
     public string? NationalId { get; init; }
 
-    [Required]
     [StringLength(30)]
     public string? Phone { get; init; }
 
@@ -88,10 +87,8 @@ public sealed record UpdateContractCommand : Command<ManagedContractDto>
     [StringLength(Contract.EmailMaxLength)]
     public string? Email { get; init; }
 
-    [Required]
     public Guid? MunicipalityId { get; init; }
 
-    [Required]
     [StringLength(Contract.AddressMaxLength, MinimumLength = 5)]
     public string? Address { get; init; }
 
@@ -157,8 +154,9 @@ public sealed class UpdateContractCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
         var contract = await contracts.GetForChange(command.ContractNumber, command.RowVersion!.Value, cancellationToken);
-        var municipality = await municipalities.GetById(command.MunicipalityId!.Value, cancellationToken);
-        if (!municipality.IsActive && municipality.Id != contract.MunicipalityId)
+        if (command.MunicipalityId is { } municipalityId
+            && municipalityId != contract.MunicipalityId
+            && !(await municipalities.GetById(municipalityId, cancellationToken)).IsActive)
         {
             throw new ComgasException(ComgasErrors.MunicipalityNotActive, "There is no service in the municipality yet.");
         }
@@ -169,11 +167,11 @@ public sealed class UpdateContractCommandHandler(
             command.BusinessName,
             command.TaxId,
             command.HolderFullName!,
-            ContractInput.NationalIdFrom(command.NationalId!),
-            ContractInput.PhoneFrom(command.Phone!),
+            command.NationalId is null ? null : ContractInput.NationalIdFrom(command.NationalId),
+            command.Phone is null ? null : ContractInput.PhoneFrom(command.Phone),
             command.Email!,
-            municipality.Id,
-            command.Address!,
+            command.MunicipalityId,
+            command.Address,
             command.LanguageCode);
         contract.Correct(details, command.Note!);
         await UnitOfWork.CommitAsync(cancellationToken);

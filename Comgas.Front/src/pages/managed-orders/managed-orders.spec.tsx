@@ -29,7 +29,8 @@ const summary = (code: string, status: string, holder: string) => ({
   contractNumber: 'CG-2026-000123-4',
   segment: 'Family',
   holderFullName: holder,
-  holderPhone: '+53 5 123 4567',
+  pickupFullName: 'Luis Gómez Pérez',
+  pickupPhone: '+53 5 123 4567',
   pickupPointName: 'COMGAS Cruces',
   productsSummary: '1 × Cilindro nuevo con 10 kg de GLP',
   total: { amount: 105, currencyId: 'USD' },
@@ -62,9 +63,6 @@ const detail = {
   cancelledAt: null,
   contract: {
     contractNumber: 'CG-2026-000123-4',
-    holderMaskedName: 'M. Pérez G.',
-    municipalityName: 'Cruces',
-    provinceName: 'Cienfuegos',
   },
   pickupPoint: {
     pickupPointId: 'p-1',
@@ -112,7 +110,7 @@ const detail = {
   holder: {
     holderFullName: 'María Pérez García',
     nationalId: '85010112345',
-    phone: '+53 5 123 4567',
+    phone: '+34 600 111 222',
     email: 'maria@example.com',
     address: 'Calle 1 # 23',
   },
@@ -123,8 +121,17 @@ const detail = {
     countryId: 'ES',
     customerUserId: null,
   },
-  pickupPerson: { fullName: 'Luis Gómez Pérez', nationalIdMasked: '*******6789', isHolder: false },
-  fullPickupPerson: { fullName: 'Luis Gómez Pérez', nationalId: '90020212345', isHolder: false },
+  pickupPerson: {
+    contactId: 'c-1',
+    fullName: 'Luis Gómez Pérez',
+    nationalIdMasked: '*******2345',
+    phone: '+53 5 123 4567',
+  },
+  fullPickupPerson: {
+    fullName: 'Luis Gómez Pérez',
+    nationalId: '90020212345',
+    phone: '+53 5 123 4567',
+  },
   rowVersion: 1,
 };
 
@@ -288,7 +295,7 @@ describe('ManagedOrders', () => {
     renderAt('/account/orders');
 
     const waiting = within(await screen.findByRole('link', { name: /^María Pérez García/ }));
-    expect(waiting.getByText('COMGAS Cruces')).toBeInTheDocument();
+    expect(waiting.getByText(/Recoge Luis Gómez Pérez.*COMGAS Cruces/)).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Llamar al +53 5 123 4567: María Pérez García' }),
     ).toHaveAttribute('href', 'tel:+5351234567');
@@ -449,8 +456,8 @@ describe('ManagedOrder', () => {
 
     expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('/management/orders/ABCDEFGHJK');
-    expect(screen.getByText('85010112345')).toBeInTheDocument();
-    expect(screen.getByText('Calle 1 # 23, Cruces (Cienfuegos)')).toBeInTheDocument();
+    expect(screen.getByText('María Pérez García')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '+34 600 111 222' })).toBeInTheDocument();
     expect(screen.getByText('ana@example.com')).toBeInTheDocument();
     expect(screen.getByText('España')).toBeInTheDocument();
     expect(screen.getByText('Luis Gómez Pérez')).toBeInTheDocument();
@@ -654,7 +661,7 @@ describe('ManagedOrder', () => {
     const contact = { occurredAt: '2026-12-21T09:00:00Z', channel: 'Email', result: 'Reached' };
     mockApi(manager, () => ({ ...detail, status: 'Delivered', contactAttempts: [contact] }));
     const { unmount } = renderAt('/account/orders/ABCDEFGHJK');
-    expect(await screen.findByText('He hablado con el titular')).toBeInTheDocument();
+    expect(await screen.findByText('He hablado con quien recoge')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Apuntar llamada' })).not.toBeInTheDocument();
     unmount();
     vi.restoreAllMocks();
@@ -665,22 +672,17 @@ describe('ManagedOrder', () => {
     expect(screen.queryByText('Llamadas y contactos')).not.toBeInTheDocument();
   });
 
-  it('si recoge el titular no repite sus datos, y marca el que nadie ha recogido', async () => {
+  it('marca el que nadie ha recogido, y vale sin el teléfono del cliente', async () => {
     mockApi(manager, () => ({
       ...detail,
       status: 'ReadyForPickup',
       isNotCollected: true,
-      fullPickupPerson: {
-        fullName: 'María Pérez García',
-        nationalId: '85010112345',
-        isHolder: true,
-      },
+      holder: { ...detail.holder, phone: null, nationalId: null, address: null },
     }));
     renderAt('/account/orders/ABCDEFGHJK');
 
-    expect(await screen.findByText('El titular del contrato')).toBeInTheDocument();
-    expect(screen.getAllByText('85010112345')).toHaveLength(1);
-    expect(screen.getByText('Sin recoger')).toBeInTheDocument();
+    expect(await screen.findByText('Sin recoger')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /^\+/ })).toHaveLength(1);
   });
 
   it('filtra en el historial los cancelados con dinero por devolver', async () => {

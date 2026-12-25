@@ -61,6 +61,9 @@ public sealed class TestContract
         Assert.ThrowsException<ArgumentNullException>(() => new NationalId(null!));
         Assert.ThrowsException<ArgumentException>(() => new PhoneNumber("5351234567"));
         Assert.ThrowsException<ArgumentNullException>(() => new PhoneNumber(null!));
+        Assert.AreEqual(phone, PhoneNumber.TryCreate(" +53 5 123-4567 "));
+        Assert.IsNull(PhoneNumber.TryCreate("612 345 678"));
+        Assert.IsNull(PhoneNumber.TryCreate(null));
     }
 
     [TestMethod]
@@ -86,7 +89,6 @@ public sealed class TestContract
         Assert.AreEqual(key, contract.IdempotencyKey);
         Assert.AreEqual(0, contract.RowVersion);
         Assert.IsTrue(contract.CanBuy);
-        Assert.AreEqual("M. Pérez G.", contract.HolderMaskedName);
         var created = (CreatedContractDomainEvent)contract.DomainEvents.Single();
         Assert.AreEqual(contract.Id, created.ContractId);
         Assert.AreEqual(Now, created.OccurredAt);
@@ -125,21 +127,10 @@ public sealed class TestContract
         Assert.ThrowsException<ArgumentException>(() => Contract.Create(number, Family() with { Email = "no-es-un-correo" }, true, "v", Now, key));
         Assert.ThrowsException<ArgumentException>(() => Contract.Create(number, Family() with { Email = null! }, true, "v", Now, key));
         Assert.ThrowsException<ArgumentException>(() => Contract.Create(number, Family() with { Email = new string('a', 250) + "@example.com" }, true, "v", Now, key));
-        Assert.ThrowsException<ArgumentException>(() => Contract.Create(number, Family() with { Address = " " }, true, "v", Now, key));
+        Assert.IsNull(Contract.Create(number, Family() with { Address = " " }, true, "v", Now, key).Address);
         Assert.ThrowsException<ArgumentException>(() => Contract.Create(number, Family(), true, " ", Now, key));
         Assert.ThrowsException<ArgumentNullException>(() => Contract.Create(null!, Family(), true, "v", Now, key));
         Assert.ThrowsException<ArgumentNullException>(() => Contract.Create(number, null!, true, "v", Now, key));
-    }
-
-    [TestMethod]
-    [DataRow("Ana", "A.")]
-    [DataRow("Ana López", "A. López")]
-    [DataRow("María José Pérez García", "M. J. Pérez G.")]
-    [DataRow(" luis  díaz  soto ", "L. díaz S.")]
-    public void MaskedNamesKeepOnlyTheFirstSurname(string fullName, string masked)
-    {
-        Assert.AreEqual(masked, Contract.MaskName(fullName));
-        Assert.ThrowsException<ArgumentNullException>(() => Contract.MaskName(null!));
     }
 
     [TestMethod]
@@ -188,7 +179,7 @@ public sealed class TestContract
         Assert.AreEqual("Se mudó", change.Note);
         Assert.IsNull(change.StatusTo);
         Assert.AreEqual(CustomerSegment.Family, contract.Segment);
-        Assert.AreEqual("+5359999999", contract.Phone.Value);
+        Assert.AreEqual("+5359999999", contract.Phone!.Value);
         Assert.ThrowsException<ArgumentNullException>(() => contract.Correct(null!, "Nota"));
 
         contract.ChangeStatus(ContractStatus.Terminated);
@@ -198,31 +189,27 @@ public sealed class TestContract
     [TestMethod]
     public void PurchaseRulesFollowTheSegmentAndTheHeldCylinders()
     {
-        var family = Contract.Create(ContractNumber.Create(2027, 7), Family(), true, "v", Now, Guid.CreateVersion7());
-        var business = Contract.Create(ContractNumber.Create(2027, 8), Family() with { Segment = CustomerSegment.Business, BusinessType = BusinessType.Hostel, BusinessName = "Hostal" }, true, "v", Now, Guid.CreateVersion7());
-
-        Assert.AreEqual(2, ContractPurchaseRules.MaxItems(family, ProductType.NewCylinderWithGas, 0));
-        Assert.AreEqual(1, ContractPurchaseRules.MaxItems(family, ProductType.NewCylinderWithGas, 1));
-        Assert.AreEqual(0, ContractPurchaseRules.MaxItems(family, ProductType.NewCylinderWithGas, 3));
-        Assert.AreEqual(0, ContractPurchaseRules.MaxItems(family, ProductType.Refill, 0));
-        Assert.AreEqual(2, ContractPurchaseRules.MaxItems(family, ProductType.Refill, 2));
-        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(family, ProductType.InstallationModule, 0));
-        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(business, ProductType.NewCylinderWithGas, 0));
-        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(business, ProductType.Refill, 12));
-        business.ChangeStatus(ContractStatus.Suspended);
-        Assert.AreEqual(0, ContractPurchaseRules.MaxItems(business, ProductType.InstallationModule, 0));
-        Assert.ThrowsException<ArgumentNullException>(() => ContractPurchaseRules.MaxItems(null!, ProductType.Refill, 0));
+        Assert.AreEqual(2, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.NewCylinderWithGas, 0));
+        Assert.AreEqual(1, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.NewCylinderWithGas, 1));
+        Assert.AreEqual(0, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.NewCylinderWithGas, 3));
+        Assert.AreEqual(0, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.Refill, 0));
+        Assert.AreEqual(2, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.Refill, 2));
+        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.InstallationModule, 0));
+        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(CustomerSegment.Business, ProductType.NewCylinderWithGas, 0));
+        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(CustomerSegment.Business, ProductType.Refill, 12));
     }
 
     [TestMethod]
-    public void TheChosenPickupPointIsRemembered()
+    public void TheChosenPickupPointAndContactAreRemembered()
     {
         var contract = Contract.Create(ContractNumber.Create(2027, 9), Family(), true, "v", Now, Guid.CreateVersion7());
         var point = Guid.CreateVersion7();
 
-        contract.PreferPickupPoint(point);
+        var contact = Guid.CreateVersion7();
+        contract.Prefer(point, contact);
 
         Assert.AreEqual(point, contract.PreferredPickupPointId);
+        Assert.AreEqual(contact, contract.PreferredContactId);
     }
 
     [TestMethod]
@@ -236,21 +223,21 @@ public sealed class TestContract
     }
 
     [TestMethod]
-    public void AContractBelongsToOneAccountAndIsAddedWithTheHoldersNationalId()
+    public void AContractOnlyNeedsTheNameAndTheEmailOfItsCustomer()
     {
-        var contract = Contract.Create(ContractNumber.Create(2027, 3), Family(), true, "2026-12", Now, Guid.CreateVersion7());
+        var details = new ContractDetails(CustomerSegment.Family, null, null, null, "Lucía Rodríguez", null, null, "lucia@example.com", null, null, "es");
+        var contract = Contract.Create(ContractNumber.Create(2027, 3), details, true, "2026-12", Now, Guid.CreateVersion7());
         var owner = Guid.CreateVersion7();
 
         Assert.IsNull(contract.OwnerUserId);
-        Assert.IsTrue(contract.IsHeldBy(" 85010112345 "));
-        Assert.IsFalse(contract.IsHeldBy("85010112346"));
-        Assert.IsFalse(contract.IsHeldBy(null!));
-
         contract.AssignTo(owner);
-        contract.AssignTo(owner);
+        contract.Correct(details with { NationalId = new NationalId("85010112345") }, "Lo dijo por teléfono");
 
         Assert.AreEqual(owner, contract.OwnerUserId);
-        Assert.AreEqual(ComgasErrors.ContractAlreadyLinked, Assert.ThrowsException<ConflictException>(() => contract.AssignTo(Guid.CreateVersion7())).ErrorType);
+        Assert.AreEqual("NationalId", contract.Changes.Single().ChangedFields);
+        Assert.IsNull(contract.Phone);
+        Assert.IsNull(contract.MunicipalityId);
+        Assert.IsNull(contract.Address);
     }
 
     private static ContractDetails Family() =>

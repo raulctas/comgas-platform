@@ -42,7 +42,7 @@
         },
         "buy": {
           "title": "Compra y elige tu punto",
-          "text": "Dices para quién es el gas, qué necesita y dónde se recoge, y pagas con tarjeta. Los datos de esa persona se piden solo la primera vez."
+          "text": "Eliges qué necesitas, dónde se recoge y quién va a recogerlo, y pagas con tarjeta. La próxima vez ya sale todo puesto."
         },
         "pickup": {
           "title": "Recoge con tu QR",
@@ -267,16 +267,15 @@
       "account": {
         "title": "1. Crea tu cuenta",
         "text": [
-          "Solo hace falta tu correo, una contraseña y tu país. Puede ser la cuenta de quien recibe el gas o la de un familiar que compra desde fuera de Cuba."
+          "Solo hace falta tu correo, una contraseña y tu país. Puedes vivir en Cuba o comprar desde fuera para tu familia."
         ]
       },
       "buy": {
         "title": "2. Compra",
         "text": ["Se compra desde cualquier país, con una tarjeta emitida fuera de Cuba."],
         "items": [
-          "Di para quién es el gas: tú, un familiar o un negocio en Cuba. La primera vez pedimos su nombre, su carné de identidad, un teléfono, un correo y su domicilio. Después ya sale guardado.",
           "Elige los servicios: cilindros nuevos, recargas o módulos de instalación.",
-          "Elige el punto de entrega donde se recogerá el pedido.",
+          "Elige el punto de entrega y quién va a recogerlo. La primera vez pedimos su nombre, su carné de identidad y un teléfono. Después ya sale guardado.",
           "Indica los datos de quien paga y paga con tarjeta, en dólares estadounidenses."
         ]
       },
@@ -290,7 +289,7 @@
       "pickup": {
         "title": "4. Recoge en tu punto",
         "text": [
-          "A partir de las 24 horas del pago, el pedido se recoge en el punto elegido, en su horario. Lo recoge quien recibe el gas o la persona que indiques al comprar."
+          "A partir de las 24 horas del pago, el pedido se recoge en el punto elegido, en su horario. Lo recoge la persona que indiques al comprar."
         ],
         "items": [
           "Presenta el código QR (en el móvil o impreso) y su carné de identidad.",
@@ -545,13 +544,13 @@
           {
             "q": "¿Qué necesito para comprar?",
             "a": [
-              "Una cuenta y los datos de quien recibe el gas en Cuba: nombre, carné de identidad, teléfono, correo y domicilio. Se piden dentro de la primera compra y quedan guardados para las siguientes."
+              "Una cuenta y los datos de quien va a recoger el pedido en Cuba: nombre, carné de identidad y teléfono. Se piden dentro de la primera compra y quedan guardados para las siguientes."
             ]
           },
           {
             "q": "¿Tengo que firmar un contrato?",
             "a": [
-              "No hay ningún trámite aparte. El contrato de servicio queda hecho al dar esos datos y aceptar sus condiciones dentro de la compra."
+              "No hay ningún trámite aparte. El contrato de servicio queda hecho al aceptar las condiciones en tu primera compra."
             ]
           },
           {
@@ -574,7 +573,7 @@
           {
             "q": "¿Puede comprar un familiar desde fuera de Cuba?",
             "a": [
-              "Sí. Tu familiar crea su cuenta y, al comprar, da tus datos como la persona que recibe el gas. Paga con una tarjeta emitida fuera de Cuba, y recoges tú o la persona que indique en el pedido."
+              "Sí. Tu familiar crea su cuenta y, al comprar, da tus datos como la persona que recoge. Paga con una tarjeta emitida fuera de Cuba. Los cilindros quedan a nombre de su cuenta."
             ]
           },
           {
@@ -646,7 +645,7 @@
           {
             "q": "¿Cómo presento una queja o una sugerencia?",
             "a": [
-              "Desde el formulario de quejas y sugerencias. Te pide el número de contrato, que tienes en tu cuenta, en «Para quién compro». Te respondemos por escrito."
+              "Desde el formulario de quejas y sugerencias. Te pide el número de contrato, que tienes en la ficha de cualquiera de tus pedidos. Te respondemos por escrito."
             ]
           }
         ]
@@ -666,10 +665,8 @@
     "acceptPrivacy": "Tienes que aceptar la política de privacidad.",
     "nationalId": "El carné de identidad tiene 11 dígitos, sin espacios ni letras.",
     "phone": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
-    "municipality": "Elige el municipio de tu domicilio.",
-    "acceptTerms": "Tienes que aceptar las condiciones del contrato de servicio.",
-    "country": "Elige el país de quien paga.",
-    "acceptSaleTerms": "Tienes que aceptar las condiciones de venta."
+    "acceptTerms": "Tienes que aceptar las condiciones.",
+    "country": "Elige el país de quien paga."
   },
   "contactPage": {
     "title": "Contacto",
@@ -696,7 +693,7 @@
     "complaintLink": "¿Quieres enviarnos una queja o una sugerencia? Hazlo en",
     "complaint": {
       "title": "Quejas y sugerencias",
-      "lead": "Con el número de contrato podemos revisar tu caso: lo tienes en tu cuenta, en «Para quién compro». Te damos un número de seguimiento y te respondemos por escrito.",
+      "lead": "Con el número de contrato podemos revisar tu caso: lo tienes en la ficha de cualquiera de tus pedidos. Te damos un número de seguimiento y te respondemos por escrito.",
       "formTitle": "Envíanos tu queja o sugerencia",
       "otherQuestions": "Para otras dudas, escríbenos desde",
       "type": "¿Qué quieres enviar?",
@@ -721,62 +718,6 @@
     "ForeignCompany": "Empresa 100 % extranjera",
     "Other": "Otro"
   },
-  "contractPage": {
-    "segment": {
-      "legend": "¿Es para una casa o para un negocio?",
-      "Family": {
-        "title": "Familia",
-        "text": "Para uso doméstico."
-      },
-      "Business": {
-        "title": "Negocio",
-        "text": "Mipymes, cuentapropistas, hostales, restaurantes y más."
-      }
-    },
-    "business": {
-      "type": "Tipo de negocio",
-      "typePlaceholder": "Elige el tipo de negocio",
-      "name": "Nombre del negocio",
-      "taxId": "NIT"
-    },
-    "holder": {
-      "legend": "¿Quién recibe el gas?",
-      "legendBusiness": "Persona de contacto del negocio",
-      "fullName": "Nombre y apellidos",
-      "nationalId": "Carné de identidad",
-      "nationalIdHint": "11 dígitos. Se presenta al recoger cada pedido.",
-      "phone": "Teléfono",
-      "phoneHint": "Con prefijo del país, por ejemplo +53 5 123 4567.",
-      "email": "Correo electrónico",
-      "emailHint": "Aquí también llegarán los avisos de cada pedido.",
-      "isMe": "Soy yo: usar los datos de mi cuenta"
-    },
-    "address": {
-      "legend": "Su domicilio en Cuba",
-      "hint": "Es un dato de contacto: el gas se recoge siempre en un punto de entrega, que eliges después.",
-      "municipalityPlaceholder": "Elige el municipio",
-      "municipalityHint": "Solo aparecen los municipios donde ya hay un punto de entrega.",
-      "address": "Dirección",
-      "addressHint": "Calle, número y lo que ayude a encontrarla.",
-      "seePoints": "Ver puntos",
-      "noServiceTitle": "Todavía no damos servicio en {{name}}",
-      "noServiceText": "Estamos ampliando la red de puntos de entrega. Si quieres que lleguemos a tu zona,",
-      "pointsInMunicipality_one": "En {{name}} hay {{count}} punto de entrega. Lo eliges después.",
-      "pointsInMunicipality_other": "En {{name}} hay {{count}} puntos de entrega. Lo eliges después."
-    },
-    "acceptsTerms": "Acepto las <terms>condiciones del contrato de servicio</terms>.",
-    "acceptsPrivacy": "He leído la <privacy>política de privacidad</privacy>, incluido que mis datos se guardan fuera de Cuba y se comunican a quien hace la entrega en Cuba.",
-    "error": {
-      "title": "No hemos podido guardar los datos",
-      "generic": "Ha fallado algo al enviar el formulario. Inténtalo de nuevo en unos minutos.",
-      "MunicipalityNotActive": "Todavía no entregamos en ese municipio. Elige otro o vuelve más adelante.",
-      "ContractBusinessDataRequired": "Un negocio necesita su nombre y su tipo.",
-      "InvalidNationalId": "El carné de identidad tiene que tener 11 dígitos.",
-      "InvalidPhoneNumber": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
-      "Validation": "Revisa los datos del formulario.",
-      "TooManyRequests": "Has enviado demasiados formularios seguidos. Espera unos minutos y vuelve a intentarlo."
-    }
-  },
   "quantity": {
     "decrease": "Quitar uno de {{label}}",
     "increase": "Añadir uno de {{label}}",
@@ -792,87 +733,71 @@
   },
   "buyPage": {
     "title": "Comprar gas",
-    "lead": "Para ti, para un familiar o para un negocio en Cuba. Pagas con tarjeta desde cualquier país y el pedido se recoge en el punto de entrega que elijas.",
+    "lead": "Elige lo que necesitas, dónde se recoge en Cuba y quién va a recogerlo. Pagas con tarjeta desde cualquier país.",
     "stepOf": "Paso {{number}} de {{total}}:",
     "change": "Cambiar",
     "continue": "Continuar",
     "steps": {
-      "person": "¿Para quién es?",
       "services": "¿Qué necesitas?",
-      "pickup": "¿Dónde lo recoges?",
-      "payer": "¿Quién paga y quién recoge?"
+      "pickup": "¿Dónde y quién lo recoge?",
+      "payer": "Pagar"
     },
     "account": {
       "title": "Crea tu cuenta o inicia sesión para comprar",
       "text": "Así tus datos y tus pedidos quedan guardados y la próxima compra es más rápida. Después sigues justo aquí."
     },
-    "person": {
-      "loading": "Comprobando qué se puede comprar",
-      "segment": {
-        "family": "Familia",
-        "business": "Negocio"
-      },
-      "held_one": "{{count}} cilindro propio",
-      "held_other": "{{count}} cilindros propios",
-      "notActiveTitle": "Ahora no se puede comprar para esta persona",
-      "notActiveText": "Su servicio está suspendido. Para resolverlo,",
-      "errorTitle": "No hemos podido comprobar qué se puede comprar",
-      "errorText": "Inténtalo de nuevo en unos minutos. Si sigue sin funcionar,",
-      "choose": "Elige quién recibe el gas:",
-      "addExisting": "Ya tengo un número de contrato",
-      "first": "Dinos quién recibe el gas en Cuba. Solo se pide la primera vez: después ya sale guardado.",
-      "other": "Otra persona o negocio",
-      "otherText": "Te pediremos sus datos solo esta vez."
-    },
     "services": {
-      "newCylinderHint_one": "El cilindro pasa a ser suyo. Tiene {{count}}; puede tener hasta {{limit}}.",
-      "newCylinderHint_other": "El cilindro pasa a ser suyo. Tiene {{count}}; puede tener hasta {{limit}}.",
-      "newCylinderLimit_one": "Ya tiene el máximo de cilindros ({{count}}).",
-      "newCylinderLimit_other": "Ya tiene el máximo de cilindros ({{count}}).",
-      "refillHint_one": "Hasta {{count}} recarga: tantas como cilindros tiene.",
-      "refillHint_other": "Hasta {{count}} recargas: tantas como cilindros tiene.",
-      "noCylinders_one": "Aún no tiene cilindros: compra primero un cilindro nuevo.",
-      "noCylinders_other": "Aún no tiene cilindros: compra primero un cilindro nuevo.",
+      "newCylinderHint_one": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
+      "newCylinderHint_other": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
+      "newCylinderLimit_one": "Ya tienes el máximo de cilindros ({{count}}).",
+      "newCylinderLimit_other": "Ya tienes el máximo de cilindros ({{count}}).",
+      "refillHint_one": "Hasta {{count}} recarga: tantas como cilindros tienes.",
+      "refillHint_other": "Hasta {{count}} recargas: tantas como cilindros tienes.",
+      "noCylinders_one": "Aún no tienes cilindros: compra primero un cilindro nuevo.",
+      "noCylinders_other": "Aún no tienes cilindros: compra primero un cilindro nuevo.",
       "unavailable_one": "Ahora no está disponible.",
       "unavailable_other": "Ahora no está disponible.",
-      "refillNote": "Hay que llevar al punto uno de sus cilindros, vacío y en buen estado. Sin él no se entrega el lleno ni se devuelve el importe.",
+      "refillNote": "Quien lo recoja tiene que llevar uno de tus cilindros, vacío y en buen estado. Sin él no se entrega el lleno ni se devuelve el importe.",
       "chooseOne": "Elige al menos un servicio para continuar.",
-      "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar."
+      "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar.",
+      "isBusiness": "Es para un negocio en Cuba (puede tener hasta 10 cilindros)"
     },
     "pickup": {
-      "inMunicipality": "Puntos de entrega en {{municipality}}.",
-      "inProvince": "Puntos de entrega en la provincia de {{province}}.",
       "rules": "Se podrá recoger a partir de 24 horas después del pago, con el código QR y el carné de quien lo recoge. Si 72 horas después no se ha recogido, te contactaremos.",
-      "suggested": "Sugerido",
       "missing": "No ofrece: {{services}}",
-      "wholeProvince": "Ver los puntos de toda la provincia de {{province}}",
-      "onlyMunicipality": "Ver solo los puntos de {{municipality}}",
-      "choose": "Elige un punto de entrega para continuar."
+      "choose": "Elige un punto de entrega para continuar.",
+      "place": "¿En qué municipio?",
+      "placePlaceholder": "Elige el municipio",
+      "point": "Punto de entrega",
+      "last": "El de la última vez"
     },
     "payer": {
-      "lead": "Puede ser otra persona, por ejemplo un familiar fuera de Cuba. El QR de recogida llega a su correo y al de quien recibe el gas.",
-      "emailHint": "Aquí llegarán el QR y la factura.",
+      "lead": "Revisa los datos de quien paga. Puede estar fuera de Cuba.",
+      "emailHint": "Aquí llegará el código QR para recoger el pedido.",
       "country": "País",
       "countryPlaceholder": "Elige el país",
-      "acceptsTerms": "Acepto las <terms>condiciones de venta</terms>, incluida la de no reembolso si no se entrega el cilindro vacío en una recarga.",
+      "acceptsTerms": "Acepto las <terms>condiciones de venta y del servicio</terms>, incluida la de no reembolso si no se entrega el cilindro vacío en una recarga, y he leído la <privacy>política de privacidad</privacy>.",
       "pay": "Pagar {{total}}",
       "paySoon": "El pago en línea estará disponible próximamente",
       "errorTitle": "No hemos podido hacer el pedido",
-      "errorChanged": "Algo de lo que elegiste ya no está disponible. Revisa los servicios y el punto de entrega.",
-      "errorGeneric": "No se ha cobrado nada. Inténtalo de nuevo en unos minutos."
-    },
-    "collector": {
-      "title": "¿Quién recoge el pedido?",
-      "holder": "Quien recibe el gas",
-      "holderText": "{{name}}, presentando su carné de identidad.",
-      "other": "Otra persona",
-      "otherText": "Por ejemplo, un familiar. Presentará el carné que indiques aquí.",
-      "fullName": "Nombre y apellidos de quien recoge",
-      "nationalId": "Carné de identidad de quien recoge",
-      "nationalIdHint": "11 dígitos. Se comprobará en el punto de entrega.",
+      "errorChanged": "Algo de lo que elegiste ya no está disponible. Revisa los servicios, el punto de entrega y quién lo recoge.",
+      "errorGeneric": "No se ha cobrado nada. Inténtalo de nuevo en unos minutos.",
       "unconfirmedTitle": "Confirma tu correo para poder pagar",
       "unconfirmedText": "Abre el enlace que te enviamos al crear la cuenta. Hasta entonces no se pueden hacer pedidos."
-    }
+    },
+    "collector": {
+      "title": "¿Quién lo recoge?",
+      "first": "Dinos quién lo va a recoger en Cuba. Queda guardado para la próxima vez.",
+      "other": "Otra persona",
+      "otherText": "Sus datos se guardan para la próxima vez.",
+      "choose": "Elige quién recoge el pedido.",
+      "summary": "Recoge {{name}}"
+    },
+    "loading": "Preparando tu compra",
+    "suspendedTitle": "Ahora no puedes comprar",
+    "suspendedText": "Tu servicio está suspendido. Para resolverlo,",
+    "errorTitle": "No hemos podido preparar la compra",
+    "errorText": "Inténtalo de nuevo en unos minutos. Si sigue sin funcionar,"
   },
   "legalDocument": {
     "draftTitle": "Borrador pendiente de revisión",
@@ -1211,7 +1136,7 @@
     "items": {
       "profile": "Mis datos",
       "myOrders": "Mis pedidos",
-      "myPeople": "Para quién compro",
+      "myPeople": "Quién recoge",
       "openOrders": "Pedidos abiertos",
       "orderHistory": "Historial de pedidos",
       "contact": "Contacto",
@@ -1266,7 +1191,7 @@
       "start": "Empieza por aquí",
       "viewOrder": "Ver el pedido",
       "allOrders": "Todos mis pedidos",
-      "noOrders": "Todavía no has hecho ningún pedido. Di para quién es el gas, qué necesita y dónde se recoge."
+      "noOrders": "Todavía no has hecho ningún pedido. Elige qué necesitas, dónde se recoge y quién va a recogerlo."
     }
   },
   "orderStatus": {
@@ -1308,7 +1233,7 @@
       "pickupFrom": "Se puede recoger desde",
       "deliveredAt": "Entregado el",
       "cancelledAt": "Cancelado el",
-      "holder": "Titular del contrato",
+      "holder": "Cliente",
       "contract": "Contrato",
       "name": "Nombre",
       "nationalId": "Carné de identidad",
@@ -1328,8 +1253,6 @@
       "event": "Novedad",
       "pickupPerson": "Quién recoge",
       "collectedBy": "Recoge",
-      "collectedByHolder": "El titular del contrato",
-      "collectedByOther": "Una persona autorizada",
       "by": "por {{name}}",
       "data": "Datos del pedido",
       "pickup": "Recogida",
@@ -1393,7 +1316,7 @@
       "results": {
         "NoAnswer": "No contesta",
         "WillCollect": "Viene a recogerlo",
-        "Reached": "He hablado con el titular",
+        "Reached": "He hablado con quien recoge",
         "WrongNumber": "Número equivocado"
       },
       "note": "Nota (opcional)",
@@ -1457,7 +1380,8 @@
         "general": "No hemos podido devolver el dinero. Recarga la página y mira cuánto falta antes de repetirlo."
       },
       "pendingFilter": "Por devolver"
-    }
+    },
+    "collects": "Recoge {{name}}"
   },
   "signupPage": {
     "title": "Crear cuenta",
@@ -1480,41 +1404,6 @@
     "toAccount": "Ir a Mi cuenta",
     "invalid": "El enlace no es válido, ya se ha usado o ha caducado. Entra en tu cuenta y pide uno nuevo."
   },
-  "accountContracts": {
-    "title": "Para quién compro",
-    "lead": "Las personas y los negocios que reciben el gas que compras. Se añaden solos la primera vez que compras para ellos.",
-    "loadErrorTitle": "No hemos podido cargar para quién compras",
-    "empty": "Todavía no has comprado para nadie.",
-    "segment": "Tipo",
-    "business": "Negocio",
-    "holder": "Titular",
-    "municipality": "Municipio",
-    "cylinders": "Cilindros en su poder",
-    "since": "Desde",
-    "status": {
-      "Active": "Activo",
-      "Suspended": "Suspendido",
-      "Terminated": "De baja"
-    },
-    "link": {
-      "title": "¿Ya tenías un número de contrato?",
-      "lead": "Añádelo con el carné de identidad de su titular y podrás comprar para esa persona sin volver a dar sus datos.",
-      "number": "Número de contrato",
-      "nationalId": "Carné de identidad del titular",
-      "nationalIdHint": "11 cifras.",
-      "submit": "Añadir el contrato",
-      "doneTitle": "Contrato añadido",
-      "done": "El contrato {{number}} ya está en tu cuenta.",
-      "errorTitle": "No hemos podido añadirlo",
-      "error": {
-        "ContractNotLinkable": "El número de contrato o el carné del titular no son correctos.",
-        "ContractAlreadyLinked": "Ese contrato ya está en otra cuenta. Si es tuyo, escríbenos desde Contacto.",
-        "generic": "Algo ha fallado. Inténtalo de nuevo."
-      }
-    },
-    "contact": "Persona de contacto",
-    "number": "Número de contrato"
-  },
   "myOrders": {
     "title": "Mis pedidos",
     "empty": "Todavía no has hecho ningún pedido.",
@@ -1528,12 +1417,11 @@
     "repeat": "Repetir pedido",
     "bring": {
       "title": "Qué llevar al punto",
-      "holderId": "El carné de identidad del titular ({{name}}), que es quien recoge.",
-      "otherId": "El carné de identidad de {{name}}, que es quien recoge.",
       "code": "El código del pedido: {{code}}.",
       "cylinders_one": "{{count}} cilindro vacío y en buen estado. Sin él no se entrega la recarga.",
       "cylinders_other": "{{count}} cilindros vacíos y en buen estado. Sin ellos no se entregan las recargas.",
-      "qr": "El código QR de este pedido, en el móvil o impreso."
+      "qr": "El código QR de este pedido, en el móvil o impreso.",
+      "id": "El carné de identidad de {{name}}, que es quien recoge."
     },
     "payment": {
       "okTitle": "Pago recibido",
@@ -1549,7 +1437,8 @@
       "alt": "Código QR para recoger el pedido {{code}}",
       "verification": "Si el QR no se lee, di este código:",
       "warning": "Con él se entrega el pedido: envíaselo solo a quien lo recoge."
-    }
+    },
+    "collects": "{{point}} · Recoge {{name}}"
   },
   "staffDashboard": {
     "nav": "Inicio",
@@ -1909,5 +1798,56 @@
       "outdated": "El pedido ha cambiado mientras tanto. Vuelve a comprobar el código.",
       "general": "No hemos podido guardar la entrega. Inténtalo otra vez."
     }
+  },
+  "contractFields": {
+    "segment": "Tipo",
+    "segments": {
+      "Family": "Familia",
+      "Business": "Negocio"
+    },
+    "business": "Negocio",
+    "businessType": "Tipo de negocio",
+    "businessTypePlaceholder": "Elige el tipo de negocio",
+    "businessName": "Nombre del negocio",
+    "taxId": "NIT",
+    "holder": "Cliente",
+    "since": "Desde",
+    "email": "Correo electrónico",
+    "address": "Dirección",
+    "municipalityPlaceholder": "Elige el municipio",
+    "errors": {
+      "InvalidPhoneNumber": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
+      "InvalidNationalId": "El carné de identidad tiene que tener 11 dígitos.",
+      "MunicipalityNotActive": "Todavía no entregamos en ese municipio. Elige otro o vuelve más adelante."
+    }
+  },
+  "contractStatus": {
+    "Active": "Activo",
+    "Suspended": "Suspendido",
+    "Terminated": "De baja"
+  },
+  "contacts": {
+    "title": "Quién recoge",
+    "lead": "Las personas que pueden recoger tus pedidos en Cuba. Al comprar eliges a una de ellas; los pedidos ya hechos no cambian.",
+    "empty": "Todavía no has añadido a nadie. Puedes hacerlo aquí o al comprar.",
+    "loadError": "No hemos podido cargar la lista. Inténtalo de nuevo en unos minutos.",
+    "add": "Añadir a una persona",
+    "new": "Nueva persona",
+    "fullName": "Nombre y apellidos",
+    "nationalId": "Carné de identidad",
+    "nationalIdHint": "11 dígitos. Se comprobará al entregar el pedido.",
+    "phone": "Teléfono",
+    "phoneHint": "Con prefijo del país, por ejemplo +53 5 123 4567.",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "editFor": "Editar a {{name}}",
+    "delete": "Borrar",
+    "deleteFor": "Borrar a {{name}}",
+    "deleteConfirm": "¿Borrar a {{name}} de la lista? Sus pedidos ya hechos siguen igual.",
+    "deleteYes": "Sí, borrar",
+    "deleteError": "No hemos podido borrar a esta persona. Inténtalo de nuevo.",
+    "saveError": "No hemos podido guardar los datos. Revísalos e inténtalo de nuevo.",
+    "repeated": "Ya tienes a una persona con ese carné de identidad en la lista."
   }
 }

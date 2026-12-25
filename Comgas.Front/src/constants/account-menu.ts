@@ -73,7 +73,7 @@ const ADMINISTRATOR: AccountMenuGroup[] = [
 const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
   Customer: [
     { key: 'orders', items: [{ labelKey: 'myOrders', to: routes.myOrders }] },
-    { key: 'people', items: [{ labelKey: 'myPeople', to: routes.accountContracts }] },
+    { key: 'people', items: [{ labelKey: 'myPeople', to: routes.accountContacts }] },
     ACCOUNT,
     HELP,
   ],

@@ -967,6 +967,80 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Contacts.Contact", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Contact");
+
+                    b.Property<sbyte?>("ActiveUniqueMarker")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tinyint")
+                        .HasColumnName("Active_Unique_Marker")
+                        .HasComputedColumnSql("IF(`Deleted` = 0, 1, NULL)", true);
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("Full_Name");
+
+                    b.Property<string>("NationalId")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("char(11)")
+                        .HasColumnName("National_ID")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_User_Owner");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("Phone");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Contacts");
+
+                    b.HasIndex("OwnerUserId", "NationalId", "ActiveUniqueMarker")
+                        .IsUnique()
+                        .HasDatabaseName("UK_Contacts_ID_User_Owner_National_ID_Active_Unique_Marker");
+
+                    b.ToTable("Contacts");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Contracts.Contract", b =>
                 {
                     b.Property<Guid>("Id")
@@ -981,7 +1055,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasComputedColumnSql("IF(`Deleted` = 0, 1, NULL)", true);
 
                     b.Property<string>("Address")
-                        .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("varchar(250)")
                         .HasColumnName("Address");
@@ -1038,12 +1111,11 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnName("Language_Code")
                         .IsFixedLength();
 
-                    b.Property<Guid>("MunicipalityId")
+                    b.Property<Guid?>("MunicipalityId")
                         .HasColumnType("binary(16)")
                         .HasColumnName("ID_Municipality");
 
                     b.Property<string>("NationalId")
-                        .IsRequired()
                         .HasMaxLength(11)
                         .HasColumnType("char(11)")
                         .HasColumnName("National_ID")
@@ -1061,10 +1133,13 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnName("ID_User_Owner");
 
                     b.Property<string>("Phone")
-                        .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("varchar(16)")
                         .HasColumnName("Phone");
+
+                    b.Property<Guid?>("PreferredContactId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Contact_Preferred");
 
                     b.Property<Guid?>("PreferredPickupPointId")
                         .HasColumnType("binary(16)")
@@ -1126,8 +1201,8 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.HasIndex("NationalId")
                         .HasDatabaseName("IDX_Contracts_National_ID");
 
-                    b.HasIndex("OwnerUserId")
-                        .HasDatabaseName("IDX_Contracts_ID_User_Owner");
+                    b.HasIndex("PreferredContactId")
+                        .HasDatabaseName("IDX_Contracts_ID_Contact_Preferred");
 
                     b.HasIndex("PreferredPickupPointId")
                         .HasDatabaseName("IDX_Contracts_ID_Pickup_Point_Preferred");
@@ -1144,6 +1219,10 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.HasIndex("Number", "ActiveUniqueMarker")
                         .IsUnique()
                         .HasDatabaseName("UK_Contracts_Contract_Number_Active_Unique_Marker");
+
+                    b.HasIndex("OwnerUserId", "ActiveUniqueMarker")
+                        .IsUnique()
+                        .HasDatabaseName("UK_Contracts_ID_User_Owner_Active_Unique_Marker");
 
                     b.ToTable("Contracts");
                 });
@@ -3249,17 +3328,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("Pickup_Follow_Up_At");
 
-                    b.Property<string>("PickupFullName")
-                        .HasMaxLength(120)
-                        .HasColumnType("varchar(120)")
-                        .HasColumnName("Pickup_Full_Name");
-
-                    b.Property<string>("PickupNationalId")
-                        .HasMaxLength(11)
-                        .HasColumnType("char(11)")
-                        .HasColumnName("Pickup_National_ID")
-                        .IsFixedLength();
-
                     b.Property<Guid>("PickupPointId")
                         .HasColumnType("binary(16)")
                         .HasColumnName("ID_Pickup_Point");
@@ -3315,19 +3383,17 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                                 .HasColumnType("varchar(120)")
                                 .HasColumnName("Holder_Full_Name");
 
-                            b1.Property<Guid>("MunicipalityId")
+                            b1.Property<Guid?>("MunicipalityId")
                                 .HasColumnType("binary(16)")
                                 .HasColumnName("ID_Municipality_Holder");
 
                             b1.Property<string>("NationalId")
-                                .IsRequired()
                                 .HasMaxLength(11)
                                 .HasColumnType("char(11)")
                                 .HasColumnName("Holder_National_ID")
                                 .IsFixedLength();
 
                             b1.Property<string>("Phone")
-                                .IsRequired()
                                 .HasMaxLength(16)
                                 .HasColumnType("varchar(16)")
                                 .HasColumnName("Holder_Phone");
@@ -3360,6 +3426,34 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(30)
                                 .HasColumnType("varchar(30)")
                                 .HasColumnName("Payer_Phone");
+                        });
+
+                    b.ComplexProperty<Dictionary<string, object>>("Pickup", "Comgas.Domain.Orders.Order.Pickup#PickupPerson", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<Guid?>("ContactId")
+                                .HasColumnType("binary(16)")
+                                .HasColumnName("ID_Contact_Pickup");
+
+                            b1.Property<string>("FullName")
+                                .IsRequired()
+                                .HasMaxLength(120)
+                                .HasColumnType("varchar(120)")
+                                .HasColumnName("Pickup_Full_Name");
+
+                            b1.Property<string>("NationalId")
+                                .IsRequired()
+                                .HasMaxLength(11)
+                                .HasColumnType("char(11)")
+                                .HasColumnName("Pickup_National_ID")
+                                .IsFixedLength();
+
+                            b1.Property<string>("Phone")
+                                .IsRequired()
+                                .HasMaxLength(16)
+                                .HasColumnType("varchar(16)")
+                                .HasColumnName("Pickup_Phone");
                         });
 
                     b.ComplexProperty<Dictionary<string, object>>("Subtotal", "Comgas.Domain.Orders.Order.Subtotal#Money", b1 =>
@@ -4459,6 +4553,16 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.ToTable("ContractNumberSequences", (string)null);
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Contacts.Contact", b =>
+                {
+                    b.HasOne("Comgas.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Contacts_Users");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Contracts.Contract", b =>
                 {
                     b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.BusinessType>", null)
@@ -4471,7 +4575,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("MunicipalityId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired()
                         .HasConstraintName("FK_Contracts_Municipalities");
 
                     b.HasOne("Comgas.Domain.Users.User", null)
@@ -4479,6 +4582,12 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasForeignKey("OwnerUserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("FK_Contracts_Users");
+
+                    b.HasOne("Comgas.Domain.Contacts.Contact", null)
+                        .WithMany()
+                        .HasForeignKey("PreferredContactId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Contracts_Contacts");
 
                     b.HasOne("Comgas.Domain.PickupPoints.PickupPoint", null)
                         .WithMany()

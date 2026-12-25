@@ -26,7 +26,7 @@ public sealed record GetCustomersQuery : Query<CustomerSummaryPageDto>
 /// <summary>GET ~/management/staff-members: gestores y administradores, por nombre.</summary>
 public sealed record GetStaffMembersQuery : Query<IReadOnlyList<StaffMemberDto>>;
 
-public sealed record CustomerContractDto(string ContractNumber, ContractStatus Status, string MunicipalityName, int OrdersQuantity, int OpenOrdersQuantity);
+public sealed record CustomerContractDto(string ContractNumber, ContractStatus Status, string? MunicipalityName, int OrdersQuantity, int OpenOrdersQuantity);
 
 /// <summary>CustomerId es el de la cuenta o, sin cuenta (HasAccount: false), el del contrato.</summary>
 public sealed record CustomerSummaryDto(

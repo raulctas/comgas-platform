@@ -15,14 +15,17 @@ public sealed class ManagedContractReadRepository(ComgasDbContext context) : IMa
     {
         var row = await (
             from contract in context.Set<Contract>().AsNoTracking()
-            join municipality in context.Set<Municipality>().AsNoTracking() on contract.MunicipalityId equals municipality.Id
-            join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id
+            join municipality in context.Set<Municipality>().AsNoTracking() on contract.MunicipalityId equals (Guid?)municipality.Id into municipalities
+            from municipality in municipalities.DefaultIfEmpty()
+            join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id into provinces
+            from province in provinces.DefaultIfEmpty()
             where contract.Number == number
             select new
             {
                 Contract = contract,
-                Municipality = municipality,
-                Province = province,
+                MunicipalityName = municipality!.Name,
+                ProvinceId = (Guid?)province!.Id,
+                ProvinceName = province.Name,
                 AccountEmail = context.Set<User>().Where(user => user.Id == contract.OwnerUserId).Select(user => user.Email).FirstOrDefault(),
                 HeldCylinders = context.Set<Cylinder>().Count(cylinder => cylinder.ContractId == contract.Id),
                 Orders = context.Set<Order>().Count(order => order.ContractId == contract.Id),
@@ -49,13 +52,13 @@ public sealed class ManagedContractReadRepository(ComgasDbContext context) : IMa
             item.BusinessName,
             item.TaxId,
             item.HolderFullName,
-            item.NationalId.Value,
-            item.Phone.Value,
+            item.NationalId?.Value,
+            item.Phone?.Value,
             item.Email,
-            row.Province.Id,
-            row.Province.Name,
-            row.Municipality.Id,
-            row.Municipality.Name,
+            row.ProvinceId,
+            row.ProvinceName,
+            item.MunicipalityId,
+            row.MunicipalityName,
             item.Address,
             item.LanguageCode,
             item.CreatedAt,

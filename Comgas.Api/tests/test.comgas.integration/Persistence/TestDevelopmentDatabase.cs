@@ -26,7 +26,7 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
         await Initializer(provider).StartAsync(CancellationToken);
         await Initializer(provider).StopAsync(CancellationToken);
 
-        Assert.AreEqual(39, await TableCount("comgas_development_all"));
+        Assert.AreEqual(40, await TableCount("comgas_development_all"));
         CollectionAssert.AreEqual(new[] { nameof(FirstData), nameof(SecondData) }, loaded);
         Assert.AreEqual(11, await PickupPointCount("comgas_development_all"));
         Assert.AreEqual(1, await Count("comgas_development_all", "SELECT COUNT(*) AS Value FROM Users WHERE Email = 'admin@comgas.example' AND ID_Account_Role = 3"));
@@ -34,16 +34,20 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
         const string Customer = "SELECT COUNT(*) AS Value FROM Users WHERE Email = 'cliente@example.com' AND ID_Account_Role = 1 AND Is_Email_Confirmed = 1";
         const string Owned = "SELECT COUNT(*) AS Value FROM Contracts c JOIN Users u ON u.ID_User = c.ID_User_Owner WHERE u.Email = 'cliente@example.com'";
         Assert.AreEqual(1, await Count("comgas_development_all", Customer));
-        Assert.AreEqual(4, await Count("comgas_development_all", Owned));
+        Assert.AreEqual(1, await Count("comgas_development_all", Owned));
 
-        // Cargarlo otra vez no duplica el cliente ni cambia de dueño los contratos.
+        const string Contacts = "SELECT COUNT(*) AS Value FROM Contacts c JOIN Users u ON u.ID_User = c.ID_User_Owner WHERE u.Email = 'cliente@example.com'";
+        Assert.AreEqual(2, await Count("comgas_development_all", Contacts));
+
+        // Cargarlo otra vez no duplica nada.
         await using (var scope = provider.CreateAsyncScope())
         {
             await scope.ServiceProvider.GetServices<IDevelopmentData>().OfType<DevelopmentCustomer>().Single().LoadAsync(CancellationToken);
         }
 
         Assert.AreEqual(1, await Count("comgas_development_all", Customer));
-        Assert.AreEqual(4, await Count("comgas_development_all", Owned));
+        Assert.AreEqual(1, await Count("comgas_development_all", Owned));
+        Assert.AreEqual(2, await Count("comgas_development_all", Contacts));
     }
 
     [TestMethod]
@@ -54,7 +58,7 @@ public sealed class TestDevelopmentDatabase : IntegrationTesterBase
 
         await Initializer(provider).StartAsync(CancellationToken);
 
-        Assert.AreEqual(39, await TableCount("comgas_development_schema"));
+        Assert.AreEqual(40, await TableCount("comgas_development_schema"));
         Assert.AreEqual(0, loaded.Count);
     }
 

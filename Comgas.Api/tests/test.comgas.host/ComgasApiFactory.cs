@@ -41,6 +41,15 @@ public sealed class ComgasApiFactory(string? connectionString = null) : WebAppli
         return client;
     }
 
+    /// <summary>Añade a la cuenta del cliente quién recoge.</summary>
+    public static async Task<Guid> NewContact(HttpClient client, string fullName = "María Pérez García", string nationalId = "85010112345")
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        using var created = await client.PostAsJsonAsync(new Uri("accounts/me/contacts", UriKind.Relative), new { fullName, nationalId, phone = "+53 5 123 4567" });
+        created.EnsureSuccessStatusCode();
+        return JsonDocument.Parse(await created.Content.ReadAsStringAsync()).RootElement.GetProperty("contactId").GetGuid();
+    }
+
     /// <summary>El token antiforgery va ligado al usuario de la sesión: se pide otro al cambiar de sesión.</summary>
     public static async Task RefreshToken(HttpClient client)
     {

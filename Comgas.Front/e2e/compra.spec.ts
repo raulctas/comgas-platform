@@ -29,26 +29,21 @@ test.describe('compra', () => {
     await signIn(page);
     await expect(page).toHaveURL(/\/buy\?product=recarga-10kg$/);
 
-    // 1. Una persona de la cuenta con 2 cilindros.
-    await main.getByRole('radio', { name: /Yamila Rodríguez López/ }).check();
-    await expect(main.getByText('Familia · 2 cilindros propios')).toBeVisible();
-    await main.getByRole('button', { name: 'Continuar' }).click();
-
-    // 2. Servicios: la recarga llega marcada; añade un módulo.
+    // 1. La recarga llega marcada; añade un módulo.
     await expect(main.getByRole('group', { name: 'Recarga de 10 kg' })).toContainText('1');
-    await expect(
-      main.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }),
-    ).toBeDisabled();
     await main.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }).click();
     await main.getByRole('button', { name: 'Continuar' }).click();
 
-    // 3. Punto: el último elegido viene marcado.
+    // 2. Dónde y quién lo recoge.
+    await main
+      .getByRole('combobox', { name: /En qué municipio/ })
+      .selectOption({ label: 'Abreus (Cienfuegos)' });
     await expect(main.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
+    await main.getByRole('radio', { name: /Yamila Rodríguez López/ }).check();
     await main.getByRole('button', { name: 'Continuar' }).click();
 
-    // 4. Pagador (con los datos de la cuenta), quién recoge y Pagar.
+    // 3. Quién paga, con los datos de la cuenta, y una sola casilla.
     await expect(main.getByRole('textbox', { name: /Correo/ })).toHaveValue('cliente@example.com');
-    await expect(main.getByRole('radio', { name: /Quien recibe el gas/ })).toBeChecked();
     await expect(main.getByRole('combobox', { name: /País/ })).toHaveValue('ES');
     await main.getByRole('checkbox', { name: /condiciones de venta/ }).check();
 
@@ -64,14 +59,6 @@ test.describe('compra', () => {
     await expect(main.getByRole('button', { name: /Pagar/ })).toHaveCount(0);
   });
 
-  test('para quien tiene el servicio suspendido no se puede comprar', async ({ page }) => {
-    await loginAsCustomer(page);
-    await page.getByRole('radio', { name: /Rosa Gómez Pérez/ }).check();
-
-    await expect(page.getByText('Ahora no se puede comprar para esta persona')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Continuar' })).toHaveCount(0);
-  });
-
   test('mis pedidos → repetir un pedido', async ({ page }) => {
     await loginAsCustomer(page, '/account/my-orders');
     const main = page.getByRole('main');
@@ -84,10 +71,10 @@ test.describe('compra', () => {
       .click();
     const cells = main.getByRole('row').nth(1).getByRole('cell');
     const product = await cells.nth(0).innerText();
-    const quantity = await cells.nth(1).innerText();
     await main.getByRole('link', { name: /Repetir pedido/ }).click();
 
-    await expect(main.getByRole('group', { name: product })).toContainText(quantity);
-    await expect(main.getByRole('button', { name: 'Continuar' })).toBeEnabled();
+    // Si todo sigue igual, directo a pagar; si no, empieza por los productos. En los dos casos, ya puestos.
+    await expect(main.getByRole('region', { name: /Qué necesitas/ })).toContainText(product);
+    await expect(main.getByRole('button', { name: /^(Continuar|Pagar .*)$/ })).toBeEnabled();
   });
 });

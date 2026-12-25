@@ -1,13 +1,16 @@
+import type { Schemas } from 'libs/api/schemas';
+
 /**
- * Compra en curso (Diseño de la web, Estado de la web): número de contrato, líneas e
- * id del punto, en sessionStorage para no perderlos al recargar. Los datos del
- * pagador nunca se guardan. Si el navegador no deja usar sessionStorage, la compra
- * sigue funcionando, solo que no sobrevive a una recarga.
+ * Compra en curso (Diseño de la web, Estado de la web): lo elegido, en sessionStorage para no
+ * perderlo al recargar. Los datos del pagador nunca se guardan. Si el navegador no deja usar
+ * sessionStorage, la compra sigue funcionando, solo que no sobrevive a una recarga.
  */
 export interface StoredPurchase {
-  contractNumber: string;
   lines: Record<string, number>;
   pickupPointId?: string;
+  contactId?: string;
+  /** Solo en la primera compra de un negocio. */
+  business?: Schemas['BusinessInput'] | null;
 }
 
 const KEY = 'comgas.purchase';

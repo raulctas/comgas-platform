@@ -12,10 +12,9 @@ import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { countryOptions, payerCountry } from 'constants/countries';
 import { routes } from 'constants/routes';
-import type { PurchaseOptions } from 'interfaces/catalog';
 import { ApiError } from 'libs/api/api-error';
 import { savePurchase } from 'libs/purchase-storage';
-import { PayerInput, PurchaseForm, purchaseSchema, translateError } from 'libs/validation';
+import { PayerForm, PayerInput, payerSchema, translateError } from 'libs/validation';
 import type { CurrentUser } from 'queries/accounts';
 import { PlaceOrderInput, usePayOrder, usePlaceOrder } from 'queries/payments';
 
@@ -24,10 +23,10 @@ import styles from './buy.module.css';
 interface PayerStepProps {
   /** Total ya formateado, para el botón. */
   totalText: string;
-  /** El contrato: su titular, enmascarado, y si aquí se puede pagar. */
-  options: PurchaseOptions;
-  lines: PlaceOrderInput['lines'];
-  pickupPointId: string;
+  /** Si en este entorno se puede pagar en línea. */
+  isPaymentAvailable: boolean;
+  /** Lo elegido en los pasos anteriores. */
+  purchase: Pick<PlaceOrderInput, 'pickupPointId' | 'contactId' | 'lines' | 'business'>;
   /** Quien compra: sus datos rellenan los del pagador, que se pueden cambiar. */
   user: CurrentUser;
 }
@@ -43,62 +42,49 @@ const CHANGED_ERRORS = [
 ];
 
 /**
- * Paso 4: quién paga (por defecto, quien tiene la cuenta), quién recoge (el titular o
- * una persona autorizada, con su carné) y las condiciones de venta. Pagar crea el pedido
- * y lleva a la pasarela; donde no la hay, el botón se ve desactivado.
+ * Paso 3: quién paga (por defecto, quien tiene la cuenta) y las condiciones, en una sola casilla.
+ * Pagar crea el pedido y lleva a la pasarela; donde no la hay, el botón se ve desactivado.
  */
-export const PayerStep = ({ totalText, options, lines, pickupPointId, user }: PayerStepProps) => {
+export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: PayerStepProps) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const placeOrder = usePlaceOrder();
   const pay = usePayOrder();
   // La misma compra lleva siempre la misma clave: repetir el envío no crea dos pedidos.
   const sent = useRef({ purchase: '', key: '' });
-  const { holderMaskedName, isPaymentAvailable } = options;
   const canPay = isPaymentAvailable && user.isEmailConfirmed;
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors, isSubmitting },
-  } = useForm<PurchaseForm>({
-    resolver: zodResolver(purchaseSchema),
+  } = useForm<PayerForm>({
+    resolver: zodResolver(payerSchema),
     defaultValues: {
       fullName: user.fullName,
       email: user.email,
       phone: user.phone ?? '',
       countryId: payerCountry(user.countryId),
       acceptsTerms: false,
-      pickupMode: 'holder',
-      pickupFullName: '',
-      pickupNationalId: '',
     },
     mode: 'onTouched',
   });
-  const pickupMode = watch('pickupMode');
 
   // El resolver ya entrega la salida del esquema, aunque react-hook-form la tipe como el formulario.
-  const onSubmit = async (values: PurchaseForm) => {
+  const onSubmit = async (values: PayerForm) => {
     const { fullName, email, phone, countryId } = values as unknown as PayerInput;
-    const purchase = {
-      contractNumber: options.contractNumber,
-      pickupPointId,
-      lines,
+    const order = {
+      ...purchase,
       payer: { fullName, email, phone, countryId },
-      pickup:
-        values.pickupMode === 'other'
-          ? { fullName: values.pickupFullName, nationalId: values.pickupNationalId }
-          : null,
       languageCode: i18n.resolvedLanguage === 'en' ? ('en' as const) : ('es' as const),
       acceptsTerms: true as const,
     };
-    const text = JSON.stringify(purchase);
+    const text = JSON.stringify(order);
     if (sent.current.purchase !== text) {
       sent.current = { purchase: text, key: crypto.randomUUID() };
     }
     let code: string;
     try {
-      code = await placeOrder.mutateAsync({ ...purchase, idempotencyKey: sent.current.key });
+      code = await placeOrder.mutateAsync({ ...order, idempotencyKey: sent.current.key });
     } catch {
       return; // El aviso sale del estado de la mutación.
     }
@@ -154,51 +140,14 @@ export const PayerStep = ({ totalText, options, lines, pickupPointId, user }: Pa
         {...register('countryId')}
       />
 
-      <fieldset className={styles.points}>
-        <legend className={styles.pickupLegend}>{t('buyPage.collector.title')}</legend>
-        <label className={styles.point}>
-          <input type="radio" value="holder" {...register('pickupMode')} />
-          <span className={styles.pointBody}>
-            <span className={styles.pointName}>{t('buyPage.collector.holder')}</span>
-            <span className={styles.pointLine}>
-              {t('buyPage.collector.holderText', { name: holderMaskedName })}
-            </span>
-          </span>
-        </label>
-        <label className={styles.point}>
-          <input type="radio" value="other" {...register('pickupMode')} />
-          <span className={styles.pointBody}>
-            <span className={styles.pointName}>{t('buyPage.collector.other')}</span>
-            <span className={styles.pointLine}>{t('buyPage.collector.otherText')}</span>
-          </span>
-        </label>
-      </fieldset>
-      {pickupMode === 'other' && (
-        <div className={styles.row}>
-          <TextField
-            label={t('buyPage.collector.fullName')}
-            autoComplete="off"
-            required
-            error={translateError(t, errors.pickupFullName)}
-            {...register('pickupFullName')}
-          />
-          <TextField
-            label={t('buyPage.collector.nationalId')}
-            hint={t('buyPage.collector.nationalIdHint')}
-            inputMode="numeric"
-            autoComplete="off"
-            required
-            error={translateError(t, errors.pickupNationalId)}
-            {...register('pickupNationalId')}
-          />
-        </div>
-      )}
-
       <CheckboxField
         label={
           <Trans
             i18nKey="buyPage.payer.acceptsTerms"
-            components={{ terms: <Link to={routes.terms} /> }}
+            components={{
+              terms: <Link to={routes.terms} />,
+              privacy: <Link to={routes.privacy} />,
+            }}
           />
         }
         error={translateError(t, errors.acceptsTerms)}
@@ -206,8 +155,8 @@ export const PayerStep = ({ totalText, options, lines, pickupPointId, user }: Pa
       />
 
       {!user.isEmailConfirmed && (
-        <Alert variant="warning" title={t('buyPage.collector.unconfirmedTitle')}>
-          {t('buyPage.collector.unconfirmedText')}
+        <Alert variant="warning" title={t('buyPage.payer.unconfirmedTitle')}>
+          {t('buyPage.payer.unconfirmedText')}
         </Alert>
       )}
 

@@ -1,5 +1,6 @@
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations;
+using Comgas.Domain.Contacts;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Cylinders;
 using Comgas.Domain.Locations;
@@ -38,8 +39,13 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             payer.Ignore(value => value.EmailMasked);
         });
         builder.Property(order => order.CustomerUserId).HasColumnName("ID_User_Customer");
-        builder.Property(order => order.PickupFullName).HasColumnName("Pickup_Full_Name").HasMaxLength(PayerDetails.FullNameMaxLength);
-        builder.Property(order => order.PickupNationalId).HasColumnName("Pickup_National_ID").HasMaxLength(11).IsFixedLength();
+        builder.ComplexProperty(order => order.Pickup, pickup =>
+        {
+            pickup.Property(value => value.ContactId).HasColumnName("ID_Contact_Pickup");
+            pickup.Property(value => value.FullName).HasColumnName("Pickup_Full_Name").HasMaxLength(Contact.FullNameMaxLength);
+            pickup.Property(value => value.NationalId).HasColumnName("Pickup_National_ID").HasMaxLength(11).IsFixedLength();
+            pickup.Property(value => value.Phone).HasColumnName("Pickup_Phone").HasMaxLength(16);
+        });
         builder.Property(order => order.AccessTokenHash).HasMaxLength(64).IsFixedLength();
         builder.Property(order => order.ProtectedPickupCode).HasMaxLength(500);
         builder.Ignore(order => order.HasPickupCode);

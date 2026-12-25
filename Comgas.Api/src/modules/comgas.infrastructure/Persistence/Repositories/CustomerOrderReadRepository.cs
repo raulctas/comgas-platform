@@ -1,8 +1,7 @@
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Orders;
-using Comgas.Domain.Contracts;
-using Comgas.Domain.Locations;
 using Comgas.Domain.Orders;
+using Comgas.Domain.PickupPoints;
 using Microsoft.EntityFrameworkCore;
 
 namespace Comgas.Infrastructure.Persistence.Repositories;
@@ -15,10 +14,9 @@ public sealed class CustomerOrderReadRepository(ComgasDbContext context) : ICust
         ArgumentNullException.ThrowIfNull(query);
         var rows =
             from order in context.Set<Order>().AsNoTracking()
-            join contract in context.Set<Contract>().AsNoTracking() on order.ContractId equals contract.Id
-            join municipality in context.Set<Municipality>().AsNoTracking() on contract.MunicipalityId equals municipality.Id
+            join point in context.Set<PickupPoint>().AsNoTracking() on order.PickupPointId equals point.Id
             where order.CustomerUserId == userId
-            select new { Order = order, contract.Number, MunicipalityName = municipality.Name };
+            select new { Order = order, PointName = point.Name };
 
         if (query.Status is { } status)
         {
@@ -42,8 +40,8 @@ public sealed class CustomerOrderReadRepository(ComgasDbContext context) : ICust
             row.Order.ReservationCode.Value,
             row.Order.CreatedAt,
             row.Order.Status,
-            row.Number.Value,
-            row.MunicipalityName,
+            row.PointName,
+            row.Order.Pickup.FullName,
             new MoneyDto(row.Order.Total.Amount, row.Order.Total.CurrencyId),
             quantities.GetValueOrDefault(row.Order.Id))).ToList();
         return new OrderSummaryPageDto(query.PageIndex, totalCount, (totalCount + query.PageSize - 1) / query.PageSize, items);

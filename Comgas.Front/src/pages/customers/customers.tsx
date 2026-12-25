@@ -27,8 +27,8 @@ const ContractLine = ({ contract }: { contract: CustomerContract }) => {
     <li>
       <Link to={routes.accountCustomerContract(contract.contractNumber)}>
         {contract.contractNumber}
-      </Link>{' '}
-      · {contract.municipalityName}
+      </Link>
+      {contract.municipalityName && ` · ${contract.municipalityName}`}
       {!contract.isActive && ` · ${t('customers.inactiveContract')}`}
       {' · '}
       {contract.orders > 0 ? (

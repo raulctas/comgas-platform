@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
-import { DEMO_CUSTOMER, DEMO_CUSTOMER_CONTRACTS } from 'data/demo-customer';
+import { DEMO_CUSTOMER } from 'data/demo-customer';
 import { DEMO_ORDER, toOrderSummary } from 'data/demo-orders';
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
@@ -188,13 +188,12 @@ describe('Mi cuenta de un cliente', () => {
     mockCustomer({
       '/orders': orders([toOrderSummary(DEMO_ORDER)]),
       [`/orders/${DEMO_ORDER.reservationCode}`]: DEMO_ORDER,
-      '/accounts/me/contracts': DEMO_CUSTOMER_CONTRACTS,
     });
     const { container } = renderAccount();
 
     expect(await screen.findByText('Pedido entregado')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Tu último pedido' })).toBeInTheDocument();
-    expect(screen.getByText('Recarga de 10 kg × 2')).toBeInTheDocument();
+    expect(screen.getByText('Recarga de 10 kg × 1')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver el pedido' })).toHaveAttribute(
       'href',
       `/account/my-orders/${DEMO_ORDER.reservationCode}`,
@@ -217,7 +216,6 @@ describe('Mi cuenta de un cliente', () => {
   it('si el último pedido no se puede leer, lo dice', async () => {
     mockCustomer({
       '/orders': orders([toOrderSummary(DEMO_ORDER)]),
-      '/accounts/me/contracts': DEMO_CUSTOMER_CONTRACTS,
     });
     renderAccount();
 
@@ -227,7 +225,7 @@ describe('Mi cuenta de un cliente', () => {
 
   it('corrige sus datos; si falla, no pierde lo escrito', async () => {
     const user = userEvent.setup();
-    mockCustomer({ '/orders': orders([]), '/accounts/me/contracts': [] });
+    mockCustomer({ '/orders': orders([]) });
     const put = vi
       .spyOn(apiClient, 'put')
       .mockRejectedValueOnce(new ApiError(500))
@@ -262,7 +260,7 @@ describe('Mi cuenta de un cliente', () => {
 
   it('cancelar deja los datos como estaban', async () => {
     const user = userEvent.setup();
-    mockCustomer({ '/orders': orders([]), '/accounts/me/contracts': [] });
+    mockCustomer({ '/orders': orders([]) });
     renderAccount();
 
     await user.click(await screen.findByRole('button', { name: 'Editar mis datos' }));
