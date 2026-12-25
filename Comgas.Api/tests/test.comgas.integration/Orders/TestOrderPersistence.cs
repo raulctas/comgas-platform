@@ -106,7 +106,7 @@ public sealed class TestOrderPersistence : IntegrationTesterBase
     private static Contract Family() =>
         Contract.Create(
             ContractNumber.Create(2027, 1),
-            new ContractDetails(CustomerSegment.Family, null, null, null, "María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Cruces, "Calle 1", "es"),
+            new ContractDetails("María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Cruces, "Calle 1", "es"),
             true,
             "2026-12",
             Now,

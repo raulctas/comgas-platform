@@ -27,7 +27,6 @@ const summary = (code: string, status: string, holder: string) => ({
   paidAt: null,
   pickupAvailableFrom: null,
   contractNumber: 'CG-2026-000123-4',
-  segment: 'Family',
   holderFullName: holder,
   pickupFullName: 'Luis Gómez Pérez',
   pickupPhone: '+53 5 123 4567',

@@ -109,7 +109,7 @@ public sealed class TestSampleOrders : IntegrationTesterBase
         await Fails(context, CustomerEmail, "active contract");
         await Fails(context, "nadie@comgas.example", "no customer");
 
-        var details = new ContractDetails(CustomerSegment.Family, null, null, null, "Lucía Rodríguez", new NationalId("85010112345"), new PhoneNumber("+5351234567"), CustomerEmail, CubaDivision.MunicipalityId(3, 2), "Calle 1", "es");
+        var details = new ContractDetails("Lucía Rodríguez", new NationalId("85010112345"), new PhoneNumber("+5351234567"), CustomerEmail, CubaDivision.MunicipalityId(3, 2), "Calle 1", "es");
         var contract = Contract.Create(ContractNumber.Create(2027, 900), details, true, "2026-12", Now, Guid.CreateVersion7());
         contract.AssignTo(customer.Id);
         new ContractRepository(context).Insert(contract);

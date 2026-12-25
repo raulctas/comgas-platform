@@ -73,7 +73,7 @@ const PurchaseLoader = ({ user }: { user: CurrentUser | null }) => {
   const [repeatCode] = useState(searchParams.get('repeat'));
   const [saved] = useState(() => (repeatCode ? null : loadPurchase()));
   const repeated = useCustomerOrder(repeatCode ?? '', repeatCode !== null);
-  const options = usePurchaseOptions(Boolean(saved?.business), user?.userId ?? null);
+  const options = usePurchaseOptions(user?.userId ?? null);
   const contacts = useContacts(user !== null);
   const points = useAllPickupPoints();
 
@@ -162,18 +162,15 @@ const startOf = (
     ...(product && { [product.productId]: 1 }),
     ...saved?.lines,
   };
-  // Empezó sin cuenta y ya ha entrado: sigue donde estaba, salvo que algo no lo pueda comprar.
+  // Empezó sin cuenta y ya ha entrado: sigue donde estaba.
   const isBack = Boolean(user && saved?.isGuest);
-  const isPartial =
-    isBack &&
-    initialOptions.options.some(({ productId, maxQuantity }) => wanted[productId] > maxQuantity);
   // Lo que ahora no se puede comprar no se guarda: sin cuenta, una recarga.
   const lines = Object.fromEntries(
     initialOptions.options.flatMap(({ productId, maxQuantity }) =>
       productId in wanted ? [[productId, Math.min(wanted[productId], maxQuantity)]] : [],
     ),
   );
-  return { lines, isPartial, point, contact, step: (isBack && !isPartial ? 2 : 1) as Step };
+  return { lines, isPartial: false, point, contact, step: (isBack ? 2 : 1) as Step };
 };
 
 /**
@@ -182,7 +179,7 @@ const startOf = (
  * pasarela.
  */
 const Purchase = (props: PurchaseProps) => {
-  const { user, initialOptions, points, contacts, saved, repeated } = props;
+  const { user, initialOptions, points, contacts, repeated } = props;
   const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [start] = useState(() => startOf(props, searchParams.get('product')));
@@ -191,10 +188,7 @@ const Purchase = (props: PurchaseProps) => {
   const [chosen, setChosen] = useState<Record<string, number>>(start.lines);
   const [pickupPointId, setPickupPointId] = useState(start.point?.id);
   const [contactId, setContactId] = useState(start.contact?.contactId);
-  const [business, setBusiness] = useState(saved?.business ?? null);
-  const [wantsBusiness, setWantsBusiness] = useState(business !== null);
-  const options = usePurchaseOptions(wantsBusiness, user?.userId ?? null).data ?? initialOptions;
-  const isBusiness = wantsBusiness && !options.hasBought;
+  const options = usePurchaseOptions(user?.userId ?? null).data ?? initialOptions;
 
   // Sin ?repeat=, una recarga conserva lo que se cambie desde aquí.
   useEffect(() => {
@@ -207,12 +201,12 @@ const Purchase = (props: PurchaseProps) => {
   useEffect(() => {
     savePurchase(
       Object.values(chosen).some((quantity) => quantity > 0)
-        ? { lines: chosen, pickupPointId, contactId, business, isGuest: !user }
+        ? { lines: chosen, pickupPointId, contactId, isGuest: !user }
         : null,
     );
-  }, [chosen, pickupPointId, contactId, business, user]);
+  }, [chosen, pickupPointId, contactId, user]);
 
-  // Nunca más de lo que se puede comprar ahora: cambia, por ejemplo, al dejar de ser un negocio.
+  // Nunca más de lo que se puede comprar ahora: puede cambiar mientras tanto, por ejemplo, con otra compra.
   const summaryLines: OrderSummaryLine[] = options.options.flatMap(
     ({ productId, slug, price, maxQuantity }) => {
       const quantity = Math.min(chosen[productId] ?? 0, maxQuantity);
@@ -258,23 +252,13 @@ const Purchase = (props: PurchaseProps) => {
             summary={summaryLines.map(({ name, quantity }) => `${name} × ${quantity}`).join(' · ')}
             onChange={() => setStep(1)}
           >
-            {start.isPartial && (
-              <Alert variant="info">
-                {t(`buyPage.services.${repeated ? 'partialRepeat' : 'partial'}`)}
-              </Alert>
-            )}
+            {start.isPartial && <Alert variant="info">{t('buyPage.services.partialRepeat')}</Alert>}
             <ServicesStep
               isGuest={!user}
               options={options}
               lines={lines}
               onChange={(productId, quantity) => setChosen({ ...chosen, [productId]: quantity })}
-              isBusiness={isBusiness}
-              business={business}
-              onBusinessChange={setWantsBusiness}
-              onContinue={(data) => {
-                setBusiness(data);
-                setStep(2);
-              }}
+              onContinue={() => setStep(2)}
             />
           </PurchaseStep>
 
@@ -316,7 +300,6 @@ const Purchase = (props: PurchaseProps) => {
                     productId: id,
                     itemsQuantity: quantity,
                   })),
-                  business: isBusiness ? business : null,
                 }}
                 user={user}
               />

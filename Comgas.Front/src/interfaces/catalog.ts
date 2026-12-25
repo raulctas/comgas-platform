@@ -75,8 +75,6 @@ export interface PurchaseOption {
 
 /** Lo que puede comprar el cliente. */
 export interface PurchaseOptions {
-  /** false hasta la primera compra: solo entonces se puede decir que es para un negocio. */
-  hasBought: boolean;
   /** Los de la última compra; el punto puede haberse cerrado y el contacto, borrado. */
   suggestedPickupPointId: string | null;
   suggestedContactId: string | null;

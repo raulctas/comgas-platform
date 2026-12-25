@@ -72,7 +72,7 @@ describe('Buy', () => {
     const get = vi.spyOn(apiClient, 'get');
     const { container, unmount } = await renderBuy('/buy?product=cilindro-nuevo-10kg');
 
-    expect(step(WHAT)).toHaveTextContent('Puedes tener hasta 2.');
+    expect(step(WHAT)).toHaveTextContent('Puedes comprar hasta 2 por pedido.');
     // Para recargar hay que tener cilindros, y eso solo se sabe con la cuenta.
     expect(screen.getByRole('button', { name: 'Añadir uno de Recarga de 10 kg' })).toBeDisabled();
     expect(within(step(WHAT)).getByRole('link', { name: 'Inicia sesión' })).toHaveAttribute(
@@ -103,20 +103,6 @@ describe('Buy', () => {
     isOpen(WHERE);
     expect(step(WHAT)).toHaveTextContent('Cilindro nuevo con gas × 1');
     expect(screen.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
-  });
-
-  it('si al entrar algo de lo elegido no se puede comprar, vuelve a los productos y lo dice', async () => {
-    const user = userEvent.setup();
-    sessionStorage.clear();
-    const { unmount } = await renderBuy('/buy?product=cilindro-nuevo-10kg');
-    await add(user, 'Cilindro nuevo con gas');
-    unmount();
-
-    signInMockCustomer();
-    await renderBuy();
-    isOpen(WHAT);
-    expect(screen.getByText(/ya tienes cilindros. Revisa las cantidades/)).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Cilindro nuevo con gas' })).toHaveTextContent('1');
   });
 
   it('sin sesión no guarda una recarga que no se puede comprar', async () => {
@@ -153,7 +139,7 @@ describe('Buy', () => {
     expect(step(WHERE)).not.toHaveAttribute('aria-current');
     expect(step(PAY)).not.toHaveAttribute('aria-current');
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('checkbox', { name: /negocio/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(container).not.toHaveTextContent(/contrato|CG-/i);
     expect(screen.getByRole('complementary', { name: 'Resumen' })).toHaveTextContent(
       'Todavía no has elegido',
@@ -161,19 +147,20 @@ describe('Buy', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('limita los cilindros nuevos y las recargas a lo que le corresponde al cliente', async () => {
+  it('hasta dos cilindros nuevos por pedido, tenga los que tenga, y una recarga por cada uno suyo', async () => {
     const user = userEvent.setup();
     await renderBuy();
 
     const services = within(step(WHAT));
-    expect(services.getByText(/Tienes 1; puedes tener hasta 2/)).toBeInTheDocument();
+    expect(services.getByText(/hasta 2 por pedido/)).toBeInTheDocument();
+    await add(user, 'Cilindro nuevo con gas');
     await add(user, 'Cilindro nuevo con gas');
     expect(
       services.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }),
     ).toBeDisabled();
     await add(user, 'Recarga de 10 kg');
     expect(services.getByText(/tiene que llevar uno de tus cilindros/)).toBeInTheDocument();
-    expect(screen.getByRole('complementary', { name: 'Resumen' })).toHaveTextContent(/144\sUS\$/);
+    expect(screen.getByRole('complementary', { name: 'Resumen' })).toHaveTextContent(/249\sUS\$/);
   });
 
   it('sin cilindros no deja recargar', async () => {
@@ -318,41 +305,6 @@ describe('Buy', () => {
     await waitFor(() => isOpen(PAY));
   });
 
-  it('en la primera compra se puede decir que es para un negocio, con sus datos', async () => {
-    const user = userEvent.setup();
-    withOptions({ hasContract: false });
-    const get = apiClient.get;
-    await renderBuy('/buy?product=recarga-10kg');
-
-    await user.click(screen.getByRole('checkbox', { name: /negocio en Cuba/ }));
-    await waitFor(() =>
-      expect(get).toHaveBeenCalledWith('/purchase-options', {
-        params: { isBusiness: true },
-      }),
-    );
-    await next(user, WHAT);
-    expect(await screen.findAllByText('Este campo es obligatorio.')).toHaveLength(3);
-    await user.selectOptions(screen.getByRole('combobox', { name: /Tipo/ }), 'Hostal');
-    await user.type(screen.getByRole('textbox', { name: /Nombre del negocio/ }), 'Hostal El Faro');
-    await user.type(screen.getByRole('textbox', { name: /NIT/ }), '01234567890');
-    await next(user, WHAT);
-    await waitFor(() => isOpen(WHERE));
-
-    const business = {
-      businessType: 'Hostel',
-      businessName: 'Hostal El Faro',
-      taxId: '01234567890',
-    };
-    expect(JSON.parse(sessionStorage.getItem('comgas.purchase')!)).toMatchObject({ business });
-    await next(user, WHERE);
-    const post = vi.spyOn(apiClient, 'post');
-    await user.click(screen.getByRole('checkbox', { name: /condiciones de venta/ }));
-    await user.click(screen.getByRole('button', { name: /Pagar 39/ }));
-    await waitFor(() =>
-      expect(post).toHaveBeenCalledWith('/orders', expect.objectContaining({ business })),
-    );
-  });
-
   it('repite un pedido igual que entonces: directo a pagar, sin lo que hubiera a medias', async () => {
     const user = userEvent.setup();
     sessionStorage.setItem('comgas.purchase', JSON.stringify({ lines: { x: 3 } }));
@@ -457,7 +409,6 @@ describe('Buy', () => {
     expect(sent[0]).toMatchObject({
       pickupPointId: DEMO_ORDER.pickupPoint.pickupPointId,
       contactId: DEMO_CONTACTS[1].contactId,
-      business: null,
       payer: { fullName: 'Lucía Rodríguez', countryId: 'ES' },
       languageCode: 'es',
       acceptsTerms: true,
@@ -510,6 +461,6 @@ describe('Buy', () => {
     await renderBuy('/buy', 'en');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Buy' })).toBeInTheDocument();
-    expect(screen.getByText(/You have 1; the limit is 2/)).toBeInTheDocument();
+    expect(screen.getByText(/up to 2 per order/)).toBeInTheDocument();
   });
 });

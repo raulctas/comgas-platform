@@ -3,7 +3,6 @@ import type { Schemas } from 'libs/api/schemas';
 import { toMoney, toProductType } from 'queries/catalog/catalog.transformer';
 
 export const toPurchaseOptions = (dto: Schemas['PurchaseOptionsDto']): PurchaseOptions => ({
-  hasBought: dto.hasContract,
   suggestedPickupPointId: dto.suggestedPickupPointId,
   suggestedContactId: dto.suggestedContactId,
   heldCylinders: dto.heldCylindersQuantity,

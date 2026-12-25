@@ -19,10 +19,6 @@ internal sealed class ContractConfiguration : IEntityTypeConfiguration<Contract>
             .HasConversion(number => number.Value, value => ContractNumber.Parse(value))
             .HasMaxLength(ContractNumber.Length)
             .IsFixedLength();
-        builder.HasEnumeration(contract => contract.Segment);
-        builder.HasEnumeration(contract => contract.BusinessType);
-        builder.Property(contract => contract.BusinessName).HasMaxLength(Contract.BusinessNameMaxLength);
-        builder.Property(contract => contract.TaxId).HasMaxLength(Contract.TaxIdMaxLength);
         builder.Property(contract => contract.HolderFullName).HasMaxLength(Contract.HolderFullNameMaxLength);
         builder.Property(contract => contract.NationalId)
             .HasConversion(nationalId => nationalId!.Value, value => new NationalId(value))

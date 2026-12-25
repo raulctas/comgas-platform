@@ -29,7 +29,7 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
     private readonly Product _cylinder = Product.Create("cilindro-nuevo-10kg", "Cilindro", ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
     private readonly Contract _contract = Contract.Create(
         ContractNumber.Create(2027, 101),
-        new ContractDetails(CustomerSegment.Family, null, null, null, "María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Guid.CreateVersion7(), "Calle 1", "es"),
+        new ContractDetails("María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Guid.CreateVersion7(), "Calle 1", "es"),
         true,
         "2026-12",
         DateTime.UtcNow,
@@ -85,25 +85,22 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
     }
 
     [TestMethod]
-    [DataRow(false, "+53 5 123 4567", "+5351234567")]
-    [DataRow(true, "612 345 678", null)]
-    public async Task TheFirstPurchaseCreatesTheContractWithTheDataOfTheAccount(bool isBusiness, string accountPhone, string? contractPhone)
+    [DataRow("+53 5 123 4567", "+5351234567")]
+    [DataRow("612 345 678", null)]
+    public async Task TheFirstPurchaseCreatesTheContractWithTheDataOfTheAccount(string accountPhone, string? contractPhone)
     {
         _hasContract = false;
         _customer.UpdateProfile("Lucía", accountPhone, "ES", "en");
         Contract? created = null;
         GetMock<IContractRepository>().Setup(repository => repository.Insert(It.IsAny<Contract>())).Callback<Contract>(contract => created = contract);
-        var business = isBusiness ? new BusinessInput { BusinessType = BusinessType.Hostel, BusinessName = "Hostal Sol", TaxId = "NIT-1" } : null;
 
-        var placed = await Sut.Handle(Command() with { Business = business }, CancellationToken);
+        var placed = await Sut.Handle(Command(), CancellationToken);
 
         Assert.AreEqual(created!.Number.Value, placed.Order.Contract.ContractNumber);
         Assert.AreEqual(_customer.Id, created.OwnerUserId);
         Assert.AreEqual(("Lucía", "lucia@example.com", "en"), (created.HolderFullName, created.Email, created.LanguageCode));
         Assert.AreEqual(contractPhone, created.Phone?.Value);
         Assert.IsNull(created.NationalId);
-        Assert.AreEqual(isBusiness ? CustomerSegment.Business : CustomerSegment.Family, created.Segment);
-        Assert.AreEqual(isBusiness ? "Hostal Sol" : null, created.BusinessName);
         VerifyCommitted();
     }
 

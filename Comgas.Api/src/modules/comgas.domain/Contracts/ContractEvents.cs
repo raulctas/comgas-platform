@@ -33,20 +33,20 @@ public sealed class ContractNumberGenerator(IContractNumberSequence sequence)
 }
 
 /// <summary>
-/// Lo que puede comprar un contrato (IContractPurchaseRulesDomainService): cilindros nuevos hasta el límite de su segmento
-/// menos los que ya tiene; recargas, tantas como cilindros tiene; módulos, siempre. Como mucho 10 de cada línea.
+/// Lo que puede comprar un contrato (IContractPurchaseRulesDomainService): hasta 2 cilindros nuevos por pedido,
+/// tenga los que tenga; recargas, tantas como cilindros tiene; módulos, siempre. Como mucho 10 de cada línea.
 /// </summary>
 public static class ContractPurchaseRules
 {
     public const int MaxItemsPerLine = 10;
 
-    public static int CylinderLimit(CustomerSegment segment) => segment == CustomerSegment.Business ? 10 : 2;
+    public const int MaxNewCylindersPerOrder = 2;
 
-    public static int MaxItems(CustomerSegment segment, Products.ProductType type, int heldCylinders)
+    public static int MaxItems(Products.ProductType type, int heldCylinders)
     {
         var max = type switch
         {
-            Products.ProductType.NewCylinderWithGas => CylinderLimit(segment) - heldCylinders,
+            Products.ProductType.NewCylinderWithGas => MaxNewCylindersPerOrder,
             Products.ProductType.Refill => heldCylinders,
             _ => MaxItemsPerLine,
         };

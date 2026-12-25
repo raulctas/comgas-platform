@@ -47,10 +47,6 @@ public sealed class ManagedContractReadRepository(ComgasDbContext context) : IMa
         return new ManagedContractDto(
             item.Number.Value,
             item.Status,
-            item.Segment,
-            item.BusinessType,
-            item.BusinessName,
-            item.TaxId,
             item.HolderFullName,
             item.NationalId?.Value,
             item.Phone?.Value,

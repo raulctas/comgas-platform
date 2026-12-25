@@ -16,15 +16,6 @@ export const ContractData = ({ contract }: { contract: ManagedContract }) => {
       ? ` (${t('customers.openOrders', { count: contract.openOrdersQuantity })})`
       : '';
   const rows = [
-    [t('contractFields.segment'), t(`contractFields.segments.${contract.segment}`)],
-    [
-      t('contractFields.business'),
-      contract.businessName &&
-        [contract.businessName, contract.businessType && t(`businessType.${contract.businessType}`)]
-          .filter(Boolean)
-          .join(' · '),
-    ],
-    [t('contractFields.taxId'), contract.taxId],
     [t('contractFields.holder'), contract.holderFullName],
     [t('managedOrders.detail.idShort'), contract.nationalId],
     [

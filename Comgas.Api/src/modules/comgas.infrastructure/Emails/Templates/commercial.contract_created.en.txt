@@ -1,9 +1,8 @@
-subject: New contract {contractNumber}: {holderOrBusiness}
+subject: New contract {contractNumber}: {holderFullName}
 ---
 - Contract number: {contractNumber}
-- Segment: {segment}
-- Customer or business: {holderOrBusiness}
-?nationalIdOrTaxId - ID card or tax ID: {nationalIdOrTaxId}
+- Customer: {holderFullName}
+?nationalId - ID card: {nationalId}
 ?phone - Phone: {phone}
 - Email: {email}
 

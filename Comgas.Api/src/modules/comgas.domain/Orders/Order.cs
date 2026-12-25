@@ -195,7 +195,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
                     new Dictionary<string, object?> { ["productId"] = product.Id });
             }
 
-            var max = ContractPurchaseRules.MaxItems(contract.Segment, product.Type, heldCylinders);
+            var max = ContractPurchaseRules.MaxItems(product.Type, heldCylinders);
             var total = lines.Where(line => line.Product.Type == product.Type).Sum(line => line.Quantity);
             if (total > max)
             {

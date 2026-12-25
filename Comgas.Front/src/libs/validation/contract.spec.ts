@@ -1,11 +1,6 @@
 import { createTestI18n } from 'test/test-utils';
 
-import {
-  businessSchema,
-  type ContactFormValues,
-  contactSchema,
-  contractCorrectionSchema,
-} from './contract';
+import { type ContactFormValues, contactSchema, contractCorrectionSchema } from './contract';
 import { translateError } from './messages';
 
 const { t } = createTestI18n('es');
@@ -68,18 +63,6 @@ describe('contactSchema', () => {
   });
 });
 
-describe('businessSchema', () => {
-  it('un negocio necesita tipo, nombre y NIT', () => {
-    expect(
-      errorsOf(businessSchema.safeParse({ businessType: '', businessName: '', taxId: '' })),
-    ).toEqual({
-      businessType: 'Este campo es obligatorio.',
-      businessName: 'Este campo es obligatorio.',
-      taxId: 'Este campo es obligatorio.',
-    });
-  });
-});
-
 describe('contractCorrectionSchema', () => {
   const values = {
     holderFullName: 'María Pérez García',
@@ -90,16 +73,10 @@ describe('contractCorrectionSchema', () => {
     municipalityId: '',
     address: '',
     note: 'Correo corregido',
-    businessType: '',
-    businessName: '',
-    taxId: '',
   };
 
-  it('una familia puede no tener carné, teléfono ni domicilio: van a null', () => {
-    expect(contractCorrectionSchema(false).parse(values)).toEqual({
-      businessType: null,
-      businessName: null,
-      taxId: null,
+  it('puede no haber carné, teléfono ni domicilio: van a null', () => {
+    expect(contractCorrectionSchema.parse(values)).toEqual({
       holderFullName: 'María Pérez García',
       nationalId: null,
       phone: null,
@@ -114,7 +91,7 @@ describe('contractCorrectionSchema', () => {
     expect(
       Object.keys(
         errorsOf(
-          contractCorrectionSchema(false).safeParse({
+          contractCorrectionSchema.safeParse({
             ...values,
             nationalId: '123',
             phone: '5',
@@ -124,16 +101,5 @@ describe('contractCorrectionSchema', () => {
         ),
       ).sort(),
     ).toEqual(['address', 'nationalId', 'note', 'phone']);
-  });
-
-  it('un negocio conserva los suyos', () => {
-    expect(
-      contractCorrectionSchema(true).parse({
-        ...values,
-        businessType: 'Hostel',
-        businessName: 'Hostal La Ceiba',
-        taxId: '01234567890',
-      }),
-    ).toMatchObject({ businessType: 'Hostel', businessName: 'Hostal La Ceiba' });
   });
 });

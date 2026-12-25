@@ -166,7 +166,7 @@
       "cilindro-nuevo-10kg": {
         "name": "New cylinder with gas",
         "description": "A new cylinder with 10 kg of LPG. The cylinder becomes yours.",
-        "audience": "For families and businesses, up to their cylinder limit.",
+        "audience": "For families and businesses, up to two per order.",
         "priceUnit": "cylinder with 10 kg",
         "includes": [
           "A new cylinder that becomes 100% yours",
@@ -220,7 +220,7 @@
     "notes": {
       "audience": {
         "title": "Families and businesses",
-        "text": "There is a cylinder limit: two per family and ten per business, for now."
+        "text": "They buy the same way: same products and prices. Each order can include up to two new cylinders."
       },
       "container": {
         "title": "For refills, your empty cylinder",
@@ -313,9 +313,9 @@
         ]
       },
       "limits": {
-        "title": "How many cylinders you can have",
+        "title": "How many cylinders you can buy",
         "text": [
-          "New cylinders can be bought up to a limit: for now, two per family and ten per business. Refills can be as many as the cylinders owned, and installation kits can always be bought."
+          "Each order can include up to two new cylinders, and you can place several orders. Refills can be as many as the cylinders owned, and installation kits can always be bought."
         ]
       }
     }
@@ -564,13 +564,13 @@
           {
             "q": "Can businesses buy?",
             "a": [
-              "Yes: small companies, self-employed workers, churches, guesthouses, restaurants, fully foreign-owned companies and others. The first purchase asks for the type of business, its name and its tax ID (NIT)."
+              "Yes: small companies, self-employed workers, guesthouses, restaurants and others. They buy like anyone else, with the same products and prices."
             ]
           },
           {
-            "q": "How many cylinders can I have?",
+            "q": "How many cylinders can I buy?",
             "a": [
-              "For now, up to two cylinders per family and up to ten per business. Refills, as many as the cylinders owned."
+              "Up to two new cylinders in each order, and you can place several orders. Refills, as many as the cylinders owned."
             ]
           }
         ]
@@ -719,15 +719,6 @@
       "send": "Send"
     }
   },
-  "businessType": {
-    "Mipyme": "Small or medium business (mipyme)",
-    "SelfEmployed": "Self-employed worker",
-    "Church": "Church",
-    "Hostel": "Guesthouse",
-    "Restaurant": "Restaurant",
-    "ForeignCompany": "100% foreign-owned company",
-    "Other": "Other"
-  },
   "quantity": {
     "decrease": "Remove one {{label}}",
     "increase": "Add one {{label}}",
@@ -757,24 +748,15 @@
       "text": "What you have chosen is saved and you carry on right here. With the account you see your orders and their QR code, and repeat a purchase in no time."
     },
     "services": {
-      "newCylinderHint_one": "The cylinder becomes yours. You have {{count}}; the limit is {{limit}}.",
-      "newCylinderHint_other": "The cylinder becomes yours. You have {{count}}; the limit is {{limit}}.",
-      "newCylinderLimit_one": "You already have the maximum number of cylinders ({{count}}).",
-      "newCylinderLimit_other": "You already have the maximum number of cylinders ({{count}}).",
       "refillHint_one": "Up to {{count}} refill: as many as your cylinders.",
       "refillHint_other": "Up to {{count}} refills: as many as your cylinders.",
-      "noCylinders_one": "You have no cylinders yet: buy a new cylinder first.",
-      "noCylinders_other": "You have no cylinders yet: buy a new cylinder first.",
-      "unavailable_one": "Not available right now.",
-      "unavailable_other": "Not available right now.",
+      "noCylinders": "You have no cylinders yet: buy a new cylinder first.",
+      "unavailable": "Not available right now.",
       "refillNote": "Whoever collects it must bring one of your cylinders, empty and in good condition. Without it, the full one is not handed over and the amount is not refunded.",
       "chooseOne": "Choose at least one product to continue.",
       "partialRepeat": "Not everything in that order can be bought now. We have added what can: check it before you continue.",
-      "isBusiness": "It is for a business in Cuba (up to 10 cylinders)",
-      "partial": "Some of what you chose cannot be bought with your account: you already have cylinders. Check the quantities before continuing.",
       "guestRefill": "Already have cylinders? <login>Sign in</login> to refill them.",
-      "guestCylinderHint_one": "The cylinder becomes yours. The limit is {{limit}}.",
-      "guestCylinderHint_other": "The cylinder becomes yours. The limit is {{limit}}."
+      "newCylinderHint": "The cylinder becomes yours. You can buy up to {{limit}} per order."
     },
     "pickup": {
       "rules": "It can be collected from 24 hours after payment, with the QR code and the ID card of the person collecting. If it hasn’t been collected 72 hours later, we will contact you.",
@@ -880,7 +862,7 @@
     "table": [
       [
         "Contract holder",
-        "Name, ID card number, phone, email, address and, for a business, its name, type and tax ID",
+        "Name, ID card number, phone, email and address",
         "Registering you, handing over the order at the chosen point (checking your ID card and the QR code), contacting you if you do not collect it and keeping track of cylinders",
         "To perform the service contract"
       ],
@@ -1037,7 +1019,7 @@
       {
         "title": "Who can buy",
         "text": [
-          "Any adult with a valid contract number and a card issued outside Cuba. The order is handed over to the contract holder at the pickup point chosen when buying. Each contract can buy new cylinders up to its type’s limit (2 for families and 10 for businesses, provisional) and as many refills as cylinders it has."
+          "Any adult with a valid contract number and a card issued outside Cuba. The order is handed over to the contract holder at the pickup point chosen when buying. Each order can include up to 2 new cylinders (provisional) and as many refills as cylinders the contract has."
         ]
       },
       {
@@ -1828,16 +1810,6 @@
     }
   },
   "contractFields": {
-    "segment": "Type",
-    "segments": {
-      "Family": "Family",
-      "Business": "Business"
-    },
-    "business": "Business",
-    "businessType": "Type of business",
-    "businessTypePlaceholder": "Choose the type of business",
-    "businessName": "Business name",
-    "taxId": "Tax ID (NIT)",
     "holder": "Customer",
     "since": "Since",
     "email": "Email",

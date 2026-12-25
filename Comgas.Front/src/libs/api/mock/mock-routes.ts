@@ -54,7 +54,7 @@ const toPickupPointDto = (point: MockPickupPoint): Schemas['PickupPointDto'] => 
 };
 
 /** Límite provisional de cilindros por cliente (Definición general, Compra) y unidades por línea. */
-const MAX_CYLINDERS = 2;
+const MAX_NEW_CYLINDERS = 2;
 const MAX_ITEMS_PER_LINE = 10;
 
 /** Los contactos, con lo que se cambie en el modo simulado: sobreviven a una recarga, como en la API. */
@@ -86,18 +86,17 @@ const saveMockContact = (body: unknown, contactId?: string): MockResponse => {
   return { status: contactId ? 200 : 201, data: saved };
 };
 
-/** GET ~/purchase-options: sin sesión, las de una primera compra. Cilindros nuevos hasta el límite y recargas hasta los que tiene. */
+/** GET ~/purchase-options: sin sesión, las de una primera compra. Hasta 2 cilindros nuevos por pedido y recargas hasta los que tiene. */
 const purchaseOptions = (): Schemas['PurchaseOptionsDto'] => {
   const hasBought = hasMockSession();
   const held = hasBought ? DEMO_HELD_CYLINDERS : 0;
   const last = hasBought ? mockOrders()[0] : null;
   const maxFor: Record<Schemas['ProductType'], number> = {
-    NewCylinderWithGas: MAX_CYLINDERS - held,
+    NewCylinderWithGas: MAX_NEW_CYLINDERS,
     Refill: held,
     InstallationModule: MAX_ITEMS_PER_LINE,
   };
   return {
-    segment: 'Family',
     hasContract: hasBought,
     suggestedPickupPointId: last?.pickupPoint.pickupPointId ?? null,
     suggestedContactId: last?.pickupPerson.contactId ?? null,

@@ -26,8 +26,6 @@ public sealed class ComgasDbContext(DbContextOptions<ComgasDbContext> options) :
             .HasEnumerationTable<OrderStatus>()
             .HasEnumerationTable<OrderEventType>()
             .HasEnumerationTable<ProductType>()
-            .HasEnumerationTable<CustomerSegment>()
-            .HasEnumerationTable<BusinessType>()
             .HasEnumerationTable<ContractStatus>()
             .HasEnumerationTable<DeliveryCylinderDirection>()
             .HasEnumerationTable<PaymentKind>()

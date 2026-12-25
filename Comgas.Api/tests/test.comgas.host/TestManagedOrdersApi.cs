@@ -43,7 +43,6 @@ public sealed class TestManagedOrdersApi
         var row = items[0];
         Assert.AreEqual("Placed", row.GetProperty("status").GetString());
         var number = row.GetProperty("contractNumber").GetString();
-        Assert.AreEqual("Family", row.GetProperty("segment").GetString());
         Assert.AreEqual("Lucía Rodríguez", row.GetProperty("holderFullName").GetString());
         Assert.AreEqual(holder, row.GetProperty("pickupFullName").GetString());
         Assert.AreEqual("+5351234567", row.GetProperty("pickupPhone").GetString());

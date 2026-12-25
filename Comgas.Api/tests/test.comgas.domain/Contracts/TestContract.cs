@@ -67,17 +67,13 @@ public sealed class TestContract
     }
 
     [TestMethod]
-    public void CreateBuildsAnActiveFamilyContractAndRaisesItsEvent()
+    public void CreateBuildsAnActiveContractAndRaisesItsEvent()
     {
         var key = Guid.CreateVersion7();
 
         var contract = Contract.Create(ContractNumber.Create(2027, 1), Family(), true, "2026-12", Now, key);
 
         Assert.AreEqual(ContractStatus.Active, contract.Status);
-        Assert.AreEqual(CustomerSegment.Family, contract.Segment);
-        Assert.IsNull(contract.BusinessType);
-        Assert.IsNull(contract.BusinessName);
-        Assert.IsNull(contract.TaxId);
         Assert.AreEqual("María Pérez García", contract.HolderFullName);
         Assert.AreEqual("maria@example.com", contract.Email);
         Assert.AreEqual("Calle 1 # 23", contract.Address);
@@ -92,24 +88,6 @@ public sealed class TestContract
         var created = (CreatedContractDomainEvent)contract.DomainEvents.Single();
         Assert.AreEqual(contract.Id, created.ContractId);
         Assert.AreEqual(Now, created.OccurredAt);
-    }
-
-    [TestMethod]
-    public void BusinessesNeedTheirNameAndType()
-    {
-        var business = Family() with { Segment = CustomerSegment.Business, BusinessType = BusinessType.Restaurant, BusinessName = " Paladar El Sol ", TaxId = " 123 " };
-
-        var contract = Contract.Create(ContractNumber.Create(2027, 2), business, true, "2026-12", Now, Guid.CreateVersion7());
-        var withoutTaxId = Contract.Create(ContractNumber.Create(2027, 3), business with { TaxId = " " }, true, "2026-12", Now, Guid.CreateVersion7());
-        var withoutName = Assert.ThrowsException<ComgasException>(() => Contract.Create(ContractNumber.Create(2027, 4), business with { BusinessName = " " }, true, "v", Now, Guid.CreateVersion7()));
-        var withoutType = Assert.ThrowsException<ComgasException>(() => Contract.Create(ContractNumber.Create(2027, 4), business with { BusinessType = null }, true, "v", Now, Guid.CreateVersion7()));
-
-        Assert.AreEqual(BusinessType.Restaurant, contract.BusinessType);
-        Assert.AreEqual("Paladar El Sol", contract.BusinessName);
-        Assert.AreEqual("123", contract.TaxId);
-        Assert.IsNull(withoutTaxId.TaxId);
-        Assert.AreEqual(ComgasErrors.ContractBusinessDataRequired, withoutName.ErrorType);
-        Assert.AreEqual(ComgasErrors.ContractBusinessDataRequired, withoutType.ErrorType);
     }
 
     [TestMethod]
@@ -167,18 +145,17 @@ public sealed class TestContract
     }
 
     [TestMethod]
-    public void CorrectionsKeepTheSegmentAndRecordWhatChanged()
+    public void CorrectionsRecordWhatChanged()
     {
         var contract = Contract.Create(ContractNumber.Create(2027, 6), Family(), true, "v", Now, Guid.CreateVersion7());
 
         contract.Correct(Family(), "Nada");
-        contract.Correct(Family() with { Segment = CustomerSegment.Business, Phone = new PhoneNumber("+5359999999"), Address = "Calle 2 # 1" }, "Se mudó");
+        contract.Correct(Family() with { Phone = new PhoneNumber("+5359999999"), Address = "Calle 2 # 1" }, "Se mudó");
 
         var change = contract.Changes.Single();
         Assert.AreEqual("Phone,Address", change.ChangedFields);
         Assert.AreEqual("Se mudó", change.Note);
         Assert.IsNull(change.StatusTo);
-        Assert.AreEqual(CustomerSegment.Family, contract.Segment);
         Assert.AreEqual("+5359999999", contract.Phone!.Value);
         Assert.ThrowsException<ArgumentNullException>(() => contract.Correct(null!, "Nota"));
 
@@ -187,16 +164,14 @@ public sealed class TestContract
     }
 
     [TestMethod]
-    public void PurchaseRulesFollowTheSegmentAndTheHeldCylinders()
+    public void EveryOrderTakesUpToTwoNewCylindersAndARefillPerHeldOne()
     {
-        Assert.AreEqual(2, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.NewCylinderWithGas, 0));
-        Assert.AreEqual(1, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.NewCylinderWithGas, 1));
-        Assert.AreEqual(0, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.NewCylinderWithGas, 3));
-        Assert.AreEqual(0, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.Refill, 0));
-        Assert.AreEqual(2, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.Refill, 2));
-        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(CustomerSegment.Family, ProductType.InstallationModule, 0));
-        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(CustomerSegment.Business, ProductType.NewCylinderWithGas, 0));
-        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(CustomerSegment.Business, ProductType.Refill, 12));
+        Assert.AreEqual(2, ContractPurchaseRules.MaxItems(ProductType.NewCylinderWithGas, 0));
+        Assert.AreEqual(2, ContractPurchaseRules.MaxItems(ProductType.NewCylinderWithGas, 12));
+        Assert.AreEqual(0, ContractPurchaseRules.MaxItems(ProductType.Refill, 0));
+        Assert.AreEqual(2, ContractPurchaseRules.MaxItems(ProductType.Refill, 2));
+        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(ProductType.InstallationModule, 0));
+        Assert.AreEqual(10, ContractPurchaseRules.MaxItems(ProductType.Refill, 12));
     }
 
     [TestMethod]
@@ -225,7 +200,7 @@ public sealed class TestContract
     [TestMethod]
     public void AContractOnlyNeedsTheNameAndTheEmailOfItsCustomer()
     {
-        var details = new ContractDetails(CustomerSegment.Family, null, null, null, "Lucía Rodríguez", null, null, "lucia@example.com", null, null, "es");
+        var details = new ContractDetails("Lucía Rodríguez", null, null, "lucia@example.com", null, null, "es");
         var contract = Contract.Create(ContractNumber.Create(2027, 3), details, true, "2026-12", Now, Guid.CreateVersion7());
         var owner = Guid.CreateVersion7();
 
@@ -241,7 +216,7 @@ public sealed class TestContract
     }
 
     private static ContractDetails Family() =>
-        new(CustomerSegment.Family, BusinessType.Church, "Ignorado", "999", " María Pérez García ", new NationalId("85010112345"), new PhoneNumber("+5351234567"), " maria@example.com ", Municipality, " Calle 1 # 23 ", "en");
+        new(" María Pérez García ", new NationalId("85010112345"), new PhoneNumber("+5351234567"), " maria@example.com ", Municipality, " Calle 1 # 23 ", "en");
 
     private sealed class FakeSequence : IContractNumberSequence
     {

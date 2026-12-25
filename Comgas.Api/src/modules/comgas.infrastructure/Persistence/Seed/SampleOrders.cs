@@ -191,10 +191,6 @@ public sealed class SampleOrders(
         var (holder, nationalId, _, province, municipality) = Holders[index];
         var now = clock.UtcNow;
         var details = new ContractDetails(
-            CustomerSegment.Family,
-            null,
-            null,
-            null,
             holder,
             new NationalId(nationalId),
             new PhoneNumber(HolderPhone(index)),

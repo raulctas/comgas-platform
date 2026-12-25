@@ -84,12 +84,6 @@
   gap: var(--space-5);
 }
 
-.business {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
 /* Paso 1 */
 .options {
   display: flex;

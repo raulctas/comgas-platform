@@ -11,7 +11,6 @@ import { TextField } from 'components/text-field';
 import { TextareaField } from 'components/textarea-field';
 import { ApiError } from 'libs/api/api-error';
 import {
-  BUSINESS_TYPES,
   type ContractCorrectionForm,
   contractCorrectionSchema,
   translateError,
@@ -34,7 +33,7 @@ type ContractFormProps = {
   onCancel: () => void;
 };
 
-/** Corrige los datos de un contrato; el tipo no cambia. */
+/** Corrige los datos de un contrato. */
 export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps) => {
   const { t } = useTranslation();
   const update = useUpdateContract(contract.contractNumber);
@@ -48,11 +47,8 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
     setValue,
     formState: { errors },
   } = useForm<ContractCorrectionForm>({
-    resolver: zodResolver(contractCorrectionSchema(contract.segment === 'Business')),
+    resolver: zodResolver(contractCorrectionSchema),
     defaultValues: {
-      businessType: contract.businessType ?? '',
-      businessName: contract.businessName ?? '',
-      taxId: contract.taxId ?? '',
       holderFullName: contract.holderFullName,
       nationalId: contract.nationalId ?? '',
       phone: contract.phone ?? '',
@@ -117,33 +113,6 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
       onSubmit={(event) => void handleSubmit(save)(event)}
     >
       <p className={styles.muted}>{t('managedContract.formHint')}</p>
-      {contract.segment === 'Business' && (
-        <>
-          <SelectField
-            label={t('contractFields.businessType')}
-            placeholder={t('contractFields.businessTypePlaceholder')}
-            required
-            options={BUSINESS_TYPES.map((type) => ({
-              value: type,
-              label: t(`businessType.${type}`),
-            }))}
-            error={translateError(t, errors.businessType)}
-            {...register('businessType')}
-          />
-          <TextField
-            label={t('contractFields.businessName')}
-            required
-            error={translateError(t, errors.businessName)}
-            {...register('businessName')}
-          />
-          <TextField
-            label={t('contractFields.taxId')}
-            required
-            error={translateError(t, errors.taxId)}
-            {...register('taxId')}
-          />
-        </>
-      )}
       <TextField
         label={t('contacts.fullName')}
         required

@@ -26,16 +26,7 @@ internal static class ContractSamples
     public static Contract Family(int sequence = 101) =>
         Contract.Create(
             ContractNumber.Create(2027, sequence),
-            new ContractDetails(CustomerSegment.Family, null, null, null, "María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Municipality, "Calle 1", "en"),
-            true,
-            "2026-12",
-            new DateTime(2026, 12, 14, 0, 0, 0, DateTimeKind.Utc),
-            Guid.CreateVersion7());
-
-    public static Contract Business(string? taxId = "NIT-1") =>
-        Contract.Create(
-            ContractNumber.Create(2027, 102),
-            new ContractDetails(CustomerSegment.Business, BusinessType.Hostel, "Hostal Sol", taxId, "Luis Díaz", new NationalId("70010112345"), new PhoneNumber("+5352222222"), "hostal@example.com", Municipality, "Calle 2", "es"),
+            new ContractDetails("María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Municipality, "Calle 1", "en"),
             true,
             "2026-12",
             new DateTime(2026, 12, 14, 0, 0, 0, DateTimeKind.Utc),
@@ -61,18 +52,15 @@ public sealed class TestGetPurchaseOptionsQueryHandler : QueryHandlerTesterBase<
     }
 
     [TestMethod]
-    [DataRow(false, CustomerSegment.Family, 2)]
-    [DataRow(true, CustomerSegment.Business, 10)]
-    public async Task BeforeTheFirstPurchaseTheCustomerChoosesTheSegment(bool isBusiness, CustomerSegment segment, int maxCylinders)
+    public async Task BeforeTheFirstPurchaseThereAreNoCylindersToRefill()
     {
-        var options = await Sut.Handle(new GetPurchaseOptionsQuery(isBusiness), CancellationToken);
+        var options = await Sut.Handle(new GetPurchaseOptionsQuery(), CancellationToken);
 
-        Assert.AreEqual(segment, options.Segment);
         Assert.IsFalse(options.HasContract);
         Assert.IsNull(options.SuggestedPickupPointId);
         Assert.IsNull(options.SuggestedContactId);
         Assert.IsTrue(options.IsPaymentAvailable);
-        CollectionAssert.AreEqual(new[] { maxCylinders, 0, 10 }, options.Options.Select(option => option.MaxItemsQuantity).ToArray());
+        CollectionAssert.AreEqual(new[] { 2, 0, 10 }, options.Options.Select(option => option.MaxItemsQuantity).ToArray());
         Assert.AreEqual(Refill.Price, options.Options[1].Price);
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
     }
@@ -82,7 +70,7 @@ public sealed class TestGetPurchaseOptionsQueryHandler : QueryHandlerTesterBase<
     {
         GetMock<IUserContextProvider>().SetupGet(users => users.UserId).Returns((Guid?)null);
 
-        var options = await Sut.Handle(new GetPurchaseOptionsQuery(false), CancellationToken);
+        var options = await Sut.Handle(new GetPurchaseOptionsQuery(), CancellationToken);
 
         Assert.IsFalse(options.HasContract);
         CollectionAssert.AreEqual(new[] { 2, 0, 10 }, options.Options.Select(option => option.MaxItemsQuantity).ToArray());
@@ -98,10 +86,10 @@ public sealed class TestGetPurchaseOptionsQueryHandler : QueryHandlerTesterBase<
         Owns(contract);
         GetMock<ICylinderRepository>().Setup(cylinders => cylinders.CountHeldBy(contract.Id, CancellationToken)).ReturnsAsync(1);
 
-        var options = await Sut.Handle(new GetPurchaseOptionsQuery(true), CancellationToken);
+        var options = await Sut.Handle(new GetPurchaseOptionsQuery(), CancellationToken);
 
-        Assert.AreEqual((CustomerSegment.Family, true, point, contact, 1), (options.Segment, options.HasContract, options.SuggestedPickupPointId, options.SuggestedContactId, options.HeldCylindersQuantity));
-        CollectionAssert.AreEqual(new[] { 1, 1, 10 }, options.Options.Select(option => option.MaxItemsQuantity).ToArray());
+        Assert.AreEqual((true, point, contact, 1), (options.HasContract, options.SuggestedPickupPointId, options.SuggestedContactId, options.HeldCylindersQuantity));
+        CollectionAssert.AreEqual(new[] { 2, 1, 10 }, options.Options.Select(option => option.MaxItemsQuantity).ToArray());
     }
 
     [TestMethod]
@@ -111,7 +99,7 @@ public sealed class TestGetPurchaseOptionsQueryHandler : QueryHandlerTesterBase<
         contract.ChangeStatus(ContractStatus.Suspended);
         Owns(contract);
 
-        var exception = await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(new GetPurchaseOptionsQuery(false), CancellationToken));
+        var exception = await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(new GetPurchaseOptionsQuery(), CancellationToken));
 
         Assert.AreEqual(ComgasErrors.ContractNotActive, exception.ErrorType);
     }
@@ -135,7 +123,7 @@ public sealed class TestQueueCommercialContractCopyWhenCreatedContractDomainEven
     [TestMethod]
     public async Task HandleQueuesOneCopyPerCommercialAddress()
     {
-        var contract = ContractSamples.Business();
+        var contract = ContractSamples.Family();
         GetMock<IContractRepository>().Setup(repository => repository.GetById(contract.Id, CancellationToken)).ReturnsAsync(contract);
 
         await Sut.Handle(new CreatedContractDomainEvent(contract.Id, Now), CancellationToken);
@@ -143,48 +131,22 @@ public sealed class TestQueueCommercialContractCopyWhenCreatedContractDomainEven
         CollectionAssert.AreEqual(new[] { "comercial@surl.example", "jefe@surl.example" }, _queued.Select(email => email.RecipientEmail).ToArray());
         Assert.IsTrue(_queued.All(email => email.TemplateCode == EmailTemplateCode.CommercialContractCreated && email.LanguageCode == "es"));
         var data = JsonSerializer.Deserialize<Dictionary<string, string>>(_queued[0].TemplateData)!;
-        Assert.AreEqual("Negocio", data["segment"]);
-        Assert.AreEqual("Hostal Sol (Luis Díaz)", data["holderOrBusiness"]);
-        Assert.AreEqual("NIT-1", data["nationalIdOrTaxId"]);
-        Assert.AreEqual("+5352222222", data["phone"]);
+        Assert.AreEqual("María Pérez García", data["holderFullName"]);
+        Assert.AreEqual("85010112345", data["nationalId"]);
+        Assert.AreEqual("+5351234567", data["phone"]);
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
-    }
-
-    [TestMethod]
-    public async Task HandleShowsOnlyTheNationalIdOfABusinessWithoutTaxId()
-    {
-        var contract = ContractSamples.Business(taxId: null);
-        GetMock<IContractRepository>().Setup(repository => repository.GetById(contract.Id, CancellationToken)).ReturnsAsync(contract);
-
-        await Sut.Handle(new CreatedContractDomainEvent(contract.Id, Now), CancellationToken);
-
-        Assert.AreEqual("70010112345", JsonSerializer.Deserialize<Dictionary<string, string>>(_queued[0].TemplateData)!["nationalIdOrTaxId"]);
     }
 
     [TestMethod]
     public async Task HandleLeavesEmptyWhatTheCustomerHasNotGiven()
     {
-        var details = new ContractDetails(CustomerSegment.Family, null, null, null, "Lucía Rodríguez", null, null, "lucia@example.com", null, null, "es");
+        var details = new ContractDetails("Lucía Rodríguez", null, null, "lucia@example.com", null, null, "es");
         var contract = Contract.Create(ContractNumber.Create(2027, 5), details, true, "v", Now, Guid.CreateVersion7());
         GetMock<IContractRepository>().Setup(repository => repository.GetById(contract.Id, CancellationToken)).ReturnsAsync(contract);
 
         await Sut.Handle(new CreatedContractDomainEvent(contract.Id, Now), CancellationToken);
 
         var data = JsonSerializer.Deserialize<Dictionary<string, string>>(_queued[0].TemplateData)!;
-        Assert.AreEqual((string.Empty, string.Empty), (data["nationalIdOrTaxId"], data["phone"]));
-    }
-
-    [TestMethod]
-    public async Task HandleDescribesAFamily()
-    {
-        var contract = ContractSamples.Family();
-        GetMock<IContractRepository>().Setup(repository => repository.GetById(contract.Id, CancellationToken)).ReturnsAsync(contract);
-
-        await Sut.Handle(new CreatedContractDomainEvent(contract.Id, Now), CancellationToken);
-
-        var data = JsonSerializer.Deserialize<Dictionary<string, string>>(_queued[0].TemplateData)!;
-        Assert.AreEqual("Familia", data["segment"]);
-        Assert.AreEqual("María Pérez García", data["holderOrBusiness"]);
-        Assert.AreEqual("85010112345", data["nationalIdOrTaxId"]);
+        Assert.AreEqual((string.Empty, string.Empty), (data["nationalId"], data["phone"]));
     }
 }

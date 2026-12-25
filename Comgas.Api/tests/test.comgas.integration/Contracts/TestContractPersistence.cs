@@ -46,17 +46,15 @@ public sealed class TestContractPersistence : IntegrationTesterBase
         Assert.AreEqual(contract.Id, byKey!.Id);
         Assert.AreEqual("85010112345", found.NationalId!.Value);
         Assert.AreEqual("+5351234567", found.Phone!.Value);
-        Assert.AreEqual(CustomerSegment.Family, found.Segment);
-        Assert.IsNull(found.BusinessType);
         Assert.AreEqual(MalTiempo, found.PreferredPickupPointId);
         Assert.AreEqual(ContractStatus.Active, found.Status);
         Assert.AreEqual(contract.Id, (await repository.FindByOwner(contract.OwnerUserId!.Value, CancellationToken))!.Id);
         Assert.IsNull(await repository.FindByOwner(Guid.CreateVersion7(), CancellationToken));
         Assert.IsNull(await repository.FindByNumber(ContractNumber.Create(2027, 2), CancellationToken));
         var columns = await check.Database
-            .SqlQuery<string>($"SELECT CONCAT(Contract_Number, '|', ID_Customer_Segment, '|', ID_Contract_Status, '|', National_ID, '|', HEX(ID_Pickup_Point_Preferred)) AS Value FROM Contracts")
+            .SqlQuery<string>($"SELECT CONCAT(Contract_Number, '|', ID_Contract_Status, '|', National_ID, '|', HEX(ID_Pickup_Point_Preferred)) AS Value FROM Contracts")
             .SingleAsync(CancellationToken);
-        Assert.AreEqual("CG-2027-000001-9|1|1|85010112345|0193E2C0000370008000000000000005", columns);
+        Assert.AreEqual("CG-2027-000001-9|1|85010112345|0193E2C0000370008000000000000005", columns);
     }
 
     [TestMethod]
@@ -199,6 +197,27 @@ public sealed class TestContractPersistence : IntegrationTesterBase
         Assert.AreEqual(new PickupPerson(contacts[1].Id, "Pedro Gómez", "90010154321", "+5359999999"), saved.Pickup);
     }
 
+    /// <summary>Los contratos de negocio pasan a ser como los demás; la versión anterior de la API los sigue leyendo.</summary>
+    [TestMethod]
+    public async Task TheMigrationClearsTheBusinessData()
+    {
+        const string Name = "comgas_business_migration";
+        await using var context = await NewDatabase(Name);
+        new ContractRepository(context).Insert(Family(ContractNumber.Create(2027, 1), Guid.CreateVersion7()));
+        await UnitOfWork(context).CommitAsync(CancellationToken);
+        await context.GetService<IMigrator>().MigrateAsync("20261225123210_AddContacts", CancellationToken);
+        await context.Database.ExecuteSqlAsync($"UPDATE Contracts SET ID_Customer_Segment = 2, ID_Business_Type = 4, Business_Name = 'Hostal Sol', Tax_ID = '123'", CancellationToken);
+
+        await context.Database.MigrateAsync(CancellationToken);
+        new ContractRepository(context).Insert(Family(ContractNumber.Create(2027, 2), Guid.CreateVersion7()));
+        await UnitOfWork(context).CommitAsync(CancellationToken);
+
+        var rows = await context.Database
+            .SqlQuery<string>($"SELECT CONCAT_WS('|', ID_Customer_Segment, ID_Business_Type, Business_Name, Tax_ID) AS Value FROM Contracts")
+            .ToListAsync(CancellationToken);
+        CollectionAssert.AreEqual(new[] { "1", "1" }, rows);
+    }
+
     private static Contact Contact(Guid owner, string name, string nationalId) => new(owner, name, new NationalId(nationalId), new PhoneNumber("+5351234567"));
 
     private static async Task<Guid> NewCustomer(ComgasDbContext context, string email)
@@ -212,7 +231,7 @@ public sealed class TestContractPersistence : IntegrationTesterBase
     private static Contract Family(ContractNumber number, Guid key) =>
         Contract.Create(
             number,
-            new ContractDetails(CustomerSegment.Family, null, null, null, "María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Cruces, "Calle 1", "es"),
+            new ContractDetails("María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Cruces, "Calle 1", "es"),
             true,
             "2026-12",
             Now,

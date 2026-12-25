@@ -59,7 +59,7 @@ public sealed class TestDelivery
     [TestMethod]
     public void TheLongestDeliveryFitsInTheHistoryAndAModuleMovesNoCylinder()
     {
-        var many = Place(ProductType.Refill, 10, CustomerSegment.Business);
+        var many = Place(ProductType.Refill, 10);
         var empties = Enumerable.Range(0, 10).Select(index => Full($"VACIO-CON-UN-NUMERO-LARGO-{index:0000}")).ToList();
         empties.ForEach(cylinder => cylinder.AssignTo(many.ContractId, null));
         many.Deliver([.. Enumerable.Range(0, 10).Select(index => (Full($"LLENO-CON-UN-NUMERO-LARGO-{index:0000}"), 22.5m))], empties, At);
@@ -122,14 +122,13 @@ public sealed class TestDelivery
 
     private static Order RefillOrder() => Place(ProductType.Refill, 1);
 
-    private static Order Place(ProductType type, int quantity, CustomerSegment segment = CustomerSegment.Family)
+    private static Order Place(ProductType type, int quantity)
     {
         var product = Product.Create("producto", "Producto", type, type == ProductType.InstallationModule ? null : 10, Money.Dollars(39), 1);
         var municipality = new Municipality(Guid.CreateVersion7(), Guid.CreateVersion7(), "Cruces");
         municipality.Activate();
         var point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [product.Id], 1, true));
-        var business = segment == CustomerSegment.Business;
-        var details = new ContractDetails(segment, business ? BusinessType.Hostel : null, business ? "Hostal" : null, null, "María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", municipality.Id, "Calle 1", "es");
+        var details = new ContractDetails("María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", municipality.Id, "Calle 1", "es");
         var contract = Contract.Create(ContractNumber.Create(2027, 1), details, true, "v", At, Guid.CreateVersion7());
         var (order, _) = Order.Place(ReservationCode.Generate(), contract, point, new PickupPerson(null, "Pedro Autorizado", "90020223456", "+5359999999"), [(product, quantity)], type == ProductType.Refill ? quantity : 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", Guid.CreateVersion7(), null);
         typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(order, OrderStatus.ReadyForPickup);

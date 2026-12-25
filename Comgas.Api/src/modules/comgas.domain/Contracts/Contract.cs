@@ -14,8 +14,6 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
 {
     public const int HolderFullNameMinLength = 2;
     public const int HolderFullNameMaxLength = 120;
-    public const int BusinessNameMaxLength = 150;
-    public const int TaxIdMaxLength = 20;
     public const int EmailMaxLength = 254;
     public const int AddressMaxLength = 250;
     public const int TermsVersionMaxLength = 20;
@@ -49,18 +47,7 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
 
     public ContractNumber Number { get; private set; }
 
-    public CustomerSegment Segment { get; private set; }
-
-    /// <summary>Solo en negocios.</summary>
-    public BusinessType? BusinessType { get; private set; }
-
-    /// <summary>Solo en negocios.</summary>
-    public string? BusinessName { get; private set; }
-
-    /// <summary>NIT del negocio (provisional).</summary>
-    public string? TaxId { get; private set; }
-
-    /// <summary>El cliente, o la persona de contacto en un negocio.</summary>
+    /// <summary>El cliente.</summary>
     public string HolderFullName { get; private set; }
 
     public NationalId? NationalId { get; private set; }
@@ -106,8 +93,7 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
     public bool CanBuy => Status == ContractStatus.Active;
 
     /// <summary>
-    /// Alta: correo válido, nombre de 2 a 120 caracteres; un negocio necesita nombre y tipo; las condiciones tienen que
-    /// estar aceptadas. Publica CreatedContractDomainEvent.
+    /// Alta: correo válido, nombre de 2 a 120 caracteres y las condiciones aceptadas. Publica CreatedContractDomainEvent.
     /// </summary>
     public static Contract Create(ContractNumber number, ContractDetails details, bool acceptsTerms, string termsVersion, DateTime acceptedAt, Guid idempotencyKey)
     {
@@ -160,8 +146,8 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
     }
 
     /// <summary>
-    /// Corrige los datos desde el panel, con una nota. El tipo de contrato no cambia, y uno de baja no se corrige. Los
-    /// pedidos ya hechos conservan los datos que tenían.
+    /// Corrige los datos desde el panel, con una nota. Uno de baja no se corrige. Los pedidos ya hechos
+    /// conservan los datos que tenían.
     /// </summary>
     public void Correct(ContractDetails details, string note)
     {
@@ -172,7 +158,7 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
         }
 
         var before = Fields();
-        Apply(details with { Segment = Segment });
+        Apply(details);
         var changed = Fields().Zip(before).Where(pair => !Equals(pair.First.Value, pair.Second.Value)).Select(pair => pair.First.Name).ToList();
         if (changed.Count > 0)
         {
@@ -197,9 +183,6 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
         (nameof(Email), Email),
         (nameof(MunicipalityId), MunicipalityId),
         (nameof(Address), Address),
-        (nameof(BusinessType), BusinessType),
-        (nameof(BusinessName), BusinessName),
-        (nameof(TaxId), TaxId),
         (nameof(LanguageCode), LanguageCode),
     ];
 
@@ -217,16 +200,6 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
             throw new ArgumentException("The email is not valid.", nameof(details));
         }
 
-        var isBusiness = details.Segment == CustomerSegment.Business;
-        if (isBusiness && (details.BusinessType is null || string.IsNullOrWhiteSpace(details.BusinessName)))
-        {
-            throw new ComgasException(ComgasErrors.ContractBusinessDataRequired, "A business contract needs the business name and type.");
-        }
-
-        Segment = details.Segment;
-        BusinessType = isBusiness ? details.BusinessType : null;
-        BusinessName = isBusiness ? details.BusinessName!.Trim() : null;
-        TaxId = isBusiness && !string.IsNullOrWhiteSpace(details.TaxId) ? details.TaxId.Trim() : null;
         HolderFullName = name;
         NationalId = details.NationalId;
         Phone = details.Phone;
@@ -239,10 +212,6 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
 
 /// <summary>Los datos del cliente en su contrato: los de su cuenta al crearlo, y los que corrija el gestor.</summary>
 public sealed record ContractDetails(
-    CustomerSegment Segment,
-    BusinessType? BusinessType,
-    string? BusinessName,
-    string? TaxId,
     string HolderFullName,
     NationalId? NationalId,
     PhoneNumber? Phone,

@@ -25,10 +25,6 @@ public sealed record ContractChangeDto(
 public sealed record ManagedContractDto(
     string ContractNumber,
     ContractStatus Status,
-    CustomerSegment Segment,
-    BusinessType? BusinessType,
-    string? BusinessName,
-    string? TaxId,
     string HolderFullName,
     string? NationalId,
     string? Phone,
@@ -53,23 +49,14 @@ public interface IManagedContractReadRepository
 }
 
 /// <summary>
-/// PUT ~/management/contracts/{contractNumber}: corrige los datos, con una nota. El tipo de contrato no cambia. RowVersion
-/// es la de la ficha: si alguien lo cambió después, 409.
+/// PUT ~/management/contracts/{contractNumber}: corrige los datos, con una nota. RowVersion es la de la
+/// ficha: si alguien lo cambió después, 409.
 /// </summary>
 public sealed record UpdateContractCommand : Command<ManagedContractDto>
 {
     /// <summary>El de la ruta.</summary>
     [JsonIgnore]
     public string ContractNumber { get; init; } = string.Empty;
-
-    /// <summary>Solo en negocios.</summary>
-    public BusinessType? BusinessType { get; init; }
-
-    [StringLength(Contract.BusinessNameMaxLength, MinimumLength = 2)]
-    public string? BusinessName { get; init; }
-
-    [StringLength(Contract.TaxIdMaxLength)]
-    public string? TaxId { get; init; }
 
     [Required]
     [StringLength(Contract.HolderFullNameMaxLength, MinimumLength = Contract.HolderFullNameMinLength)]
@@ -162,10 +149,6 @@ public sealed class UpdateContractCommandHandler(
         }
 
         var details = new ContractDetails(
-            contract.Segment,
-            command.BusinessType,
-            command.BusinessName,
-            command.TaxId,
             command.HolderFullName!,
             command.NationalId is null ? null : ContractInput.NationalIdFrom(command.NationalId),
             command.Phone is null ? null : ContractInput.PhoneFrom(command.Phone),

@@ -111,74 +111,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.BusinessType>", b =>
-                {
-                    b.Property<byte>("Id")
-                        .HasColumnType("tinyint unsigned")
-                        .HasColumnName("ID_Business_Type");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
-                        .HasColumnName("Business_Type_Code");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
-                        .HasColumnName("Business_Type_Description");
-
-                    b.HasKey("Id")
-                        .HasName("PK_BusinessTypes");
-
-                    b.ToTable("BusinessTypes", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = (byte)1,
-                            Code = "Mipyme",
-                            Description = "Mipyme"
-                        },
-                        new
-                        {
-                            Id = (byte)2,
-                            Code = "SelfEmployed",
-                            Description = "Self employed"
-                        },
-                        new
-                        {
-                            Id = (byte)3,
-                            Code = "Church",
-                            Description = "Church"
-                        },
-                        new
-                        {
-                            Id = (byte)4,
-                            Code = "Hostel",
-                            Description = "Hostel"
-                        },
-                        new
-                        {
-                            Id = (byte)5,
-                            Code = "Restaurant",
-                            Description = "Restaurant"
-                        },
-                        new
-                        {
-                            Id = (byte)6,
-                            Code = "ForeignCompany",
-                            Description = "Foreign company"
-                        },
-                        new
-                        {
-                            Id = (byte)7,
-                            Code = "Other",
-                            Description = "Other"
-                        });
-                });
-
             modelBuilder.Entity("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.ContractStatus>", b =>
                 {
                     b.Property<byte>("Id")
@@ -220,44 +152,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                             Id = (byte)3,
                             Code = "Terminated",
                             Description = "Terminated"
-                        });
-                });
-
-            modelBuilder.Entity("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.CustomerSegment>", b =>
-                {
-                    b.Property<byte>("Id")
-                        .HasColumnType("tinyint unsigned")
-                        .HasColumnName("ID_Customer_Segment");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
-                        .HasColumnName("Customer_Segment_Code");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
-                        .HasColumnName("Customer_Segment_Description");
-
-                    b.HasKey("Id")
-                        .HasName("PK_CustomerSegments");
-
-                    b.ToTable("CustomerSegments", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = (byte)1,
-                            Code = "Family",
-                            Description = "Family"
-                        },
-                        new
-                        {
-                            Id = (byte)2,
-                            Code = "Business",
-                            Description = "Business"
                         });
                 });
 
@@ -1059,15 +953,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(250)")
                         .HasColumnName("Address");
 
-                    b.Property<string>("BusinessName")
-                        .HasMaxLength(150)
-                        .HasColumnType("varchar(150)")
-                        .HasColumnName("Business_Name");
-
-                    b.Property<byte?>("BusinessType")
-                        .HasColumnType("tinyint unsigned")
-                        .HasColumnName("ID_Business_Type");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("Created_At");
@@ -1150,18 +1035,9 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("Row_Version");
 
-                    b.Property<byte>("Segment")
-                        .HasColumnType("tinyint unsigned")
-                        .HasColumnName("ID_Customer_Segment");
-
                     b.Property<byte>("Status")
                         .HasColumnType("tinyint unsigned")
                         .HasColumnName("ID_Contract_Status");
-
-                    b.Property<string>("TaxId")
-                        .HasMaxLength(20)
-                        .HasColumnType("varchar(20)")
-                        .HasColumnName("Tax_ID");
 
                     b.Property<DateTime>("TermsAcceptedAt")
                         .HasColumnType("datetime(6)")
@@ -1191,9 +1067,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("PK_Contracts");
 
-                    b.HasIndex("BusinessType")
-                        .HasDatabaseName("IDX_Contracts_ID_Business_Type");
-
                     b.HasIndex("IdempotencyKey")
                         .IsUnique()
                         .HasDatabaseName("UK_Contracts_Idempotency_Key");
@@ -1206,9 +1079,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PreferredPickupPointId")
                         .HasDatabaseName("IDX_Contracts_ID_Pickup_Point_Preferred");
-
-                    b.HasIndex("Segment")
-                        .HasDatabaseName("IDX_Contracts_ID_Customer_Segment");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("IDX_Contracts_ID_Contract_Status");
@@ -4565,12 +4435,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Comgas.Domain.Contracts.Contract", b =>
                 {
-                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.BusinessType>", null)
-                        .WithMany()
-                        .HasForeignKey("BusinessType")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .HasConstraintName("FK_Contracts_BusinessTypes");
-
                     b.HasOne("Comgas.Domain.Locations.Municipality", null)
                         .WithMany()
                         .HasForeignKey("MunicipalityId")
@@ -4594,13 +4458,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasForeignKey("PreferredPickupPointId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("FK_Contracts_PickupPoints");
-
-                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.CustomerSegment>", null)
-                        .WithMany()
-                        .HasForeignKey("Segment")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired()
-                        .HasConstraintName("FK_Contracts_CustomerSegments");
 
                     b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Contracts.ContractStatus>", null)
                         .WithMany()

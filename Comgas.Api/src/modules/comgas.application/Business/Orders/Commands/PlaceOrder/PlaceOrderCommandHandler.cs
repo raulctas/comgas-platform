@@ -86,12 +86,7 @@ public sealed class PlaceOrderCommandHandler(
     /// <summary>La primera compra: su contrato, con los datos de la cuenta. Un teléfono sin prefijo no se copia.</summary>
     private async Task<Contract> CreateContract(PlaceOrderCommand command, User account, CancellationToken cancellationToken)
     {
-        var business = command.Business;
         var details = new ContractDetails(
-            business is null ? CustomerSegment.Family : CustomerSegment.Business,
-            business?.BusinessType,
-            business?.BusinessName,
-            business?.TaxId,
             account.FullName,
             null,
             PhoneNumber.TryCreate(account.Phone),
