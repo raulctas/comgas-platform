@@ -82,7 +82,7 @@ export const ProductDetail = () => {
 
       <article className={styles.product}>
         <div className={styles.media}>
-          <ProductImage type={product.type} />
+          <ProductImage type={product.type} loading="eager" />
         </div>
 
         <div className={styles.summary}>

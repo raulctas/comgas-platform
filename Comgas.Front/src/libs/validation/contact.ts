@@ -1,14 +1,8 @@
 import { z } from 'zod';
 
+import { optionalPhone } from './contract';
 import { message } from './messages';
-import {
-  contractNumber,
-  email,
-  mustAccept,
-  optionalReservationCode,
-  optionalText,
-  requiredText,
-} from './rules';
+import { contractNumber, email, mustAccept, optionalReservationCode, requiredText } from './rules';
 
 /** SubmitContactMessageCommand: email o teléfono obligatorio. */
 export const contactMessageSchema = z
@@ -22,7 +16,7 @@ export const contactMessageSchema = z
         message('email'),
       )
       .transform((value) => value || null),
-    phone: optionalText(30),
+    phone: optionalPhone(),
     message: requiredText(10, 4000),
     /** Campo trampa: lo rellenan los robots, nunca una persona. */
     website: z

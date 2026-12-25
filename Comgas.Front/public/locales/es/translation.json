@@ -197,7 +197,12 @@
         ]
       }
     },
-    "illustrativeImage": "Imagen ilustrativa"
+    "illustrativeImage": "Imagen ilustrativa",
+    "imageAlt": {
+      "newCylinder": "Cilindro azul de 10 kg con precinto naranja",
+      "refill": "Cilindro vacío que se cambia por uno lleno",
+      "installationModule": "Regulador, manguera y dos abrazaderas"
+    }
   },
   "pickupPoints": {
     "address": "Dirección",
@@ -224,7 +229,7 @@
       },
       "noDelivery": {
         "title": "Sin gastos de entrega",
-        "text": "Recoges en el punto de entrega que elijas, así que solo pagas el servicio."
+        "text": "Recoges en el punto de entrega que elijas, así que solo pagas los productos."
       }
     }
   },
@@ -245,7 +250,7 @@
   },
   "pickupPointsPage": {
     "title": "Puntos de entrega",
-    "lead": "Aquí recoges tu gas, a partir de las 24 horas del pago. Elige tu provincia y tu municipio para ver la dirección, el horario y los servicios de cada punto.",
+    "lead": "Aquí recoges tu gas, a partir de las 24 horas del pago. Elige tu provincia y tu municipio para ver la dirección, el horario y los productos de cada punto.",
     "quickTitle": "Provincias con puntos de entrega:",
     "noCoverageText": "Estamos ampliando la red de puntos. Si quieres que lleguemos a tu zona, escríbenos.",
     "contactLink": "Escríbenos",
@@ -276,7 +281,7 @@
         "title": "2. Compra",
         "text": ["Se compra desde cualquier país, con una tarjeta emitida fuera de Cuba."],
         "items": [
-          "Elige los servicios: cilindros nuevos, recargas o módulos de instalación.",
+          "Elige los productos: cilindros nuevos, recargas o módulos de instalación.",
           "Elige el punto de entrega y quién va a recogerlo. La primera vez pedimos su nombre, su carné de identidad y un teléfono. Después ya sale guardado.",
           "Indica los datos de quien paga y paga con tarjeta, en dólares estadounidenses."
         ]
@@ -587,7 +592,7 @@
           {
             "q": "¿Hay gastos de entrega?",
             "a": [
-              "No. El pedido se recoge en el punto de entrega elegido, así que solo pagas los servicios."
+              "No. El pedido se recoge en el punto de entrega elegido, así que solo pagas los productos."
             ]
           }
         ]
@@ -666,7 +671,7 @@
     "reservationCode": "El código de reserva tiene 10 letras y números.",
     "acceptPrivacy": "Tienes que aceptar la política de privacidad.",
     "nationalId": "El carné de identidad tiene 11 dígitos, sin espacios ni letras.",
-    "phone": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
+    "phone": "Revisa el teléfono: faltan o sobran cifras. En Cuba son 8 dígitos, por ejemplo 5 123 4567.",
     "acceptTerms": "Tienes que aceptar las condiciones.",
     "country": "Elige el país de quien paga."
   },
@@ -728,7 +733,7 @@
   },
   "orderSummary": {
     "title": "Resumen",
-    "empty": "Todavía no has elegido ningún servicio.",
+    "empty": "Todavía no has elegido ningún producto.",
     "total": "Total",
     "indicative": "Total orientativo: el importe definitivo se calcula al pagar.",
     "pickup": "Recoges en {{name}} a partir de las 24 horas del pago."
@@ -760,7 +765,7 @@
       "unavailable_one": "Ahora no está disponible.",
       "unavailable_other": "Ahora no está disponible.",
       "refillNote": "Quien lo recoja tiene que llevar uno de tus cilindros, vacío y en buen estado. Sin él no se entrega el lleno ni se devuelve el importe.",
-      "chooseOne": "Elige al menos un servicio para continuar.",
+      "chooseOne": "Elige al menos un producto para continuar.",
       "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar.",
       "isBusiness": "Es para un negocio en Cuba (puede tener hasta 10 cilindros)",
       "partial": "Algo de lo que elegiste no se puede comprar con tu cuenta: ya tienes cilindros. Revisa las cantidades antes de continuar.",
@@ -786,7 +791,7 @@
       "pay": "Pagar {{total}}",
       "paySoon": "El pago en línea estará disponible próximamente",
       "errorTitle": "No hemos podido hacer el pedido",
-      "errorChanged": "Algo de lo que elegiste ya no está disponible. Revisa los servicios, el punto de entrega y quién lo recoge.",
+      "errorChanged": "Algo de lo que elegiste ya no está disponible. Revisa los productos, el punto de entrega y quién lo recoge.",
       "errorGeneric": "No se ha cobrado nada. Inténtalo de nuevo en unos minutos.",
       "unconfirmedTitle": "Confirma tu correo para poder pagar",
       "unconfirmedText": "Abre el enlace que te enviamos al crear la cuenta. Hasta entonces no se pueden hacer pedidos."
@@ -1836,7 +1841,7 @@
     "address": "Dirección",
     "municipalityPlaceholder": "Elige el municipio",
     "errors": {
-      "InvalidPhoneNumber": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
+      "InvalidPhoneNumber": "Revisa el teléfono: faltan o sobran cifras. En Cuba son 8 dígitos, por ejemplo 5 123 4567.",
       "InvalidNationalId": "El carné de identidad tiene que tener 11 dígitos.",
       "MunicipalityNotActive": "Todavía no entregamos en ese municipio. Elige otro o vuelve más adelante."
     }
@@ -1857,7 +1862,6 @@
     "nationalId": "Carné de identidad",
     "nationalIdHint": "11 dígitos. Se comprobará al entregar el pedido.",
     "phone": "Teléfono",
-    "phoneHint": "Con prefijo del país, por ejemplo +53 5 123 4567.",
     "save": "Guardar",
     "cancel": "Cancelar",
     "edit": "Editar",
@@ -1873,5 +1877,11 @@
   "accountInvite": {
     "signup": "Crear una cuenta",
     "login": "Iniciar sesión"
+  },
+  "phoneField": {
+    "prefix": "Prefijo del país",
+    "other": "Otro país",
+    "cubaHint": "8 dígitos, por ejemplo 5 123 4567.",
+    "otherHint": "Escribe el prefijo del país y el número, por ejemplo 81 90 1234 5678."
   }
 }

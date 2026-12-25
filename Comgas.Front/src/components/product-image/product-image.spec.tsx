@@ -5,13 +5,16 @@ import { renderWithProviders } from 'test/test-utils';
 import { ProductImage } from './product-image';
 
 describe('ProductImage', () => {
-  it.each(['newCylinder', 'refill', 'installationModule'] as const)(
-    'la ilustración de %s se marca como imagen ilustrativa',
-    (type) => {
-      const { container } = renderWithProviders(<ProductImage type={type} />);
+  it.each([
+    ['newCylinder', 'Cilindro azul de 10 kg con precinto naranja'],
+    ['refill', 'Cilindro vacío que se cambia por uno lleno'],
+    ['installationModule', 'Regulador, manguera y dos abrazaderas'],
+  ] as const)('%s: imagen descrita, en dos tamaños y marcada como ilustrativa', (type, alt) => {
+    renderWithProviders(<ProductImage type={type} />);
 
-      expect(screen.getByText('Imagen ilustrativa')).toBeInTheDocument();
-      expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    },
-  );
+    const image = screen.getByRole('img', { name: alt });
+    expect(image.getAttribute('srcset')).toMatch(/ 600w, .* 1200w$/);
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(screen.getByText('Imagen ilustrativa')).toBeInTheDocument();
+  });
 });

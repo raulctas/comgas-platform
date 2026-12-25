@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { TextareaField } from 'components/textarea-field';
+import { PhoneField } from 'components/phone-field';
 import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
 import { ContactMessageForm, contactMessageSchema, translateError } from 'libs/validation';
@@ -34,6 +35,7 @@ export const ContactForm = () => {
   const [sentCount, setSentCount] = useState(0);
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -71,12 +73,18 @@ export const ContactForm = () => {
           error={translateError(t, errors.email)}
           {...register('email')}
         />
-        <TextField
-          label={t('contactPage.fields.phone')}
-          type="tel"
-          autoComplete="tel"
-          error={translateError(t, errors.phone)}
-          {...register('phone')}
+        <Controller
+          name="phone"
+          control={control}
+          render={({ field }) => (
+            <PhoneField
+              label={t('contactPage.fields.phone')}
+              autoComplete="tel"
+              error={translateError(t, errors.phone)}
+              {...field}
+              value={field.value ?? ''}
+            />
+          )}
         />
       </div>
       <TextareaField

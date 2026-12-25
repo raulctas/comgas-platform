@@ -59,9 +59,9 @@ describe('PickupContacts', () => {
 
     await user.click(screen.getByRole('button', { name: 'Editar a María Pérez García' }));
     const phone = screen.getByRole('textbox', { name: /Teléfono/ });
-    expect(phone).toHaveValue('+5350000101');
+    expect(phone).toHaveValue('50000101');
     await user.clear(phone);
-    await user.type(phone, '+5359999999');
+    await user.type(phone, '59999999');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(card('María Pérez García')).toHaveTextContent('+5359999999'));
   });

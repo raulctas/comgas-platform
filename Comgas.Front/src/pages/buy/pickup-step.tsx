@@ -6,6 +6,7 @@ import { AccountInvite } from 'components/account-invite';
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { SelectField } from 'components/select-field';
+import { withDialingCode } from 'constants/dialing-codes';
 import { routes } from 'constants/routes';
 import type { PickupPoint, PurchaseOptions } from 'interfaces/catalog';
 import { capitalize, formatOpeningHours } from 'libs/format';
@@ -63,7 +64,7 @@ export const PickupStep = ({
   const newContact = useContactForm(
     undefined,
     contacts.length === 0 && user?.countryId === 'CU'
-      ? { fullName: user.fullName, phone: user.phone ?? '' }
+      ? { fullName: user.fullName, phone: withDialingCode(user.phone, user.countryId) }
       : undefined,
   );
   const hasContact = isAdding || contacts.some((contact) => contact.contactId === contactId);

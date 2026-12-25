@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock } from 'lucide-react';
 import { useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -9,8 +9,10 @@ import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
+import { PhoneField } from 'components/phone-field';
 import { TextField } from 'components/text-field';
 import { countryOptions, payerCountry } from 'constants/countries';
+import { withDialingCode } from 'constants/dialing-codes';
 import { routes } from 'constants/routes';
 import { ApiError } from 'libs/api/api-error';
 import { savePurchase } from 'libs/purchase-storage';
@@ -55,6 +57,8 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
   const canPay = isPaymentAvailable && user.isEmailConfirmed;
   const {
     register,
+    control,
+    watch,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<PayerForm>({
@@ -62,12 +66,14 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
     defaultValues: {
       fullName: user.fullName,
       email: user.email,
-      phone: user.phone ?? '',
+      phone: withDialingCode(user.phone, user.countryId),
       countryId: payerCountry(user.countryId),
       acceptsTerms: false,
     },
     mode: 'onTouched',
   });
+
+  const countryId = watch('countryId');
 
   // El resolver ya entrega la salida del esquema, aunque react-hook-form la tipe como el formulario.
   const onSubmit = async (values: PayerForm) => {
@@ -123,12 +129,19 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
           error={translateError(t, errors.email)}
           {...register('email')}
         />
-        <TextField
-          label={t('contactPage.fields.phone')}
-          type="tel"
-          autoComplete="tel"
-          error={translateError(t, errors.phone)}
-          {...register('phone')}
+        <Controller
+          name="phone"
+          control={control}
+          render={({ field }) => (
+            <PhoneField
+              label={t('contactPage.fields.phone')}
+              autoComplete="tel"
+              defaultCountry={countryId}
+              error={translateError(t, errors.phone)}
+              {...field}
+              value={field.value ?? ''}
+            />
+          )}
         />
       </div>
       <SelectField

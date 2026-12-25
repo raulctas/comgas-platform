@@ -197,7 +197,12 @@
         ]
       }
     },
-    "illustrativeImage": "Illustrative image"
+    "illustrativeImage": "Illustrative image",
+    "imageAlt": {
+      "newCylinder": "Blue 10 kg cylinder with an orange seal",
+      "refill": "Empty cylinder exchanged for a full one",
+      "installationModule": "Regulator, hose and two clamps"
+    }
   },
   "pickupPoints": {
     "address": "Address",
@@ -224,7 +229,7 @@
       },
       "noDelivery": {
         "title": "No delivery charges",
-        "text": "You pick up at the point you choose, so you only pay for the service."
+        "text": "You pick up at the point you choose, so you only pay for the products."
       }
     }
   },
@@ -245,7 +250,7 @@
   },
   "pickupPointsPage": {
     "title": "Pickup points",
-    "lead": "This is where you pick up your gas, from 24 hours after payment. Choose your province and municipality to see each point’s address, opening hours and services.",
+    "lead": "This is where you pick up your gas, from 24 hours after payment. Choose your province and municipality to see each point’s address, opening hours and products.",
     "quickTitle": "Provinces with pickup points:",
     "noCoverageText": "We are expanding our network. If you would like us to reach your area, write to us.",
     "contactLink": "Write to us",
@@ -276,7 +281,7 @@
         "title": "2. Buy",
         "text": ["You can buy from any country, with a card issued outside Cuba."],
         "items": [
-          "Choose the services: new cylinders, refills or installation kits.",
+          "Choose the products: new cylinders, refills or installation kits.",
           "Choose the pickup point and who will collect the order. The first time we ask for their name, ID card number and a phone number. After that it is already saved.",
           "Enter the payer’s details and pay by card, in US dollars."
         ]
@@ -589,7 +594,7 @@
           {
             "q": "Are there delivery charges?",
             "a": [
-              "No. The order is collected at the chosen pickup point, so you only pay for the services."
+              "No. The order is collected at the chosen pickup point, so you only pay for the products."
             ]
           }
         ]
@@ -670,7 +675,7 @@
     "reservationCode": "The reservation code has 10 letters and numbers.",
     "acceptPrivacy": "You need to accept the privacy policy.",
     "nationalId": "The ID card number has 11 digits, with no spaces or letters.",
-    "phone": "Enter the phone number with the country code, for example +53 5 123 4567.",
+    "phone": "Check the phone number: digits are missing or extra. In Cuba it has 8 digits, for example 5 123 4567.",
     "acceptTerms": "You need to accept the terms.",
     "country": "Choose the payer’s country."
   },
@@ -732,7 +737,7 @@
   },
   "orderSummary": {
     "title": "Summary",
-    "empty": "You haven’t chosen any service yet.",
+    "empty": "You haven’t chosen any product yet.",
     "total": "Total",
     "indicative": "Indicative total: the final amount is calculated at payment.",
     "pickup": "You pick up at {{name}} from 24 hours after payment."
@@ -764,7 +769,7 @@
       "unavailable_one": "Not available right now.",
       "unavailable_other": "Not available right now.",
       "refillNote": "Whoever collects it must bring one of your cylinders, empty and in good condition. Without it, the full one is not handed over and the amount is not refunded.",
-      "chooseOne": "Choose at least one service to continue.",
+      "chooseOne": "Choose at least one product to continue.",
       "partialRepeat": "Not everything in that order can be bought now. We have added what can: check it before you continue.",
       "isBusiness": "It is for a business in Cuba (up to 10 cylinders)",
       "partial": "Some of what you chose cannot be bought with your account: you already have cylinders. Check the quantities before continuing.",
@@ -790,7 +795,7 @@
       "pay": "Pay {{total}}",
       "paySoon": "Online payment will be available soon",
       "errorTitle": "We could not place the order",
-      "errorChanged": "Something you chose is no longer available. Check the services, the pickup point and who collects it.",
+      "errorChanged": "Something you chose is no longer available. Check the products, the pickup point and who collects it.",
       "errorGeneric": "Nothing was charged. Try again in a few minutes.",
       "unconfirmedTitle": "Confirm your email to be able to pay",
       "unconfirmedText": "Open the link we sent you when you created the account. Until then, orders cannot be placed."
@@ -1840,7 +1845,7 @@
     "address": "Address",
     "municipalityPlaceholder": "Choose the municipality",
     "errors": {
-      "InvalidPhoneNumber": "Write the phone number with the country code, for example +53 5 123 4567.",
+      "InvalidPhoneNumber": "Check the phone number: digits are missing or extra. In Cuba it has 8 digits, for example 5 123 4567.",
       "InvalidNationalId": "The ID card number has 11 digits.",
       "MunicipalityNotActive": "We do not deliver in that municipality yet. Choose another one or come back later."
     }
@@ -1861,7 +1866,6 @@
     "nationalId": "ID card number",
     "nationalIdHint": "11 digits. It will be checked when the order is handed over.",
     "phone": "Phone",
-    "phoneHint": "With the country code, for example +53 5 123 4567.",
     "save": "Save",
     "cancel": "Cancel",
     "edit": "Edit",
@@ -1877,5 +1881,11 @@
   "accountInvite": {
     "signup": "Create an account",
     "login": "Sign in"
+  },
+  "phoneField": {
+    "prefix": "Country dialling code",
+    "other": "Other country",
+    "cubaHint": "8 digits, for example 5 123 4567.",
+    "otherHint": "Enter the country code and the number, for example 81 90 1234 5678."
   }
 }

@@ -43,8 +43,18 @@ describe('contactSchema', () => {
       ),
     ).toEqual({
       nationalId: 'El carné de identidad tiene 11 dígitos, sin espacios ni letras.',
-      phone: 'Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.',
+      phone:
+        'Revisa el teléfono: faltan o sobran cifras. En Cuba son 8 dígitos, por ejemplo 5 123 4567.',
     });
+  });
+
+  it.each([
+    ['+53 5 123 4567', true],
+    ['+53 5 123 456', false],
+    ['+53 5 123 45678', false],
+    ['+34 600 000 000', true],
+  ])('teléfono %s: %s', (phone, isValid) => {
+    expect(contactSchema.safeParse({ ...contact, phone }).success).toBe(isValid);
   });
 
   it('todo es obligatorio', () => {

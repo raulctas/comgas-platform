@@ -1,6 +1,8 @@
+import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
+import { PhoneField } from 'components/phone-field';
 import { TextField } from 'components/text-field';
 import { ApiError } from 'libs/api/api-error';
 import { translateError } from 'libs/validation';
@@ -11,6 +13,7 @@ import type { useContactForm } from './use-contact-form';
 export const ContactFields = ({
   form: {
     register,
+    control,
     formState: { errors },
   },
   error,
@@ -37,14 +40,18 @@ export const ContactFields = ({
         error={translateError(t, errors.nationalId)}
         {...register('nationalId')}
       />
-      <TextField
-        label={t('contacts.phone')}
-        hint={t('contacts.phoneHint')}
-        type="tel"
-        autoComplete="off"
-        required
-        error={translateError(t, errors.phone)}
-        {...register('phone')}
+      <Controller
+        name="phone"
+        control={control}
+        render={({ field }) => (
+          <PhoneField
+            label={t('contacts.phone')}
+            required
+            error={translateError(t, errors.phone)}
+            {...field}
+            value={field.value ?? ''}
+          />
+        )}
       />
       {error && (
         <Alert variant="error">{t(isRepeated ? 'contacts.repeated' : 'contacts.saveError')}</Alert>

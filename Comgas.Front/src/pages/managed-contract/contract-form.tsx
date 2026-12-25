@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { SelectField } from 'components/select-field';
+import { PhoneField } from 'components/phone-field';
 import { TextField } from 'components/text-field';
 import { TextareaField } from 'components/textarea-field';
 import { ApiError } from 'libs/api/api-error';
@@ -41,6 +42,7 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
   const [rowVersion] = useState(contract.rowVersion);
   const {
     register,
+    control,
     handleSubmit,
     watch,
     setValue,
@@ -155,12 +157,17 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
         error={translateError(t, errors.nationalId)}
         {...register('nationalId')}
       />
-      <TextField
-        label={t('contacts.phone')}
-        hint={t('contacts.phoneHint')}
-        type="tel"
-        error={translateError(t, errors.phone)}
-        {...register('phone')}
+      <Controller
+        name="phone"
+        control={control}
+        render={({ field }) => (
+          <PhoneField
+            label={t('contacts.phone')}
+            error={translateError(t, errors.phone)}
+            {...field}
+            value={field.value ?? ''}
+          />
+        )}
       />
       <TextField
         label={t('contractFields.email')}
