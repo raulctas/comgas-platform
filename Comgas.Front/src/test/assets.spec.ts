@@ -41,7 +41,13 @@ describe('imágenes', () => {
     ];
 
     expect(named).toHaveLength(8);
-    expect(named.filter((path) => !projectFiles.includes(join(ROOT, 'public', path)))).toEqual([]);
+    const files = named.map((path) => path.split('?')[0]);
+    expect(files.filter((path) => !projectFiles.includes(join(ROOT, 'public', path)))).toEqual([]);
+
+    // Sin la misma versión en todos, el navegador seguiría mostrando algún icono antiguo.
+    const versions = named.filter((path) => path !== '/og-image.png').map((p) => p.split('?')[1]);
+    expect(new Set(versions).size).toBe(1);
+    expect(versions[0]).toMatch(/^v=\d+$/);
   });
 
   it('las imágenes de mapa de bits son WebP, salvo las de la marca', () => {
