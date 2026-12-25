@@ -55,7 +55,7 @@ Cada carpeta tiene un alias de importación (`components/…`, `pages/…`, etc.
   npx lighthouse http://localhost:4173/buy --form-factor=mobile --chrome-flags="--headless=new --lang=es-ES" --view
   ```
 
-  El SEO sale bajo a propósito mientras la web sea de demostración (`noindex`).
+  En pruebas y en la demostración el SEO sale bajo a propósito: Nginx añade `noindex`.
 
 ## Pruebas de extremo a extremo
 

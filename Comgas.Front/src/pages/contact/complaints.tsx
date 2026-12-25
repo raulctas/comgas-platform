@@ -4,10 +4,9 @@ import { Link } from 'react-router-dom';
 import { routes } from 'constants/routes';
 import { ContentPage } from 'layouts/content-page';
 
-import { ComplaintForm } from './complaint-form';
-import styles from './contact.module.css';
+import { EmailPanel } from './email-panel';
 
-/** Quejas y sugerencias con número de contrato, en su propia página. */
+/** Quejas y sugerencias, en su propia página. */
 export const Complaints = () => {
   const { t } = useTranslation();
 
@@ -17,10 +16,12 @@ export const Complaints = () => {
       lead={t('contactPage.complaint.lead')}
       showContact={false}
     >
-      <section aria-labelledby="complaints-form" className={styles.panel}>
-        <h2 id="complaints-form">{t('contactPage.complaint.formTitle')}</h2>
-        <ComplaintForm />
-      </section>
+      <EmailPanel
+        title={t('contactPage.complaint.formTitle')}
+        text={t('contactPage.complaint.text')}
+        subject={t('contactPage.complaint.subject')}
+        body={t('contactPage.complaint.body')}
+      />
       <p>
         {t('contactPage.complaint.otherQuestions')}{' '}
         <Link to={routes.contact}>{t('nav.items.contact')}</Link>.

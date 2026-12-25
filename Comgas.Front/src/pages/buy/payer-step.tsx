@@ -113,7 +113,7 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
     >
       <p className={styles.muted}>{t('buyPage.payer.lead')}</p>
       <TextField
-        label={t('contactPage.fields.name')}
+        label={t('buyPage.payer.name')}
         autoComplete="name"
         required
         error={translateError(t, errors.fullName)}
@@ -121,7 +121,7 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
       />
       <div className={styles.row}>
         <TextField
-          label={t('contactPage.fields.email')}
+          label={t('buyPage.payer.email')}
           type="email"
           autoComplete="email"
           hint={t('buyPage.payer.emailHint')}
@@ -134,7 +134,7 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
           control={control}
           render={({ field }) => (
             <PhoneField
-              label={t('contactPage.fields.phone')}
+              label={t('buyPage.payer.phone')}
               autoComplete="tel"
               defaultCountry={countryId}
               error={translateError(t, errors.phone)}

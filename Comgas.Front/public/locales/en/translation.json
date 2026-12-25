@@ -648,7 +648,7 @@
           {
             "q": "How do I send a complaint or suggestion?",
             "a": [
-              "Through the complaints and suggestions form. It asks for the contract number, which is on the page of any of your orders. We reply in writing."
+              "By email, from the “Complaints and suggestions” page. If it is about an order, include its code. We reply in writing."
             ]
           }
         ]
@@ -662,10 +662,6 @@
     "maxLength_one": "Enter at most {{count}} character.",
     "maxLength_other": "Enter at most {{count}} characters.",
     "email": "Enter a valid email, for example name@email.com.",
-    "emailOrPhone": "Enter an email or a phone number so we can reply.",
-    "contractNumber": "The contract number looks like this: CG-2027-000123-7.",
-    "reservationCode": "The reservation code has 10 letters and numbers.",
-    "acceptPrivacy": "You need to accept the privacy policy.",
     "nationalId": "The ID card number has 11 digits, with no spaces or letters.",
     "phone": "Check the phone number: digits are missing or extra. In Cuba it has 8 digits, for example 5 123 4567.",
     "acceptTerms": "You need to accept the terms.",
@@ -674,42 +670,22 @@
   "contactPage": {
     "title": "Contact",
     "lead": "Write to us with your questions about the service, the pickup points or your order. We reply in writing.",
-    "channels": {
-      "pending": "We will soon publish the customer service email and phone number here.",
-      "answer": "We reply in writing, to the email or phone number you give us.",
-      "faq": "Many answers are already in the"
-    },
+    "faq": "Many answers are already in the",
     "messageTitle": "Write to us",
-    "messageLead": "For questions about the service, the pickup points or your order.",
-    "fields": {
-      "name": "Name",
-      "email": "Email",
-      "phone": "Phone",
-      "emailOrPhoneHint": "Give an email or a phone number so we can reply.",
-      "message": "Message",
-      "messageHint": "Between 10 and 4,000 characters.",
-      "acceptsPrivacy": "I have read the <privacy>privacy policy</privacy> and agree to my details being used to reply to me."
-    },
-    "send": "Send message",
-    "demoSentTitle": "Sending will be available very soon",
-    "demoSentText": "This is a demo version: your message has not been sent or stored. Thanks for trying it.",
+    "messageLead": "If it is about an order, include its code so we can reply sooner.",
+    "write": "Write an email",
+    "noApp": "If your email app does not open, write to this address from wherever you prefer.",
+    "privacy": "We will only use your details to reply to you, as the <privacy>privacy policy</privacy> explains.",
+    "subject": "Question",
     "complaintLink": "Would you like to send us a complaint or a suggestion? Use",
     "complaint": {
       "title": "Complaints and suggestions",
-      "lead": "With the contract number we can look into your case: it is on the page of any of your orders. We give you a tracking number and reply in writing.",
+      "lead": "Tell us what happened or what you would improve. We look into it and reply in writing.",
       "formTitle": "Send us your complaint or suggestion",
-      "otherQuestions": "For other questions, write to us from",
-      "type": "What would you like to send?",
-      "types": {
-        "Complaint": "A complaint",
-        "Suggestion": "A suggestion"
-      },
-      "contractNumber": "Contract number",
-      "reservationCode": "Order reservation code",
-      "reservationCodeHint": "Optional: if it is about a specific order.",
-      "emailHint": "We will send our reply here.",
-      "message": "Tell us what happened or what you would improve",
-      "send": "Send"
+      "text": "If it is about an order, include its code: you will find it in “My orders”. That way we can look into your case.",
+      "subject": "Complaint or suggestion",
+      "body": "Order code (if it is about one):\n\nWhat happened or what you would improve:\n",
+      "otherQuestions": "For other questions, write to us from"
     }
   },
   "quantity": {
@@ -772,7 +748,10 @@
       "errorChanged": "Something you chose is no longer available. Check the products, the pickup point and who collects it.",
       "errorGeneric": "Nothing was charged. Try again in a few minutes.",
       "unconfirmedTitle": "Confirm your email to be able to pay",
-      "unconfirmedText": "Open the link we sent you when you created the account. Until then, orders cannot be placed."
+      "unconfirmedText": "Open the link we sent you when you created the account. Until then, orders cannot be placed.",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone"
     },
     "collector": {
       "title": "Who collects it?",
@@ -1040,7 +1019,7 @@
       {
         "title": "Complaints",
         "text": [
-          "Through the contact form, with the contract number, or at [[email]]. They are answered within [[period]]."
+          "By email, at [[email]], with the order code. They are answered within [[period]]."
         ]
       },
       {

@@ -1,2 +1,5 @@
+# Pruebas y la demostración no se indexan por la cabecera X-Robots-Tag de Nginx
+# (deploy/server/configure-site.sh); los buscadores tienen que poder entrar para verla.
 User-agent: *
-Disallow: /
+Disallow: /account
+Disallow: /api/
