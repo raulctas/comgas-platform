@@ -1,37 +1,11 @@
-.companies,
 .statements {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-5);
 }
 
-.company {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-6);
-  border-left: var(--space-1) solid var(--color-accent);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.icon,
 .quote {
   color: var(--color-primary);
-}
-
-.role {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-accent-text);
-}
-
-.motto {
-  font-style: italic;
-  color: var(--color-text-muted);
 }
 
 .statement {
@@ -54,7 +28,6 @@
 }
 
 @media (width >= 768px) {
-  .companies,
   .statements {
     grid-template-columns: 1fr 1fr;
   }

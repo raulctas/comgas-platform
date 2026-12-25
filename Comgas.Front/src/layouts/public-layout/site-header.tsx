@@ -113,9 +113,6 @@ export const SiteHeader = () => {
         </button>
 
         <div className={styles.actions}>
-          <ButtonLink to={routes.contract} variant="outline" className={styles.desktopOnly}>
-            {t('nav.contract')}
-          </ButtonLink>
           <ButtonLink to={routes.buy}>{t('nav.buy')}</ButtonLink>
           <div className={styles.desktopOnly}>
             <LanguageSelector tone="dark" />

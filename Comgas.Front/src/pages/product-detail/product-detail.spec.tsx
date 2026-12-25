@@ -33,10 +33,6 @@ describe('ProductDetail', () => {
       'href',
       '/buy?product=recarga-10kg',
     );
-    expect(screen.getByRole('link', { name: 'Contrátate primero' })).toHaveAttribute(
-      'href',
-      '/contract',
-    );
     expect(screen.getByText('Imagen ilustrativa')).toBeInTheDocument();
     expect(document.title).toBe('Recarga de 10 kg · COMGAS');
   });

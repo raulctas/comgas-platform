@@ -67,25 +67,22 @@ describe('AccountContracts', () => {
     ]);
     const { container } = renderPage();
 
-    expect(await screen.findByRole('heading', { name: 'CG-2027-000101-7' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Mis contratos' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'María Pérez García' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Para quién compro' })).toBeInTheDocument();
     expect(screen.getAllByText('Cruces, Cienfuegos', { exact: false })).toHaveLength(2);
     expect(screen.getByText('Activo')).toBeInTheDocument();
     expect(screen.getByText('Suspendido')).toBeInTheDocument();
-    expect(screen.getByText('Paladar El Sol')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Paladar El Sol' })).toBeInTheDocument();
     expect(screen.getAllByText('María Pérez García')).toHaveLength(2);
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('sin contratos, invita a contratar', async () => {
+  it('si no ha comprado para nadie, invita a comprar', async () => {
     mockGet(customer);
     renderPage();
 
-    expect(await screen.findByText(/Aún no tienes ningún contrato/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Contratar el servicio' })).toHaveAttribute(
-      'href',
-      '/contract',
-    );
+    expect(await screen.findByText(/Todavía no has comprado para nadie/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Hacer un pedido' })).toHaveAttribute('href', '/buy');
   });
 
   it('añade un contrato existente con su número y el carné del titular', async () => {
@@ -132,7 +129,9 @@ describe('AccountContracts', () => {
     });
     renderPage();
 
-    expect(await screen.findByText('No hemos podido cargar tus contratos')).toBeInTheDocument();
+    expect(
+      await screen.findByText('No hemos podido cargar para quién compras'),
+    ).toBeInTheDocument();
   });
 
   it('sin sesión lleva al acceso, y un gestor va a Mi cuenta', async () => {

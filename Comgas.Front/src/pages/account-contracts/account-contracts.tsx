@@ -11,6 +11,7 @@ import { ApiError } from 'libs/api/api-error';
 import { formatDate } from 'libs/format';
 import {
   AccountContract,
+  personName,
   useAccountContracts,
   useLinkAccountContract,
 } from 'queries/account-contracts';
@@ -18,7 +19,7 @@ import {
 import styles from './account-contracts.module.css';
 import { CustomerOnly } from './customer-only';
 
-/** /account/contracts: los contratos de la cuenta del cliente y el formulario para añadir uno existente. */
+/** /account/contracts: para quién compra el cliente (los contratos de su cuenta) y el formulario para añadir uno existente. */
 export const AccountContracts = () => (
   <CustomerOnly>
     <AccountContractsPage />
@@ -41,8 +42,7 @@ const AccountContractsPage = () => {
       )}
       {contracts.data?.length === 0 && (
         <p className={styles.empty}>
-          {t('accountContracts.empty')}{' '}
-          <Link to={routes.contract}>{t('accountContracts.contractNew')}</Link>
+          {t('accountContracts.empty')} <Link to={routes.buy}>{t('myOrders.buy')}</Link>
         </p>
       )}
       {contracts.data && contracts.data.length > 0 && (
@@ -62,7 +62,7 @@ const ContractCard = ({ contract }: { contract: AccountContract }) => {
   return (
     <li className={styles.card}>
       <div className={styles.cardHeader}>
-        <h2>{contract.contractNumber}</h2>
+        <h2>{personName(contract)}</h2>
         <span className={`${styles.status} ${styles[contract.status]}`}>
           {t(`accountContracts.status.${contract.status}`)}
         </span>
@@ -74,14 +74,10 @@ const ContractCard = ({ contract }: { contract: AccountContract }) => {
         </div>
         {contract.businessName && (
           <div>
-            <dt>{t('accountContracts.business')}</dt>
-            <dd>{contract.businessName}</dd>
+            <dt>{t('accountContracts.contact')}</dt>
+            <dd>{contract.holderFullName}</dd>
           </div>
         )}
-        <div>
-          <dt>{t('accountContracts.holder')}</dt>
-          <dd>{contract.holderFullName}</dd>
-        </div>
         <div>
           <dt>{t('accountContracts.municipality')}</dt>
           <dd>
@@ -95,6 +91,10 @@ const ContractCard = ({ contract }: { contract: AccountContract }) => {
         <div>
           <dt>{t('accountContracts.since')}</dt>
           <dd>{formatDate(contract.createdAt, i18n.language)}</dd>
+        </div>
+        <div>
+          <dt>{t('accountContracts.number')}</dt>
+          <dd>{contract.contractNumber}</dd>
         </div>
       </dl>
     </li>

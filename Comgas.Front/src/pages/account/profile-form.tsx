@@ -6,6 +6,7 @@ import { Button } from 'components/button';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { residenceOptions } from 'constants/countries';
+import { formatLanguage } from 'libs/format';
 import { CurrentUser, useUpdateProfile } from 'queries/accounts';
 
 import styles from './account.module.css';
@@ -22,7 +23,6 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
   });
   const set = (field: keyof typeof form) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
-  const languages = new Intl.DisplayNames([i18n.language], { type: 'language' });
 
   return (
     <form
@@ -64,7 +64,10 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
         label={t('accountPage.details.language')}
         hint={t('accountPage.details.languageHint')}
         required
-        options={['es', 'en'].map((code) => ({ value: code, label: languages.of(code) ?? code }))}
+        options={['es', 'en'].map((code) => ({
+          value: code,
+          label: formatLanguage(code, i18n.language),
+        }))}
         value={form.languageCode}
         onChange={set('languageCode')}
       />

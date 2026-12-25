@@ -3,16 +3,14 @@ import { ArrowRight, Building2, House, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
-import { Breadcrumbs } from 'components/breadcrumbs';
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
-import { usePageTitle } from 'hooks/use-page-title';
 import { ApiError } from 'libs/api/api-error';
 import {
   BUSINESS_TYPES,
@@ -25,18 +23,7 @@ import type { CurrentUser } from 'queries/accounts';
 import { useCreateContract } from 'queries/contracts';
 import { useMunicipalities, useProvinces } from 'queries/coverage';
 
-import { AccountGate } from '../account-gate';
-import styles from './contract.module.css';
-
-/** Lo que muestra la pantalla de contrato creado: la respuesta de la API y el correo escrito. */
-export interface ContractCreatedState {
-  contractNumber: string;
-  holderMaskedName: string;
-  municipalityName: string;
-  email: string;
-  /** Servicio que venía a comprar (?product=), para seguir con él. */
-  product?: string;
-}
+import styles from './person-form.module.css';
 
 const EMPTY: ContractForm = {
   segment: 'Family',
@@ -70,11 +57,19 @@ const SEGMENTS = [
   { value: 'Business', Icon: Building2 },
 ] as const;
 
-/** El formulario, ya con la sesión de un cliente: el contrato queda en su cuenta. */
-const ContractFields = ({ user }: { user: CurrentUser }) => {
+interface PersonFormProps {
+  user: CurrentUser;
+  /** Con el número de su contrato, cuando ya está en la cuenta. */
+  onCreated: (contractNumber: string) => void;
+}
+
+/**
+ * Los datos de una persona o un negocio nuevos, dentro de la compra. Al continuar se crea su contrato
+ * (POST ~/contracts) en la cuenta, sin que el cliente tenga que saberlo. Valida como la API; un reintento del mismo
+ * formulario no crea otro.
+ */
+export const PersonForm = ({ user, onCreated }: PersonFormProps) => {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const createContract = useCreateContract();
   // Una clave por formulario: si el envío se repite (doble clic, red), la API devuelve el mismo contrato.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -122,14 +117,7 @@ const ContractFields = ({ user }: { user: CurrentUser }) => {
         languageCode: i18n.resolvedLanguage === 'en' ? 'en' : 'es',
         idempotencyKey,
       });
-      const state: ContractCreatedState = {
-        contractNumber: created.contractNumber,
-        holderMaskedName: created.holderMaskedName,
-        municipalityName: created.municipalityName || (municipality?.name ?? ''),
-        email: command.email,
-        product: searchParams.get('product') ?? undefined,
-      };
-      navigate(routes.contractCreated, { state });
+      onCreated(created.contractNumber);
     } catch {
       // El aviso sale del estado de la mutación.
     }
@@ -367,51 +355,8 @@ const ContractFields = ({ user }: { user: CurrentUser }) => {
         isLoading={isSubmitting || createContract.isPending}
         iconEnd={<ArrowRight aria-hidden="true" size={20} />}
       >
-        {t('contractPage.submit')}
+        {t('buyPage.continue')}
       </Button>
     </form>
-  );
-};
-
-/**
- * Contratar (POST ~/contracts), con la cuenta de un cliente: familia o negocio, titular y contacto, domicilio con
- * aviso de los puntos cercanos, y aceptaciones. Valida como la API, crea el contrato y
- * pasa a la pantalla con su número. Un reintento del mismo formulario no crea otro.
- */
-export const Contract = () => {
-  const { t } = useTranslation();
-  usePageTitle(t('contractPage.title'));
-
-  return (
-    <div className={styles.page}>
-      <Breadcrumbs
-        items={[{ label: t('common.home'), to: routes.home }, { label: t('contractPage.title') }]}
-      />
-
-      <header className={styles.header}>
-        <p className={styles.step}>{t('contractPage.step')}</p>
-        <h1>{t('contractPage.heading')}</h1>
-        <p className={styles.lead}>{t('contractPage.lead')}</p>
-      </header>
-
-      <div className={styles.layout}>
-        <AccountGate title={t('contractPage.account.title')} text={t('contractPage.account.text')}>
-          {(user) => <ContractFields user={user} />}
-        </AccountGate>
-
-        <aside className={styles.aside}>
-          <h2>{t('contractPage.aside.title')}</h2>
-          <ol>
-            <li>{t('contractPage.aside.step1')}</li>
-            <li>{t('contractPage.aside.step2')}</li>
-            <li>{t('contractPage.aside.step3')}</li>
-          </ol>
-          <p className={styles.already}>
-            {t('contractPage.aside.already')}{' '}
-            <Link to={routes.buy}>{t('contractPage.aside.buyLink')}</Link>
-          </p>
-        </aside>
-      </div>
-    </div>
   );
 };

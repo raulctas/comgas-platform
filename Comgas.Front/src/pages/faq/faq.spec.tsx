@@ -19,7 +19,7 @@ describe('Faq', () => {
     await user.click(question);
 
     expect(details).toHaveAttribute('open');
-    expect(screen.getByText(/El código QR que llega por correo/)).toBeVisible();
+    expect(screen.getByText(/el código QR que llega por correo/)).toBeVisible();
   });
 
   it('se traduce al inglés', () => {

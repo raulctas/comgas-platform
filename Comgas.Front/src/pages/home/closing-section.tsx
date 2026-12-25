@@ -22,9 +22,6 @@ export const ClosingSection = () => {
           <ButtonLink to={routes.buy} size="lg">
             {t('home.hero.buyCta')}
           </ButtonLink>
-          <ButtonLink to={routes.contract} size="lg" variant="secondary">
-            {t('home.hero.contractCta')}
-          </ButtonLink>
         </div>
       </div>
     </section>

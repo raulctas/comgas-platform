@@ -63,7 +63,7 @@ describe('Account', () => {
     expect(await screen.findByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument();
     expect(screen.getByText('clara@correo.example')).toBeInTheDocument();
     expect(screen.getAllByText('Sin indicar')).toHaveLength(2);
-    expect(screen.getByText('español')).toBeInTheDocument();
+    expect(screen.getByText('Español')).toBeInTheDocument();
     expect(screen.queryByText('Doble factor')).not.toBeInTheDocument();
   });
 
@@ -206,23 +206,12 @@ describe('Mi cuenta de un cliente', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('sin contrato lleva a contratar; con contrato y sin pedidos, a comprar', async () => {
-    mockCustomer({ '/orders': orders([]), '/accounts/me/contracts': [] });
-    const { unmount } = renderAccount();
-    expect(await screen.findByText(/necesitas un contrato/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Contratar/ })).toHaveAttribute('href', '/contract');
-    unmount();
-    vi.restoreAllMocks();
-
-    mockCustomer({
-      '/orders': orders([]),
-      '/accounts/me/contracts': DEMO_CUSTOMER_CONTRACTS,
-    });
+  it('sin pedidos lleva a comprar', async () => {
+    mockCustomer({ '/orders': orders([]) });
     renderAccount();
-    expect(await screen.findByRole('link', { name: 'Hacer un pedido' })).toHaveAttribute(
-      'href',
-      '/buy',
-    );
+
+    expect(await screen.findByText(/Todavía no has hecho ningún pedido/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Hacer un pedido' })).toHaveAttribute('href', '/buy');
   });
 
   it('si el último pedido no se puede leer, lo dice', async () => {
@@ -254,6 +243,7 @@ describe('Mi cuenta de un cliente', () => {
     await user.type(name, 'Lucía R. Soto ');
     await user.clear(screen.getByLabelText(/Teléfono/));
     await user.selectOptions(screen.getByLabelText(/País/), 'CU');
+    expect(screen.getByRole('option', { name: 'Inglés' })).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/Idioma/), 'en');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText(/No hemos podido guardar los cambios/)).toBeInTheDocument();

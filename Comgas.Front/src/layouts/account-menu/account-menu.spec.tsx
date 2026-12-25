@@ -67,7 +67,7 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('link', { name: 'Gestores' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Productos y precios' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Puntos de entrega' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Contrato' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Para quién compro' })).not.toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -86,7 +86,7 @@ describe('AccountMenu', () => {
       'href',
       '/account/my-orders',
     );
-    expect(screen.getByRole('link', { name: 'Mi contrato' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Para quién compro' })).toHaveAttribute(
       'href',
       '/account/contracts',
     );

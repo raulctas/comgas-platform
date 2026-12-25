@@ -85,8 +85,7 @@
 
 .productGrid,
 .pointGrid,
-.steps,
-.companies {
+.steps {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-5);
@@ -148,39 +147,6 @@
 
 .finderHint,
 .finderCount {
-  color: var(--color-text-muted);
-}
-
-/* Quién es quién */
-.company {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-6);
-  border-left: var(--space-1) solid var(--color-accent);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.companyIcon {
-  color: var(--color-primary);
-}
-
-.companyRole {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-accent-text);
-}
-
-.companyName {
-  font-size: var(--font-size-xl);
-}
-
-.companyCountry {
-  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
@@ -260,7 +226,6 @@
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   }
 
-  .companies,
   .finderFields {
     grid-template-columns: 1fr 1fr;
   }

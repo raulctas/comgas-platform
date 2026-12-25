@@ -29,10 +29,10 @@ test.describe('compra', () => {
     await signIn(page);
     await expect(page).toHaveURL(/\/buy\?product=recarga-10kg$/);
 
-    // 1. Contrato de la cuenta con 2 cilindros.
-    await main.getByRole('radio', { name: /CG-2027-000102-5/ }).check();
-    await expect(main.getByText('Y. Rodríguez L. · Abreus, Cienfuegos')).toBeVisible();
-    await main.getByRole('button', { name: 'Sí, continuar' }).click();
+    // 1. Una persona de la cuenta con 2 cilindros.
+    await main.getByRole('radio', { name: /Yamila Rodríguez López/ }).check();
+    await expect(main.getByText('Familia · 2 cilindros propios')).toBeVisible();
+    await main.getByRole('button', { name: 'Continuar' }).click();
 
     // 2. Servicios: la recarga llega marcada; añade un módulo.
     await expect(main.getByRole('group', { name: 'Recarga de 10 kg' })).toContainText('1');
@@ -48,7 +48,7 @@ test.describe('compra', () => {
 
     // 4. Pagador (con los datos de la cuenta), quién recoge y Pagar.
     await expect(main.getByRole('textbox', { name: /Correo/ })).toHaveValue('cliente@example.com');
-    await expect(main.getByRole('radio', { name: /El titular del contrato/ })).toBeChecked();
+    await expect(main.getByRole('radio', { name: /Quien recibe el gas/ })).toBeChecked();
     await expect(main.getByRole('combobox', { name: /País/ })).toHaveValue('ES');
     await main.getByRole('checkbox', { name: /condiciones de venta/ }).check();
 
@@ -64,12 +64,12 @@ test.describe('compra', () => {
     await expect(main.getByRole('button', { name: /Pagar/ })).toHaveCount(0);
   });
 
-  test('un contrato suspendido no puede comprar', async ({ page }) => {
+  test('para quien tiene el servicio suspendido no se puede comprar', async ({ page }) => {
     await loginAsCustomer(page);
-    await page.getByRole('radio', { name: /CG-2027-000104-1/ }).check();
+    await page.getByRole('radio', { name: /Rosa Gómez Pérez/ }).check();
 
-    await expect(page.getByText('Este contrato no está activo')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sí, continuar' })).toHaveCount(0);
+    await expect(page.getByText('Ahora no se puede comprar para esta persona')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Continuar' })).toHaveCount(0);
   });
 
   test('mis pedidos → repetir un pedido', async ({ page }) => {

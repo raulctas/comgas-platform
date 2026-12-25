@@ -26,20 +26,20 @@ const renderBuy = async (route = '/buy', language = 'es', waitForContracts = tru
   // La primera vez se carga el flujo entero: con la máquina ocupada tarda más de un segundo.
   await screen.findByRole(
     'region',
-    { name: language === 'es' ? /Contrato/ : /Contract/ },
+    { name: language === 'es' ? /Para quién es/ : /Who is it for/ },
     { timeout: 5000 },
   );
   if (waitForContracts) {
-    await screen.findByRole('radio', { name: /CG-2027-000101-7/ });
+    await screen.findByRole('radio', { name: /María Pérez García/ });
   }
   return result;
 };
 
 const step = (name: RegExp | string) => screen.getByRole('region', { name });
 
-const useContract = async (user: User, contractNumber: string) => {
-  await user.click(screen.getByRole('radio', { name: new RegExp(contractNumber) }));
-  await user.click(await screen.findByRole('button', { name: 'Sí, continuar' }));
+const choosePerson = async (user: User, name: string) => {
+  await user.click(screen.getByRole('radio', { name: new RegExp(name) }));
+  await user.click(await screen.findByRole('button', { name: 'Continuar' }));
 };
 
 /** La cuenta tiene solo estos contratos; lo demás, como siempre. */
@@ -75,10 +75,10 @@ describe('Buy', () => {
       expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1'),
     );
     expect(step(/Qué necesitas/)).toHaveAttribute('aria-current', 'step');
-    expect(within(step(/Contrato/)).getByText('CG-2027-000102-5')).toBeInTheDocument();
+    expect(within(step(/Para quién es/)).getByText('Yamila Rodríguez López')).toBeInTheDocument();
 
-    await user.click(within(step(/Contrato/)).getByRole('button', { name: /Cambiar/ }));
-    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    await user.click(within(step(/Para quién es/)).getByRole('button', { name: /Cambiar/ }));
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
   });
 
   it('repite un pedido: mismo contrato, servicios y punto, sin lo que hubiera a medias', async () => {
@@ -92,7 +92,7 @@ describe('Buy', () => {
     await waitFor(() =>
       expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('2'),
     );
-    expect(within(step(/Contrato/)).getByText('CG-2027-000102-5')).toBeInTheDocument();
+    expect(within(step(/Para quién es/)).getByText('Yamila Rodríguez López')).toBeInTheDocument();
     expect(screen.queryByText(/No todo lo de aquel pedido/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
     expect(await screen.findByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
@@ -123,49 +123,96 @@ describe('Buy', () => {
     });
     await renderBuy(`/buy?repeat=${DEMO_ORDER.reservationCode}`);
 
-    expect(step(/Contrato/)).toHaveAttribute('aria-current', 'step');
-    await useContract(user, 'CG-2027-000102-5');
+    expect(step(/Para quién es/)).toHaveAttribute('aria-current', 'step');
+    await choosePerson(user, 'Yamila Rodríguez López');
     expect(await screen.findByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('0');
   });
 
   it('si el pedido que se repite no es de la cuenta, se compra desde cero', async () => {
     await renderBuy('/buy?repeat=ZZZZZZZZZZ');
 
-    expect(step(/Contrato/)).toHaveAttribute('aria-current', 'step');
+    expect(step(/Para quién es/)).toHaveAttribute('aria-current', 'step');
   });
 
   it('un único contrato suspendido explica por qué no se puede comprar', async () => {
     withContracts([contract('CG-2027-000104-1')]);
     await renderBuy('/buy', 'es', false);
 
-    expect(await screen.findByText('Este contrato no está activo')).toBeInTheDocument();
-    expect(step(/Contrato/)).toHaveAttribute('aria-current', 'step');
+    expect(
+      await screen.findByText('Ahora no se puede comprar para esta persona'),
+    ).toBeInTheDocument();
+    expect(step(/Para quién es/)).toHaveAttribute('aria-current', 'step');
   });
 
-  it('sin contratos lleva a contratar sin perder el servicio elegido', async () => {
-    withContracts([]);
-    await renderBuy('/buy?product=recarga-10kg', 'es', false);
+  /** Los datos de alguien nuevo, con las condiciones aceptadas. */
+  const fillPerson = async (user: User, name: string) => {
+    await user.type(await screen.findByRole('textbox', { name: /Nombre y apellidos/ }), name);
+    await user.type(screen.getByRole('textbox', { name: /Carné de identidad/ }), '85010112345');
+    await user.type(screen.getByRole('textbox', { name: /Teléfono/ }), '+5351234567');
+    await user.type(screen.getByRole('textbox', { name: /Correo/ }), 'elena@example.com');
+    const province = screen.getByRole('combobox', { name: /Provincia/ });
+    await waitFor(() => expect(province).toBeEnabled());
+    await user.selectOptions(province, 'Cienfuegos');
+    const municipality = screen.getByRole('combobox', { name: /Municipio/ });
+    await waitFor(() => expect(municipality).toBeEnabled());
+    await user.selectOptions(municipality, 'Cruces');
+    await user.type(screen.getByRole('textbox', { name: /Dirección/ }), 'Calle Martí 12');
+    await user.click(screen.getByRole('checkbox', { name: /condiciones del contrato/ }));
+    await user.click(screen.getByRole('checkbox', { name: /política de privacidad/ }));
+  };
 
-    expect(await screen.findByText('Aún no tienes contratos en tu cuenta')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Contratar/ })).toHaveAttribute(
-      'href',
-      '/contract?product=recarga-10kg',
+  it('la primera compra pide los datos de la persona y sigue en los servicios, con el que miraba', async () => {
+    const user = userEvent.setup();
+    let isAdded = false;
+    const get = apiClient.get.bind(apiClient);
+    vi.spyOn(apiClient, 'get').mockImplementation((async (url: string, config?: object) => {
+      const response = await get<{ holderFullName: string }[]>(url, config);
+      return url === '/accounts/me/contracts'
+        ? { data: isAdded ? response.data.slice(0, 1) : [] }
+        : response;
+    }) as typeof apiClient.get);
+    const post = apiClient.post.bind(apiClient);
+    vi.spyOn(apiClient, 'post').mockImplementation((async (url: string, body?: unknown) => {
+      const response = await post(url, body);
+      isAdded = true;
+      return response;
+    }) as typeof apiClient.post);
+    await renderBuy('/buy?product=cilindro-nuevo-10kg', 'es', false);
+
+    expect(await screen.findByText(/Dinos quién recibe el gas/)).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Otra persona/ })).not.toBeInTheDocument();
+    await fillPerson(user, 'Elena Suárez Mora');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('group', { name: 'Cilindro nuevo con gas' })).toHaveTextContent('1'),
     );
-  });
-
-  it('el contrato recién creado viene elegido, y lo guardado de otro no vale', async () => {
-    sessionStorage.setItem(
-      'comgas.purchase',
-      JSON.stringify({ contractNumber: 'CG-2027-000103-3', lines: { x: 3 } }),
-    );
-    await renderBuy('/buy?contract=CG-2027-000101-7', 'es', false);
-
-    expect(await screen.findByText('CG-2027-000101-7')).toBeInTheDocument();
     expect(step(/Qué necesitas/)).toHaveAttribute('aria-current', 'step');
-    expect(JSON.parse(sessionStorage.getItem('comgas.purchase')!)).toMatchObject({
-      contractNumber: 'CG-2027-000101-7',
-      lines: {},
-    });
+    expect(within(step(/Para quién es/)).getByText('Elena Suárez Mora')).toBeInTheDocument();
+    // El número de contrato se queda por dentro.
+    expect(screen.queryByText(/CG-\d{4}/)).not.toBeInTheDocument();
+  });
+
+  it('añade a otra persona sin salir de la compra y deja volver a las de siempre', async () => {
+    const user = userEvent.setup();
+    await renderBuy();
+
+    await user.click(screen.getByRole('radio', { name: /Otra persona o negocio/ }));
+    expect(screen.getByRole('textbox', { name: /Nombre y apellidos/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /Yamila Rodríguez López/ }));
+    expect(screen.queryByRole('textbox', { name: /Nombre y apellidos/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: /Otra persona o negocio/ }));
+    await fillPerson(user, 'María Pérez García');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await waitFor(() => expect(step(/Qué necesitas/)).toHaveAttribute('aria-current', 'step'));
+
+    // Dos personas iguales se distinguen por su número.
+    await user.click(within(step(/Para quién es/)).getByRole('button', { name: /Cambiar/ }));
+    const same = screen.getAllByRole('radio', { name: /María Pérez García/ });
+    expect(same).toHaveLength(2);
+    same.forEach((radio) => expect(radio).toHaveAccessibleName(/CG-\d{4}-\d{6}-\d/));
+    expect(screen.getByRole('radio', { name: /Yamila/ })).not.toHaveAccessibleName(/CG-/);
   });
 
   beforeEach(() => signInMockCustomer());
@@ -196,7 +243,7 @@ describe('Buy', () => {
     await renderBuy();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Comprar gas' })).toBeInTheDocument();
-    expect(step(/Contrato/)).toHaveAttribute('aria-current', 'step');
+    expect(step(/Para quién es/)).toHaveAttribute('aria-current', 'step');
     expect(step(/Quién paga/)).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('complementary', { name: 'Resumen' })).toHaveTextContent(
       'Todavía no has elegido',
@@ -207,26 +254,28 @@ describe('Buy', () => {
     const user = userEvent.setup();
     await renderBuy();
 
-    expect(screen.getAllByRole('radio')).toHaveLength(4);
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
     expect(screen.getByRole('radio', { name: /Hostal La Ceiba/ })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: /Número de contrato/ })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('radio', { name: /CG-2027-000103-3/ }));
+    await user.click(screen.getByRole('radio', { name: /Hostal La Ceiba/ }));
     expect(await screen.findByText('Negocio · 3 cilindros propios')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('radio', { name: /CG-2027-000104-1/ }));
-    expect(await screen.findByText('Este contrato no está activo')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Sí, continuar' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /Rosa Gómez Pérez/ }));
+    expect(
+      await screen.findByText('Ahora no se puede comprar para esta persona'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Continuar' })).not.toBeInTheDocument();
   });
 
   it('sin cilindros: no deja recargar y limita los cilindros nuevos a dos', async () => {
     const user = userEvent.setup();
     await renderBuy();
-    await useContract(user, 'CG-2027-000101-7');
+    await choosePerson(user, 'María Pérez García');
 
     const services = within(step(/Qué necesitas/));
     expect(
-      services.getByText('Tu contrato aún no tiene cilindros: compra primero un cilindro nuevo.'),
+      services.getByText('Aún no tiene cilindros: compra primero un cilindro nuevo.'),
     ).toBeInTheDocument();
     expect(services.getByRole('button', { name: 'Añadir uno de Recarga de 10 kg' })).toBeDisabled();
     const add = services.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' });
@@ -241,25 +290,21 @@ describe('Buy', () => {
   it('con 2 cilindros: no deja comprar cilindros nuevos y avisa de llevar el vacío en la recarga', async () => {
     const user = userEvent.setup();
     await renderBuy();
-    await useContract(user, 'CG-2027-000102-5');
+    await choosePerson(user, 'Yamila Rodríguez López');
 
     const services = within(step(/Qué necesitas/));
-    expect(
-      services.getByText('Ya tienes el máximo de cilindros de tu contrato (2).'),
-    ).toBeInTheDocument();
+    expect(services.getByText('Ya tiene el máximo de cilindros (2).')).toBeInTheDocument();
     expect(
       services.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }),
     ).toBeDisabled();
     await user.click(services.getByRole('button', { name: 'Añadir uno de Recarga de 10 kg' }));
-    expect(
-      services.getByText(/El titular debe llevar al punto uno de sus cilindros/),
-    ).toBeInTheDocument();
+    expect(services.getByText(/Hay que llevar al punto uno de sus cilindros/)).toBeInTheDocument();
   });
 
   it('pide al menos un servicio para continuar', async () => {
     const user = userEvent.setup();
     await renderBuy();
-    await useContract(user, 'CG-2027-000103-3');
+    await choosePerson(user, 'Hostal La Ceiba');
 
     await user.click(within(step(/Qué necesitas/)).getByRole('button', { name: 'Continuar' }));
 
@@ -271,7 +316,7 @@ describe('Buy', () => {
   it('solo deja elegir los puntos que ofrecen todo lo elegido y llega al pago', async () => {
     const user = userEvent.setup();
     await renderBuy();
-    await useContract(user, 'CG-2027-000101-7');
+    await choosePerson(user, 'María Pérez García');
 
     const services = within(step(/Qué necesitas/));
     await user.click(
@@ -294,13 +339,13 @@ describe('Buy', () => {
     expect(screen.getByRole('complementary', { name: 'Resumen' })).toHaveTextContent(
       'Recoges en COMGAS Cruces',
     );
-    expect(within(step(/Contrato/)).getByText('CG-2027-000101-7')).toBeInTheDocument();
+    expect(within(step(/Para quién es/)).getByText('María Pérez García')).toBeInTheDocument();
   });
 
   it('sin el módulo, los dos puntos de Cruces se pueden elegir y se puede ver toda la provincia', async () => {
     const user = userEvent.setup();
     await renderBuy();
-    await useContract(user, 'CG-2027-000101-7');
+    await choosePerson(user, 'María Pérez García');
     await user.click(screen.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }));
     await user.click(within(step(/Qué necesitas/)).getByRole('button', { name: 'Continuar' }));
 
@@ -315,8 +360,8 @@ describe('Buy', () => {
   /** Elige una recarga y llega a los datos de pago. */
   const goToPay = async (user: User) => {
     await renderBuy();
-    await user.click(screen.getByRole('radio', { name: /CG-2027-000102-5/ }));
-    await user.click(await screen.findByRole('button', { name: 'Sí, continuar' }));
+    await user.click(screen.getByRole('radio', { name: /Yamila Rodríguez López/ }));
+    await user.click(await screen.findByRole('button', { name: 'Continuar' }));
     await user.click(screen.getByRole('button', { name: 'Añadir uno de Recarga de 10 kg' }));
     await user.click(within(step(/Qué necesitas/)).getByRole('button', { name: 'Continuar' }));
     const pickup = within(step(/Dónde lo recoges/));
@@ -387,7 +432,7 @@ describe('Buy', () => {
   it('el pagador se valida al salir de cada campo', async () => {
     const user = userEvent.setup();
     await renderBuy();
-    await useContract(user, 'CG-2027-000102-5');
+    await choosePerson(user, 'Yamila Rodríguez López');
     await user.click(screen.getByRole('button', { name: 'Añadir uno de Recarga de 10 kg' }));
     await user.click(within(step(/Qué necesitas/)).getByRole('button', { name: 'Continuar' }));
     const pickup = within(step(/Dónde lo recoges/));
@@ -407,7 +452,7 @@ describe('Buy', () => {
     expect(payer.getByRole('combobox', { name: /País/ })).toHaveTextContent('España');
     expect(payer.getByDisplayValue('Lucía Rodríguez')).toBeInTheDocument();
 
-    expect(payer.getByRole('radio', { name: /El titular del contrato/ })).toBeChecked();
+    expect(payer.getByRole('radio', { name: /Quien recibe el gas/ })).toBeChecked();
     await user.click(payer.getByRole('radio', { name: /Otra persona/ }));
     const carne = payer.getByRole('textbox', { name: /Carné de identidad de quien recoge/ });
     await user.type(carne, '123');
@@ -418,7 +463,7 @@ describe('Buy', () => {
   it('desde la ficha de un servicio llega marcado, si el contrato puede comprarlo', async () => {
     const user = userEvent.setup();
     await renderBuy('/buy?product=recarga-10kg');
-    await useContract(user, 'CG-2027-000102-5');
+    await choosePerson(user, 'Yamila Rodríguez López');
 
     await waitFor(() =>
       expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1'),
@@ -428,7 +473,7 @@ describe('Buy', () => {
   it('la compra en curso sobrevive a una recarga, sin datos del pagador', async () => {
     const user = userEvent.setup();
     const { unmount } = await renderBuy();
-    await useContract(user, 'CG-2027-000103-3');
+    await choosePerson(user, 'Hostal La Ceiba');
     await user.click(screen.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }));
 
     const stored = JSON.parse(sessionStorage.getItem('comgas.purchase')!);
@@ -447,14 +492,14 @@ describe('Buy', () => {
     await renderBuy('/buy', 'en');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Buy gas' })).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: /CG-2027-000104-1/ }));
-    expect(await screen.findByText('This contract is not active')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /Rosa Gómez Pérez/ }));
+    expect(await screen.findByText('You can’t buy for this person right now')).toBeInTheDocument();
   });
 
   it('no tiene problemas de accesibilidad en el paso de servicios', async () => {
     const user = userEvent.setup();
     const { container } = await renderBuy();
-    await useContract(user, 'CG-2027-000102-5');
+    await choosePerson(user, 'Yamila Rodríguez López');
 
     expect(await axe(container)).toHaveNoViolations();
   });

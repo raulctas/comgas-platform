@@ -1,4 +1,11 @@
-import { CONTRACTS, contractLocation, CYLINDER_LIMITS, MAX_ITEMS_PER_LINE } from 'data/contracts';
+import {
+  CONTRACTS,
+  contractLocation,
+  CYLINDER_LIMITS,
+  MAX_ITEMS_PER_LINE,
+  type MockContract,
+} from 'data/contracts';
+import type { AccountContract } from 'queries/account-contracts';
 import { DELIVERY_STATISTICS } from 'data/delivery-statistics';
 import {
   DEMO_CUSTOMER,
@@ -52,12 +59,20 @@ const toPickupPointDto = (point: MockPickupPoint): Schemas['PickupPointDto'] => 
   return dto as Schemas['PickupPointDto'];
 };
 
+/** Las personas añadidas al comprar en el modo simulado: sobreviven a una recarga, como en la API. */
+const MOCK_CONTRACTS_KEY = 'comgas.mock-contracts';
+const addedContracts = () =>
+  JSON.parse(sessionStorage.getItem(MOCK_CONTRACTS_KEY) ?? '[]') as (MockContract &
+    AccountContract)[];
+const findContract = (contractNumber: string) =>
+  [...addedContracts(), ...CONTRACTS].find((item) => item.contractNumber === contractNumber);
+
 /**
  * GET ~/contracts/{contractNumber}/purchase-options: lo que puede comprar el contrato
  * ahora (cilindros nuevos hasta su límite, recargas hasta los cilindros que tiene).
  */
 const purchaseOptions = (contractNumber: string) => {
-  const contract = CONTRACTS.find((item) => item.contractNumber === contractNumber);
+  const contract = findContract(contractNumber);
   if (!contract) {
     return problem(404, 'ContractNotFound');
   }
@@ -106,11 +121,9 @@ export const contractCheckDigit = (digits: string) => {
   return (10 - (sum % 10)) % 10;
 };
 
-let mockContractSequence = 500;
-
 /** POST ~/contracts simulado: devuelve un número nuevo con su dígito de control. */
 const createMockContract = (body: unknown): MockResponse => {
-  const command = body as Partial<{ holderFullName: string; municipalityId: string }>;
+  const command = body as Partial<Schemas['CreateContractCommand']>;
   const municipality = MUNICIPALITIES.find(
     ({ municipalityId }) => municipalityId === command.municipalityId,
   );
@@ -120,9 +133,8 @@ const createMockContract = (body: unknown): MockResponse => {
   if (!municipality.hasCoverage) {
     return problem(400, 'MunicipalityNotActive');
   }
-  mockContractSequence += 1;
   const year = new Date().getFullYear();
-  const sequence = String(mockContractSequence).padStart(6, '0');
+  const sequence = String(501 + addedContracts().length).padStart(6, '0');
   const words = (command.holderFullName ?? '').trim().split(/\s+/).filter(Boolean);
   const initial = (word: string) => `${word[0]?.toUpperCase() ?? ''}.`;
   const masked =
@@ -141,6 +153,16 @@ const createMockContract = (body: unknown): MockResponse => {
     municipalityName: municipality.name,
     createdAt: new Date().toISOString(),
   };
+  const added: MockContract & AccountContract = {
+    ...created,
+    segment: command.segment ?? 'Family',
+    status: 'Active',
+    businessName: command.businessName ?? null,
+    holderFullName: command.holderFullName ?? '',
+    provinceName: PROVINCES.find(({ provinceId }) => provinceId === municipality.provinceId)!.name,
+    heldCylindersQuantity: 0,
+  };
+  sessionStorage.setItem(MOCK_CONTRACTS_KEY, JSON.stringify([added, ...addedContracts()]));
   return { status: 201, data: created };
 };
 
@@ -196,7 +218,7 @@ const inOneDay = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 /** POST ~/orders simulado: el pedido queda pendiente de pago. */
 const placeMockOrder = (body: unknown): MockResponse => {
   const command = body as Schemas['PlaceOrderCommand'];
-  const contract = CONTRACTS.find((item) => item.contractNumber === command.contractNumber);
+  const contract = findContract(command.contractNumber);
   const point = PICKUP_POINTS.find((item) => item.pickupPointId === command.pickupPointId);
   if (!contract || !point) {
     return problem(404, contract ? 'PickupPointNotFound' : 'ContractNotFound');
@@ -309,7 +331,7 @@ export const MOCK_ROUTES: MockRoute[] = [
   {
     method: 'GET',
     pattern: /^\/accounts\/me\/contracts$/,
-    handle: withSession(() => ok(DEMO_CUSTOMER_CONTRACTS)),
+    handle: withSession(() => ok([...addedContracts(), ...DEMO_CUSTOMER_CONTRACTS])),
   },
   {
     method: 'GET',

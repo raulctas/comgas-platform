@@ -22,7 +22,7 @@ describe('ProductCard', () => {
       'href',
       '/products/recarga-10kg',
     );
-    expect(screen.getByText('Para contratos que ya tienen cilindro propio.')).toBeInTheDocument();
+    expect(screen.getByText('Para quien ya tiene cilindro propio.')).toBeInTheDocument();
     expect(screen.getByText(/^39\sUS\$$/)).toBeInTheDocument();
     expect(screen.getByText('por recarga')).toBeInTheDocument();
   });

@@ -57,17 +57,17 @@ public sealed partial class TestEmailTemplateRenderer
         var english = _renderer.Render(EmailTemplateCode.ContractCreated, "en", data);
         var unknown = _renderer.Render(EmailTemplateCode.ContractCreated, "fr", data);
 
-        Assert.AreEqual("Tu número de contrato COMGAS: C-0001", spanish.Subject);
-        Assert.AreEqual("Your COMGAS contract number: C-0001", english.Subject);
+        Assert.AreEqual("Ya puedes recibir gas de COMGAS", spanish.Subject);
+        Assert.AreEqual("You can now receive gas from COMGAS", english.Subject);
         Assert.AreEqual(spanish.Subject, unknown.Subject);
         StringAssert.Contains(spanish.HtmlBody, "Ana &lt;P&#233;rez&gt;");
         StringAssert.Contains(spanish.HtmlBody, "<strong>C-0001</strong>");
-        StringAssert.Contains(spanish.HtmlBody, "href=\"https://comgas.example/buy\"");
+        StringAssert.Contains(spanish.HtmlBody, "href=\"https://comgas.example/how-it-works\"");
         StringAssert.StartsWith(spanish.TextBody, "Hola Ana <Pérez>:");
-        StringAssert.Contains(spanish.TextBody, "Tu número de contrato es C-0001.");
-        StringAssert.Contains(spanish.TextBody, "Comprar ahora: https://comgas.example/buy");
+        StringAssert.Contains(spanish.TextBody, "Tu contrato de servicio es el C-0001.");
+        StringAssert.Contains(spanish.TextBody, "Cómo funciona: https://comgas.example/how-it-works");
         StringAssert.Contains(spanish.TextBody, "https://comgas.example/faq");
-        StringAssert.Contains(english.TextBody, "Sold and invoiced by ENERGY & COMGAS SRL, RNC 130000000");
+        StringAssert.Contains(english.TextBody, "ENERGY & COMGAS SRL, RNC 130000000");
     }
 
     [TestMethod]
@@ -140,7 +140,8 @@ public sealed partial class TestEmailTemplateRenderer
         var email = renderer.Render(EmailTemplateCode.OrderAccessLink, "es", """{"payerName":"Ana","reservationCode":"R1","orderUrl":"u"}""");
 
         Assert.IsFalse(email.TextBody.Contains("Teléfono", StringComparison.Ordinal));
-        StringAssert.Contains(email.TextBody, "Vende y factura ENERGY & COMGAS SRL, Zona Franca");
+        StringAssert.EndsWith(email.TextBody, "ENERGY & COMGAS SRL");
+        Assert.IsFalse(email.TextBody.Contains("RNC", StringComparison.Ordinal));
     }
 
     [TestMethod]

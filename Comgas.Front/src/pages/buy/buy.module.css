@@ -77,7 +77,7 @@
 }
 
 /* Paso 1 */
-.contractCard {
+.personCard {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--space-3) var(--space-4);
@@ -88,12 +88,12 @@
   color: var(--color-primary);
 }
 
-.contractCard > button {
+.personCard > button {
   grid-column: 1 / -1;
   justify-self: start;
 }
 
-.contractNumber {
+.personName {
   font-family: var(--font-heading);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
@@ -280,12 +280,6 @@
   font-weight: var(--font-weight-semibold);
   text-align: center;
   color: var(--color-primary);
-}
-
-.seller {
-  font-size: var(--font-size-xs);
-  text-align: center;
-  color: var(--color-text-muted);
 }
 
 @media (width >= 768px) {

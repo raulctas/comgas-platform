@@ -1,4 +1,4 @@
-import { FileSignature, QrCode, ShoppingCart } from 'lucide-react';
+import { QrCode, ShoppingCart, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
@@ -7,7 +7,7 @@ import { routes } from 'constants/routes';
 import styles from './home.module.css';
 
 const STEPS = [
-  { id: 'contract', Icon: FileSignature },
+  { id: 'account', Icon: UserPlus },
   { id: 'buy', Icon: ShoppingCart },
   { id: 'pickup', Icon: QrCode },
 ] as const;

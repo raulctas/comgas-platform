@@ -37,12 +37,11 @@ describe('PublicLayout', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Portada' })).toBeInTheDocument();
   });
 
-  it('la cabecera lleva a contratar, comprar y la portada, y cambia de idioma', async () => {
+  it('la cabecera lleva a comprar y la portada, y cambia de idioma', async () => {
     const user = userEvent.setup();
     renderLayout();
     const header = within(screen.getByRole('banner'));
 
-    expect(header.getByRole('link', { name: 'Contratar' })).toHaveAttribute('href', '/contract');
     expect(header.getByRole('link', { name: 'Comprar' })).toHaveAttribute('href', '/buy');
     expect(header.getByRole('link', { name: /COMGAS/ })).toHaveAttribute('href', '/');
 
@@ -52,14 +51,11 @@ describe('PublicLayout', () => {
     expect(screen.getByRole('link', { name: 'Skip to content' })).toBeInTheDocument();
   });
 
-  it('el pie dice quién vende y quién entrega, con los textos legales', () => {
+  it('el pie lleva los textos legales y el nombre de la empresa', () => {
     renderLayout();
     const footer = within(screen.getByRole('contentinfo'));
 
-    expect(footer.getByText('ENERGY & COMGAS SRL')).toBeInTheDocument();
-    expect(footer.getByText('Vende y factura')).toBeInTheDocument();
-    expect(footer.getByText('COMGAS SURL')).toBeInTheDocument();
-    expect(footer.getByText('Entrega en Cuba')).toBeInTheDocument();
+    expect(footer.getByText(/ENERGY & COMGAS$/)).toBeInTheDocument();
     expect(footer.getByRole('link', { name: 'Aviso legal' })).toHaveAttribute('href', '/legal');
     expect(footer.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute(
       'href',
@@ -86,7 +82,7 @@ describe('PublicLayout', () => {
       const menu = within(screen.getByRole('navigation', { name: 'Menú principal' }));
       expect(menu.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
         'Productos y servicios',
-        'Contratación y compras',
+        'Compras',
         'Localización y contactos',
         'Ayuda e información',
       ]);

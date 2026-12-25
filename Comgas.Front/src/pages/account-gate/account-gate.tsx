@@ -20,7 +20,7 @@ interface AccountGateProps {
 }
 
 /**
- * Lo que exige la cuenta de un cliente (contratar y comprar): sin sesión, invita a crear la
+ * Lo que exige la cuenta de un cliente (comprar): sin sesión, invita a crear la
  * cuenta o a entrar y vuelve aquí después; con la de un gestor, avisa.
  */
 export const AccountGate = ({ title, text, children }: AccountGateProps) => {

@@ -64,11 +64,6 @@
 
 .unit,
 .audience,
-.noContract {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
 .includes,
 .pickup {
   display: flex;

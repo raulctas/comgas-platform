@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
+import { DEMO_CUSTOMER_CONTRACTS } from 'data/demo-customer';
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
 import { axe } from 'test/axe';
@@ -95,6 +96,7 @@ const mockApi = (user: unknown, respond: (url: string, config?: unknown) => unkn
       if (!user) throw new ApiError(401);
       return { data: user };
     }
+    if (url === '/accounts/me/contracts') return { data: DEMO_CUSTOMER_CONTRACTS };
     return { data: await respond(url, config) };
   });
 
@@ -118,7 +120,8 @@ describe('MyOrders', () => {
 
     const row = await screen.findByRole('link', { name: /ABCDEFGHJK/ });
     expect(row).toHaveAttribute('href', '/account/my-orders/ABCDEFGHJK');
-    expect(row).toHaveTextContent('CG-2027-000102-5 · Cruces');
+    expect(row).toHaveTextContent('Yamila Rodríguez López · Cruces');
+    expect(row).not.toHaveTextContent('CG-2027');
     expect(row).toHaveTextContent('2 artículos');
     expect(row).toHaveTextContent('Pendiente de pago');
     expect(get).toHaveBeenCalledWith('/orders', { params: { pageIndex: 0, pageSize: 20 } });
