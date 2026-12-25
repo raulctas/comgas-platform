@@ -39,3 +39,8 @@ espacios están en `Comgas.Front/src/styles/design-tokens.css`.
 - El precio, claro y con su moneda: «39 US$».
 - Decimos qué pasa después: «Recoges en tu punto a partir de las 24 horas del pago».
 - «Gas licuado» mejor que «GLP» con los clientes.
+
+## Imágenes de los productos
+
+En `Comgas.Front/src/assets/products`: 1200 × 900 px y 600 × 450 px, WebP con fondo transparente. Son
+imágenes creadas en 3D: llevan la etiqueta «Imagen ilustrativa» hasta tener fotos reales.
