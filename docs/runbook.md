@@ -212,6 +212,13 @@ sudo comgas-configure-site --environment production --domain energycomgas.com --
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
+El `noindex` solo lo pone Nginx: la web no lleva ninguno, y su `robots.txt` deja pasar a los
+buscadores salvo a `/account` y `/api/`. Para comprobarlo, esto no debe devolver nada:
+
+```bash
+curl -sI https://www.energycomgas.com/ | grep -i x-robots-tag
+```
+
 El entorno de pruebas no cambia con esto (apartado 4). La API va en el mismo dominio (`/api/`), así
 que la CSP no necesita ningún cambio.
 
@@ -269,9 +276,8 @@ despliegue publica la API antes que la web.
    despliegue se para sin tocar la web.
 4. Sube la web, y al final comprueba la web y `/api/health` por HTTPS.
 
-Con `DEPLOY_API=true`, la web que se publica también se compila en modo `api`: el
-catálogo, las provincias y los puntos de entrega salen de la API y de su base de datos.
-Lo demás (los formularios de contacto) sigue simulado hasta que su tarea lo lleve a la API.
+Con `DEPLOY_API=true`, la web que se publica también se compila en modo `api`: todo sale
+de la API y de su base de datos.
 Los tests de la web se pasan siempre con los datos de ejemplo. Para volver a la web con
 datos de ejemplo, pon la variable a `false` y despliega (la API sigue en marcha con la
 versión que tenga, pero dejan de publicarse versiones nuevas).

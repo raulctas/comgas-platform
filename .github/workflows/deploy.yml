@@ -97,9 +97,7 @@ jobs:
           cache-dependency-path: Comgas.Front/yarn.lock
 
       # Los tests usan los datos de ejemplo. Con la API en el VPS (DEPLOY_API=true), la web
-      # que se publica se compila en modo api: el catálogo, las provincias y los puntos de
-      # entrega salen de la API; el resto sigue simulado hasta que su tarea lo lleve a la
-      # API (LIVE_ROUTES en src/libs/api/mock/mock-adapter.ts).
+      # que se publica se compila en modo api: todo sale de la API.
       - name: Tests y build
         working-directory: Comgas.Front
         env:

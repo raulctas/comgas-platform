@@ -5,4 +5,6 @@
  */
 export const COMPANY = {
   brandName: 'Energy Comgas',
+  /** Buzón de atención al cliente: dudas, quejas y sugerencias. */
+  contactEmail: 'info@energycomgas.com',
 } as const;

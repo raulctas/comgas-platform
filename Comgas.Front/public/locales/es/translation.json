@@ -644,7 +644,7 @@
           {
             "q": "¿Cómo presento una queja o una sugerencia?",
             "a": [
-              "Desde el formulario de quejas y sugerencias. Te pide el número de contrato, que tienes en la ficha de cualquiera de tus pedidos. Te respondemos por escrito."
+              "Por correo, desde la página «Quejas y sugerencias». Si es sobre un pedido, indica su código. Te respondemos por escrito."
             ]
           }
         ]
@@ -658,10 +658,6 @@
     "maxLength_one": "Escribe como máximo {{count}} carácter.",
     "maxLength_other": "Escribe como máximo {{count}} caracteres.",
     "email": "Escribe un correo válido, por ejemplo nombre@correo.com.",
-    "emailOrPhone": "Escribe un correo o un teléfono para poder responderte.",
-    "contractNumber": "El número de contrato tiene este formato: CG-2027-000123-7.",
-    "reservationCode": "El código de reserva tiene 10 letras y números.",
-    "acceptPrivacy": "Tienes que aceptar la política de privacidad.",
     "nationalId": "El carné de identidad tiene 11 dígitos, sin espacios ni letras.",
     "phone": "Revisa el teléfono: faltan o sobran cifras. En Cuba son 8 dígitos, por ejemplo 5 123 4567.",
     "acceptTerms": "Tienes que aceptar las condiciones.",
@@ -670,42 +666,22 @@
   "contactPage": {
     "title": "Contacto",
     "lead": "Escríbenos con tus dudas sobre el servicio, los puntos de entrega o tu pedido. Te respondemos por escrito.",
-    "channels": {
-      "pending": "Muy pronto publicaremos aquí el correo y el teléfono de atención al cliente.",
-      "answer": "Respondemos los mensajes por escrito, al correo o al teléfono que nos indiques.",
-      "faq": "Muchas respuestas ya están en las"
-    },
+    "faq": "Muchas respuestas ya están en las",
     "messageTitle": "Escríbenos",
-    "messageLead": "Para dudas sobre el servicio, los puntos de entrega o tu pedido.",
-    "fields": {
-      "name": "Nombre",
-      "email": "Correo electrónico",
-      "phone": "Teléfono",
-      "emailOrPhoneHint": "Indica un correo o un teléfono para poder responderte.",
-      "message": "Mensaje",
-      "messageHint": "Entre 10 y 4000 caracteres.",
-      "acceptsPrivacy": "He leído la <privacy>política de privacidad</privacy> y acepto que se usen mis datos para responderme."
-    },
-    "send": "Enviar mensaje",
-    "demoSentTitle": "El envío estará disponible muy pronto",
-    "demoSentText": "Esta es una versión de demostración: tu mensaje no se ha enviado ni guardado. Gracias por probarla.",
+    "messageLead": "Si es sobre un pedido, indica su código: así te respondemos antes.",
+    "write": "Escribir un correo",
+    "noApp": "Si no se abre tu programa de correo, escribe a esta dirección desde donde prefieras.",
+    "privacy": "Usaremos tus datos solo para responderte, como explica la <privacy>política de privacidad</privacy>.",
+    "subject": "Consulta",
     "complaintLink": "¿Quieres enviarnos una queja o una sugerencia? Hazlo en",
     "complaint": {
       "title": "Quejas y sugerencias",
-      "lead": "Con el número de contrato podemos revisar tu caso: lo tienes en la ficha de cualquiera de tus pedidos. Te damos un número de seguimiento y te respondemos por escrito.",
+      "lead": "Cuéntanos qué ha pasado o qué mejorarías. Lo revisamos y te respondemos por escrito.",
       "formTitle": "Envíanos tu queja o sugerencia",
-      "otherQuestions": "Para otras dudas, escríbenos desde",
-      "type": "¿Qué quieres enviar?",
-      "types": {
-        "Complaint": "Una queja",
-        "Suggestion": "Una sugerencia"
-      },
-      "contractNumber": "Número de contrato",
-      "reservationCode": "Código de reserva del pedido",
-      "reservationCodeHint": "Opcional: si es sobre un pedido concreto.",
-      "emailHint": "Aquí te enviaremos la respuesta.",
-      "message": "Cuéntanos qué ha pasado o qué mejorarías",
-      "send": "Enviar"
+      "text": "Si es sobre un pedido, indica su código: lo tienes en «Mis pedidos». Así podemos revisar tu caso.",
+      "subject": "Queja o sugerencia",
+      "body": "Código del pedido (si es sobre uno):\n\nQué ha pasado o qué mejorarías:\n",
+      "otherQuestions": "Para otras dudas, escríbenos desde"
     }
   },
   "quantity": {
@@ -768,7 +744,10 @@
       "errorChanged": "Algo de lo que elegiste ya no está disponible. Revisa los productos, el punto de entrega y quién lo recoge.",
       "errorGeneric": "No se ha cobrado nada. Inténtalo de nuevo en unos minutos.",
       "unconfirmedTitle": "Confirma tu correo para poder pagar",
-      "unconfirmedText": "Abre el enlace que te enviamos al crear la cuenta. Hasta entonces no se pueden hacer pedidos."
+      "unconfirmedText": "Abre el enlace que te enviamos al crear la cuenta. Hasta entonces no se pueden hacer pedidos.",
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "phone": "Teléfono"
     },
     "collector": {
       "title": "¿Quién lo recoge?",
@@ -1036,7 +1015,7 @@
       {
         "title": "Reclamaciones",
         "text": [
-          "Por el formulario de contacto, con el número de contrato, o en [[correo]]. Se responden en un máximo de [[plazo]]."
+          "Por correo, en [[correo]], con el código del pedido. Se responden en un máximo de [[plazo]]."
         ]
       },
       {
