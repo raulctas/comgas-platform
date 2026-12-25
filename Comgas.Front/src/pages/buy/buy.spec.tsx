@@ -192,13 +192,13 @@ describe('Buy', () => {
     expect(screen.getByRole('button', { name: 'Añadir uno de Recarga de 10 kg' })).toBeDisabled();
   });
 
-  it('pide al menos un servicio para continuar', async () => {
+  it('pide al menos un producto para continuar', async () => {
     const user = userEvent.setup();
     await renderBuy();
     await next(user, WHAT);
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Elige al menos un servicio para continuar.',
+      'Elige al menos un producto para continuar.',
     );
   });
 
