@@ -197,9 +197,9 @@ public sealed class TestContractPersistence : IntegrationTesterBase
         Assert.AreEqual(new PickupPerson(contacts[1].Id, "Pedro Gómez", "90010154321", "+5359999999"), saved.Pickup);
     }
 
-    /// <summary>Los contratos de negocio pasan a ser como los demás; la versión anterior de la API los sigue leyendo.</summary>
+    /// <summary>Los contratos de negocio pasan a ser como los demás; después se borran sus columnas.</summary>
     [TestMethod]
-    public async Task TheMigrationClearsTheBusinessData()
+    public async Task TheMigrationsClearAndThenDropTheBusinessData()
     {
         const string Name = "comgas_business_migration";
         await using var context = await NewDatabase(Name);
@@ -208,7 +208,7 @@ public sealed class TestContractPersistence : IntegrationTesterBase
         await context.GetService<IMigrator>().MigrateAsync("20261225123210_AddContacts", CancellationToken);
         await context.Database.ExecuteSqlAsync($"UPDATE Contracts SET ID_Customer_Segment = 2, ID_Business_Type = 4, Business_Name = 'Hostal Sol', Tax_ID = '123'", CancellationToken);
 
-        await context.Database.MigrateAsync(CancellationToken);
+        await context.GetService<IMigrator>().MigrateAsync("20261225153245_RemoveBusinessCustomers", CancellationToken);
         new ContractRepository(context).Insert(Family(ContractNumber.Create(2027, 2), Guid.CreateVersion7()));
         await UnitOfWork(context).CommitAsync(CancellationToken);
 
@@ -216,6 +216,13 @@ public sealed class TestContractPersistence : IntegrationTesterBase
             .SqlQuery<string>($"SELECT CONCAT_WS('|', ID_Customer_Segment, ID_Business_Type, Business_Name, Tax_ID) AS Value FROM Contracts")
             .ToListAsync(CancellationToken);
         CollectionAssert.AreEqual(new[] { "1", "1" }, rows);
+
+        await context.Database.MigrateAsync(CancellationToken);
+        var left = await context.Database
+            .SqlQuery<int>($"SELECT CAST(COUNT(*) AS SIGNED) AS Value FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = {Name} AND (COLUMN_NAME LIKE '%Business%' OR COLUMN_NAME LIKE '%Segment%' OR (TABLE_NAME = 'Contracts' AND COLUMN_NAME = 'Tax_ID'))")
+            .SingleAsync(CancellationToken);
+        Assert.AreEqual(0, left);
+        Assert.AreEqual(2, await context.Set<Contract>().CountAsync(CancellationToken));
     }
 
     private static Contact Contact(Guid owner, string name, string nationalId) => new(owner, name, new NationalId(nationalId), new PhoneNumber("+5351234567"));
