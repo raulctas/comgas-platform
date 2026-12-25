@@ -11,7 +11,7 @@ test.describe('quién recoge', () => {
   }) => {
     await page.goto('/');
     const main = page.getByRole('main');
-    await main.getByRole('link', { name: 'Comprar gas' }).first().click();
+    await main.getByRole('link', { name: 'Comprar' }).first().click();
     await expect(page).toHaveURL(/\/buy$/);
     await main.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }).click();
     await main.getByRole('button', { name: 'Continuar' }).click();

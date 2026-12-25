@@ -23,7 +23,7 @@ describe('Home', () => {
         name: 'Gas licuado para tu hogar o tu negocio en Cuba',
       }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Comprar gas' })[0]).toHaveAttribute('href', '/buy');
+    expect(screen.getAllByRole('link', { name: 'Comprar' })[0]).toHaveAttribute('href', '/buy');
     expect(screen.getByRole('link', { name: 'Cómo funciona' })).toHaveAttribute(
       'href',
       '/how-it-works',
@@ -177,7 +177,7 @@ describe('Home', () => {
       screen.getByRole('heading', { level: 1, name: 'LPG for your home or business in Cuba' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('$105')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Buy gas' })[0]).toHaveAttribute('href', '/buy');
+    expect(screen.getAllByRole('link', { name: 'Buy' })[0]).toHaveAttribute('href', '/buy');
   });
 
   it('no tiene problemas de accesibilidad', async () => {

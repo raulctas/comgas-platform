@@ -148,7 +148,7 @@ describe('Buy', () => {
   it('son tres pasos y empieza por los productos, sin formularios ni contratos', async () => {
     const { container } = await renderBuy();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Comprar gas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Comprar' })).toBeInTheDocument();
     isOpen(WHAT);
     expect(step(WHERE)).not.toHaveAttribute('aria-current');
     expect(step(PAY)).not.toHaveAttribute('aria-current');
@@ -509,7 +509,7 @@ describe('Buy', () => {
   it('se traduce al inglés', async () => {
     await renderBuy('/buy', 'en');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Buy gas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Buy' })).toBeInTheDocument();
     expect(screen.getByText(/You have 1; the limit is 2/)).toBeInTheDocument();
   });
 });

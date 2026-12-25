@@ -36,19 +36,14 @@
   gap: var(--space-5);
 }
 
-.quick {
+.group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  color: var(--color-text-muted);
+  gap: var(--space-4);
 }
 
-.quick ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: 0;
-  list-style: none;
+.group h3 {
+  font-size: var(--font-size-lg);
 }
 
 .count {

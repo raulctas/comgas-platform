@@ -12,7 +12,7 @@ import { loadBuyFlow } from './load-buy-flow';
 const BuyFlow = lazy(() => loadBuyFlow().then((module) => ({ default: module.BuyFlow })));
 
 /**
- * Comprar gas (Pantallas y rutas, Comprar). El título y la
+ * Comprar (Pantallas y rutas, Comprar). El título y la
  * entradilla van en el paquete principal y se pintan enseguida; los pasos llegan
  * después (F1-15: Lighthouse en móvil de 90 o más).
  */

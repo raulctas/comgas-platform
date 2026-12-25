@@ -145,7 +145,7 @@ describe('MyOrders', () => {
     renderAt('/account/my-orders');
 
     expect(await screen.findByText('Todavía no has hecho ningún pedido.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Hacer un pedido' })).toHaveAttribute('href', '/buy');
+    expect(screen.getByRole('link', { name: 'Comprar' })).toHaveAttribute('href', '/buy');
   });
 
   it('solo para clientes: sin sesión, al acceso; un gestor, a Mi cuenta', async () => {

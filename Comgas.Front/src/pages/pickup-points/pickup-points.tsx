@@ -12,9 +12,10 @@ import { SelectField } from 'components/select-field';
 import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
+import type { PickupPoint } from 'interfaces/catalog';
 import { useProducts } from 'queries/catalog';
 import { useMunicipalities, useProvinces } from 'queries/coverage';
-import { usePickupPoints } from 'queries/pickup-points';
+import { useAllPickupPoints } from 'queries/pickup-points';
 
 import styles from './pickup-points.module.css';
 
@@ -22,8 +23,9 @@ const PROVINCE_PARAM = 'province';
 const MUNICIPALITY_PARAM = 'municipality';
 
 /**
- * Puntos de entrega por provincia y municipio. La elección va en la URL
- * (?province=…&municipality=…) para poder compartir el enlace y volver atrás.
+ * Puntos de entrega abiertos: al entrar, todos por provincia; con el filtro, los de una
+ * provincia o un municipio. La elección va en la URL (?province=…&municipality=…) para poder
+ * compartir el enlace y volver atrás.
  * Si el municipio no tiene puntos, se muestran los de su provincia.
  */
 export const PickupPoints = () => {
@@ -43,12 +45,16 @@ export const PickupPoints = () => {
   const municipalityWithoutPoints = Boolean(
     municipality && municipality.pickupPointsQuantity === 0,
   );
-  const pickupPoints = usePickupPoints(
-    !hasCoverage
-      ? {}
-      : municipality && !municipalityWithoutPoints
-        ? { municipalityId }
-        : { provinceId },
+  const pickupPoints = useAllPickupPoints();
+  /** Con una provincia en la URL se espera a saber cuál es, para no enseñar antes las demás. */
+  const isReady = pickupPoints.isSuccess && !(provinceId && provinces.isPending);
+  const visible = (pickupPoints.data ?? []).filter(
+    (point) =>
+      (!province || point.provinceName === province.name) &&
+      (!municipality || municipalityWithoutPoints || point.municipalityName === municipality.name),
+  );
+  const visibleProvinces = [...new Set(visible.map(({ provinceName }) => provinceName))].sort(
+    (a, b) => a.localeCompare(b, 'es'),
   );
 
   const serviceNames = useMemo(
@@ -68,8 +74,9 @@ export const PickupPoints = () => {
   };
 
   // Solo se ofrecen las provincias con servicio y los municipios con puntos de entrega.
-  const coveredProvinces = (provinces.data ?? []).filter(({ hasCoverage: covered }) => covered);
-  const provinceOptions = coveredProvinces.map(({ id, name }) => ({ value: id, label: name }));
+  const provinceOptions = (provinces.data ?? [])
+    .filter(({ hasCoverage: covered }) => covered)
+    .map(({ id, name }) => ({ value: id, label: name }));
   const municipalityOptions = (municipalities.data ?? [])
     .filter(({ pickupPointsQuantity }) => pickupPointsQuantity > 0)
     .map(({ id, name, pickupPointsQuantity }) => ({
@@ -78,6 +85,22 @@ export const PickupPoints = () => {
     }));
 
   const contactLink = <Link to={routes.contact}>{t('pickupPointsPage.contactLink')}</Link>;
+
+  const grid = (points: PickupPoint[], headingLevel: 3 | 4) => (
+    <ul className={styles.grid}>
+      {points.map((point) => (
+        <li key={point.id}>
+          <PickupPointCard
+            pickupPoint={point}
+            headingLevel={headingLevel}
+            services={point.productIds
+              .map((id) => serviceNames.get(id))
+              .filter((name): name is string => Boolean(name))}
+          />
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <div className={styles.page}>
@@ -107,7 +130,7 @@ export const PickupPoints = () => {
         <div className={styles.filters}>
           <SelectField
             label={t('home.pickupFinder.province')}
-            placeholder={t('home.pickupFinder.provincePlaceholder')}
+            placeholder={t('pickupPointsPage.allProvinces')}
             options={provinceOptions}
             value={provinceId}
             disabled={provinces.isPending}
@@ -125,21 +148,6 @@ export const PickupPoints = () => {
       )}
 
       <div className={styles.results} aria-live="polite">
-        {!provinceId && coveredProvinces.length > 0 && (
-          <div className={styles.quick}>
-            <p>{t('pickupPointsPage.quickTitle')}</p>
-            <ul>
-              {coveredProvinces.map(({ id, name }) => (
-                <li key={id}>
-                  <Button variant="outline" onClick={() => choose({ province: id })}>
-                    {name}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
         {province && !hasCoverage && (
           <EmptyState
             icon={<MapPinOff aria-hidden="true" size={32} />}
@@ -166,11 +174,9 @@ export const PickupPoints = () => {
           </Alert>
         )}
 
-        {hasCoverage && pickupPoints.isPending && (
-          <Spinner label={t('home.pickupFinder.loading')} />
-        )}
+        {!isReady && !pickupPoints.isError && <Spinner label={t('home.pickupFinder.loading')} />}
 
-        {hasCoverage && pickupPoints.isError && (
+        {pickupPoints.isError && (
           <Alert
             variant="error"
             title={t('pickupPointsPage.error')}
@@ -182,23 +188,22 @@ export const PickupPoints = () => {
           />
         )}
 
-        {hasCoverage && pickupPoints.data && (
+        {isReady && (!province || hasCoverage) && (
           <>
             <h2 className={styles.count}>
-              {t('home.pickupFinder.count', { count: pickupPoints.data.length })}
+              {t('home.pickupFinder.count', { count: visible.length })}
             </h2>
-            <ul className={styles.grid}>
-              {pickupPoints.data.map((point) => (
-                <li key={point.id}>
-                  <PickupPointCard
-                    pickupPoint={point}
-                    services={point.productIds
-                      .map((id) => serviceNames.get(id))
-                      .filter((name): name is string => Boolean(name))}
-                  />
-                </li>
-              ))}
-            </ul>
+            {province
+              ? grid(visible, 3)
+              : visibleProvinces.map((name) => (
+                  <section key={name} className={styles.group}>
+                    <h3>{name}</h3>
+                    {grid(
+                      visible.filter(({ provinceName }) => provinceName === name),
+                      4,
+                    )}
+                  </section>
+                ))}
           </>
         )}
       </div>

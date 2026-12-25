@@ -210,7 +210,7 @@ describe('Mi cuenta de un cliente', () => {
     renderAccount();
 
     expect(await screen.findByText(/Todavía no has hecho ningún pedido/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Hacer un pedido' })).toHaveAttribute('href', '/buy');
+    expect(screen.getByRole('link', { name: 'Comprar' })).toHaveAttribute('href', '/buy');
   });
 
   it('si el último pedido no se puede leer, lo dice', async () => {

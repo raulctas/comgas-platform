@@ -42,7 +42,7 @@ public sealed record UpdateContactCommand : ContactCommand
     public Guid ContactId { get; init; }
 }
 
-/// <summary>DELETE ~/accounts/me/contacts/{contactId}: no cambia los pedidos ya hechos.</summary>
+/// <summary>DELETE ~/accounts/me/contacts/{contactId}: borrado lógico; no cambia los pedidos ya hechos.</summary>
 public sealed record DeleteContactCommand(Guid ContactId) : Command;
 
 public sealed class GetContactsQueryHandler(IContactRepository contacts, IUserContextProvider currentUser)
