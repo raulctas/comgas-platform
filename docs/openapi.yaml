@@ -261,15 +261,15 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
 
-  /accounts/me/purchase-options:
+  /purchase-options:
     get:
       tags: [Accounts]
       operationId: getPurchaseOptions
-      summary: Qué puede comprar el cliente
+      summary: Qué puede comprar el cliente o, sin sesión, alguien que compra por primera vez
       description: >-
-        Rol: Customer. Si su contrato está suspendido o de baja, 409 ContractNotActive. El contrato se crea solo en la
+        Pública. Con la sesión de un cliente cuentan sus cilindros; si su contrato está suspendido o de baja, 409 ContractNotActive. El contrato se crea solo en la
         primera compra.
-      security: [session: []]
+      security: []
       parameters:
         - name: isBusiness
           in: query
@@ -281,8 +281,6 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/PurchaseOptionsDto'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
 
   /accounts/me/profile:

@@ -37,7 +37,7 @@ public sealed class TestPaymentsApi
     {
         using var client = await Factory.CreateCustomerClient();
         var contact = await ComgasApiFactory.NewContact(client);
-        var options = await Json(await client.GetAsync(Relative("accounts/me/purchase-options")), HttpStatusCode.OK);
+        var options = await Json(await client.GetAsync(Relative("purchase-options")), HttpStatusCode.OK);
         Assert.IsTrue(options.GetProperty("isPaymentAvailable").GetBoolean());
         var code = await PlaceOrder(client, contact);
         var placed = await Order(client, code);

@@ -84,7 +84,7 @@ describe('apiClient en modo api (fase 2)', () => {
     );
     expect(live('get', '/pickup-points?provinceId=1')).toBe(true);
     expect(live('post', '/products')).toBe(false);
-    expect(live('get', '/accounts/me/purchase-options')).toBe(true);
+    expect(live('get', '/purchase-options')).toBe(true);
     expect(live('post', '/orders')).toBe(true);
     expect(live('get', '/orders')).toBe(true);
     expect(live('get', '/orders/ABCDEFGHJK')).toBe(true);

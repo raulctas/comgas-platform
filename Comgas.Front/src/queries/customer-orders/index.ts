@@ -1,4 +1,9 @@
-export type { CustomerOrder, CustomerOrderPage, CustomerOrderSummary } from './use-customer-orders';
+export type {
+  CustomerOrder,
+  CustomerOrderPage,
+  CustomerOrderSummary,
+  PickupCode,
+} from './use-customer-orders';
 export {
   CUSTOMER_ORDERS_PAGE_SIZE,
   toCustomerOrder,

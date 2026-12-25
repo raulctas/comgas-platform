@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { expect, test } from '@playwright/test';
 
 import { loginAsCustomer, signIn } from './sesion';
@@ -23,9 +25,8 @@ test.describe('compra', () => {
     // A partir de aquí, todo dentro del contenido (la cabecera también tiene «Buscar» y «Comprar»).
     const main = page.getByRole('main');
 
-    // Sin sesión pide entrar, y después vuelve a la compra con la recarga marcada.
-    await expect(main.getByText('Crea tu cuenta o inicia sesión para comprar')).toBeVisible();
-    await main.getByRole('link', { name: 'Iniciar sesión' }).click();
+    // Para recargar hay que tener cilindros: pide entrar, y vuelve con la recarga marcada.
+    await main.getByRole('link', { name: 'Inicia sesión' }).click();
     await signIn(page);
     await expect(page).toHaveURL(/\/buy\?product=recarga-10kg$/);
 
@@ -56,7 +57,26 @@ test.describe('compra', () => {
 
     await expect(main.getByText('Pago recibido')).toBeVisible();
     await expect(main.getByRole('img', { name: /Código QR para recoger/ })).toBeVisible();
+
+    // Enviárselo a quien recoge: el mensaje por WhatsApp y la imagen del QR, en PNG.
+    await expect(
+      main.getByRole('link', { name: /Enviar por WhatsApp a Yamila Rodríguez López/ }),
+    ).toHaveAttribute('href', /^https:\/\/wa\.me\/53\d{8}\?text=/);
+    const download = page.waitForEvent('download');
+    await main.getByRole('button', { name: 'Descargar la imagen del QR' }).click();
+    const image = readFileSync(await (await download).path());
+    expect(image.subarray(1, 4).toString()).toBe('PNG');
+    expect(image.length).toBeGreaterThan(1500);
+
     await expect(main.getByRole('button', { name: /Pagar/ })).toHaveCount(0);
+  });
+
+  test('portada → repetir la última compra', async ({ page }) => {
+    await loginAsCustomer(page, '/');
+    await page.getByRole('main').getByRole('link', { name: 'Repetir mi última compra' }).click();
+    await expect(
+      page.getByRole('main').getByRole('button', { name: /^(Continuar|Pagar .*)$/ }),
+    ).toBeEnabled();
   });
 
   test('mis pedidos → repetir un pedido', async ({ page }) => {

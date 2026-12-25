@@ -8,7 +8,7 @@ using Comgas.Domain.Cylinders;
 namespace Comgas.Application.Business.Contracts.Queries;
 
 /// <summary>
-/// GET ~/accounts/me/purchase-options: qué puede comprar el cliente. IsBusiness solo cuenta antes de la primera compra:
+/// GET ~/purchase-options: qué puede comprar el cliente o, sin sesión, alguien que compra por primera vez. IsBusiness solo cuenta antes de la primera compra:
 /// después manda su contrato.
 /// </summary>
 public sealed record GetPurchaseOptionsQuery(bool IsBusiness) : Query<PurchaseOptionsDto>;
@@ -24,7 +24,7 @@ public sealed class GetPurchaseOptionsQueryHandler(
     public override async Task<PurchaseOptionsDto> Handle(GetPurchaseOptionsQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var contract = await contracts.FindByOwner(users.GetRequiredUserId(), cancellationToken);
+        var contract = users.UserId is { } userId ? await contracts.FindByOwner(userId, cancellationToken) : null;
         contract?.EnsureCanBuy();
         var segment = contract?.Segment ?? (query.IsBusiness ? CustomerSegment.Business : CustomerSegment.Family);
         var held = contract is null ? 0 : await cylinders.CountHeldBy(contract.Id, cancellationToken);

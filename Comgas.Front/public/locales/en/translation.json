@@ -12,16 +12,18 @@
     "retry": "Try again",
     "cubaTime": "(Cuba time)",
     "home": "Home",
-    "breadcrumbs": "You are here"
+    "breadcrumbs": "You are here",
+    "newTab": "(opens in a new tab)"
   },
   "home": {
     "title": "LPG for your home or business in Cuba",
     "hero": {
       "eyebrow": "LPG in Cuba",
-      "lead": "Create your account and buy the gas from any country, for yourself or for a relative in Cuba: you choose the pickup point and pay by card.",
+      "lead": "Buy gas from any country, for yourself or a relative in Cuba: choose what you need and where it is collected, create your account and pay by card.",
       "buyCta": "Buy gas",
       "note": "Pick up at your point from 24 hours after payment, with your QR code and ID card.",
-      "howCta": "How it works"
+      "howCta": "How it works",
+      "repeatCta": "Repeat my last purchase"
     },
     "services": {
       "eyebrow": "Services",
@@ -38,7 +40,7 @@
       "steps": {
         "account": {
           "title": "Create your account",
-          "text": "With your email and a password. You buy and track your orders from it."
+          "text": "With your email and a password. You can choose what you need first and create it as you buy."
         },
         "buy": {
           "title": "Buy and choose your point",
@@ -267,7 +269,8 @@
       "account": {
         "title": "1. Create your account",
         "text": [
-          "You only need your email, a password and your country. You can live in Cuba or buy from abroad for your family."
+          "You only need your email, a password and your country. You can live in Cuba or buy from abroad for your family.",
+          "You can also choose the products and the pickup point first: the account is needed when you say who collects it."
         ]
       },
       "buy": {
@@ -747,8 +750,8 @@
       "payer": "Pay"
     },
     "account": {
-      "title": "Create your account or sign in to buy",
-      "text": "Your details and orders stay saved, and your next purchase is faster. You then continue right here."
+      "title": "Create your account to say who collects it",
+      "text": "What you have chosen is saved and you carry on right here. With the account you see your orders and their QR code, and repeat a purchase in no time."
     },
     "services": {
       "newCylinderHint_one": "The cylinder becomes yours. You have {{count}}; the limit is {{limit}}.",
@@ -764,7 +767,11 @@
       "refillNote": "Whoever collects it must bring one of your cylinders, empty and in good condition. Without it, the full one is not handed over and the amount is not refunded.",
       "chooseOne": "Choose at least one service to continue.",
       "partialRepeat": "Not everything in that order can be bought now. We have added what can: check it before you continue.",
-      "isBusiness": "It is for a business in Cuba (up to 10 cylinders)"
+      "isBusiness": "It is for a business in Cuba (up to 10 cylinders)",
+      "partial": "Some of what you chose cannot be bought with your account: you already have cylinders. Check the quantities before continuing.",
+      "guestRefill": "Already have cylinders? <login>Sign in</login> to refill them.",
+      "guestCylinderHint_one": "The cylinder becomes yours. The limit is {{limit}}.",
+      "guestCylinderHint_other": "The cylinder becomes yours. The limit is {{limit}}."
     },
     "pickup": {
       "rules": "It can be collected from 24 hours after payment, with the QR code and the ID card of the person collecting. If it hasn’t been collected 72 hours later, we will contact you.",
@@ -801,7 +808,12 @@
     "suspendedTitle": "You can’t buy right now",
     "suspendedText": "Your service is suspended. To sort it out,",
     "errorTitle": "We couldn’t get your purchase ready",
-    "errorText": "Try again in a few minutes. If it still doesn’t work,"
+    "errorText": "Try again in a few minutes. If it still doesn’t work,",
+    "onlyCustomers": "Buying online is for customers. It is not available with a management account.",
+    "repeatAccount": {
+      "title": "Sign in to repeat the order",
+      "text": "You will come back here with everything filled in."
+    }
   },
   "legalDocument": {
     "draftTitle": "Draft pending review",
@@ -1442,7 +1454,21 @@
       "verification": "If the QR cannot be read, give this code:",
       "warning": "The order is handed over with it: only send it to the person who collects it."
     },
-    "collects": "{{point}} · Collected by {{name}}"
+    "collects": "{{point}} · Collected by {{name}}",
+    "send": {
+      "hello": "Hi {{name}}. This is gas order {{code}}, for you to collect.",
+      "where": "Where: {{point}}, {{address}}.",
+      "from": "From: {{date}} (Cuba time).",
+      "hours": "Opening hours: {{hours}}.",
+      "codes": "When you arrive, give these two codes: {{code}} and {{verification}}.",
+      "id": "Bring your ID card.",
+      "cylinders_one": "Also bring {{count}} empty cylinder in good condition.",
+      "cylinders_other": "Also bring {{count}} empty cylinders in good condition.",
+      "whatsApp": "Send by WhatsApp to {{name}}",
+      "share": "Share the QR image",
+      "download": "Download the QR image",
+      "note": "The WhatsApp message has the order’s two codes: at the pickup point they work just like the QR."
+    }
   },
   "staffDashboard": {
     "nav": "Home",
@@ -1677,11 +1703,6 @@
       "LanguageCode": "language"
     }
   },
-  "accountGate": {
-    "signup": "Create an account",
-    "login": "Sign in",
-    "onlyCustomers": "Buying online is for customers. It is not available with a management account."
-  },
   "orderNext": {
     "placed": {
       "title": "Payment pending",
@@ -1726,7 +1747,7 @@
     "contact": "Contact us",
     "placedPay": {
       "title": "Payment pending",
-      "text": "Pay for it before {{date}} (your device's time) and we will start preparing it. Otherwise it will be cancelled automatically."
+      "text": "Pay for it before {{date}} (Cuba time) and we will start preparing it. Otherwise it will be cancelled automatically."
     },
     "cancelledRefund": {
       "title": "Order cancelled",
@@ -1853,5 +1874,9 @@
     "deleteError": "We could not remove this person. Please try again.",
     "saveError": "We could not save the details. Check them and try again.",
     "repeated": "You already have someone with that ID card number on the list."
+  },
+  "accountInvite": {
+    "signup": "Create an account",
+    "login": "Sign in"
   }
 }

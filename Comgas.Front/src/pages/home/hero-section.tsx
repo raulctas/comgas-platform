@@ -6,6 +6,7 @@ import { routes } from 'constants/routes';
 
 import styles from './home.module.css';
 import { HeroIllustration } from './hero-illustration';
+import { RepeatLastOrder } from './repeat-last-order';
 
 export const HeroSection = () => {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export const HeroSection = () => {
           <p className={styles.eyebrow}>{t('home.hero.eyebrow')}</p>
           <h1 id="home-title">{t('home.title')}</h1>
           <p className={styles.lead}>{t('home.hero.lead')}</p>
+          <RepeatLastOrder />
           <div className={styles.ctas}>
             <ButtonLink
               to={routes.buy}

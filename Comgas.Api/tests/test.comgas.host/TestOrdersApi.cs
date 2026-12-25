@@ -82,7 +82,7 @@ public sealed class TestOrdersApi
             await database.SaveChangesAsync();
         }
 
-        using var suspended = await client.GetAsync(new Uri("accounts/me/purchase-options", UriKind.Relative));
+        using var suspended = await client.GetAsync(new Uri("purchase-options", UriKind.Relative));
         Assert.AreEqual("ContractNotActive", (await Json(suspended, HttpStatusCode.Conflict)).GetProperty("code").GetString());
 
         static string Number(JsonElement placed) => placed.GetProperty("order").GetProperty("contract").GetProperty("contractNumber").GetString()!;
@@ -103,12 +103,12 @@ public sealed class TestOrdersApi
         using var otherAccount = await client.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(notMine, cylinder, 1));
         using var notConfirmed = await unconfirmed.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(unconfirmedOwn, cylinder, 1));
         using var withoutSession = await anonymous.PostAsJsonAsync(new Uri("orders", UriKind.Relative), Order(notMine, cylinder, 1));
-        using var optionsWithoutSession = await anonymous.GetAsync(new Uri("accounts/me/purchase-options", UriKind.Relative));
+        using var optionsWithoutSession = await anonymous.GetAsync(new Uri("purchase-options", UriKind.Relative));
 
         Assert.AreEqual(HttpStatusCode.NotFound, otherAccount.StatusCode);
         Assert.AreEqual("EmailNotConfirmed", (await Json(notConfirmed, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
         Assert.AreEqual(HttpStatusCode.Unauthorized, withoutSession.StatusCode);
-        Assert.AreEqual(HttpStatusCode.Unauthorized, optionsWithoutSession.StatusCode);
+        Assert.IsFalse((await Json(optionsWithoutSession, HttpStatusCode.OK)).GetProperty("hasContract").GetBoolean());
     }
 
     [TestMethod]
@@ -209,7 +209,7 @@ public sealed class TestOrdersApi
     }
 
     private static async Task<JsonElement> Options(HttpClient client, bool isBusiness = false) =>
-        await Json(await client.GetAsync(new Uri($"accounts/me/purchase-options?isBusiness={isBusiness}", UriKind.Relative)), HttpStatusCode.OK);
+        await Json(await client.GetAsync(new Uri($"purchase-options?isBusiness={isBusiness}", UriKind.Relative)), HttpStatusCode.OK);
 
     internal static async Task<Guid> ProductId(HttpClient client, string slug)
     {

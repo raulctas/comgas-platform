@@ -2,6 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { DELIVERY_STATISTICS } from 'data/delivery-statistics';
+import { DEMO_ORDER } from 'data/demo-orders';
+import { apiClient } from 'libs/api/api-client';
+import { signInMockCustomer } from 'libs/api/mock/mock-routes';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
@@ -25,6 +28,60 @@ describe('Home', () => {
       'href',
       '/how-it-works',
     );
+  });
+
+  describe('repetir la última compra', () => {
+    beforeEach(() => sessionStorage.clear());
+    afterEach(() => {
+      vi.restoreAllMocks();
+      sessionStorage.clear();
+    });
+
+    it('a quien ya compró le ofrece repetirla con un clic', async () => {
+      signInMockCustomer();
+      const { container } = renderWithProviders(<Home />);
+
+      expect(await screen.findByRole('link', { name: 'Repetir mi última compra' })).toHaveAttribute(
+        'href',
+        `/buy?repeat=${DEMO_ORDER.reservationCode}`,
+      );
+      expect(screen.getByText(/COMGAS Abreus · Recoge Yamila/)).toBeInTheDocument();
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('no cuenta lo que no se llegó a pagar', async () => {
+      signInMockCustomer();
+      const get = apiClient.get.bind(apiClient);
+      const spy = vi.spyOn(apiClient, 'get').mockImplementation((async (
+        url: string,
+        config?: object,
+      ) => {
+        const response = await get<{ items: object[] }>(url, config);
+        return url === '/orders'
+          ? {
+              ...response,
+              data: {
+                ...response.data,
+                items: response.data.items.map((item) => ({ ...item, status: 'Placed' })),
+              },
+            }
+          : response;
+      }) as typeof apiClient.get);
+      renderWithProviders(<Home />);
+
+      await waitFor(() => expect(spy).toHaveBeenCalledWith('/orders', expect.anything()));
+      await screen.findAllByRole('article');
+      expect(screen.queryByRole('link', { name: /Repetir/ })).not.toBeInTheDocument();
+    });
+
+    it('sin sesión no pide los pedidos', async () => {
+      const get = vi.spyOn(apiClient, 'get');
+      renderWithProviders(<Home />);
+
+      await screen.findAllByRole('article');
+      expect(get).not.toHaveBeenCalledWith('/orders', expect.anything());
+      expect(screen.queryByRole('link', { name: /Repetir/ })).not.toBeInTheDocument();
+    });
   });
 
   it('muestra los tres servicios con su precio y enlace a su ficha', async () => {

@@ -192,7 +192,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/accounts/me/purchase-options': {
+  '/purchase-options': {
     parameters: {
       query?: never;
       header?: never;
@@ -200,8 +200,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Qué puede comprar el cliente
-     * @description Rol: Customer. Si su contrato está suspendido o de baja, 409 ContractNotActive. El contrato se crea solo en la primera compra.
+     * Qué puede comprar el cliente o, sin sesión, alguien que compra por primera vez
+     * @description Pública. Con la sesión de un cliente cuentan sus cilindros; si su contrato está suspendido o de baja, 409 ContractNotActive. El contrato se crea solo en la primera compra.
      */
     get: operations['getPurchaseOptions'];
     put?: never;
@@ -2593,8 +2593,6 @@ export interface operations {
           'application/json': components['schemas']['PurchaseOptionsDto'];
         };
       };
-      401: components['responses']['Unauthorized'];
-      403: components['responses']['Forbidden'];
       409: components['responses']['Conflict'];
     };
   };

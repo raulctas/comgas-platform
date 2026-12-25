@@ -2,9 +2,11 @@ import { ArrowRight, Clock, IdCard, MapPin, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AccountInvite } from 'components/account-invite';
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { SelectField } from 'components/select-field';
+import { routes } from 'constants/routes';
 import type { PickupPoint, PurchaseOptions } from 'interfaces/catalog';
 import { capitalize, formatOpeningHours } from 'libs/format';
 import type { CurrentUser } from 'queries/accounts';
@@ -18,7 +20,8 @@ interface PickupStepProps {
   options: PurchaseOptions;
   points: PickupPoint[];
   contacts: Contact[];
-  user: CurrentUser;
+  /** null sin sesión: en vez de quién recoge, invita a crear la cuenta. */
+  user: CurrentUser | null;
   /** Servicios elegidos: el punto tiene que ofrecerlos todos. */
   productIds: string[];
   pickupPointId?: string;
@@ -59,7 +62,7 @@ export const PickupStep = ({
   // Quien vive en Cuba suele recoger su propio pedido: sus datos ya salen puestos.
   const newContact = useContactForm(
     undefined,
-    contacts.length === 0 && user.countryId === 'CU'
+    contacts.length === 0 && user?.countryId === 'CU'
       ? { fullName: user.fullName, phone: user.phone ?? '' }
       : undefined,
   );
@@ -176,71 +179,83 @@ export const PickupStep = ({
         </p>
       )}
 
-      <fieldset className={styles.points}>
-        <legend className={styles.legend}>{t('buyPage.collector.title')}</legend>
-        {contacts.length === 0 && <p className={styles.muted}>{t('buyPage.collector.first')}</p>}
-        {contacts.map((contact) => (
-          <label key={contact.contactId} className={styles.point}>
-            <input
-              type="radio"
-              name="contact"
-              value={contact.contactId}
-              checked={!isAdding && contact.contactId === contactId}
-              onChange={() => {
-                setIsAdding(false);
-                onContactChange(contact.contactId);
-              }}
-            />
-            <span className={styles.pointBody}>
-              <span className={styles.pointName}>{contact.fullName}</span>
-              <span className={styles.pointLine}>
-                <IdCard aria-hidden="true" size={16} />
-                {contact.nationalId}
-              </span>
-            </span>
-          </label>
-        ))}
-        {contacts.length > 0 && (
-          <label className={styles.point}>
-            <input
-              type="radio"
-              name="contact"
-              value="new"
-              checked={isAdding}
-              onChange={() => setIsAdding(true)}
-            />
-            <span className={styles.pointBody}>
-              <span className={styles.pointName}>
-                <UserPlus aria-hidden="true" size={18} />
-                {t('buyPage.collector.other')}
-              </span>
-              <span className={styles.pointLine}>{t('buyPage.collector.otherText')}</span>
-            </span>
-          </label>
-        )}
-        {isAdding && (
-          <div className={styles.fields}>
-            <ContactFields form={newContact.form} error={newContact.error} />
+      {!user ? (
+        <AccountInvite
+          title={t('buyPage.account.title')}
+          text={t('buyPage.account.text')}
+          next={routes.buy}
+        />
+      ) : (
+        <>
+          <fieldset className={styles.points}>
+            <legend className={styles.legend}>{t('buyPage.collector.title')}</legend>
+            {contacts.length === 0 && (
+              <p className={styles.muted}>{t('buyPage.collector.first')}</p>
+            )}
+            {contacts.map((contact) => (
+              <label key={contact.contactId} className={styles.point}>
+                <input
+                  type="radio"
+                  name="contact"
+                  value={contact.contactId}
+                  checked={!isAdding && contact.contactId === contactId}
+                  onChange={() => {
+                    setIsAdding(false);
+                    onContactChange(contact.contactId);
+                  }}
+                />
+                <span className={styles.pointBody}>
+                  <span className={styles.pointName}>{contact.fullName}</span>
+                  <span className={styles.pointLine}>
+                    <IdCard aria-hidden="true" size={16} />
+                    {contact.nationalId}
+                  </span>
+                </span>
+              </label>
+            ))}
+            {contacts.length > 0 && (
+              <label className={styles.point}>
+                <input
+                  type="radio"
+                  name="contact"
+                  value="new"
+                  checked={isAdding}
+                  onChange={() => setIsAdding(true)}
+                />
+                <span className={styles.pointBody}>
+                  <span className={styles.pointName}>
+                    <UserPlus aria-hidden="true" size={18} />
+                    {t('buyPage.collector.other')}
+                  </span>
+                  <span className={styles.pointLine}>{t('buyPage.collector.otherText')}</span>
+                </span>
+              </label>
+            )}
+            {isAdding && (
+              <div className={styles.fields}>
+                <ContactFields form={newContact.form} error={newContact.error} />
+              </div>
+            )}
+          </fieldset>
+          {showErrors && !hasContact && (
+            <p className={styles.stepError} role="alert">
+              {t('buyPage.collector.choose')}
+            </p>
+          )}
+
+          <Alert variant="info">{t('buyPage.pickup.rules')}</Alert>
+
+          <div>
+            <Button
+              type="submit"
+              isLoading={newContact.isSaving}
+              iconEnd={<ArrowRight aria-hidden="true" size={18} />}
+            >
+              {t('buyPage.continue')}
+            </Button>
           </div>
-        )}
-      </fieldset>
-      {showErrors && !hasContact && (
-        <p className={styles.stepError} role="alert">
-          {t('buyPage.collector.choose')}
-        </p>
+        </>
       )}
-
-      <Alert variant="info">{t('buyPage.pickup.rules')}</Alert>
-
-      <div>
-        <Button
-          type="submit"
-          isLoading={newContact.isSaving}
-          iconEnd={<ArrowRight aria-hidden="true" size={18} />}
-        >
-          {t('buyPage.continue')}
-        </Button>
-      </div>
     </form>
   );
 };

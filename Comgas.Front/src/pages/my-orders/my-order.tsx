@@ -130,9 +130,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
           </div>
 
           <div className={styles.sections}>
-            {order.data.hasPickupCode && (
-              <PickupCodeCard reservationCode={order.data.reservationCode} />
-            )}
+            {order.data.hasPickupCode && <PickupCodeCard order={order.data} />}
             {order.data.pickupPoint && (
               <section aria-labelledby="order-where">
                 <h2 id="order-where" className="visually-hidden">

@@ -54,7 +54,7 @@ public sealed class TestGetPurchaseOptionsQueryHandler : QueryHandlerTesterBase<
 
     public TestGetPurchaseOptionsQueryHandler()
     {
-        GetMock<IUserContextProvider>().Setup(users => users.GetRequiredUserId()).Returns(_user);
+        GetMock<IUserContextProvider>().SetupGet(users => users.UserId).Returns(_user);
         GetMock<ICatalogReadRepository>().Setup(catalog => catalog.GetActiveProducts(CancellationToken)).ReturnsAsync([Cylinder, Refill, Module]);
         GetMock<IPaymentGateway>().SetupGet(gateway => gateway.IsAvailable).Returns(true);
         GetMock<IContractRepository>();
@@ -75,6 +75,18 @@ public sealed class TestGetPurchaseOptionsQueryHandler : QueryHandlerTesterBase<
         CollectionAssert.AreEqual(new[] { maxCylinders, 0, 10 }, options.Options.Select(option => option.MaxItemsQuantity).ToArray());
         Assert.AreEqual(Refill.Price, options.Options[1].Price);
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
+    }
+
+    [TestMethod]
+    public async Task WithoutASessionTheyAreThoseOfAFirstPurchase()
+    {
+        GetMock<IUserContextProvider>().SetupGet(users => users.UserId).Returns((Guid?)null);
+
+        var options = await Sut.Handle(new GetPurchaseOptionsQuery(false), CancellationToken);
+
+        Assert.IsFalse(options.HasContract);
+        CollectionAssert.AreEqual(new[] { 2, 0, 10 }, options.Options.Select(option => option.MaxItemsQuantity).ToArray());
+        GetMock<IContractRepository>().Verify(contracts => contracts.FindByOwner(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [TestMethod]

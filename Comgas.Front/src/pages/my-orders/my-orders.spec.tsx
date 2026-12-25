@@ -4,11 +4,16 @@ import { Route, Routes } from 'react-router-dom';
 
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
+import { toPngFile } from 'libs/qr-image';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
 import { MyOrder } from './my-order';
 import { MyOrders } from './my-orders';
+
+// jsdom no dibuja: la conversión se prueba en el navegador (e2e).
+vi.mock('libs/qr-image', () => ({ toPngFile: vi.fn() }));
+beforeEach(() => vi.mocked(toPngFile).mockRejectedValue(new Error('sin imagen')));
 
 const customer = {
   userId: 'u-9',
@@ -264,6 +269,83 @@ describe('MyOrder', () => {
     expect(screen.getByText(/El código QR de este pedido/)).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('/orders/ABCDEFGHJK/pickup-code');
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  describe('enviar el código a quien recoge', () => {
+    const png = new File(['png'], 'comgas-ABCDEFGHJK.png', { type: 'image/png' });
+    const paid = (changes: object = {}) =>
+      mockApi(customer, (url) =>
+        url.endsWith('/pickup-code')
+          ? { qrSvg: '<svg viewBox="0 0 1 1"/>', verificationCode: 'ABC234' }
+          : { ...detail, status: 'Paid', hasPickupCode: true, ...changes },
+      );
+    const whatsApp = async () => {
+      const link = await screen.findByRole('link', { name: /Enviar por WhatsApp/ });
+      return { link, url: new URL(link.getAttribute('href')!) };
+    };
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('por WhatsApp, a su teléfono y con todo lo que necesita', async () => {
+      paid({
+        pickupAvailableFrom: '2026-12-21T18:05:00Z',
+        pickupPoint: {
+          ...detail.pickupPoint,
+          openingHours: [{ weekDay: 'Monday', opensAt: '08:00', closesAt: '16:00' }],
+        },
+      });
+      renderAt('/account/my-orders/ABCDEFGHJK');
+
+      const { link, url } = await whatsApp();
+      expect(link).toHaveAccessibleName(/a María Pérez García/);
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(url.origin + url.pathname).toBe('https://wa.me/5350000101');
+      const text = url.searchParams.get('text')!;
+      expect(text).toContain('Hola, María Pérez García.');
+      expect(text).toContain('COMGAS Cruces, Calle Martí 12');
+      expect(text).toContain('di estos dos códigos: ABCDEFGHJK y ABC234');
+      expect(text).toMatch(/Desde: 21 dic 2026, 13:05/);
+      expect(text).toContain('Horario: Lunes, de 08:00 a 16:00');
+      expect(text).toContain('2 cilindros vacíos');
+      // Sin imagen (no se ha podido crear) queda solo el mensaje.
+      expect(screen.queryByRole('button', { name: /imagen del QR/ })).not.toBeInTheDocument();
+    });
+
+    it('sin punto, fecha ni cilindros, el mensaje no los nombra', async () => {
+      paid({ pickupPoint: null, expectedReturnedCylindersQuantity: 0 });
+      renderAt('/account/my-orders/ABCDEFGHJK');
+
+      const text = (await whatsApp()).url.searchParams.get('text')!;
+      expect(text).not.toMatch(/Dónde|Desde|Horario|cilindro/);
+    });
+
+    it('en el móvil comparte la imagen; si se cierra el menú no pasa nada', async () => {
+      const share = vi.fn().mockRejectedValue(new Error('AbortError'));
+      Object.assign(navigator, { share, canShare: () => true });
+      vi.mocked(toPngFile).mockResolvedValue(png);
+      paid();
+      renderAt('/account/my-orders/ABCDEFGHJK');
+
+      await userEvent.click(await screen.findByRole('button', { name: /Compartir la imagen/ }));
+      expect(share).toHaveBeenCalledWith({
+        files: [png],
+        text: expect.stringContaining('ABC234') as string,
+      });
+      Reflect.deleteProperty(navigator, 'share');
+      Reflect.deleteProperty(navigator, 'canShare');
+    });
+
+    it('donde no se puede compartir, descarga la imagen', async () => {
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      URL.createObjectURL = vi.fn(() => 'blob:qr');
+      URL.revokeObjectURL = vi.fn();
+      vi.mocked(toPngFile).mockResolvedValue(png);
+      paid();
+      renderAt('/account/my-orders/ABCDEFGHJK');
+
+      await userEvent.click(await screen.findByRole('button', { name: /Descargar la imagen/ }));
+      expect(click).toHaveBeenCalledOnce();
+      expect(URL.createObjectURL).toHaveBeenCalledWith(png);
+    });
   });
 
   it('avisa si no se puede cargar el QR', async () => {

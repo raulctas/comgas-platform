@@ -12,8 +12,9 @@ namespace Comgas.Host.Controllers.Accounts;
 [Authorize(Roles = "Customer")]
 public sealed class ContactsController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {
-    /// <summary>isBusiness solo cuenta antes de la primera compra.</summary>
-    [HttpGet("~/accounts/me/purchase-options")]
+    /// <summary>También sin sesión: así se puede empezar a comprar antes de crear la cuenta. isBusiness solo cuenta antes de la primera compra.</summary>
+    [AllowAnonymous]
+    [HttpGet("~/purchase-options")]
     public Task<PurchaseOptionsDto> GetPurchaseOptions([FromQuery] bool isBusiness, CancellationToken cancellationToken) =>
         QuerySender.Send(new GetPurchaseOptionsQuery(isBusiness), cancellationToken);
 

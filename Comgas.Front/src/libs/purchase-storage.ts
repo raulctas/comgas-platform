@@ -11,6 +11,8 @@ export interface StoredPurchase {
   contactId?: string;
   /** Solo en la primera compra de un negocio. */
   business?: Schemas['BusinessInput'] | null;
+  /** Empezada sin cuenta: al entrar sigue en quién recoge. */
+  isGuest?: boolean;
 }
 
 const KEY = 'comgas.purchase';

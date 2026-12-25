@@ -12,16 +12,18 @@
     "retry": "Reintentar",
     "cubaTime": "(hora de Cuba)",
     "home": "Inicio",
-    "breadcrumbs": "Estás en"
+    "breadcrumbs": "Estás en",
+    "newTab": "(se abre en otra pestaña)"
   },
   "home": {
     "title": "Gas licuado para tu hogar o tu negocio en Cuba",
     "hero": {
       "eyebrow": "Gas licuado en Cuba",
-      "lead": "Crea tu cuenta y compra el gas desde cualquier país, para ti o para un familiar en Cuba: eliges el punto de entrega y pagas con tarjeta.",
+      "lead": "Compra el gas desde cualquier país, para ti o para un familiar en Cuba: eliges qué necesitas y dónde se recoge, creas tu cuenta y pagas con tarjeta.",
       "buyCta": "Comprar gas",
       "note": "Recoges en tu punto a partir de las 24 horas del pago, con tu código QR y tu carné.",
-      "howCta": "Cómo funciona"
+      "howCta": "Cómo funciona",
+      "repeatCta": "Repetir mi última compra"
     },
     "services": {
       "eyebrow": "Servicios",
@@ -38,7 +40,7 @@
       "steps": {
         "account": {
           "title": "Crea tu cuenta",
-          "text": "Con tu correo y una contraseña. Desde ella compras y sigues tus pedidos."
+          "text": "Con tu correo y una contraseña. Puedes elegir antes qué necesitas y crearla al comprar."
         },
         "buy": {
           "title": "Compra y elige tu punto",
@@ -267,7 +269,8 @@
       "account": {
         "title": "1. Crea tu cuenta",
         "text": [
-          "Solo hace falta tu correo, una contraseña y tu país. Puedes vivir en Cuba o comprar desde fuera para tu familia."
+          "Solo hace falta tu correo, una contraseña y tu país. Puedes vivir en Cuba o comprar desde fuera para tu familia.",
+          "También puedes elegir antes los productos y el punto de entrega: la cuenta se pide al decir quién lo recoge."
         ]
       },
       "buy": {
@@ -743,8 +746,8 @@
       "payer": "Pagar"
     },
     "account": {
-      "title": "Crea tu cuenta o inicia sesión para comprar",
-      "text": "Así tus datos y tus pedidos quedan guardados y la próxima compra es más rápida. Después sigues justo aquí."
+      "title": "Crea tu cuenta para decir quién lo recoge",
+      "text": "Lo que has elegido queda guardado y sigues justo aquí. Con la cuenta ves tus pedidos, su código QR y repites una compra en un momento."
     },
     "services": {
       "newCylinderHint_one": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
@@ -760,7 +763,11 @@
       "refillNote": "Quien lo recoja tiene que llevar uno de tus cilindros, vacío y en buen estado. Sin él no se entrega el lleno ni se devuelve el importe.",
       "chooseOne": "Elige al menos un servicio para continuar.",
       "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar.",
-      "isBusiness": "Es para un negocio en Cuba (puede tener hasta 10 cilindros)"
+      "isBusiness": "Es para un negocio en Cuba (puede tener hasta 10 cilindros)",
+      "partial": "Algo de lo que elegiste no se puede comprar con tu cuenta: ya tienes cilindros. Revisa las cantidades antes de continuar.",
+      "guestRefill": "¿Ya tienes cilindros? <login>Inicia sesión</login> para recargarlos.",
+      "guestCylinderHint_one": "El cilindro pasa a ser tuyo. Puedes tener hasta {{limit}}.",
+      "guestCylinderHint_other": "El cilindro pasa a ser tuyo. Puedes tener hasta {{limit}}."
     },
     "pickup": {
       "rules": "Se podrá recoger a partir de 24 horas después del pago, con el código QR y el carné de quien lo recoge. Si 72 horas después no se ha recogido, te contactaremos.",
@@ -797,7 +804,12 @@
     "suspendedTitle": "Ahora no puedes comprar",
     "suspendedText": "Tu servicio está suspendido. Para resolverlo,",
     "errorTitle": "No hemos podido preparar la compra",
-    "errorText": "Inténtalo de nuevo en unos minutos. Si sigue sin funcionar,"
+    "errorText": "Inténtalo de nuevo en unos minutos. Si sigue sin funcionar,",
+    "onlyCustomers": "Comprar en línea es para los clientes. Con una cuenta de gestión no se puede.",
+    "repeatAccount": {
+      "title": "Inicia sesión para repetir el pedido",
+      "text": "Después vuelves aquí, con todo ya puesto."
+    }
   },
   "legalDocument": {
     "draftTitle": "Borrador pendiente de revisión",
@@ -1438,7 +1450,21 @@
       "verification": "Si el QR no se lee, di este código:",
       "warning": "Con él se entrega el pedido: envíaselo solo a quien lo recoge."
     },
-    "collects": "{{point}} · Recoge {{name}}"
+    "collects": "{{point}} · Recoge {{name}}",
+    "send": {
+      "hello": "Hola, {{name}}. Este es el pedido de gas {{code}}, para que lo recojas tú.",
+      "where": "Dónde: {{point}}, {{address}}.",
+      "from": "Desde: {{date}} (hora de Cuba).",
+      "hours": "Horario: {{hours}}.",
+      "codes": "Al llegar, di estos dos códigos: {{code}} y {{verification}}.",
+      "id": "Lleva tu carné de identidad.",
+      "cylinders_one": "Lleva también {{count}} cilindro vacío y en buen estado.",
+      "cylinders_other": "Lleva también {{count}} cilindros vacíos y en buen estado.",
+      "whatsApp": "Enviar por WhatsApp a {{name}}",
+      "share": "Compartir la imagen del QR",
+      "download": "Descargar la imagen del QR",
+      "note": "El mensaje de WhatsApp lleva los dos códigos del pedido: en el punto valen igual que el QR."
+    }
   },
   "staffDashboard": {
     "nav": "Inicio",
@@ -1673,11 +1699,6 @@
       "LanguageCode": "idioma"
     }
   },
-  "accountGate": {
-    "signup": "Crear una cuenta",
-    "login": "Iniciar sesión",
-    "onlyCustomers": "Comprar en línea es para los clientes. Con una cuenta de gestión no se puede."
-  },
   "orderNext": {
     "placed": {
       "title": "Falta pagarlo",
@@ -1689,7 +1710,7 @@
     },
     "preparingFrom": {
       "title": "Lo estamos preparando",
-      "text": "Te toca esperar: cuando esté listo para recoger lo verás aquí. No será antes del {{date}} (hora de tu dispositivo)."
+      "text": "Te toca esperar: cuando esté listo para recoger lo verás aquí. No será antes del {{date}} (hora de Cuba)."
     },
     "ready": {
       "title": "Ya puedes recogerlo",
@@ -1697,7 +1718,7 @@
     },
     "readyFrom": {
       "title": "Ya está en el punto de entrega",
-      "text": "Puedes recogerlo en {{point}} a partir del {{date}} (hora de tu dispositivo)."
+      "text": "Puedes recogerlo en {{point}} a partir del {{date}} (hora de Cuba)."
     },
     "notCollected": {
       "title": "Tu pedido te está esperando",
@@ -1722,7 +1743,7 @@
     "contact": "Contactar",
     "placedPay": {
       "title": "Falta pagarlo",
-      "text": "Págalo antes del {{date}} (hora de tu dispositivo) y empezaremos a prepararlo. Si no, se cancelará solo."
+      "text": "Págalo antes del {{date}} (hora de Cuba) y empezaremos a prepararlo. Si no, se cancelará solo."
     },
     "cancelledRefund": {
       "title": "Pedido cancelado",
@@ -1849,5 +1870,9 @@
     "deleteError": "No hemos podido borrar a esta persona. Inténtalo de nuevo.",
     "saveError": "No hemos podido guardar los datos. Revísalos e inténtalo de nuevo.",
     "repeated": "Ya tienes a una persona con ese carné de identidad en la lista."
+  },
+  "accountInvite": {
+    "signup": "Crear una cuenta",
+    "login": "Iniciar sesión"
   }
 }
