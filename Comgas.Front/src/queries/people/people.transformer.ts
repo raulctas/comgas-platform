@@ -14,7 +14,7 @@ export const toCustomerPage = (dto: Schemas['CustomerSummaryPageDto']): Customer
     contracts: item.contracts.map((contract) => ({
       contractNumber: contract.contractNumber,
       isActive: contract.status === 'Active',
-      municipalityName: contract.municipalityName,
+      municipalityName: contract.municipalityName ?? null,
       orders: contract.ordersQuantity,
       openOrders: contract.openOrdersQuantity,
     })),

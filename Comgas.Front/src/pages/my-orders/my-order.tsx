@@ -13,7 +13,7 @@ import { formatDateTime, formatMoney } from 'libs/format';
 import { CustomerOrder, useCustomerOrder } from 'queries/customer-orders';
 import { usePayOrder } from 'queries/payments';
 
-import { CustomerOnly } from '../account-contracts/customer-only';
+import { CustomerOnly } from '../account/customer-only';
 import styles from '../managed-orders/managed-orders.module.css';
 import { OrderStatusBadge } from '../managed-orders/order-status-badge';
 import orderStyles from './my-order.module.css';
@@ -41,11 +41,7 @@ const WhatToBring = ({ order }: { order: CustomerOrder }) => {
     <section className={styles.card}>
       <h2>{t('myOrders.bring.title')}</h2>
       <ul className={orderStyles.bring}>
-        <li>
-          {t(pickupPerson.isHolder ? 'myOrders.bring.holderId' : 'myOrders.bring.otherId', {
-            name: pickupPerson.fullName,
-          })}
-        </li>
+        <li>{t('myOrders.bring.id', { name: pickupPerson.fullName })}</li>
         <li>
           {t(hasPickupCode ? 'myOrders.bring.qr' : 'myOrders.bring.code', {
             code: reservationCode,
@@ -208,14 +204,9 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                   }
                 />
                 <Row label={t('managedOrders.detail.contract')} value={order.data.contractNumber} />
-                <Row label={t('managedOrders.detail.holder')} value={order.data.holderMaskedName} />
                 <Row
                   label={t('managedOrders.detail.pickupPerson')}
                   value={`${order.data.pickupPerson.fullName} (${order.data.pickupPerson.nationalIdMasked})`}
-                />
-                <Row
-                  label={t('managedOrders.detail.address')}
-                  value={`${order.data.municipalityName} (${order.data.provinceName})`}
                 />
               </dl>
             </section>

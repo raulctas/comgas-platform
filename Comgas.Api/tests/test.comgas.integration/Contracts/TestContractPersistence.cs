@@ -4,11 +4,16 @@ using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Testing;
+using Comgas.Domain.Contacts;
 using Comgas.Domain.Contracts;
+using Comgas.Domain.Orders;
+using Comgas.Domain.Users;
 using Comgas.Infrastructure.Persistence;
 using Comgas.Infrastructure.Persistence.Repositories;
 using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
@@ -20,7 +25,6 @@ public sealed class TestContractPersistence : IntegrationTesterBase
 {
     private static readonly DateTime Now = new(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
     private static readonly Guid Cruces = CubaDivision.MunicipalityId(6, 4);
-    private static readonly Guid CrucesPoint = Guid.Parse("0193e2c0-0003-7000-8000-000000000004");
     private static readonly Guid MalTiempo = Guid.Parse("0193e2c0-0003-7000-8000-000000000005");
 
     [TestMethod]
@@ -28,7 +32,8 @@ public sealed class TestContractPersistence : IntegrationTesterBase
     {
         await using var context = await NewDatabase("comgas_contracts_store");
         var contract = Family(ContractNumber.Create(2027, 1), Guid.CreateVersion7());
-        contract.PreferPickupPoint(MalTiempo);
+        contract.Prefer(MalTiempo, null);
+        contract.AssignTo(await NewCustomer(context, "maria@example.com"));
         new ContractRepository(context).Insert(contract);
         await UnitOfWork(context).CommitAsync(CancellationToken);
 
@@ -39,12 +44,14 @@ public sealed class TestContractPersistence : IntegrationTesterBase
 
         Assert.AreEqual(contract.Id, found!.Id);
         Assert.AreEqual(contract.Id, byKey!.Id);
-        Assert.AreEqual("85010112345", found.NationalId.Value);
-        Assert.AreEqual("+5351234567", found.Phone.Value);
+        Assert.AreEqual("85010112345", found.NationalId!.Value);
+        Assert.AreEqual("+5351234567", found.Phone!.Value);
         Assert.AreEqual(CustomerSegment.Family, found.Segment);
         Assert.IsNull(found.BusinessType);
         Assert.AreEqual(MalTiempo, found.PreferredPickupPointId);
         Assert.AreEqual(ContractStatus.Active, found.Status);
+        Assert.AreEqual(contract.Id, (await repository.FindByOwner(contract.OwnerUserId!.Value, CancellationToken))!.Id);
+        Assert.IsNull(await repository.FindByOwner(Guid.CreateVersion7(), CancellationToken));
         Assert.IsNull(await repository.FindByNumber(ContractNumber.Create(2027, 2), CancellationToken));
         var columns = await check.Database
             .SqlQuery<string>($"SELECT CONCAT(Contract_Number, '|', ID_Customer_Segment, '|', ID_Contract_Status, '|', National_ID, '|', HEX(ID_Pickup_Point_Preferred)) AS Value FROM Contracts")
@@ -101,25 +108,100 @@ public sealed class TestContractPersistence : IntegrationTesterBase
     }
 
     [TestMethod]
-    public async Task SuggestedPointIsThePreferredOneWhileItIsActive()
+    public async Task ACustomerHasOneContract()
     {
-        await using var context = await NewDatabase("comgas_contracts_suggest");
-        var catalog = new CatalogReadRepository(context);
+        await using var context = await NewDatabase("comgas_contracts_owner");
+        var owner = await NewCustomer(context, "lucia@example.com");
+        foreach (var sequence in new[] { 1, 2 })
+        {
+            var contract = Family(ContractNumber.Create(2027, sequence), Guid.CreateVersion7());
+            contract.AssignTo(owner);
+            new ContractRepository(context).Insert(contract);
+        }
 
-        var preferred = await catalog.SuggestPickupPoint(Cruces, MalTiempo, CancellationToken);
-        var first = await catalog.SuggestPickupPoint(Cruces, null, CancellationToken);
-        var elsewhere = await catalog.SuggestPickupPoint(Cruces, Guid.CreateVersion7(), CancellationToken);
-        var none = await catalog.SuggestPickupPoint(CubaDivision.MunicipalityId(16, 1), null, CancellationToken);
-        var location = await catalog.FindMunicipalityLocation(Cruces, CancellationToken);
+        await Assert.ThrowsExceptionAsync<DuplicateEntryException>(() => UnitOfWork(context).CommitAsync(CancellationToken));
+    }
 
-        Assert.AreEqual(MalTiempo, preferred);
-        Assert.AreEqual(CrucesPoint, first);
-        Assert.AreEqual(CrucesPoint, elsewhere);
-        Assert.IsNull(none);
-        Assert.AreEqual(new Comgas.Application.Business.Catalog.MunicipalityLocationDto(Cruces, "Cruces", CubaDivision.ProvinceId(6), "Cienfuegos"), location);
-        Assert.IsNull(await catalog.FindMunicipalityLocation(Guid.CreateVersion7(), CancellationToken));
-        Assert.AreEqual(CrucesPoint, (await catalog.FindPickupPoint(CrucesPoint, CancellationToken))!.PickupPointId);
-        Assert.IsNull(await catalog.FindPickupPoint(Guid.CreateVersion7(), CancellationToken));
+    [TestMethod]
+    public async Task ContactsAreListedByNameAndDoNotRepeatTheirNationalId()
+    {
+        await using var context = await NewDatabase("comgas_contacts");
+        var owner = await NewCustomer(context, "lucia@example.com");
+        var other = await NewCustomer(context, "otra@example.com");
+        var repository = new ContactRepository(context);
+        var pedro = Contact(owner, "Pedro Gómez", "90010154321");
+        repository.Insert(pedro);
+        repository.Insert(Contact(owner, "María Pérez", "85010112345"));
+        repository.Insert(Contact(other, "Pedro Gómez", "90010154321"));
+        await UnitOfWork(context).CommitAsync(CancellationToken);
+
+        await using (var check = await Context("comgas_contacts"))
+        {
+            CollectionAssert.AreEqual(new[] { "María Pérez", "Pedro Gómez" }, (await new ContactRepository(check).GetByOwner(owner, CancellationToken)).Select(contact => contact.FullName).ToArray());
+            new ContactRepository(check).Insert(Contact(owner, "Otro Pedro", "90010154321"));
+            await Assert.ThrowsExceptionAsync<DuplicateEntryException>(() => UnitOfWork(check).CommitAsync(CancellationToken));
+        }
+
+        // Borrado, se puede volver a añadir.
+        pedro.Delete();
+        await UnitOfWork(context).CommitAsync(CancellationToken);
+        repository.Insert(Contact(owner, "Pedro Gómez", "90010154321"));
+        await UnitOfWork(context).CommitAsync(CancellationToken);
+        Assert.AreEqual(2, (await repository.GetByOwner(owner, CancellationToken)).Count);
+    }
+
+    /// <summary>De varios contratos por cuenta a uno, con sus titulares como contactos.</summary>
+    [TestMethod]
+    public async Task TheMigrationKeepsOneContractPerCustomerAndMakesContactsOfTheHolders()
+    {
+        const string Name = "comgas_contacts_migration";
+        Guid owner, kept, orderId;
+        await using (var context = await NewDatabase(Name))
+        {
+            owner = await NewCustomer(context, "lucia@example.com");
+            var contract = Family(ContractNumber.Create(2027, 1), Guid.CreateVersion7());
+            contract.AssignTo(owner);
+            new ContractRepository(context).Insert(contract);
+            var point = await new PickupPointRepository(context).GetById(MalTiempo, CancellationToken);
+            var product = (await new ProductRepository(context).FindBySlug("cilindro-nuevo-10kg", CancellationToken))!;
+            var (order, _) = Order.Place(ReservationCode.Generate(), contract, point, new PickupPerson(null, "x", "90010154321", "+5359999999"), [(product, 1)], 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", Guid.CreateVersion7(), owner);
+            new OrderRepository(context).Insert(order);
+            await UnitOfWork(context).CommitAsync(CancellationToken);
+            (kept, orderId) = (contract.Id, order.Id);
+
+            await context.GetService<IMigrator>().MigrateAsync("20261224061428_AddRefunds", CancellationToken);
+            // Otros dos: el de su hermano, suspendido, y otro de María. El pedido es del hermano, que lo recoge él mismo.
+            foreach (var (number, nationalId, holder, status) in new[] { ("CG-2027-000002-7", "90010154321", "Pedro Gómez", 2), ("CG-2027-000003-5", "85010112345", "María Pérez García", 1) })
+            {
+                await context.Database.ExecuteSqlAsync(
+                    $"INSERT INTO Contracts (ID_Contract, Contract_Number, Holder_Full_Name, National_ID, Phone, Email, Address, ID_Municipality, ID_Customer_Segment, ID_Contract_Status, Language_Code, Terms_Accepted_At, Terms_Version, Terms_Language_Code, Idempotency_Key, ID_User_Owner, Row_Version, Created_At, Deleted) SELECT UUID_TO_BIN(UUID()), {number}, {holder}, {nationalId}, '+5359999999', Email, Address, ID_Municipality, 1, {status}, 'es', DATE_ADD(Terms_Accepted_At, INTERVAL 1 DAY), 'v', 'es', UUID_TO_BIN(UUID()), ID_User_Owner, 0, Created_At, 0 FROM Contracts WHERE ID_Contract = {kept}",
+                    CancellationToken);
+            }
+
+            await context.Database.ExecuteSqlAsync(
+                $"UPDATE Orders SET ID_Contract = (SELECT ID_Contract FROM Contracts WHERE Contract_Number = 'CG-2027-000002-7'), Holder_Full_Name = 'Pedro Gómez', Holder_National_ID = '90010154321', Holder_Phone = '+5359999999', Pickup_Full_Name = NULL, Pickup_National_ID = NULL",
+                CancellationToken);
+            await context.Database.MigrateAsync(CancellationToken);
+        }
+
+        await using var check = await Context(Name);
+        var contracts = await check.Set<Contract>().ToListAsync(CancellationToken);
+        Assert.AreEqual((kept, "Lucía Rodríguez", "lucia@example.com", null), (contracts.Single().Id, contracts[0].HolderFullName, contracts[0].Email, contracts[0].NationalId));
+        var contacts = await new ContactRepository(check).GetByOwner(owner, CancellationToken);
+        CollectionAssert.AreEqual(new[] { "María Pérez García 85010112345", "Pedro Gómez 90010154321" }, contacts.Select(contact => $"{contact.FullName} {contact.NationalId}").ToArray());
+        var saved = await new OrderRepository(check).GetById(orderId, CancellationToken);
+        Assert.AreEqual(kept, saved.ContractId);
+        Assert.AreEqual(new PickupPerson(contacts[1].Id, "Pedro Gómez", "90010154321", "+5359999999"), saved.Pickup);
+    }
+
+    private static Contact Contact(Guid owner, string name, string nationalId) => new(owner, name, new NationalId(nationalId), new PhoneNumber("+5351234567"));
+
+    private static async Task<Guid> NewCustomer(ComgasDbContext context, string email)
+    {
+        var customer = User.RegisterCustomer(email, "Lucía Rodríguez", "hash", null, "ES", "es", "2026-12", Now);
+        new UserRepository(context).Insert(customer);
+        await UnitOfWork(context).CommitAsync(CancellationToken.None);
+        return customer.Id;
     }
 
     private static Contract Family(ContractNumber number, Guid key) =>

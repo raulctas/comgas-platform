@@ -1,5 +1,4 @@
 using Comgas.Application.Business.Accounts;
-using Comgas.Application.Business.Contracts;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Host.Controllers;
 using Comgas.BuildingBlocks.Host.RateLimiting;
@@ -55,19 +54,6 @@ public sealed class AccountsController(ICommandSender commandSender, IQuerySende
     [HttpPut("~/accounts/me/profile")]
     [Authorize(Roles = "Customer")]
     public Task<CurrentUserDto> UpdateProfile(UpdateCustomerProfileCommand command, CancellationToken cancellationToken) =>
-        CommandSender.Send(command, cancellationToken);
-
-    /// <summary>Los contratos de la cuenta del cliente.</summary>
-    [HttpGet("~/accounts/me/contracts")]
-    [Authorize(Roles = "Customer")]
-    public Task<IReadOnlyList<AccountContractDto>> Contracts(CancellationToken cancellationToken) =>
-        QuerySender.Send(new GetAccountContractsQuery(), cancellationToken);
-
-    /// <summary>Añade a la cuenta un contrato existente, con su número y el carné del titular.</summary>
-    [HttpPost("~/accounts/me/contracts")]
-    [Authorize(Roles = "Customer")]
-    [EnableRateLimiting(RateLimitPolicies.PublicForms)]
-    public Task<AccountContractDto> LinkContract(LinkAccountContractCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command, cancellationToken);
 
     /// <summary>Alta de un cliente: queda con la sesión iniciada y el correo sin confirmar.</summary>

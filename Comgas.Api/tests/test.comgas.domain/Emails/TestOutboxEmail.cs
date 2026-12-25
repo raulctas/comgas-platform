@@ -30,7 +30,7 @@ public sealed class TestOutboxEmail
     [DataRow("fr")]
     public void QueueUsesSpanishForOtherLanguages(string? language)
     {
-        var email = OutboxEmail.Queue("ana@example.com", EmailTemplateCode.ContractCreated, language, "{}");
+        var email = OutboxEmail.Queue("ana@example.com", EmailTemplateCode.CommercialContractCreated, language, "{}");
 
         Assert.AreEqual(EmailLanguage.Spanish, email.LanguageCode);
         Assert.IsNull(email.CorrelationId);
@@ -121,8 +121,8 @@ public sealed class TestOutboxEmail
     [TestMethod]
     public void EveryTemplateCodeIsListedOnce()
     {
-        Assert.AreEqual(24, EmailTemplateCode.All.Count);
-        Assert.AreEqual(24, EmailTemplateCode.All.Distinct().Count());
+        Assert.AreEqual(23, EmailTemplateCode.All.Count);
+        Assert.AreEqual(23, EmailTemplateCode.All.Distinct().Count());
         CollectionAssert.AreEqual(new[] { "es", "en" }, EmailLanguage.All.ToArray());
     }
 

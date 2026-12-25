@@ -31,7 +31,7 @@ public sealed class TestDelivery
         var (delivered, returned) = (_order.DeliveryCylinders[0], _order.DeliveryCylinders[1]);
         Assert.AreEqual((_order.Id, full.Id, "LLENO1", DeliveryCylinderDirection.Delivered, 22.4m, 9.9m), (delivered.OrderId, delivered.CylinderId, delivered.SerialNumber, delivered.Direction, delivered.GrossWeightKilograms, delivered.NetWeightKilograms));
         Assert.AreEqual((DeliveryCylinderDirection.Returned, null, null), (returned.Direction, returned.GrossWeightKilograms, returned.NetWeightKilograms));
-        Assert.AreEqual("Lo recogió María Pérez García. Cilindros entregados: LLENO1. Vacíos recibidos: VACIO-1.", _order.Events[^1].Note);
+        Assert.AreEqual("Lo recogió Pedro Autorizado. Cilindros entregados: LLENO1. Vacíos recibidos: VACIO-1.", _order.Events[^1].Note);
         Assert.AreEqual(_order.Id, _order.DomainEvents.OfType<DeliveredOrderDomainEvent>().Single().OrderId);
         Assert.AreEqual(ComgasErrors.OrderAlreadyDelivered, Error(() => _order.Deliver([], [], At)));
     }
@@ -59,7 +59,7 @@ public sealed class TestDelivery
     [TestMethod]
     public void TheLongestDeliveryFitsInTheHistoryAndAModuleMovesNoCylinder()
     {
-        var many = Place(ProductType.Refill, 10, CustomerSegment.Business, ("Pedro Autorizado", "90020223456"));
+        var many = Place(ProductType.Refill, 10, CustomerSegment.Business);
         var empties = Enumerable.Range(0, 10).Select(index => Full($"VACIO-CON-UN-NUMERO-LARGO-{index:0000}")).ToList();
         empties.ForEach(cylinder => cylinder.AssignTo(many.ContractId, null));
         many.Deliver([.. Enumerable.Range(0, 10).Select(index => (Full($"LLENO-CON-UN-NUMERO-LARGO-{index:0000}"), 22.5m))], empties, At);
@@ -68,7 +68,7 @@ public sealed class TestDelivery
 
         var module = Place(ProductType.InstallationModule, 1);
         module.Deliver([], [], At);
-        Assert.AreEqual("Lo recogió María Pérez García.", module.Events[^1].Note);
+        Assert.AreEqual("Lo recogió Pedro Autorizado.", module.Events[^1].Note);
     }
 
     [TestMethod]
@@ -122,7 +122,7 @@ public sealed class TestDelivery
 
     private static Order RefillOrder() => Place(ProductType.Refill, 1);
 
-    private static Order Place(ProductType type, int quantity, CustomerSegment segment = CustomerSegment.Family, (string, string)? pickup = null)
+    private static Order Place(ProductType type, int quantity, CustomerSegment segment = CustomerSegment.Family)
     {
         var product = Product.Create("producto", "Producto", type, type == ProductType.InstallationModule ? null : 10, Money.Dollars(39), 1);
         var municipality = new Municipality(Guid.CreateVersion7(), Guid.CreateVersion7(), "Cruces");
@@ -131,7 +131,7 @@ public sealed class TestDelivery
         var business = segment == CustomerSegment.Business;
         var details = new ContractDetails(segment, business ? BusinessType.Hostel : null, business ? "Hostal" : null, null, "María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", municipality.Id, "Calle 1", "es");
         var contract = Contract.Create(ContractNumber.Create(2027, 1), details, true, "v", At, Guid.CreateVersion7());
-        var (order, _) = Order.Place(ReservationCode.Generate(), contract, point, [(product, quantity)], type == ProductType.Refill ? quantity : 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", Guid.CreateVersion7(), null, pickup);
+        var (order, _) = Order.Place(ReservationCode.Generate(), contract, point, new PickupPerson(null, "Pedro Autorizado", "90020223456", "+5359999999"), [(product, quantity)], type == ProductType.Refill ? quantity : 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", Guid.CreateVersion7(), null);
         typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(order, OrderStatus.ReadyForPickup);
         return order;
     }

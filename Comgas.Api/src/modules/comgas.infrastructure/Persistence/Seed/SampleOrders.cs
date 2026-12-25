@@ -67,7 +67,7 @@ public sealed class SampleOrders(
         new(0, OrderStatus.ReadyForPickup, 4.5, Refill, 1),
     ];
 
-    /// <summary>Los dos pedidos del cliente que se indique, sobre su propio contrato.</summary>
+    /// <summary>Los dos pedidos del cliente que se indique, sobre su propio contrato; los recoge la primera persona de ejemplo.</summary>
     private static readonly Sample[] CustomerSamples =
     [
         new(0, OrderStatus.Placed, 0.05, NewCylinder, 1),
@@ -123,6 +123,8 @@ public sealed class SampleOrders(
         return deleted;
     }
 
+    private static string HolderPhone(int index) => string.Create(CultureInfo.InvariantCulture, $"+5355000{index + 1:D3}");
+
     private static Guid Key(int kind, int index) =>
         new(string.Create(CultureInfo.InvariantCulture, $"5a3b1e00-{kind:D4}-4000-8000-{index:D12}"));
 
@@ -134,7 +136,7 @@ public sealed class SampleOrders(
         }
     }
 
-    /// <summary>El contrato activo más reciente del cliente. Sin seguimiento: los pedidos de ejemplo no lo cambian.</summary>
+    /// <summary>El contrato activo del cliente. Sin seguimiento: los pedidos de ejemplo no lo cambian.</summary>
     private async Task<Contract> CustomerContract(string email, CancellationToken cancellationToken)
     {
         var customer = await users.FindByEmail(User.NormalizeEmail(email), cancellationToken);
@@ -142,7 +144,6 @@ public sealed class SampleOrders(
             ? null
             : await context.Set<Contract>().AsNoTracking()
                 .Where(item => item.OwnerUserId == customer.Id && item.Status == ContractStatus.Active)
-                .OrderByDescending(item => item.TermsAcceptedAt)
                 .FirstOrDefaultAsync(cancellationToken);
         return contract ?? throw new InvalidOperationException("There is no customer with that email and an active contract.");
     }
@@ -196,7 +197,7 @@ public sealed class SampleOrders(
             null,
             holder,
             new NationalId(nationalId),
-            new PhoneNumber(string.Create(CultureInfo.InvariantCulture, $"+5355000{index + 1:D3}")),
+            new PhoneNumber(HolderPhone(index)),
             string.Create(CultureInfo.InvariantCulture, $"ejemplo{index + 1}@example.com"),
             CubaDivision.MunicipalityId(province, municipality),
             "Dirección de ejemplo",
@@ -213,7 +214,9 @@ public sealed class SampleOrders(
         var product = await products.FindBySlug(sample.Slug, cancellationToken);
         var payer = new PayerDetails("Ana Pagadora", "ana@example.com", "+34600000000", "ES");
         var heldCylinders = sample.Slug == Refill ? sample.Quantity : 0;
-        var (order, _) = Order.Place(ReservationCode.Generate(), contract, point, [(product!, sample.Quantity)], heldCylinders, payer, "es", TermsVersion, key, customerUserId);
+        var (holder, nationalId, _, _, _) = Holders[sample.Contract];
+        var pickup = new PickupPerson(null, holder, nationalId, HolderPhone(sample.Contract));
+        var (order, _) = Order.Place(ReservationCode.Generate(), contract, point, pickup, [(product!, sample.Quantity)], heldCylinders, payer, "es", TermsVersion, key, customerUserId);
 
         // Los vacíos que tendrá que traer al recoger las recargas.
         var emptyCylinders = IsClosed(sample.Status) ? 0 : order.ExpectedReturnedCylindersQuantity;

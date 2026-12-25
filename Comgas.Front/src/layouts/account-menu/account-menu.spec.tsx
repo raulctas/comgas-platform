@@ -67,14 +67,14 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('link', { name: 'Gestores' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Productos y precios' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Puntos de entrega' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Para quién compro' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Quién recoge' })).not.toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
   });
 
-  it('un cliente ve sus pedidos y su contrato; un administrador, también los gestores', async () => {
+  it('un cliente ve sus pedidos y quién los recoge; un administrador, también los gestores', async () => {
     const user = userEvent.setup();
     const get = vi
       .spyOn(apiClient, 'get')
@@ -86,9 +86,9 @@ describe('AccountMenu', () => {
       'href',
       '/account/my-orders',
     );
-    expect(screen.getByRole('link', { name: 'Para quién compro' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Quién recoge' })).toHaveAttribute(
       'href',
-      '/account/contracts',
+      '/account/contacts',
     );
     expect(screen.getByRole('link', { name: 'Contacto' })).toHaveAttribute('href', '/contact');
     unmount();

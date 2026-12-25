@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Comgas.BuildingBlocks.Domain.ValueObjects;
+using Comgas.Domain.Contacts;
 
 namespace Comgas.Domain.Orders;
 
@@ -85,10 +86,10 @@ public sealed class OrderAccessToken
     internal static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 }
 
-/// <summary>Datos del titular copiados del contrato al comprar: el pedido no cambia si el contrato se edita después.</summary>
+/// <summary>Datos del cliente copiados del contrato al comprar: el pedido no cambia si el contrato se edita después.</summary>
 public sealed class HolderSnapshot : ValueObject
 {
-    public HolderSnapshot(string fullName, string nationalId, string phone, string email, Guid municipalityId)
+    public HolderSnapshot(string fullName, string? nationalId, string? phone, string email, Guid? municipalityId)
     {
         FullName = fullName;
         NationalId = nationalId;
@@ -99,13 +100,13 @@ public sealed class HolderSnapshot : ValueObject
 
     public string FullName { get; private set; }
 
-    public string NationalId { get; private set; }
+    public string? NationalId { get; private set; }
 
-    public string Phone { get; private set; }
+    public string? Phone { get; private set; }
 
     public string Email { get; private set; }
 
-    public Guid MunicipalityId { get; private set; }
+    public Guid? MunicipalityId { get; private set; }
 
     protected override IEnumerable<object?> GetEqualityComponents()
     {
@@ -117,7 +118,44 @@ public sealed class HolderSnapshot : ValueObject
     }
 }
 
-/// <summary>Quien paga: puede ser el titular o cualquier otra persona, en Cuba o fuera.</summary>
+/// <summary>
+/// Quién recoge el pedido en Cuba, con sus datos copiados al comprar: es a quien se le pide el carné y a quien se llama.
+/// ContactId es el contacto del que salieron, para repetir el pedido; null en los de ejemplo.
+/// </summary>
+public sealed class PickupPerson : ValueObject
+{
+    public PickupPerson(Guid? contactId, string fullName, string nationalId, string phone)
+    {
+        ContactId = contactId;
+        FullName = fullName;
+        NationalId = nationalId;
+        Phone = phone;
+    }
+
+    public Guid? ContactId { get; private set; }
+
+    public string FullName { get; private set; }
+
+    public string NationalId { get; private set; }
+
+    public string Phone { get; private set; }
+
+    public static PickupPerson From(Contact contact)
+    {
+        ArgumentNullException.ThrowIfNull(contact);
+        return new PickupPerson(contact.Id, contact.FullName, contact.NationalId.Value, contact.Phone.Value);
+    }
+
+    protected override IEnumerable<object?> GetEqualityComponents()
+    {
+        yield return ContactId;
+        yield return FullName;
+        yield return NationalId;
+        yield return Phone;
+    }
+}
+
+/// <summary>Quien paga: puede ser el cliente o cualquier otra persona, en Cuba o fuera.</summary>
 public sealed class PayerDetails : ValueObject
 {
     public const int FullNameMaxLength = 120;

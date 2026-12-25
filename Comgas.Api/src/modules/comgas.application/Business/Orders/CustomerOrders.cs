@@ -13,8 +13,8 @@ public sealed record OrderSummaryDto(
     string ReservationCode,
     DateTime CreatedAt,
     OrderStatus Status,
-    string ContractNumber,
-    string MunicipalityName,
+    string PickupPointName,
+    string PickupFullName,
     MoneyDto Total,
     int ItemsQuantity);
 

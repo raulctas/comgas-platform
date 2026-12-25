@@ -31,9 +31,6 @@ public interface ICatalogReadRepository : IReadOnlyRepository
     /// <summary>Municipio y provincia por id; null si el municipio no existe.</summary>
     Task<MunicipalityLocationDto?> FindMunicipalityLocation(Guid municipalityId, CancellationToken cancellationToken);
 
-    /// <summary>El punto preferido si sigue activo en el municipio; si no, el primero activo del municipio; o ninguno.</summary>
-    Task<Guid?> SuggestPickupPoint(Guid municipalityId, Guid? preferredPickupPointId, CancellationToken cancellationToken);
-
     /// <summary>Un punto, activo o no (el de un pedido ya hecho); null si no existe.</summary>
     Task<PickupPointDto?> FindPickupPoint(Guid pickupPointId, CancellationToken cancellationToken);
 

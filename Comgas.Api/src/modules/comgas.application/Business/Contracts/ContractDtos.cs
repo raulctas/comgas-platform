@@ -4,25 +4,22 @@ using Comgas.Domain.Products;
 
 namespace Comgas.Application.Business.Contracts;
 
-public sealed record ContractCreatedDto(string ContractNumber, string HolderMaskedName, string MunicipalityName, DateTime CreatedAt);
-
 public sealed record PurchaseOptionDto(Guid ProductId, string Slug, ProductType Type, MoneyDto Price, int MaxItemsQuantity);
 
-/// <summary>Lo que puede comprar un contrato, sin carné, teléfono, correo ni dirección.</summary>
-public sealed record ContractPurchaseOptionsDto(
-    string ContractNumber,
+/// <summary>
+/// Lo que puede comprar un cliente. HasContract: si ya ha comprado y, por tanto, su tipo (familia o negocio) está fijado.
+/// El punto y el contacto son los de la última compra; pueden haberse cerrado o borrado después.
+/// </summary>
+public sealed record PurchaseOptionsDto(
     CustomerSegment Segment,
-    string HolderMaskedName,
-    Guid MunicipalityId,
-    string MunicipalityName,
-    Guid ProvinceId,
-    string ProvinceName,
+    bool HasContract,
     Guid? SuggestedPickupPointId,
+    Guid? SuggestedContactId,
     int HeldCylindersQuantity,
     IReadOnlyList<PurchaseOptionDto> Options,
     bool IsPaymentAvailable);
 
-/// <summary>Sección Contracts: versión vigente de las condiciones de venta y privacidad que se aceptan al darse de alta.</summary>
+/// <summary>Sección Contracts: versión vigente de las condiciones de venta y privacidad que se aceptan al comprar.</summary>
 public sealed class ContractOptions
 {
     public const string SectionName = "Contracts";

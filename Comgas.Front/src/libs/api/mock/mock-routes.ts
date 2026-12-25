@@ -1,17 +1,11 @@
-import {
-  CONTRACTS,
-  contractLocation,
-  CYLINDER_LIMITS,
-  MAX_ITEMS_PER_LINE,
-  type MockContract,
-} from 'data/contracts';
-import type { AccountContract } from 'queries/account-contracts';
 import { DELIVERY_STATISTICS } from 'data/delivery-statistics';
 import {
+  DEMO_CONTACTS,
+  DEMO_CONTRACT_NUMBER,
   DEMO_CUSTOMER,
-  DEMO_CUSTOMER_CONTRACTS,
   DEMO_CUSTOMER_EMAIL,
   DEMO_CUSTOMER_PASSWORD,
+  DEMO_HELD_CYLINDERS,
 } from 'data/demo-customer';
 import { MUNICIPALITIES, PROVINCES } from 'data/coverage';
 import { DEMO_ORDER, DEMO_PICKUP_CODE, toOrderSummary } from 'data/demo-orders';
@@ -59,111 +53,62 @@ const toPickupPointDto = (point: MockPickupPoint): Schemas['PickupPointDto'] => 
   return dto as Schemas['PickupPointDto'];
 };
 
-/** Las personas añadidas al comprar en el modo simulado: sobreviven a una recarga, como en la API. */
-const MOCK_CONTRACTS_KEY = 'comgas.mock-contracts';
-const addedContracts = () =>
-  JSON.parse(sessionStorage.getItem(MOCK_CONTRACTS_KEY) ?? '[]') as (MockContract &
-    AccountContract)[];
-const findContract = (contractNumber: string) =>
-  [...addedContracts(), ...CONTRACTS].find((item) => item.contractNumber === contractNumber);
+/** Límite provisional de cilindros por cliente (Definición general, Compra) y unidades por línea. */
+const MAX_CYLINDERS = 2;
+const MAX_ITEMS_PER_LINE = 10;
 
-/**
- * GET ~/contracts/{contractNumber}/purchase-options: lo que puede comprar el contrato
- * ahora (cilindros nuevos hasta su límite, recargas hasta los cilindros que tiene).
- */
-const purchaseOptions = (contractNumber: string) => {
-  const contract = findContract(contractNumber);
-  if (!contract) {
-    return problem(404, 'ContractNotFound');
+/** Los contactos, con lo que se cambie en el modo simulado: sobreviven a una recarga, como en la API. */
+const MOCK_CONTACTS_KEY = 'comgas.mock-contacts';
+type ContactDto = Schemas['ContactDto'];
+const mockContacts = () =>
+  JSON.parse(
+    sessionStorage.getItem(MOCK_CONTACTS_KEY) ?? JSON.stringify(DEMO_CONTACTS),
+  ) as ContactDto[];
+const saveMockContacts = (contacts: ContactDto[]) =>
+  sessionStorage.setItem(
+    MOCK_CONTACTS_KEY,
+    JSON.stringify([...contacts].sort((a, b) => a.fullName.localeCompare(b.fullName, 'es'))),
+  );
+
+/** POST y PUT ~/accounts/me/contacts: el mismo carné no puede estar dos veces. */
+const saveMockContact = (body: unknown, contactId?: string): MockResponse => {
+  const contacts = mockContacts();
+  const others = contacts.filter((contact) => contact.contactId !== contactId);
+  if (contactId && others.length === contacts.length) {
+    return problem(404, 'NotFound');
   }
-  if (contract.status !== 'Active') {
-    return problem(409, 'ContractNotActive');
+  const form = body as Schemas['ContactForm'];
+  if (others.some(({ nationalId }) => nationalId === form.nationalId)) {
+    return problem(409, 'Duplicated');
   }
-  const { municipality, province, suggestedPickupPointId } = contractLocation(contract);
-  const held = contract.heldCylindersQuantity;
-  const maxFor = (type: Schemas['ProductType']) => {
-    const max =
-      type === 'NewCylinderWithGas'
-        ? CYLINDER_LIMITS[contract.segment] - held
-        : type === 'Refill'
-          ? held
-          : MAX_ITEMS_PER_LINE;
-    return Math.max(0, Math.min(max, MAX_ITEMS_PER_LINE));
+  const saved = { ...form, contactId: contactId ?? crypto.randomUUID() };
+  saveMockContacts([...others, saved]);
+  return { status: contactId ? 200 : 201, data: saved };
+};
+
+/** GET ~/accounts/me/purchase-options: cilindros nuevos hasta el límite y recargas hasta los que tiene. */
+const purchaseOptions = (): Schemas['PurchaseOptionsDto'] => {
+  const last = mockOrders()[0];
+  const maxFor: Record<Schemas['ProductType'], number> = {
+    NewCylinderWithGas: MAX_CYLINDERS - DEMO_HELD_CYLINDERS,
+    Refill: DEMO_HELD_CYLINDERS,
+    InstallationModule: MAX_ITEMS_PER_LINE,
   };
-  const options: Schemas['ContractPurchaseOptionsDto'] = {
-    contractNumber: contract.contractNumber,
-    segment: contract.segment,
-    holderMaskedName: contract.holderMaskedName,
-    municipalityId: municipality.municipalityId,
-    municipalityName: municipality.name,
-    provinceId: province.provinceId,
-    provinceName: province.name,
-    suggestedPickupPointId,
-    heldCylindersQuantity: held,
+  return {
+    segment: 'Family',
+    hasContract: true,
+    suggestedPickupPointId: last.pickupPoint.pickupPointId,
+    suggestedContactId: last.pickupPerson.contactId,
+    heldCylindersQuantity: DEMO_HELD_CYLINDERS,
     options: PRODUCTS.map(({ productId, slug, type, price }) => ({
       productId,
       slug,
       type,
       price,
-      maxItemsQuantity: maxFor(type),
+      maxItemsQuantity: maxFor[type],
     })),
     isPaymentAvailable: true,
   };
-  return ok(options);
-};
-
-/** Dígito de control Luhn sobre año y correlativo, como ContractNumber en la API. */
-export const contractCheckDigit = (digits: string) => {
-  const sum = [...digits].reverse().reduce((total, char, position) => {
-    const digit = Number(char) * (position % 2 === 0 ? 2 : 1);
-    return total + (digit > 9 ? digit - 9 : digit);
-  }, 0);
-  return (10 - (sum % 10)) % 10;
-};
-
-/** POST ~/contracts simulado: devuelve un número nuevo con su dígito de control. */
-const createMockContract = (body: unknown): MockResponse => {
-  const command = body as Partial<Schemas['CreateContractCommand']>;
-  const municipality = MUNICIPALITIES.find(
-    ({ municipalityId }) => municipalityId === command.municipalityId,
-  );
-  if (!municipality) {
-    return problem(404, 'NotFound');
-  }
-  if (!municipality.hasCoverage) {
-    return problem(400, 'MunicipalityNotActive');
-  }
-  const year = new Date().getFullYear();
-  const sequence = String(501 + addedContracts().length).padStart(6, '0');
-  const words = (command.holderFullName ?? '').trim().split(/\s+/).filter(Boolean);
-  const initial = (word: string) => `${word[0]?.toUpperCase() ?? ''}.`;
-  const masked =
-    words.length <= 1
-      ? words.map(initial).join('')
-      : words.length === 2
-        ? `${initial(words[0])} ${words[1]}`
-        : [
-            ...words.slice(0, -2).map(initial),
-            words[words.length - 2],
-            initial(words[words.length - 1]),
-          ].join(' ');
-  const created: Schemas['ContractCreatedDto'] = {
-    contractNumber: `CG-${year}-${sequence}-${contractCheckDigit(`${year}${sequence}`)}`,
-    holderMaskedName: masked,
-    municipalityName: municipality.name,
-    createdAt: new Date().toISOString(),
-  };
-  const added: MockContract & AccountContract = {
-    ...created,
-    segment: command.segment ?? 'Family',
-    status: 'Active',
-    businessName: command.businessName ?? null,
-    holderFullName: command.holderFullName ?? '',
-    provinceName: PROVINCES.find(({ provinceId }) => provinceId === municipality.provinceId)!.name,
-    heldCylindersQuantity: 0,
-  };
-  sessionStorage.setItem(MOCK_CONTRACTS_KEY, JSON.stringify([added, ...addedContracts()]));
-  return { status: 201, data: created };
 };
 
 /** Sesión del cliente de ejemplo: sobrevive a una recarga, como la cookie de la API. */
@@ -218,12 +163,11 @@ const inOneDay = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 /** POST ~/orders simulado: el pedido queda pendiente de pago. */
 const placeMockOrder = (body: unknown): MockResponse => {
   const command = body as Schemas['PlaceOrderCommand'];
-  const contract = findContract(command.contractNumber);
+  const contact = mockContacts().find(({ contactId }) => contactId === command.contactId);
   const point = PICKUP_POINTS.find((item) => item.pickupPointId === command.pickupPointId);
-  if (!contract || !point) {
-    return problem(404, contract ? 'PickupPointNotFound' : 'ContractNotFound');
+  if (!contact || !point) {
+    return problem(404, contact ? 'PickupPointNotFound' : 'NotFound');
   }
-  const { municipality, province } = contractLocation(contract);
   const lines = command.lines.map(({ productId, itemsQuantity }) => {
     const { slug, type, price } = PRODUCTS.find((item) => item.productId === productId)!;
     return {
@@ -247,16 +191,14 @@ const placeMockOrder = (body: unknown): MockResponse => {
     paidAt: null,
     pickupAvailableFrom: null,
     deliveredAt: null,
-    contract: {
-      contractNumber: contract.contractNumber,
-      holderMaskedName: contract.holderMaskedName,
-      municipalityName: municipality.name,
-      provinceName: province.name,
-    },
+    contract: { contractNumber: DEMO_CONTRACT_NUMBER },
     pickupPoint: toPickupPointDto(point),
-    pickupPerson: command.pickup
-      ? { fullName: command.pickup.fullName, nationalIdMasked: '*******0000', isHolder: false }
-      : { ...DEMO_ORDER.pickupPerson, fullName: contract.holderMaskedName },
+    pickupPerson: {
+      contactId: contact.contactId,
+      fullName: contact.fullName,
+      nationalIdMasked: `*******${contact.nationalId.slice(-4)}`,
+      phone: contact.phone,
+    },
     lines,
     subtotal: total,
     total,
@@ -330,8 +272,33 @@ export const MOCK_ROUTES: MockRoute[] = [
   { method: 'GET', pattern: /^\/accounts\/me$/, handle: withSession(() => ok(DEMO_CUSTOMER)) },
   {
     method: 'GET',
-    pattern: /^\/accounts\/me\/contracts$/,
-    handle: withSession(() => ok([...addedContracts(), ...DEMO_CUSTOMER_CONTRACTS])),
+    pattern: /^\/accounts\/me\/purchase-options$/,
+    handle: withSession(() => ok(purchaseOptions())),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/accounts\/me\/contacts$/,
+    handle: withSession(() => ok(mockContacts())),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/accounts\/me\/contacts$/,
+    handle: ({ body }) => (hasMockSession() ? saveMockContact(body) : problem(401)),
+  },
+  {
+    method: 'PUT',
+    pattern: /^\/accounts\/me\/contacts\/(?<contactId>[\w-]+)$/,
+    handle: ({ body, params }) =>
+      hasMockSession() ? saveMockContact(body, params.contactId) : problem(401),
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/accounts\/me\/contacts\/(?<contactId>[\w-]+)$/,
+    handle: ({ params }) => {
+      if (!hasMockSession()) return problem(401);
+      saveMockContacts(mockContacts().filter(({ contactId }) => contactId !== params.contactId));
+      return { status: 204, data: undefined };
+    },
   },
   {
     method: 'GET',
@@ -382,17 +349,6 @@ export const MOCK_ROUTES: MockRoute[] = [
     pattern: /^\/accounts\/me\/profile$/,
     handle: ({ body }) =>
       hasMockSession() ? ok({ ...DEMO_CUSTOMER, ...(body as object) }) : problem(401),
-  },
-  {
-    method: 'POST',
-    pattern: /^\/contracts$/,
-    handle: ({ body }) => (hasMockSession() ? createMockContract(body) : problem(401)),
-  },
-  {
-    method: 'GET',
-    pattern: /^\/contracts\/(?<contractNumber>[\w-]+)\/purchase-options$/,
-    handle: ({ params }) =>
-      hasMockSession() ? purchaseOptions(params.contractNumber) : problem(401),
   },
   {
     method: 'GET',
@@ -453,9 +409,6 @@ export const MOCK_ROUTES: MockRoute[] = [
       const provinceId = query.get('provinceId');
       const municipalityId = query.get('municipalityId');
       const productId = query.get('productId');
-      if (!provinceId && !municipalityId) {
-        return problem(400, 'Validation');
-      }
       return ok(
         byName(
           PICKUP_POINTS.filter(

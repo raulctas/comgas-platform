@@ -36,10 +36,10 @@ public sealed class TestPaymentsApi
     public async Task ARejectedPaymentIsRetriedAndTheOrderIsPaidOnce()
     {
         using var client = await Factory.CreateCustomerClient();
-        var number = await TestOrdersApi.NewContract(client);
-        var options = await Json(await client.GetAsync(Relative($"contracts/{number}/purchase-options")), HttpStatusCode.OK);
+        var contact = await ComgasApiFactory.NewContact(client);
+        var options = await Json(await client.GetAsync(Relative("accounts/me/purchase-options")), HttpStatusCode.OK);
         Assert.IsTrue(options.GetProperty("isPaymentAvailable").GetBoolean());
-        var code = await PlaceOrder(client, number);
+        var code = await PlaceOrder(client, contact);
         var placed = await Order(client, code);
         Assert.IsTrue(placed.GetProperty("canRetryPayment").GetBoolean());
         Assert.AreEqual(placed.GetProperty("createdAt").GetDateTime().AddHours(24), placed.GetProperty("paymentDueAt").GetDateTime());
@@ -77,7 +77,7 @@ public sealed class TestPaymentsApi
     public async Task APaidOrderHasAPickupCodeThatOnlyItsBuyerSeesAndThatIsSentByEmail()
     {
         using var client = await Factory.CreateCustomerClient();
-        var code = await PlaceOrder(client, await TestOrdersApi.NewContract(client));
+        var code = await PlaceOrder(client, await ComgasApiFactory.NewContact(client));
         var url = Relative($"orders/{code}/pickup-code");
         using var unpaid = await client.GetAsync(url);
         Assert.AreEqual(HttpStatusCode.NotFound, unpaid.StatusCode);
@@ -118,12 +118,12 @@ public sealed class TestPaymentsApi
         using var manager = Factory.CreateHttpsClient();
         using var signIn = await manager.GetAsync(Relative("probe/sign-in/Manager"));
         await ComgasApiFactory.RefreshToken(manager);
-        var number = await TestOrdersApi.NewContract(client);
+        var contact = await ComgasApiFactory.NewContact(client);
         var serial = $"T-{Guid.CreateVersion7():N}"[..20].ToUpperInvariant();
 
         async Task<(string Code, string VerificationCode)> ReadyOrder(string slug)
         {
-            var form = TestOrdersApi.Order(number, await TestOrdersApi.ProductId(client, slug), 1);
+            var form = TestOrdersApi.Order(contact, await TestOrdersApi.ProductId(client, slug), 1);
             var code = (await Json(await client.PostAsJsonAsync(Relative("orders"), form), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
             await Complete(client, await Start(client, code), true, HttpStatusCode.NoContent);
             var pickup = await Json(await client.GetAsync(Relative($"orders/{code}/pickup-code")), HttpStatusCode.OK);
@@ -202,7 +202,7 @@ public sealed class TestPaymentsApi
         using var admin = Factory.CreateHttpsClient();
         using var signInAdmin = await admin.GetAsync(Relative("probe/sign-in/Administrator"));
         await ComgasApiFactory.RefreshToken(admin);
-        var code = await PlaceOrder(client, await TestOrdersApi.NewContract(client));
+        var code = await PlaceOrder(client, await ComgasApiFactory.NewContact(client));
 
         // Pagado dos veces: el cobro de más se devuelve sin cancelar el pedido.
         var (paid, duplicated) = (await Start(client, code), await Start(client, code));
@@ -262,10 +262,10 @@ public sealed class TestPaymentsApi
     public async Task OrdersThatNobodyPaysInADayAreCancelledUnlessTheyAreBeingPaid()
     {
         using var client = await Factory.CreateCustomerClient();
-        var number = await TestOrdersApi.NewContract(client);
-        var forgotten = await PlaceOrder(client, number);
-        var paying = await PlaceOrder(client, number);
-        var recent = await PlaceOrder(client, number);
+        var contact = await ComgasApiFactory.NewContact(client);
+        var forgotten = await PlaceOrder(client, contact);
+        var paying = await PlaceOrder(client, contact);
+        var recent = await PlaceOrder(client, contact);
         var paymentId = await Start(client, paying);
         await using var scope = Factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
@@ -290,7 +290,7 @@ public sealed class TestPaymentsApi
     public async Task OnlyTheBuyerStartsThePaymentAndOnlyTheGatewayConfirmsIt()
     {
         using var client = await Factory.CreateCustomerClient();
-        var code = await PlaceOrder(client, await TestOrdersApi.NewContract(client));
+        var code = await PlaceOrder(client, await ComgasApiFactory.NewContact(client));
         using var other = await Factory.CreateCustomerClient();
         using var foreign = await other.PostAsync(Relative($"orders/{code}/payments"), null);
         Assert.AreEqual(HttpStatusCode.NotFound, foreign.StatusCode);
@@ -315,7 +315,7 @@ public sealed class TestPaymentsApi
         await using var factory = new ComgasApiFactory();
         await using var closed = factory.WithWebHostBuilder(builder => builder.UseSetting("PaymentGateway:Provider", string.Empty));
         using var client = await Factory.CreateCustomerClient();
-        var code = await PlaceOrder(client, await TestOrdersApi.NewContract(client));
+        var code = await PlaceOrder(client, await ComgasApiFactory.NewContact(client));
         var paymentId = await Start(client, code);
 
         await using var scope = closed.Services.CreateAsyncScope();
@@ -336,9 +336,9 @@ public sealed class TestPaymentsApi
         return request;
     }
 
-    private static async Task<string> PlaceOrder(HttpClient client, string number)
+    private static async Task<string> PlaceOrder(HttpClient client, Guid contact)
     {
-        var order = TestOrdersApi.Order(number, await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg"), 1);
+        var order = TestOrdersApi.Order(contact, await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg"), 1);
         return (await Json(await client.PostAsJsonAsync(Relative("orders"), order), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
     }
 

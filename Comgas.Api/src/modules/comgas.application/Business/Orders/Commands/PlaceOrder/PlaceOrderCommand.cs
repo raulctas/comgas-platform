@@ -1,18 +1,19 @@
 using System.ComponentModel.DataAnnotations;
 using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.Domain.Contracts;
 
 namespace Comgas.Application.Business.Orders.Commands.PlaceOrder;
 
 /// <summary>
-/// POST ~/orders (HU-06): solo un cliente con el correo confirmado y un contrato de su cuenta. Con las líneas, el punto,
-/// quién paga y, si no recoge el titular, quién recoge.
+/// POST ~/orders (HU-06): solo un cliente con el correo confirmado. Con las líneas, el punto, el contacto que recoge y
+/// quién paga. En la primera compra se crea su contrato; Business, solo entonces y si es para un negocio.
 /// </summary>
 public sealed record PlaceOrderCommand : Command<PlacedOrderDto>, IValidatableObject
 {
-    [Required]
-    public string ContractNumber { get; init; } = string.Empty;
-
     public Guid PickupPointId { get; init; }
+
+    /// <summary>Quién recoge: uno de los contactos del cliente.</summary>
+    public Guid ContactId { get; init; }
 
     [Required]
     [MinLength(1)]
@@ -22,8 +23,8 @@ public sealed record PlaceOrderCommand : Command<PlacedOrderDto>, IValidatableOb
     [Required]
     public PayerInput Payer { get; init; } = new();
 
-    /// <summary>Persona autorizada a recoger. Sin ella, recoge el titular del contrato.</summary>
-    public PickupPersonInput? Pickup { get; init; }
+    /// <summary>En la primera compra, si es para un negocio. Después no cambia nada.</summary>
+    public BusinessInput? Business { get; init; }
 
     [Required]
     [RegularExpression("^(es|en)$")]
@@ -79,13 +80,15 @@ public sealed record PayerInput
     public string CountryId { get; init; } = string.Empty;
 }
 
-public sealed record PickupPersonInput
+public sealed record BusinessInput
 {
     [Required]
-    [StringLength(120, MinimumLength = 2)]
-    public string FullName { get; init; } = string.Empty;
+    public BusinessType? BusinessType { get; init; }
 
     [Required]
-    [RegularExpression("^[0-9]{11}$")]
-    public string NationalId { get; init; } = string.Empty;
+    [StringLength(Contract.BusinessNameMaxLength, MinimumLength = 2)]
+    public string BusinessName { get; init; } = string.Empty;
+
+    [StringLength(Contract.TaxIdMaxLength)]
+    public string? TaxId { get; init; }
 }

@@ -11,7 +11,7 @@ using Comgas.Domain.Users;
 namespace Comgas.Application.Business.Orders.Events;
 
 /// <summary>
-/// Deja en cola un correo sobre un pedido para quien paga y para el titular (uno solo si comparten dirección), cada uno
+/// Deja en cola un correo sobre un pedido para quien paga y para el cliente (uno solo si comparten dirección), cada uno
 /// con su nombre. El código de recogida va en los correos de pagado y de listo para recoger. El botón para ver el pedido solo lo lleva quien lo compró con su cuenta: los demás no podrían abrirlo.
 /// </summary>
 public sealed class OrderEmails(
@@ -25,7 +25,7 @@ public sealed class OrderEmails(
     /// <param name="templateCode">Qué correo es.</param>
     /// <param name="cancellationToken">Para cancelar.</param>
     /// <param name="extra">Los datos que solo lleva ese correo.</param>
-    /// <param name="onlyPayer">Solo a quien paga: al titular no le dice nada.</param>
+    /// <param name="onlyPayer">Solo a quien paga: al cliente no le dice nada.</param>
     public async Task Queue(
         Order order,
         string templateCode,
@@ -64,7 +64,7 @@ public sealed class OrderEmails(
         {
             ["reservationCode"] = order.ReservationCode.Value,
             ["holderName"] = order.Holder.FullName,
-            ["collectedBy"] = order.PickupFullName ?? order.Holder.FullName,
+            ["collectedBy"] = order.Pickup.FullName,
             ["pickupPointName"] = point.Name,
             ["pickupPointAddress"] = point.Address.Contains(point.MunicipalityName, StringComparison.OrdinalIgnoreCase)
                 ? point.Address

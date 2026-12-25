@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
@@ -10,17 +9,20 @@ import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { TextareaField } from 'components/textarea-field';
 import { ApiError } from 'libs/api/api-error';
-import { translateError } from 'libs/validation';
-import { BUSINESS_TYPES, contractSchema } from 'libs/validation/contract';
-import { requiredText } from 'libs/validation/rules';
+import {
+  BUSINESS_TYPES,
+  type ContractCorrectionForm,
+  contractCorrectionSchema,
+  translateError,
+} from 'libs/validation';
 import { useMunicipalities, useProvinces } from 'queries/coverage';
-import { type ManagedContract, useUpdateContract } from 'queries/managed-contracts';
+import {
+  type ContractCorrection,
+  type ManagedContract,
+  useUpdateContract,
+} from 'queries/managed-contracts';
 
 import styles from '../managed-orders/managed-orders.module.css';
-
-/** Las mismas reglas que al contratar, más la nota. */
-const correctionSchema = contractSchema.and(z.object({ note: requiredText(1, 500) }));
-type CorrectionForm = z.input<typeof correctionSchema>;
 
 /** Los errores de la API que la persona puede arreglar. */
 const KNOWN_ERRORS = ['InvalidPhoneNumber', 'InvalidNationalId', 'MunicipalityNotActive'];
@@ -43,23 +45,19 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
     watch,
     setValue,
     formState: { errors },
-  } = useForm<CorrectionForm>({
-    resolver: zodResolver(correctionSchema),
+  } = useForm<ContractCorrectionForm>({
+    resolver: zodResolver(contractCorrectionSchema(contract.segment === 'Business')),
     defaultValues: {
-      segment: contract.segment,
       businessType: contract.businessType ?? '',
       businessName: contract.businessName ?? '',
       taxId: contract.taxId ?? '',
       holderFullName: contract.holderFullName,
-      nationalId: contract.nationalId,
-      phone: contract.phone,
+      nationalId: contract.nationalId ?? '',
+      phone: contract.phone ?? '',
       email: contract.email,
-      provinceId: contract.provinceId,
-      municipalityId: contract.municipalityId,
-      address: contract.address,
-      website: '',
-      acceptsTerms: true,
-      acceptsPrivacy: true,
+      provinceId: contract.provinceId ?? '',
+      municipalityId: contract.municipalityId ?? '',
+      address: contract.address ?? '',
       note: '',
     },
   });
@@ -75,22 +73,13 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
     .filter(({ id, hasCoverage }) => hasCoverage || id === contract.municipalityId)
     .map(({ id, name }) => ({ value: id, label: name }));
 
-  const save = async (values: CorrectionForm) => {
+  const save = async (values: ContractCorrectionForm) => {
     // El resolver ya entrega la salida del esquema, aunque react-hook-form la tipe como el formulario.
-    const data = values as unknown as z.output<typeof correctionSchema>;
+    const data = values as unknown as ContractCorrection;
     try {
       await update.mutateAsync({
-        businessType: data.businessType,
-        businessName: data.businessName,
-        taxId: data.taxId,
-        holderFullName: data.holderFullName,
-        nationalId: data.nationalId,
-        phone: data.phone,
-        email: data.email,
-        municipalityId: data.municipalityId,
-        address: data.address,
+        ...data,
         languageCode: contract.languageCode,
-        note: data.note,
         rowVersion,
       });
       onSaved();
@@ -102,13 +91,16 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
   const failure = update.error && ApiError.from(update.error);
   const failureText = () => {
     if (failure?.code && KNOWN_ERRORS.includes(failure.code)) {
-      return t(`contractPage.error.${failure.code}`);
+      return t(`contractFields.errors.${failure.code}`);
     }
     return t(`managedContract.${failure?.status === 409 ? 'formConflict' : 'saveError'}`);
   };
 
   // Los campos se montan con las listas ya cargadas: si no, se perdería lo elegido.
-  if (!provinces.data || (!municipalities.data && provinceId === contract.provinceId)) {
+  if (
+    !provinces.data ||
+    (!municipalities.data && provinceId && provinceId === contract.provinceId)
+  ) {
     return provinces.isError || municipalities.isError ? (
       <Alert variant="error">{t('managedContract.error')}</Alert>
     ) : (
@@ -126,8 +118,8 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
       {contract.segment === 'Business' && (
         <>
           <SelectField
-            label={t('contractPage.business.type')}
-            placeholder={t('contractPage.business.typePlaceholder')}
+            label={t('contractFields.businessType')}
+            placeholder={t('contractFields.businessTypePlaceholder')}
             required
             options={BUSINESS_TYPES.map((type) => ({
               value: type,
@@ -137,13 +129,13 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
             {...register('businessType')}
           />
           <TextField
-            label={t('contractPage.business.name')}
+            label={t('contractFields.businessName')}
             required
             error={translateError(t, errors.businessName)}
             {...register('businessName')}
           />
           <TextField
-            label={t('contractPage.business.taxId')}
+            label={t('contractFields.taxId')}
             required
             error={translateError(t, errors.taxId)}
             {...register('taxId')}
@@ -151,29 +143,27 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
         </>
       )}
       <TextField
-        label={t('contractPage.holder.fullName')}
+        label={t('contacts.fullName')}
         required
         error={translateError(t, errors.holderFullName)}
         {...register('holderFullName')}
       />
       <TextField
-        label={t('contractPage.holder.nationalId')}
+        label={t('contacts.nationalId')}
         inputMode="numeric"
         maxLength={11}
-        required
         error={translateError(t, errors.nationalId)}
         {...register('nationalId')}
       />
       <TextField
-        label={t('contractPage.holder.phone')}
-        hint={t('contractPage.holder.phoneHint')}
+        label={t('contacts.phone')}
+        hint={t('contacts.phoneHint')}
         type="tel"
-        required
         error={translateError(t, errors.phone)}
         {...register('phone')}
       />
       <TextField
-        label={t('contractPage.holder.email')}
+        label={t('contractFields.email')}
         type="email"
         required
         error={translateError(t, errors.email)}
@@ -182,22 +172,19 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
       <SelectField
         label={t('home.pickupFinder.province')}
         placeholder={t('home.pickupFinder.provincePlaceholder')}
-        required
         options={provinceOptions}
         {...register('provinceId', { onChange: () => setValue('municipalityId', '') })}
       />
       <SelectField
         label={t('home.pickupFinder.municipality')}
-        placeholder={t('contractPage.address.municipalityPlaceholder')}
-        required
+        placeholder={t('contractFields.municipalityPlaceholder')}
         disabled={!municipalities.data}
         options={municipalityOptions}
         error={translateError(t, errors.municipalityId)}
         {...register('municipalityId')}
       />
       <TextField
-        label={t('contractPage.address.address')}
-        required
+        label={t('contractFields.address')}
         error={translateError(t, errors.address)}
         {...register('address')}
       />

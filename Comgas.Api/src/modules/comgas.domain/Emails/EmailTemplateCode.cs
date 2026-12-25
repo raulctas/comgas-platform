@@ -3,7 +3,6 @@ namespace Comgas.Domain.Emails;
 /// <summary>Claves de los correos (pestaña Correos de la definición). Cada una tiene su plantilla en español e inglés.</summary>
 public static class EmailTemplateCode
 {
-    public const string ContractCreated = "contract.created";
     public const string AccountVerify = "account.verify";
     public const string AccountReset = "account.reset";
     public const string OrderPaid = "order.paid";
@@ -30,7 +29,7 @@ public static class EmailTemplateCode
 
     public static IReadOnlyList<string> All { get; } =
     [
-        ContractCreated, AccountVerify, AccountReset, OrderPaid, OrderInvoiceIssued, OrderPaymentFailed, OrderInWarehouse,
+        AccountVerify, AccountReset, OrderPaid, OrderInvoiceIssued, OrderPaymentFailed, OrderInWarehouse,
         OrderReadyForPickup, OrderDelivered, OrderIncident, OrderNotCollected, OrderPickupPointChanged, OrderCancelled,
         OrderRefunded, OrderAccessLink, ComplaintReceived, ComplaintReplied, StaffInvite, StaffDailySummary,
         StaffNewComplaint, StaffInvoiceRejected, CommercialContractCreated, CommercialOrderPaid, CommercialDailyConciliation,

@@ -35,7 +35,8 @@ export const routes = {
   accountDashboard: '/account/dashboard',
   /** Pedidos del panel (gestores): pestañas abiertos (?tab=open) e historial (?tab=history). */
   accountOrders: '/account/orders',
-  accountContracts: '/account/contracts',
+  /** Las personas de Cuba que pueden recoger los pedidos del cliente. */
+  accountContacts: '/account/contacts',
   accountOrdersHistory: '/account/orders?tab=history',
   /** Pedidos abiertos en un estado, o sin recoger (NotCollected). */
   accountOrdersByStatus: (status: string) => `/account/orders?status=${status}`,

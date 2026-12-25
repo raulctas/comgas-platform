@@ -3,7 +3,7 @@ using Comgas.BuildingBlocks.Domain.Persistence;
 
 namespace Comgas.Domain.Contracts;
 
-/// <summary>Contrato nuevo: se deja en cola contract.created al titular y commercial.contract_created a COMGAS SURL.</summary>
+/// <summary>Contrato nuevo: se deja en cola commercial.contract_created a COMGAS SURL. Al cliente no se le escribe: lo ve en su pedido.</summary>
 public sealed record CreatedContractDomainEvent(Guid ContractId, DateTime OccurredAt) : DomainEvent(OccurredAt);
 
 public interface IContractRepository : IRepository<Contract>
@@ -12,7 +12,8 @@ public interface IContractRepository : IRepository<Contract>
 
     Task<Contract?> FindByIdempotencyKey(Guid idempotencyKey, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Contract>> GetByOwner(Guid userId, CancellationToken cancellationToken);
+    /// <summary>El contrato de una cuenta; null si todavía no ha comprado.</summary>
+    Task<Contract?> FindByOwner(Guid userId, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -41,17 +42,11 @@ public static class ContractPurchaseRules
 
     public static int CylinderLimit(CustomerSegment segment) => segment == CustomerSegment.Business ? 10 : 2;
 
-    public static int MaxItems(Contract contract, Products.ProductType type, int heldCylinders)
+    public static int MaxItems(CustomerSegment segment, Products.ProductType type, int heldCylinders)
     {
-        ArgumentNullException.ThrowIfNull(contract);
-        if (!contract.CanBuy)
-        {
-            return 0;
-        }
-
         var max = type switch
         {
-            Products.ProductType.NewCylinderWithGas => CylinderLimit(contract.Segment) - heldCylinders,
+            Products.ProductType.NewCylinderWithGas => CylinderLimit(segment) - heldCylinders,
             Products.ProductType.Refill => heldCylinders,
             _ => MaxItemsPerLine,
         };

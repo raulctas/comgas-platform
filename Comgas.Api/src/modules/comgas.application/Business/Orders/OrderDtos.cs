@@ -8,12 +8,12 @@ public sealed record OrderLineDto(Guid ProductId, string Slug, ProductType Type,
 
 public sealed record TimelineEventDto(DateTime OccurredAt, string Type, OrderStatus? Status, string? Note, string? CreatedByName = null);
 
-public sealed record OrderContractDto(string ContractNumber, string HolderMaskedName, string MunicipalityName, string ProvinceName);
+public sealed record OrderContractDto(string ContractNumber);
 
 public sealed record OrderPayerDto(string FullName, string EmailMasked);
 
-/// <summary>Quién recoge: el titular o la persona autorizada en la compra, con el carné enmascarado.</summary>
-public sealed record OrderPickupPersonDto(string FullName, string NationalIdMasked, bool IsHolder);
+/// <summary>Quién recoge, con el carné enmascarado. ContactId: el contacto del que salió, para repetir el pedido.</summary>
+public sealed record OrderPickupPersonDto(Guid? ContactId, string FullName, string NationalIdMasked, string Phone);
 
 /// <summary>Lo que ve el pagador de su pedido (GET ~/orders/{código} y respuesta de la compra).</summary>
 public sealed record OrderDetailDto(

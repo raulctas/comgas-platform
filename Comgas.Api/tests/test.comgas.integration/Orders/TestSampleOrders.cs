@@ -67,7 +67,7 @@ public sealed class TestSampleOrders : IntegrationTesterBase
             var point = (await new PickupPointRepository(context).FindByCode("CFG-CRU", CancellationToken))!;
             var product = (await new ProductRepository(context).FindBySlug("modulo-instalacion", CancellationToken))!;
             var payer = new PayerDetails("Ana Payer", "ana@example.com", null, "ES");
-            var (real, _) = Order.Place(ReservationCode.Generate(), contract, point, [(product, 1)], 0, payer, "es", "2026-12", Guid.CreateVersion7(), null);
+            var (real, _) = Order.Place(ReservationCode.Generate(), contract, point, new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), [(product, 1)], 0, payer, "es", "2026-12", Guid.CreateVersion7(), null);
             new OrderRepository(context).Insert(real);
             await UnitOfWork(context).CommitAsync(CancellationToken);
             used.ReturnFrom(refill.ContractId);

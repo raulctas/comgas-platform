@@ -13,8 +13,9 @@ export interface CustomerOrderSummary {
   reservationCode: string;
   createdAt: string;
   status: OrderStatus;
-  contractNumber: string;
-  municipalityName: string;
+  pickupPointName: string;
+  /** Quién lo recoge. */
+  pickupFullName: string;
   total: Money;
   itemsQuantity: number;
 }
@@ -35,15 +36,17 @@ export interface CustomerOrder {
   deliveredAt: string | null;
   cancelledAt: string | null;
   contractNumber: string;
-  holderMaskedName: string;
-  municipalityName: string;
-  provinceName: string;
   pickupPoint: PickupPoint | null;
   /** Más de 72 horas listo sin que nadie lo recoja. */
   isNotCollected: boolean;
   /** Cilindros vacíos que hay que llevar, uno por recarga. */
   emptyCylinders: number;
-  pickupPerson: { fullName: string; nationalIdMasked: string; isHolder: boolean };
+  pickupPerson: {
+    /** Para repetir el pedido; null si se hizo antes de que hubiera contactos. */
+    contactId: string | null;
+    fullName: string;
+    nationalIdMasked: string;
+  };
   lines: { slug: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
   total: Money;
   /** Lo ya devuelto y lo que falta por devolver si se cancela. */
@@ -66,8 +69,8 @@ export const toCustomerOrderPage = (dto: Schemas['OrderSummaryPage']): CustomerO
     reservationCode: item.reservationCode,
     createdAt: item.createdAt,
     status: item.status,
-    contractNumber: item.contractNumber,
-    municipalityName: item.municipalityName,
+    pickupPointName: item.pickupPointName,
+    pickupFullName: item.pickupFullName,
     total: toMoney(item.total),
     itemsQuantity: item.itemsQuantity,
   })),
@@ -82,16 +85,13 @@ export const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder =
   deliveredAt: dto.deliveredAt ?? null,
   cancelledAt: dto.cancelledAt ?? null,
   contractNumber: dto.contract.contractNumber,
-  holderMaskedName: dto.contract.holderMaskedName,
-  municipalityName: dto.contract.municipalityName,
-  provinceName: dto.contract.provinceName,
   pickupPoint: dto.pickupPoint ? toPickupPoint(dto.pickupPoint) : null,
   isNotCollected: dto.isNotCollected,
   emptyCylinders: dto.expectedReturnedCylindersQuantity,
   pickupPerson: {
+    contactId: dto.pickupPerson.contactId,
     fullName: dto.pickupPerson.fullName,
     nationalIdMasked: dto.pickupPerson.nationalIdMasked,
-    isHolder: dto.pickupPerson.isHolder,
   },
   lines: dto.lines.map((line) => ({
     slug: line.slug,

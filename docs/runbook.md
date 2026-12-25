@@ -271,7 +271,7 @@ despliegue publica la API antes que la web.
 
 Con `DEPLOY_API=true`, la web que se publica también se compila en modo `api`: el
 catálogo, las provincias y los puntos de entrega salen de la API y de su base de datos.
-Lo demás (contratos, formularios) sigue simulado hasta que su tarea lo lleve a la API.
+Lo demás (los formularios de contacto) sigue simulado hasta que su tarea lo lleve a la API.
 Los tests de la web se pasan siempre con los datos de ejemplo. Para volver a la web con
 datos de ejemplo, pon la variable a `false` y despliega (la API sigue en marcha con la
 versión que tenga, pero dejan de publicarse versiones nuevas).
@@ -381,7 +381,7 @@ sudo comgas-api-release create-sample-orders test <correo del cliente>  # y dos 
 sudo comgas-api-release delete-sample-orders test                      # los borra
 ```
 
-- Con el correo, el cliente tiene que tener un contrato activo en su cuenta; sus dos pedidos salen en «Mis pedidos».
+- Con el correo, el cliente tiene que haber comprado al menos una vez (así tiene su contrato); sus dos pedidos salen en «Mis pedidos».
 - Repetir `create-sample-orders` los sustituye, con fechas nuevas. Borrarlos no toca ningún otro pedido ni contrato.
 - En producción se niega. `deploy` no puede ejecutarlo.
 

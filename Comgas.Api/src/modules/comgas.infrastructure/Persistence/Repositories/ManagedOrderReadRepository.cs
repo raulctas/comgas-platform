@@ -58,7 +58,8 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
                 row.Order.ReservationCode == code
                 || row.Number == number
                 || row.Order.Holder.FullName.Contains(search)
-                || row.Order.Holder.Phone.Contains(search));
+                || row.Order.Pickup.FullName.Contains(search)
+                || row.Order.Pickup.Phone.Contains(search));
         }
 
         rows = (filter.SortBy, filter.SortDirection) switch
@@ -105,7 +106,8 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             row.Number.Value,
             row.Segment,
             row.Order.Holder.FullName,
-            row.Order.Holder.Phone,
+            row.Order.Pickup.FullName,
+            row.Order.Pickup.Phone,
             row.PointName,
             string.Join(", ", lines.Where(line => line.OrderId == row.Order.Id).Select(line => $"{line.ItemsQuantity} × {line.ProductName}")),
             new MoneyDto(row.Order.Total.Amount, row.Order.Total.CurrencyId),

@@ -51,22 +51,20 @@ public sealed partial class TestEmailTemplateRenderer
     [TestMethod]
     public void RenderFillsTheTemplateInTheEmailLanguage()
     {
-        var data = """{"holderName":"Ana <Pérez>","contractNumber":"C-0001"}""";
+        var data = """{"recipientName":"Ana <Pérez>","holderName":"Ana <Pérez>","reservationCode":"R1","pickupPointName":"COMGAS Cruces","hasAccount":"1"}""";
 
-        var spanish = _renderer.Render(EmailTemplateCode.ContractCreated, "es", data);
-        var english = _renderer.Render(EmailTemplateCode.ContractCreated, "en", data);
-        var unknown = _renderer.Render(EmailTemplateCode.ContractCreated, "fr", data);
+        var spanish = _renderer.Render(EmailTemplateCode.OrderInWarehouse, "es", data);
+        var english = _renderer.Render(EmailTemplateCode.OrderInWarehouse, "en", data);
+        var unknown = _renderer.Render(EmailTemplateCode.OrderInWarehouse, "fr", data);
 
-        Assert.AreEqual("Ya puedes recibir gas de COMGAS", spanish.Subject);
-        Assert.AreEqual("You can now receive gas from COMGAS", english.Subject);
+        Assert.AreEqual("Estamos preparando tu pedido R1", spanish.Subject);
+        Assert.AreNotEqual(spanish.Subject, english.Subject);
         Assert.AreEqual(spanish.Subject, unknown.Subject);
         StringAssert.Contains(spanish.HtmlBody, "Ana &lt;P&#233;rez&gt;");
-        StringAssert.Contains(spanish.HtmlBody, "<strong>C-0001</strong>");
-        StringAssert.Contains(spanish.HtmlBody, "href=\"https://comgas.example/how-it-works\"");
+        StringAssert.Contains(spanish.HtmlBody, "<strong>R1</strong>");
+        StringAssert.Contains(spanish.HtmlBody, "href=\"https://comgas.example/account/my-orders/R1\"");
         StringAssert.StartsWith(spanish.TextBody, "Hola Ana <Pérez>:");
-        StringAssert.Contains(spanish.TextBody, "Tu contrato de servicio es el C-0001.");
-        StringAssert.Contains(spanish.TextBody, "Cómo funciona: https://comgas.example/how-it-works");
-        StringAssert.Contains(spanish.TextBody, "https://comgas.example/faq");
+        StringAssert.Contains(spanish.TextBody, "Ver mi pedido: https://comgas.example/account/my-orders/R1");
         StringAssert.Contains(english.TextBody, "ENERGY & COMGAS SRL, RNC 130000000");
     }
 

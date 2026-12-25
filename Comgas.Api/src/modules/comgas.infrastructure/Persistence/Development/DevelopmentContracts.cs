@@ -25,7 +25,7 @@ public sealed class DevelopmentContracts(
     private static readonly (int Sequence, CustomerSegment Segment, string? BusinessName, string Holder, string NationalId, int Province, int Municipality, int HeldCylinders, string? PickupPointCode, ContractStatus Status)[] Samples =
     [
         (101, CustomerSegment.Family, null, "María Pérez García", "85010112345", 6, 4, 0, null, ContractStatus.Active),
-        (102, CustomerSegment.Family, null, "Yamila Rodríguez López", "90020223456", 6, 1, 2, "CFG-ABR", ContractStatus.Active),
+        (102, CustomerSegment.Family, null, "Yamila Rodríguez López", "90020223456", 6, 1, 1, "CFG-ABR", ContractStatus.Active),
         (103, CustomerSegment.Business, "Hostal La Ceiba", "Alberto Díaz Martínez", "75030334567", 3, 2, 3, null, ContractStatus.Active),
         (104, CustomerSegment.Family, null, "Rosa Gómez Pérez", "68040445678", 8, 7, 1, null, ContractStatus.Suspended),
     ];
@@ -57,7 +57,7 @@ public sealed class DevelopmentContracts(
             contract.ClearDomainEvents();
             if (sample.PickupPointCode is not null && await pickupPoints.FindByCode(sample.PickupPointCode, cancellationToken) is { } point)
             {
-                contract.PreferPickupPoint(point.Id);
+                contract.Prefer(point.Id, null);
             }
 
             contract.ChangeStatus(sample.Status);

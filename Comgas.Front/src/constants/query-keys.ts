@@ -8,10 +8,10 @@ export const queryKeys = {
     products: () => [...queryKeys.catalog.all, 'products'] as const,
     product: (slug: string) => [...queryKeys.catalog.all, 'products', slug] as const,
   },
-  contracts: {
-    all: ['contract'] as const,
-    purchaseOptions: (contractNumber: string) =>
-      [...queryKeys.contracts.all, contractNumber, 'purchase-options'] as const,
+  contacts: { all: ['contacts'] as const },
+  purchaseOptions: {
+    all: ['purchase-options'] as const,
+    of: (isBusiness: boolean) => [...queryKeys.purchaseOptions.all, { isBusiness }] as const,
   },
   coverage: {
     all: ['coverage'] as const,
@@ -25,6 +25,7 @@ export const queryKeys = {
   },
   pickupPoints: {
     all: ['pickup-points'] as const,
+    everywhere: () => [...queryKeys.pickupPoints.all, 'everywhere'] as const,
     list: (filters: { provinceId?: string; municipalityId?: string; productId?: string }) =>
       [...queryKeys.pickupPoints.all, filters] as const,
   },

@@ -63,9 +63,7 @@ export interface PickupPoint {
   isProvisional: boolean;
 }
 
-export type CustomerSegment = 'family' | 'business';
-
-/** Un servicio que el contrato puede comprar ahora, con su máximo. */
+/** Un servicio que el cliente puede comprar ahora, con su máximo. */
 export interface PurchaseOption {
   productId: string;
   slug: string;
@@ -75,16 +73,13 @@ export interface PurchaseOption {
   maxQuantity: number;
 }
 
-/** Lo que puede comprar un contrato (sin datos personales completos). */
+/** Lo que puede comprar el cliente. */
 export interface PurchaseOptions {
-  contractNumber: string;
-  segment: CustomerSegment;
-  holderMaskedName: string;
-  municipalityId: string;
-  municipalityName: string;
-  provinceId: string;
-  provinceName: string;
+  /** false hasta la primera compra: solo entonces se puede decir que es para un negocio. */
+  hasBought: boolean;
+  /** Los de la última compra; el punto puede haberse cerrado y el contacto, borrado. */
   suggestedPickupPointId: string | null;
+  suggestedContactId: string | null;
   heldCylinders: number;
   options: PurchaseOption[];
   /** Si en este entorno se puede pagar en línea. */

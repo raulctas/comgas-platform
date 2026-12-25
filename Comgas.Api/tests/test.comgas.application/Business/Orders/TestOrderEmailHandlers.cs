@@ -49,7 +49,7 @@ public sealed class TestQueueStatusEmailWhenChangedOrderStatusDomainEventHandler
     [TestMethod]
     public async Task TheReadyEmailSaysWhereWhenAndWhoCollects()
     {
-        var order = OrderEmailSamples.Order(pickup: ("Pedro Gómez", "90010154321"), refills: 2);
+        var order = OrderEmailSamples.Order(pickup: new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), refills: 2);
         OrderEmailSamples.Set(order, nameof(Order.PickupAvailableFrom), new DateTime(2026, 12, 14, 15, 30, 0, DateTimeKind.Utc));
 
         await Sut.Handle(Event(order, OrderStatus.ReadyForPickup), CancellationToken);
@@ -155,10 +155,10 @@ internal static class OrderEmailSamples
 
     public static (Order Order, PickupPoint Point) OrderAndPoint() => Create("ana@example.com", "es", null, null, 0);
 
-    public static Order Order(string payerEmail = "ana@example.com", string language = "es", Guid? customerUserId = null, (string FullName, string NationalId)? pickup = null, int refills = 0) =>
+    public static Order Order(string payerEmail = "ana@example.com", string language = "es", Guid? customerUserId = null, PickupPerson? pickup = null, int refills = 0) =>
         Create(payerEmail, language, customerUserId, pickup, refills).Order;
 
-    private static (Order Order, PickupPoint Point) Create(string payerEmail, string language, Guid? customerUserId, (string FullName, string NationalId)? pickup, int refills)
+    private static (Order Order, PickupPoint Point) Create(string payerEmail, string language, Guid? customerUserId, PickupPerson? pickup, int refills)
     {
         var product = refills > 0
             ? Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 1)
@@ -166,7 +166,7 @@ internal static class OrderEmailSamples
         var municipality = new Municipality(ContractSamples.Municipality, ContractSamples.Province, "Cruces");
         municipality.Activate();
         var point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [product.Id], 1, true));
-        return (Domain.Orders.Order.Place(ReservationCode.Generate(), ContractSamples.Family(), point, [(product, Math.Max(refills, 1))], refills, new PayerDetails("Ana Pagadora", payerEmail, null, "ES"), language, "v", Guid.CreateVersion7(), customerUserId, pickup).Order, point);
+        return (Domain.Orders.Order.Place(ReservationCode.Generate(), ContractSamples.Family(), point, pickup ?? new PickupPerson(null, "María Pérez García", "85010112345", "+5351234567"), [(product, Math.Max(refills, 1))], refills, new PayerDetails("Ana Pagadora", payerEmail, null, "ES"), language, "v", Guid.CreateVersion7(), customerUserId).Order, point);
     }
 
     public static void Set(Order order, string property, object value) => typeof(Order).GetProperty(property)!.SetValue(order, value);

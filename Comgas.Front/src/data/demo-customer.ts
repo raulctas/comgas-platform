@@ -1,9 +1,9 @@
-import type { AccountContract } from 'queries/account-contracts';
+import type { Schemas } from 'libs/api/schemas';
 import type { CurrentUser } from 'queries/accounts';
 
 /**
  * Cliente de ejemplo del modo simulado, el mismo que carga la API en local
- * (DevelopmentCustomer): dueño de los contratos de ejemplo, con el correo confirmado.
+ * (DevelopmentCustomer), con el correo confirmado, un contrato y un cilindro.
  */
 export const DEMO_CUSTOMER_EMAIL = 'cliente@example.com';
 export const DEMO_CUSTOMER_PASSWORD = 'Comgas-demo-2027';
@@ -21,50 +21,21 @@ export const DEMO_CUSTOMER: CurrentUser = {
   countryId: 'ES',
 };
 
-/** Los contratos de ejemplo, tal como los devuelve GET ~/accounts/me/contracts. */
-export const DEMO_CUSTOMER_CONTRACTS: AccountContract[] = [
+export const DEMO_CONTRACT_NUMBER = 'CG-2027-000102-5';
+export const DEMO_HELD_CYLINDERS = 1;
+
+/** Quién puede recoger sus pedidos. */
+export const DEMO_CONTACTS: Schemas['ContactDto'][] = [
   {
-    contractNumber: 'CG-2027-000101-7',
-    segment: 'Family',
-    businessName: null,
-    holderFullName: 'María Pérez García',
-    municipalityName: 'Cruces',
-    provinceName: 'Cienfuegos',
-    status: 'Active',
-    heldCylindersQuantity: 0,
-    createdAt: '2026-12-01T10:00:00Z',
+    contactId: '0197a000-0000-7000-8000-000000000011',
+    fullName: 'María Pérez García',
+    nationalId: '85010112345',
+    phone: '+5350000101',
   },
   {
-    contractNumber: 'CG-2027-000102-5',
-    segment: 'Family',
-    businessName: null,
-    holderFullName: 'Yamila Rodríguez López',
-    municipalityName: 'Abreus',
-    provinceName: 'Cienfuegos',
-    status: 'Active',
-    heldCylindersQuantity: 2,
-    createdAt: '2026-12-02T10:00:00Z',
-  },
-  {
-    contractNumber: 'CG-2027-000103-3',
-    segment: 'Business',
-    businessName: 'Hostal La Ceiba',
-    holderFullName: 'Alberto Díaz Martínez',
-    municipalityName: 'Boyeros',
-    provinceName: 'La Habana',
-    status: 'Active',
-    heldCylindersQuantity: 3,
-    createdAt: '2026-12-03T10:00:00Z',
-  },
-  {
-    contractNumber: 'CG-2027-000104-1',
-    segment: 'Family',
-    businessName: null,
-    holderFullName: 'Rosa Gómez Pérez',
-    municipalityName: 'Trinidad',
-    provinceName: 'Sancti Spíritus',
-    status: 'Suspended',
-    heldCylindersQuantity: 1,
-    createdAt: '2026-12-04T10:00:00Z',
+    contactId: '0197a000-0000-7000-8000-000000000012',
+    fullName: 'Yamila Rodríguez López',
+    nationalId: '90020223456',
+    phone: '+5350000102',
   },
 ];

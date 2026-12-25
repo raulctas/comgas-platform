@@ -48,9 +48,7 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
             contract.Id,
             new ManagedOrderHolderDto(order.Holder.FullName, order.Holder.NationalId, order.Holder.Phone, order.Holder.Email, contract.Address),
             new ManagedOrderPayerDto(order.Payer.FullName, order.Payer.Email, order.Payer.Phone, order.Payer.CountryId, order.CustomerUserId),
-            order.IsCollectedByHolder
-                ? new ManagedOrderPickupPersonDto(order.Holder.FullName, order.Holder.NationalId, true)
-                : new ManagedOrderPickupPersonDto(order.PickupFullName!, order.PickupNationalId!, false),
+            new ManagedOrderPickupPersonDto(order.Pickup.FullName, order.Pickup.NationalId, order.Pickup.Phone),
             Order.IsDelayed(order.Status, order.StatusSince, clock.UtcNow),
             order.StatusSince,
             [.. order.Events.Where(item => item.Type == OrderEventType.ContactAttempt).OrderBy(item => item.CreatedAt).Select(ToContactAttempt)],

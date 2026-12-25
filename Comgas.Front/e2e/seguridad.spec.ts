@@ -59,9 +59,9 @@ test('ninguna página incumple la política de seguridad de contenido', async ({
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
   await loginAsCustomer(page);
-  await page.getByRole('radio', { name: /María Pérez García/ }).check();
+  await page.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.getByRole('region', { name: /Qué necesitas/ })).toBeVisible();
+  await expect(page.getByRole('radio', { name: /María Pérez García/ })).toBeVisible();
 
   expect(await violations()).toEqual([]);
   expect(errors).toEqual([]);

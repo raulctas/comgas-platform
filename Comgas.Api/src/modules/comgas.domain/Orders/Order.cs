@@ -35,6 +35,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     {
         ReservationCode = null!;
         Holder = null!;
+        Pickup = null!;
         Payer = null!;
         AccessTokenHash = string.Empty;
         Subtotal = Money.Dollars(0);
@@ -43,12 +44,13 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         TermsVersion = string.Empty;
     }
 
-    private Order(ReservationCode reservationCode, Contract contract, PickupPoint pickupPoint, PayerDetails payer, string accessTokenHash, string? languageCode, string termsVersion, Guid idempotencyKey, Guid? customerUserId)
+    private Order(ReservationCode reservationCode, Contract contract, PickupPoint pickupPoint, PickupPerson pickup, PayerDetails payer, string accessTokenHash, string? languageCode, string termsVersion, Guid idempotencyKey, Guid? customerUserId)
     {
         ReservationCode = reservationCode;
         ContractId = contract.Id;
-        Holder = new HolderSnapshot(contract.HolderFullName, contract.NationalId.Value, contract.Phone.Value, contract.Email, contract.MunicipalityId);
+        Holder = new HolderSnapshot(contract.HolderFullName, contract.NationalId?.Value, contract.Phone?.Value, contract.Email, contract.MunicipalityId);
         PickupPointId = pickupPoint.Id;
+        Pickup = pickup;
         Payer = payer;
         AccessTokenHash = accessTokenHash;
         LanguageCode = EmailLanguage.Normalize(languageCode);
@@ -82,19 +84,14 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     /// <summary>Si compró con la cuenta opcional.</summary>
     public Guid? CustomerUserId { get; private set; }
 
-    /// <summary>Nombre de la persona autorizada a recoger el pedido. Null: lo recoge el titular.</summary>
-    public string? PickupFullName { get; private set; }
-
-    /// <summary>Carné de identidad de la persona autorizada. Null: lo recoge el titular.</summary>
-    public string? PickupNationalId { get; private set; }
-
-    public bool IsCollectedByHolder => PickupNationalId is null;
+    /// <summary>La persona que lo recoge, tal como era al comprar.</summary>
+    public PickupPerson Pickup { get; private set; }
 
     public string AccessTokenHash { get; private set; }
 
     public OrderStatus Status { get; private set; }
 
-    /// <summary>Cilindros vacíos que el titular tiene que entregar (uno por recarga).</summary>
+    /// <summary>Cilindros vacíos que hay que entregar al recogerlo (uno por recarga).</summary>
     public int ExpectedReturnedCylindersQuantity { get; private set; }
 
     public Money Subtotal { get; private set; }
@@ -157,18 +154,19 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         ReservationCode reservationCode,
         Contract contract,
         PickupPoint pickupPoint,
+        PickupPerson pickup,
         IReadOnlyCollection<(Product Product, int Quantity)> lines,
         int heldCylinders,
         PayerDetails payer,
         string? languageCode,
         string termsVersion,
         Guid idempotencyKey,
-        Guid? customerUserId,
-        (string FullName, string NationalId)? authorizedPickup = null)
+        Guid? customerUserId)
     {
         ArgumentNullException.ThrowIfNull(reservationCode);
         ArgumentNullException.ThrowIfNull(contract);
         ArgumentNullException.ThrowIfNull(pickupPoint);
+        ArgumentNullException.ThrowIfNull(pickup);
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(payer);
         contract.EnsureCanBuy();
@@ -197,7 +195,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
                     new Dictionary<string, object?> { ["productId"] = product.Id });
             }
 
-            var max = ContractPurchaseRules.MaxItems(contract, product.Type, heldCylinders);
+            var max = ContractPurchaseRules.MaxItems(contract.Segment, product.Type, heldCylinders);
             var total = lines.Where(line => line.Product.Type == product.Type).Sum(line => line.Quantity);
             if (total > max)
             {
@@ -207,21 +205,14 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         }
 
         var accessToken = OrderAccessToken.Generate();
-        var order = new Order(reservationCode, contract, pickupPoint, payer, accessToken.Hash, languageCode, termsVersion, idempotencyKey, customerUserId);
-        if (authorizedPickup is { } person)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(person.FullName);
-            order.PickupFullName = person.FullName.Trim();
-            order.PickupNationalId = new NationalId(person.NationalId.Trim()).Value;
-        }
-
+        var order = new Order(reservationCode, contract, pickupPoint, pickup, payer, accessToken.Hash, languageCode, termsVersion, idempotencyKey, customerUserId);
         order._lines.AddRange(lines.Select(line => new OrderLine(order.Id, line.Product, line.Quantity)));
         var pricing = OrderPricingCalculator.Calculate(order._lines, lines.First().Product.Price.CurrencyId);
         order.Subtotal = pricing.Subtotal;
         order.Total = pricing.Total;
         order.ExpectedReturnedCylindersQuantity = order._lines.Where(line => line.ProductType == ProductType.Refill).Sum(line => line.ItemsQuantity);
         order._events.Add(OrderEvent.StatusChanged(order.Id, null, OrderStatus.Placed, isVisibleToPayer: true));
-        contract.PreferPickupPoint(pickupPoint.Id);
+        contract.Prefer(pickupPoint.Id, pickup.ContactId);
         return (order, accessToken);
     }
 
@@ -464,7 +455,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
             string.Join(", ", _deliveryCylinders.Where(item => item.Direction == direction).Select(item => item.SerialNumber));
         var delivered = List(DeliveryCylinderDirection.Delivered);
         var returned = List(DeliveryCylinderDirection.Returned);
-        return $"Lo recogió {PickupFullName ?? Holder.FullName}."
+        return $"Lo recogió {Pickup.FullName}."
             + (delivered.Length > 0 ? $" Cilindros entregados: {delivered}." : string.Empty)
             + (returned.Length > 0 ? $" Vacíos recibidos: {returned}." : string.Empty);
     }
@@ -487,7 +478,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         return true;
     }
 
-    /// <summary>Apunta un intento de hablar con el titular, sin cambiar el pedido. Solo lo ve el equipo de COMGAS.</summary>
+    /// <summary>Apunta un intento de hablar con quien recoge, sin cambiar el pedido. Solo lo ve el equipo de COMGAS.</summary>
     public void RegisterContactAttempt(ContactAttempt attempt, string? note)
     {
         ArgumentNullException.ThrowIfNull(attempt);

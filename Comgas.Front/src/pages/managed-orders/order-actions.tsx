@@ -34,7 +34,7 @@ export const OrderActions = ({
     onStart();
   };
   const close = () => setOpen(null);
-  /** El nombre del titular distingue los botones de un pedido de los de otro. */
+  /** El nombre del cliente distingue los botones de un pedido de los de otro. */
   const label = (action: string) =>
     t('managedOrders.actionFor', { action, name: order.holderFullName });
 
@@ -71,12 +71,12 @@ export const OrderActions = ({
     <div className={`${styles.actions} ${styles.quickActions}`}>
       <StatusButtons order={order} onChoose={start} labelFor={label} />
       <ButtonLink
-        to={phoneHref(order.holderPhone)}
+        to={phoneHref(order.pickupPhone)}
         variant="outline"
         iconStart={<Phone aria-hidden="true" size={18} />}
-        aria-label={label(t('managedOrders.contacts.call', { phone: order.holderPhone }))}
+        aria-label={label(t('managedOrders.contacts.call', { phone: order.pickupPhone }))}
       >
-        {order.holderPhone}
+        {order.pickupPhone}
       </ButtonLink>
       <Button
         variant="ghost"

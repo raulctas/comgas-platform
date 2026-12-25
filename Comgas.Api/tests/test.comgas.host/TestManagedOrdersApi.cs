@@ -28,10 +28,10 @@ public sealed class TestManagedOrdersApi
     {
         using var buyer = await Factory.CreateCustomerClient();
         var holder = $"Titular {Guid.CreateVersion7():N}";
-        var number = await NewContract(buyer, holder);
+        var contact = await ComgasApiFactory.NewContact(buyer, holder);
         var cylinder = await ProductId(buyer, "cilindro-nuevo-10kg");
-        var first = await Place(buyer, number, cylinder, 1);
-        var second = await Place(buyer, number, cylinder, 1);
+        var first = await Place(buyer, contact, cylinder, 1);
+        var second = await Place(buyer, contact, cylinder, 1);
 
         using var manager = await SignedIn("Manager");
         var page = await Json(await manager.GetAsync(Relative($"management/orders?statuses=Placed&statuses=Paid&search={Uri.EscapeDataString(holder)}")), HttpStatusCode.OK);
@@ -42,9 +42,11 @@ public sealed class TestManagedOrdersApi
         CollectionAssert.AreEqual(new[] { second, first }, items.Select(item => item.GetProperty("reservationCode").GetString()).ToArray(), "Los más recientes primero.");
         var row = items[0];
         Assert.AreEqual("Placed", row.GetProperty("status").GetString());
-        Assert.AreEqual(number, row.GetProperty("contractNumber").GetString());
+        var number = row.GetProperty("contractNumber").GetString();
         Assert.AreEqual("Family", row.GetProperty("segment").GetString());
-        Assert.AreEqual(holder, row.GetProperty("holderFullName").GetString());
+        Assert.AreEqual("Lucía Rodríguez", row.GetProperty("holderFullName").GetString());
+        Assert.AreEqual(holder, row.GetProperty("pickupFullName").GetString());
+        Assert.AreEqual("+5351234567", row.GetProperty("pickupPhone").GetString());
         Assert.AreEqual("1 × Cilindro nuevo con 10 kg de GLP", row.GetProperty("productsSummary").GetString());
         Assert.AreEqual(105m, row.GetProperty("total").GetProperty("amount").GetDecimal());
         Assert.IsFalse(row.GetProperty("isNotCollected").GetBoolean());
@@ -52,12 +54,12 @@ public sealed class TestManagedOrdersApi
 
         var detail = await Json(await manager.GetAsync(Relative($"management/orders/{first!.ToLowerInvariant()}")), HttpStatusCode.OK);
         Assert.AreEqual(first, detail.GetProperty("reservationCode").GetString());
-        Assert.AreEqual("85010112345", detail.GetProperty("holder").GetProperty("nationalId").GetString());
-        Assert.IsTrue(detail.GetProperty("fullPickupPerson").GetProperty("isHolder").GetBoolean());
+        Assert.AreEqual(number, detail.GetProperty("contract").GetProperty("contractNumber").GetString());
+        Assert.AreEqual(JsonValueKind.Null, detail.GetProperty("holder").GetProperty("nationalId").ValueKind);
+        Assert.AreEqual("+5351234567", detail.GetProperty("fullPickupPerson").GetProperty("phone").GetString());
         Assert.AreEqual("85010112345", detail.GetProperty("fullPickupPerson").GetProperty("nationalId").GetString());
         Assert.AreEqual(holder, detail.GetProperty("fullPickupPerson").GetProperty("fullName").GetString());
         Assert.AreEqual("*******2345", detail.GetProperty("pickupPerson").GetProperty("nationalIdMasked").GetString());
-        Assert.AreEqual("Calle 1 # 23", detail.GetProperty("holder").GetProperty("address").GetString());
         Assert.AreEqual("ana@example.com", detail.GetProperty("fullPayer").GetProperty("email").GetString());
         Assert.AreEqual(1, detail.GetProperty("lines").GetArrayLength());
         Assert.IsTrue(detail.GetProperty("timeline").GetArrayLength() >= 1);
@@ -68,11 +70,12 @@ public sealed class TestManagedOrdersApi
     public async Task OrdersCanBeSearchedByCodeOrContractSortedAndFilteredByStatus()
     {
         using var buyer = await Factory.CreateCustomerClient();
-        var number = await NewContract(buyer, $"Titular {Guid.CreateVersion7():N}");
+        var contact = await ComgasApiFactory.NewContact(buyer);
         var cylinder = await ProductId(buyer, "cilindro-nuevo-10kg");
-        var first = await Place(buyer, number, cylinder, 1);
-        var second = await Place(buyer, number, cylinder, 2);
+        var first = await Place(buyer, contact, cylinder, 1);
+        var second = await Place(buyer, contact, cylinder, 2);
         using var admin = await SignedIn("Administrator");
+        var number = (await Json(await admin.GetAsync(Relative($"management/orders/{first}")), HttpStatusCode.OK)).GetProperty("contract").GetProperty("contractNumber").GetString();
 
         async Task<string?[]> Codes(string query) =>
             [.. (await Json(await admin.GetAsync(Relative($"management/orders?{query}")), HttpStatusCode.OK))
@@ -317,11 +320,11 @@ public sealed class TestManagedOrdersApi
 
     private static Uri Relative(string path) => new(path, UriKind.Relative);
 
-    private static async Task<string?> Place(HttpClient client, string contractNumber, Guid productId, int quantity)
+    private static async Task<string?> Place(HttpClient client, Guid contactId, Guid productId, int quantity)
     {
         var form = new
         {
-            ContractNumber = contractNumber,
+            ContactId = contactId,
             PickupPointId = Guid.Parse(CrucesPoint),
             Lines = new[] { new { ProductId = productId, ItemsQuantity = quantity } },
             Payer = new { FullName = "Ana Payer", Email = "ana@example.com", Phone = (string?)null, CountryId = "ES" },
@@ -332,26 +335,6 @@ public sealed class TestManagedOrdersApi
         var placed = await Json(await client.PostAsJsonAsync(Relative("orders"), form), HttpStatusCode.Created);
         await Task.Delay(20);
         return placed.GetProperty("reservationCode").GetString();
-    }
-
-    private static async Task<string> NewContract(HttpClient client, string holder)
-    {
-        var form = new
-        {
-            Segment = "Family",
-            HolderFullName = holder,
-            NationalId = "85010112345",
-            Phone = "+53 5 123 4567",
-            Email = "maria@example.com",
-            MunicipalityId = CubaDivision.MunicipalityId(6, 4),
-            Address = "Calle 1 # 23",
-            LanguageCode = "es",
-            AcceptsTerms = true,
-            AcceptsPrivacy = true,
-            IdempotencyKey = Guid.CreateVersion7(),
-        };
-        var created = await Json(await client.PostAsJsonAsync(Relative("contracts"), form), HttpStatusCode.Created);
-        return created.GetProperty("contractNumber").GetString()!;
     }
 
     private static async Task<Guid> ProductId(HttpClient client, string slug)

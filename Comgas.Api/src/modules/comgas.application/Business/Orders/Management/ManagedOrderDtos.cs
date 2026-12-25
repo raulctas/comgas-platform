@@ -14,7 +14,8 @@ public sealed record ManagedOrderSummaryDto(
     string ContractNumber,
     CustomerSegment Segment,
     string HolderFullName,
-    string HolderPhone,
+    string PickupFullName,
+    string PickupPhone,
     string PickupPointName,
     string ProductsSummary,
     MoneyDto Total,
@@ -26,7 +27,7 @@ public sealed record ManagedOrderSummaryDto(
     IReadOnlyList<OrderStatus> AllowedStatuses,
     int RowVersion);
 
-/// <summary>El último intento de hablar con el titular.</summary>
+/// <summary>El último intento de hablar con quien recoge.</summary>
 public sealed record LastContactDto(DateTime OccurredAt, ContactResult Result);
 
 public sealed record ContactAttemptDto(DateTime OccurredAt, ContactChannel Channel, ContactResult Result, string? Note, string? CreatedByName);
@@ -39,11 +40,11 @@ public sealed record OrderStatusCountDto(OrderStatus Status, int OrdersQuantity,
 /// <summary>Un punto con pedidos, para filtrar el listado.</summary>
 public sealed record OrderPickupPointDto(Guid PickupPointId, string Name);
 
-/// <summary>Titular completo: para cotejar el carné en la entrega y contactar si no recoge.</summary>
-public sealed record ManagedOrderHolderDto(string HolderFullName, string NationalId, string Phone, string Email, string Address);
+/// <summary>El cliente, con los datos de su contrato al comprar.</summary>
+public sealed record ManagedOrderHolderDto(string HolderFullName, string? NationalId, string? Phone, string Email, string? Address);
 
-/// <summary>Quién recoge, con el carné completo para cotejarlo en la entrega.</summary>
-public sealed record ManagedOrderPickupPersonDto(string FullName, string NationalId, bool IsHolder);
+/// <summary>Quién recoge: el carné completo para cotejarlo en la entrega y el teléfono para llamar si no viene.</summary>
+public sealed record ManagedOrderPickupPersonDto(string FullName, string NationalId, string Phone);
 
 public sealed record ManagedOrderPayerDto(string FullName, string Email, string? Phone, string CountryId, Guid? CustomerUserId);
 

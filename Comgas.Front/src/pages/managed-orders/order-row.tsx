@@ -27,8 +27,8 @@ export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action
         <span className={styles.meta}>{order.productsSummary}</span>
         <span className={styles.meta}>
           {/* Con acciones, el teléfono es el botón de llamar. */}
-          {!action && `${order.holderPhone} · `}
-          {order.pickupPointName}
+          {t('managedOrders.collects', { name: order.pickupFullName })}
+          {!action && ` · ${order.pickupPhone}`} · {order.pickupPointName}
         </span>
         {isReady && order.pickupAvailableFrom && (
           <span className={styles.meta}>

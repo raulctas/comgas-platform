@@ -33,9 +33,6 @@ const order = (overrides: object = {}) => ({
   contactAttempts: [],
   contract: {
     contractNumber: 'CG-2026-000123-4',
-    holderMaskedName: 'M. Pérez G.',
-    municipalityName: 'Cruces',
-    provinceName: 'Cienfuegos',
   },
   holder: {
     holderFullName: 'María Pérez García',
@@ -45,7 +42,11 @@ const order = (overrides: object = {}) => ({
     address: 'Calle 1',
   },
   fullPayer: { fullName: 'Ana Payer', email: 'ana@example.com', countryId: 'ES' },
-  fullPickupPerson: { fullName: 'Pedro Autorizado', nationalId: '90020223456', isHolder: false },
+  fullPickupPerson: {
+    fullName: 'Pedro Autorizado',
+    nationalId: '90020223456',
+    phone: '+5355000009',
+  },
   pickupPoint: null,
   lines: [
     { productId: 'p', slug: 'recarga-10kg', itemsQuantity: 1, unitPrice: money, lineTotal: money },

@@ -6,8 +6,9 @@ using Comgas.Domain.Emails;
 namespace Comgas.Domain.Contracts;
 
 /// <summary>
-/// Contrato de suministro de gas de un titular (familia) o de un negocio. Con su número cualquiera puede comprar, desde
-/// Cuba o desde fuera; el titular recoge en un punto de entrega con el QR y su carné.
+/// Contrato de suministro de gas de un cliente: uno por cuenta, que se crea solo en su primera compra. Los cilindros son
+/// del contrato; quién recoge cada pedido se elige entre los contactos del cliente. El carné, el teléfono y el domicilio
+/// son opcionales, porque el cliente puede vivir fuera de Cuba.
 /// </summary>
 public sealed class Contract : AggregateRoot, IHasRowVersion
 {
@@ -26,10 +27,7 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
     {
         Number = null!;
         HolderFullName = string.Empty;
-        NationalId = null!;
-        Phone = null!;
         Email = string.Empty;
-        Address = string.Empty;
         LanguageCode = EmailLanguage.Spanish;
         TermsVersion = string.Empty;
         TermsLanguageCode = EmailLanguage.Spanish;
@@ -44,10 +42,7 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
         TermsLanguageCode = EmailLanguage.Normalize(details.LanguageCode);
         IdempotencyKey = idempotencyKey;
         HolderFullName = string.Empty;
-        NationalId = null!;
-        Phone = null!;
         Email = string.Empty;
-        Address = string.Empty;
         LanguageCode = EmailLanguage.Spanish;
         Apply(details);
     }
@@ -65,22 +60,25 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
     /// <summary>NIT del negocio (provisional).</summary>
     public string? TaxId { get; private set; }
 
-    /// <summary>Titular, o persona de contacto en un negocio.</summary>
+    /// <summary>El cliente, o la persona de contacto en un negocio.</summary>
     public string HolderFullName { get; private set; }
 
-    public NationalId NationalId { get; private set; }
+    public NationalId? NationalId { get; private set; }
 
-    public PhoneNumber Phone { get; private set; }
+    public PhoneNumber? Phone { get; private set; }
 
     public string Email { get; private set; }
 
     /// <summary>Domicilio de contacto; la entrega es siempre en un punto.</summary>
-    public string Address { get; private set; }
+    public string? Address { get; private set; }
 
-    public Guid MunicipalityId { get; private set; }
+    public Guid? MunicipalityId { get; private set; }
 
     /// <summary>El último punto elegido al comprar; la compra lo propone.</summary>
     public Guid? PreferredPickupPointId { get; private set; }
+
+    /// <summary>El último contacto que recogió; la compra lo propone.</summary>
+    public Guid? PreferredContactId { get; private set; }
 
     public ContractStatus Status { get; private set; }
 
@@ -94,25 +92,22 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
     /// <summary>Idioma en que se leyeron las condiciones.</summary>
     public string TermsLanguageCode { get; private set; }
 
-    /// <summary>Clave del formulario de alta: el mismo envío repetido devuelve el mismo contrato.</summary>
+    /// <summary>La clave de la compra con la que se creó.</summary>
     public Guid IdempotencyKey { get; private set; }
 
     public int RowVersion { get; private set; }
 
-    /// <summary>Cuenta de cliente a la que pertenece: quien lo contrató con la sesión iniciada o lo añadió después.</summary>
+    /// <summary>La cuenta del cliente. Null en los de ejemplo.</summary>
     public Guid? OwnerUserId { get; private set; }
 
     /// <summary>Correcciones y cambios de estado hechos desde el panel. Al leer el contrato no se cargan.</summary>
     public IReadOnlyList<ContractChange> Changes => _changes;
 
-    /// <summary>Nombre del titular sin datos completos: M. Pérez G. (inicial del nombre, primer apellido, inicial del segundo).</summary>
-    public string HolderMaskedName => MaskName(HolderFullName);
-
     public bool CanBuy => Status == ContractStatus.Active;
 
     /// <summary>
-    /// Alta: carné de 11 dígitos, teléfono E.164, correo válido, nombre de 2 a 120 caracteres; un negocio necesita
-    /// nombre y tipo; las condiciones tienen que estar aceptadas. Publica CreatedContractDomainEvent.
+    /// Alta: correo válido, nombre de 2 a 120 caracteres; un negocio necesita nombre y tipo; las condiciones tienen que
+    /// estar aceptadas. Publica CreatedContractDomainEvent.
     /// </summary>
     public static Contract Create(ContractNumber number, ContractDetails details, bool acceptsTerms, string termsVersion, DateTime acceptedAt, Guid idempotencyKey)
     {
@@ -130,24 +125,16 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
     }
 
     /// <summary>
-    /// Liga el contrato a una cuenta de cliente. Repetirlo con la misma cuenta no cambia nada; si ya es de otra cuenta,
-    /// ContractAlreadyLinked (409).
+    /// Liga el contrato a la cuenta de su cliente. Cada cuenta tiene uno.
     /// </summary>
-    public void AssignTo(Guid userId)
+    public void AssignTo(Guid userId) => OwnerUserId = userId;
+
+    /// <summary>Guarda el punto y el contacto de la última compra, para proponerlos en la siguiente.</summary>
+    public void Prefer(Guid pickupPointId, Guid? contactId)
     {
-        if (OwnerUserId is { } owner && owner != userId)
-        {
-            throw new ConflictException(ComgasErrors.ContractAlreadyLinked, "The contract already belongs to another account.");
-        }
-
-        OwnerUserId = userId;
+        PreferredPickupPointId = pickupPointId;
+        PreferredContactId = contactId;
     }
-
-    /// <summary>Para añadir un contrato existente a una cuenta: el carné del titular es lo que solo conoce quien lo contrató.</summary>
-    public bool IsHeldBy(string nationalId) => string.Equals(NationalId.Value, nationalId?.Trim(), StringComparison.Ordinal);
-
-    /// <summary>Guarda el punto elegido en la última compra, para proponerlo en la siguiente.</summary>
-    public void PreferPickupPoint(Guid pickupPointId) => PreferredPickupPointId = pickupPointId;
 
     /// <summary>Suspender, reactivar o dar de baja. La baja es definitiva.</summary>
     public void ChangeStatus(ContractStatus status)
@@ -202,25 +189,11 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
         }
     }
 
-    /// <summary>Inicial del nombre, primer apellido e inicial del segundo; también para el campo trampa.</summary>
-    public static string MaskName(string fullName)
-    {
-        ArgumentNullException.ThrowIfNull(fullName);
-        var words = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        static string Initial(string word) => $"{char.ToUpperInvariant(word[0])}.";
-        return words.Length switch
-        {
-            1 => Initial(words[0]),
-            2 => $"{Initial(words[0])} {words[1]}",
-            _ => string.Join(' ', words[..^2].Select(Initial).Append(words[^2]).Append(Initial(words[^1]))),
-        };
-    }
-
     private (string Name, object? Value)[] Fields() =>
     [
         (nameof(HolderFullName), HolderFullName),
-        (nameof(NationalId), NationalId.Value),
-        (nameof(Phone), Phone.Value),
+        (nameof(NationalId), NationalId?.Value),
+        (nameof(Phone), Phone?.Value),
         (nameof(Email), Email),
         (nameof(MunicipalityId), MunicipalityId),
         (nameof(Address), Address),
@@ -244,7 +217,6 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
             throw new ArgumentException("The email is not valid.", nameof(details));
         }
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(details.Address);
         var isBusiness = details.Segment == CustomerSegment.Business;
         if (isBusiness && (details.BusinessType is null || string.IsNullOrWhiteSpace(details.BusinessName)))
         {
@@ -259,22 +231,22 @@ public sealed class Contract : AggregateRoot, IHasRowVersion
         NationalId = details.NationalId;
         Phone = details.Phone;
         Email = email;
-        Address = details.Address.Trim();
+        Address = string.IsNullOrWhiteSpace(details.Address) ? null : details.Address.Trim();
         MunicipalityId = details.MunicipalityId;
         LanguageCode = EmailLanguage.Normalize(details.LanguageCode);
     }
 }
 
-/// <summary>Datos que escribe el titular al darse de alta (y el gestor al editar).</summary>
+/// <summary>Los datos del cliente en su contrato: los de su cuenta al crearlo, y los que corrija el gestor.</summary>
 public sealed record ContractDetails(
     CustomerSegment Segment,
     BusinessType? BusinessType,
     string? BusinessName,
     string? TaxId,
     string HolderFullName,
-    NationalId NationalId,
-    PhoneNumber Phone,
+    NationalId? NationalId,
+    PhoneNumber? Phone,
     string Email,
-    Guid MunicipalityId,
-    string Address,
+    Guid? MunicipalityId,
+    string? Address,
     string? LanguageCode);

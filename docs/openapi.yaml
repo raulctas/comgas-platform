@@ -27,7 +27,6 @@ servers:
         default: comgas.example
 tags:
   - name: Accounts
-  - name: Contracts
   - name: Catalog
   - name: Orders
   - name: Payments
@@ -183,48 +182,108 @@ paths:
               schema: {$ref: '#/components/schemas/CurrentUserDto'}
         '401': {$ref: '#/components/responses/Unauthorized'}
 
-  /accounts/me/contracts:
+  /accounts/me/contacts:
     get:
       tags: [Accounts]
-      operationId: getAccountContracts
-      summary: Contratos de la cuenta del cliente, el más reciente primero
-      description: Los que contrató con la sesión iniciada y los que añadió después. Sin el carné del titular.
+      operationId: getContacts
+      summary: Quién puede recoger los pedidos del cliente, por nombre
+      description: 'Rol: Customer'
       security: [session: []]
       responses:
         '200':
-          description: Contratos de la cuenta
+          description: Contactos de la cuenta
           content:
             application/json:
               schema:
                 type: array
-                items: {$ref: '#/components/schemas/AccountContractDto'}
+                items: {$ref: '#/components/schemas/ContactDto'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
     post:
       tags: [Accounts]
-      operationId: linkAccountContract
-      summary: Añade a la cuenta un contrato existente
-      description: >-
-        Con el número del contrato y el carné del titular. Si alguno de los dos no cuadra, 400 ContractNotLinkable (sin
-        decir cuál). Si el contrato ya es de otra cuenta, 409 ContractAlreadyLinked. Añadirlo otra vez a la misma cuenta
-        no cambia nada.
+      operationId: createContact
+      summary: Añade una persona que puede recoger
+      description: 'Rol: Customer. Si ese carné ya está en la lista, 409 Duplicated.'
       security: [{session: [], xsrf: []}]
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/LinkAccountContractCommand'}
+            schema: {$ref: '#/components/schemas/ContactForm'}
       responses:
-        '200':
-          description: Contrato añadido
+        '201':
+          description: Contacto añadido
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/AccountContractDto'}
+              schema: {$ref: '#/components/schemas/ContactDto'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
+
+  /accounts/me/contacts/{contactId}:
+    parameters:
+      - name: contactId
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/Guid'}
+    put:
+      tags: [Accounts]
+      operationId: updateContact
+      summary: Corrige un contacto; los pedidos ya hechos conservan los datos que tenían
+      description: 'Rol: Customer. El contacto de otra cuenta responde 404.'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ContactForm'}
+      responses:
+        '200':
+          description: Contacto corregido
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ContactDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [Accounts]
+      operationId: deleteContact
+      summary: Quita un contacto de la lista; no cambia los pedidos ya hechos
+      description: 'Rol: Customer. El contacto de otra cuenta responde 404.'
+      security: [{session: [], xsrf: []}]
+      responses:
+        '204': {description: Contacto borrado}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /accounts/me/purchase-options:
+    get:
+      tags: [Accounts]
+      operationId: getPurchaseOptions
+      summary: Qué puede comprar el cliente
+      description: >-
+        Rol: Customer. Si su contrato está suspendido o de baja, 409 ContractNotActive. El contrato se crea solo en la
+        primera compra.
+      security: [session: []]
+      parameters:
+        - name: isBusiness
+          in: query
+          description: Si compra para un negocio. Solo cuenta antes de la primera compra
+          schema: {type: boolean, default: false}
+      responses:
+        '200':
+          description: Opciones de compra
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PurchaseOptionsDto'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
 
   /accounts/me/profile:
     put:
@@ -271,51 +330,6 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
 
   # ---------------------------------------------------------------- Contratos
-  /contracts:
-    post:
-      tags: [Contracts]
-      operationId: createContract
-      summary: Alta de contrato en la cuenta del cliente (5 por hora e IP)
-      security: [{session: [], xsrf: []}]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/CreateContractCommand'}
-      responses:
-        '201':
-          description: Contrato activo; se envía contract.created
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ContractCreatedDto'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-      description: 'Rol: Customer. El contrato queda en su cuenta. Deja en cola contract.created al titular y commercial.contract_created a la Dirección Comercial de COMGAS SURL.'
-
-  /contracts/{contractNumber}/purchase-options:
-    get:
-      tags: [Contracts]
-      operationId: getContractPurchaseOptions
-      summary: Lo que puede comprar un contrato de la cuenta del cliente (30 por hora e IP)
-      description: 'Rol: Customer. Un contrato de otra cuenta, o de ninguna, responde 404 ContractNotFound, igual que uno que no existe.'
-      security: [session: []]
-      parameters:
-        - $ref: '#/components/parameters/ContractNumber'
-      responses:
-        '200':
-          description: Opciones de compra, sin datos personales completos
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ContractPurchaseOptionsDto'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-
   # ---------------------------------------------------------------- Catálogo
   /products:
     get:
@@ -383,7 +397,7 @@ paths:
     get:
       tags: [Catalog]
       operationId: getPickupPoints
-      summary: Puntos de entrega activos por provincia o municipio
+      summary: Puntos de entrega activos; todos, o los de una provincia o un municipio
       security: []
       parameters:
         - $ref: '#/components/parameters/ProvinceIdQuery'
@@ -1831,25 +1845,21 @@ components:
         countryId: {type: string, minLength: 2, maxLength: 2}
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
         acceptsTerms: {type: boolean, const: true}
-    AccountContractDto:
+    ContactForm:
       type: object
-      required: [contractNumber, segment, businessName, holderFullName, municipalityName, provinceName, status, heldCylindersQuantity, createdAt]
+      required: [fullName, nationalId, phone]
       properties:
-        contractNumber: {type: string}
-        segment: {$ref: '#/components/schemas/CustomerSegment'}
-        businessName: {type: [string, 'null']}
-        holderFullName: {type: string}
-        municipalityName: {type: string}
-        provinceName: {type: string}
-        status: {$ref: '#/components/schemas/ContractStatus'}
-        heldCylindersQuantity: {type: integer, minimum: 0}
-        createdAt: {type: string, format: date-time}
-    LinkAccountContractCommand:
+        fullName: {type: string, minLength: 2, maxLength: 120}
+        nationalId: {type: string, pattern: '^[0-9]{11}$', description: Carné de identidad}
+        phone: {type: string, maxLength: 30}
+    ContactDto:
       type: object
-      required: [contractNumber, nationalId]
+      required: [contactId, fullName, nationalId, phone]
       properties:
-        contractNumber: {type: string, maxLength: 20}
-        nationalId: {type: string, pattern: '^[0-9]{11}$'}
+        contactId: {$ref: '#/components/schemas/Guid'}
+        fullName: {type: string}
+        nationalId: {type: string}
+        phone: {type: string}
     RegisterCustomerDto:
       type: object
       required: [userId, email, isEmailConfirmed]
@@ -1918,44 +1928,6 @@ components:
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
 
     # ------------------------------------------------------------ Contratos
-    ContractData:
-      type: object
-      description: Datos del contrato que se escriben al crearlo o editarlo
-      required: [segment, holderFullName, nationalId, phone, email, municipalityId, address, languageCode]
-      properties:
-        segment: {$ref: '#/components/schemas/CustomerSegment'}
-        businessType:
-          description: Obligatorio si segment = Business
-          oneOf:
-            - $ref: '#/components/schemas/BusinessType'
-            - type: 'null'
-        businessName: {type: [string, 'null'], minLength: 2, maxLength: 150, description: Obligatorio si segment = Business}
-        taxId: {type: [string, 'null'], maxLength: 20, description: 'NIT; obligatorio en negocios (provisional)'}
-        holderFullName: {type: string, minLength: 2, maxLength: 120}
-        nationalId: {type: string, pattern: '^[0-9]{11}$'}
-        phone: {type: string, maxLength: 30, description: E.164}
-        email: {type: string, format: email, maxLength: 254}
-        municipalityId: {$ref: '#/components/schemas/Guid'}
-        address: {type: string, minLength: 5, maxLength: 250, description: Domicilio de contacto; la entrega es siempre en un punto}
-        languageCode: {$ref: '#/components/schemas/LanguageCode'}
-    CreateContractCommand:
-      allOf:
-        - $ref: '#/components/schemas/ContractData'
-        - type: object
-          required: [acceptsTerms, acceptsPrivacy, idempotencyKey]
-          properties:
-            acceptsTerms: {type: boolean, const: true}
-            acceptsPrivacy: {type: boolean, const: true}
-            website: {type: [string, 'null'], maxLength: 0, description: Campo trampa}
-            idempotencyKey: {$ref: '#/components/schemas/Guid'}
-    ContractCreatedDto:
-      type: object
-      required: [contractNumber, holderMaskedName, municipalityName, createdAt]
-      properties:
-        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
-        holderMaskedName: {type: string, examples: ['M. Pérez G.']}
-        municipalityName: {type: string}
-        createdAt: {type: string, format: date-time}
     PurchaseOptionDto:
       type: object
       required: [productId, slug, type, price, maxItemsQuantity]
@@ -1965,22 +1937,22 @@ components:
         type: {$ref: '#/components/schemas/ProductType'}
         price: {$ref: '#/components/schemas/Money'}
         maxItemsQuantity: {type: integer, minimum: 0, description: '0 si no puede comprarlo ahora; en cilindro nuevo, límite del segmento menos cilindros que tiene'}
-    ContractPurchaseOptionsDto:
+    PurchaseOptionsDto:
       type: object
-      required: [contractNumber, segment, holderMaskedName, municipalityId, municipalityName, provinceId, provinceName, heldCylindersQuantity, options, isPaymentAvailable]
+      required: [segment, hasContract, suggestedPickupPointId, suggestedContactId, heldCylindersQuantity, options, isPaymentAvailable]
       properties:
-        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
         segment: {$ref: '#/components/schemas/CustomerSegment'}
-        holderMaskedName: {type: string}
-        municipalityId: {$ref: '#/components/schemas/Guid'}
-        municipalityName: {type: string}
-        provinceId: {$ref: '#/components/schemas/Guid'}
-        provinceName: {type: string}
+        hasContract: {type: boolean, description: false hasta la primera compra}
         suggestedPickupPointId:
+          description: El de la última compra; puede haberse cerrado
           oneOf:
             - $ref: '#/components/schemas/Guid'
             - type: 'null'
-          description: El último punto elegido o el primero del municipio
+        suggestedContactId:
+          description: Quién recogió la última compra; puede haberse borrado
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
         heldCylindersQuantity: {type: integer, minimum: 0}
         options:
           type: array
@@ -2114,12 +2086,13 @@ components:
       properties:
         productId: {$ref: '#/components/schemas/Guid'}
         itemsQuantity: {type: integer, minimum: 1, maximum: 10, description: provisional}
-    PickupPersonInput:
+    BusinessInput:
       type: object
-      required: [fullName, nationalId]
+      required: [businessType, businessName]
       properties:
-        fullName: {type: string, minLength: 2, maxLength: 120}
-        nationalId: {type: string, pattern: '^[0-9]{11}$', description: Carné de identidad}
+        businessType: {$ref: '#/components/schemas/BusinessType'}
+        businessName: {type: string, minLength: 2, maxLength: 150}
+        taxId: {type: [string, 'null'], maxLength: 20, description: NIT}
     PayerInput:
       type: object
       required: [fullName, email, countryId]
@@ -2130,20 +2103,22 @@ components:
         countryId: {type: string, minLength: 2, maxLength: 2}
     PlaceOrderCommand:
       type: object
-      required: [contractNumber, pickupPointId, lines, payer, languageCode, acceptsTerms, idempotencyKey]
+      required: [pickupPointId, contactId, lines, payer, languageCode, acceptsTerms, idempotencyKey]
       properties:
-        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
         pickupPointId: {$ref: '#/components/schemas/Guid'}
+        contactId:
+          description: Quién recoge, uno de los contactos del cliente
+          $ref: '#/components/schemas/Guid'
         lines:
           type: array
           minItems: 1
           maxItems: 3
           items: {$ref: '#/components/schemas/OrderLineInput'}
         payer: {$ref: '#/components/schemas/PayerInput'}
-        pickup:
-          description: Persona autorizada a recoger en lugar del titular; null, recoge el titular
+        business:
+          description: Solo en la primera compra y si es para un negocio
           oneOf:
-            - $ref: '#/components/schemas/PickupPersonInput'
+            - $ref: '#/components/schemas/BusinessInput'
             - type: 'null'
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
         acceptsTerms: {type: boolean, const: true}
@@ -2228,12 +2203,9 @@ components:
         cancelledAt: {type: [string, 'null'], format: date-time}
         contract:
           type: object
-          required: [contractNumber, holderMaskedName, municipalityName, provinceName]
+          required: [contractNumber]
           properties:
             contractNumber: {$ref: '#/components/schemas/ContractNumber'}
-            holderMaskedName: {type: string}
-            municipalityName: {type: string}
-            provinceName: {type: string}
         pickupPoint: {$ref: '#/components/schemas/PickupPointDto'}
         hasPickupCode: {type: boolean, description: true desde el pago hasta la entrega; el QR se pide en /pickup-code}
         payer:
@@ -2244,12 +2216,17 @@ components:
             emailMasked: {type: string}
         pickupPerson:
           type: object
-          required: [fullName, nationalIdMasked, isHolder]
-          description: Quién recoge; si es el titular, con el nombre enmascarado
+          required: [contactId, fullName, nationalIdMasked, phone]
+          description: Quién recoge, con los datos que tenía al comprar
           properties:
+            contactId:
+              description: El contacto del que salió, para repetir el pedido
+              oneOf:
+                - $ref: '#/components/schemas/Guid'
+                - type: 'null'
             fullName: {type: string}
             nationalIdMasked: {type: string}
-            isHolder: {type: boolean}
+            phone: {type: string}
         lines:
           type: array
           items: {$ref: '#/components/schemas/OrderLineDto'}
@@ -2283,13 +2260,13 @@ components:
         pickupPoint: {$ref: '#/components/schemas/PickupPointDto'}
     OrderSummaryDto:
       type: object
-      required: [reservationCode, createdAt, status, contractNumber, municipalityName, total, itemsQuantity]
+      required: [reservationCode, createdAt, status, pickupPointName, pickupFullName, total, itemsQuantity]
       properties:
         reservationCode: {$ref: '#/components/schemas/ReservationCode'}
         createdAt: {type: string, format: date-time}
         status: {$ref: '#/components/schemas/OrderStatus'}
-        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
-        municipalityName: {type: string}
+        pickupPointName: {type: string}
+        pickupFullName: {type: string}
         total: {$ref: '#/components/schemas/Money'}
         itemsQuantity: {type: integer}
     OrderSummaryPage:
@@ -2349,7 +2326,8 @@ components:
         - contractNumber
         - segment
         - holderFullName
-        - holderPhone
+        - pickupFullName
+        - pickupPhone
         - pickupPointName
         - productsSummary
         - total
@@ -2368,7 +2346,8 @@ components:
         contractNumber: {$ref: '#/components/schemas/ContractNumber'}
         segment: {$ref: '#/components/schemas/CustomerSegment'}
         holderFullName: {type: string}
-        holderPhone: {type: string}
+        pickupFullName: {type: string}
+        pickupPhone: {type: string}
         pickupPointName: {type: string}
         productsSummary: {type: string}
         total: {$ref: '#/components/schemas/Money'}
@@ -2439,13 +2418,13 @@ components:
             holder:
               type: object
               required: [holderFullName, nationalId, phone, email, address]
-              description: Para cotejar el carné en la entrega y contactar si no recoge
+              description: El cliente, con los datos de su contrato
               properties:
                 holderFullName: {type: string}
-                nationalId: {type: string}
-                phone: {type: string}
+                nationalId: {type: [string, 'null']}
+                phone: {type: [string, 'null']}
                 email: {type: string}
-                address: {type: string}
+                address: {type: [string, 'null']}
             fullPayer:
               type: object
               required: [fullName, email, countryId]
@@ -2460,12 +2439,12 @@ components:
                     - type: 'null'
             fullPickupPerson:
               type: object
-              required: [fullName, nationalId, isHolder]
-              description: Quién recoge, con el carné completo para cotejarlo en la entrega
+              required: [fullName, nationalId, phone]
+              description: Quién recoge, con el carné completo para cotejarlo en la entrega y el teléfono para llamar
               properties:
                 fullName: {type: string}
                 nationalId: {type: string}
-                isHolder: {type: boolean}
+                phone: {type: string}
             allowedStatuses:
               type: array
               description: A qué estados puede pasarlo ahora el gestor
@@ -2622,14 +2601,20 @@ components:
         businessName: {type: [string, 'null']}
         taxId: {type: [string, 'null']}
         holderFullName: {type: string}
-        nationalId: {type: string}
-        phone: {type: string}
+        nationalId: {type: [string, 'null']}
+        phone: {type: [string, 'null']}
         email: {type: string}
-        provinceId: {$ref: '#/components/schemas/Guid'}
-        provinceName: {type: string}
-        municipalityId: {$ref: '#/components/schemas/Guid'}
-        municipalityName: {type: string}
-        address: {type: string}
+        provinceId:
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
+        provinceName: {type: [string, 'null']}
+        municipalityId:
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
+        municipalityName: {type: [string, 'null']}
+        address: {type: [string, 'null']}
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
         createdAt: {type: string, format: date-time}
         accountEmail: {type: [string, 'null'], description: La cuenta que lo tiene; null si no está en ninguna}
@@ -2640,7 +2625,7 @@ components:
         rowVersion: {type: integer}
     UpdateContractCommand:
       type: object
-      required: [holderFullName, nationalId, phone, email, municipalityId, address, languageCode, note, rowVersion]
+      required: [holderFullName, email, languageCode, note, rowVersion]
       properties:
         businessType:
           oneOf:
@@ -2649,11 +2634,14 @@ components:
         businessName: {type: [string, 'null'], minLength: 2, maxLength: 150}
         taxId: {type: [string, 'null'], maxLength: 20}
         holderFullName: {type: string, minLength: 2, maxLength: 120}
-        nationalId: {type: string, pattern: '^[0-9]{11}$'}
-        phone: {type: string, maxLength: 30}
+        nationalId: {type: [string, 'null'], pattern: '^[0-9]{11}$'}
+        phone: {type: [string, 'null'], maxLength: 30}
         email: {type: string, format: email, maxLength: 254}
-        municipalityId: {$ref: '#/components/schemas/Guid'}
-        address: {type: string, minLength: 5, maxLength: 250}
+        municipalityId:
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
+        address: {type: [string, 'null'], minLength: 5, maxLength: 250}
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
         note: {type: string, minLength: 1, maxLength: 500}
         rowVersion: {type: integer}
@@ -2816,7 +2804,7 @@ components:
       properties:
         contractNumber: {$ref: '#/components/schemas/ContractNumber'}
         status: {$ref: '#/components/schemas/ContractStatus'}
-        municipalityName: {type: string}
+        municipalityName: {type: [string, 'null']}
         ordersQuantity: {type: integer}
         openOrdersQuantity: {type: integer}
     CustomerSummaryDto:

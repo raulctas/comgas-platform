@@ -1,19 +1,29 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Info } from 'lucide-react';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from 'components/button';
+import { CheckboxField } from 'components/checkbox-field';
 import { QuantityStepper } from 'components/quantity-stepper';
 import type { PurchaseOption, PurchaseOptions } from 'interfaces/catalog';
+import type { Schemas } from 'libs/api/schemas';
 import { formatMoney } from 'libs/format';
+import { type BusinessFormValues, businessSchema } from 'libs/validation';
 
+import { BusinessFields } from './business-fields';
 import styles from './buy.module.css';
 
 interface ServicesStepProps {
   options: PurchaseOptions;
   lines: Record<string, number>;
   onChange: (productId: string, quantity: number) => void;
-  onContinue: () => void;
+  /** En la primera compra se puede decir que es para un negocio, que puede tener más cilindros. */
+  isBusiness: boolean;
+  business: Schemas['BusinessInput'] | null;
+  onBusinessChange: (isBusiness: boolean) => void;
+  onContinue: (business: Schemas['BusinessInput'] | null) => void;
 }
 
 /** Por qué no se puede comprar un servicio ahora (máximo 0). */
@@ -24,14 +34,47 @@ const unavailableKey = (option: PurchaseOption) =>
       ? 'buyPage.services.noCylinders'
       : 'buyPage.services.unavailable';
 
-/** Paso 2: solo lo que el contrato puede comprar, con su máximo. */
-export const ServicesStep = ({ options, lines, onChange, onContinue }: ServicesStepProps) => {
+/** Paso 1: solo lo que el cliente puede comprar, con su máximo. */
+export const ServicesStep = ({
+  options,
+  lines,
+  onChange,
+  isBusiness,
+  business,
+  onBusinessChange,
+  onContinue,
+}: ServicesStepProps) => {
   const { t, i18n } = useTranslation();
   const [showError, setShowError] = useState(false);
+  const businessForm = useForm<BusinessFormValues>({
+    resolver: zodResolver(businessSchema),
+    defaultValues: {
+      businessType: business?.businessType ?? '',
+      businessName: business?.businessName ?? '',
+      taxId: business?.taxId ?? '',
+    },
+  });
   const hasItems = Object.values(lines).some((quantity) => quantity > 0);
 
+  const submit = () => {
+    if (!hasItems) {
+      setShowError(true);
+    } else if (isBusiness) {
+      void businessForm.handleSubmit((values) => onContinue(values as Schemas['BusinessInput']))();
+    } else {
+      onContinue(null);
+    }
+  };
+
   return (
-    <>
+    <form
+      className={styles.stepForm}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+    >
       <ul className={styles.options}>
         {options.options.map((option) => {
           const name = t(`products.items.${option.slug}.name`);
@@ -84,6 +127,17 @@ export const ServicesStep = ({ options, lines, onChange, onContinue }: ServicesS
         })}
       </ul>
 
+      {!options.hasBought && (
+        <div className={styles.business}>
+          <CheckboxField
+            label={t('buyPage.services.isBusiness')}
+            checked={isBusiness}
+            onChange={(event) => onBusinessChange(event.target.checked)}
+          />
+          {isBusiness && <BusinessFields form={businessForm} />}
+        </div>
+      )}
+
       {showError && !hasItems && (
         <p className={styles.stepError} role="alert">
           {t('buyPage.services.chooseOne')}
@@ -91,13 +145,10 @@ export const ServicesStep = ({ options, lines, onChange, onContinue }: ServicesS
       )}
 
       <div>
-        <Button
-          onClick={() => (hasItems ? onContinue() : setShowError(true))}
-          iconEnd={<ArrowRight aria-hidden="true" size={18} />}
-        >
+        <Button type="submit" iconEnd={<ArrowRight aria-hidden="true" size={18} />}>
           {t('buyPage.continue')}
         </Button>
       </div>
-    </>
+    </form>
   );
 };
