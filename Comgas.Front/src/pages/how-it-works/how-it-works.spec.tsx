@@ -10,17 +10,12 @@ describe('HowItWorks', () => {
     renderWithProviders(<HowItWorks />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Cómo funciona' })).toBeInTheDocument();
-    [
-      '1. Contrátate',
-      '2. Compra desde tu cuenta',
-      '3. Después del pago',
-      '4. Recoge en tu punto',
-    ].forEach((name) =>
-      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument(),
+    ['1. Crea tu cuenta', '2. Compra', '3. Después del pago', '4. Recoge en tu punto'].forEach(
+      (name) => expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument(),
     );
     const container = within(screen.getByRole('region', { name: 'Política de envase' }));
     expect(container.getByText(/el importe no se devuelve/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Contratarme' })).toHaveAttribute('href', '/contract');
+    expect(screen.getByRole('link', { name: 'Comprar gas' })).toHaveAttribute('href', '/buy');
     expect(document.title).toBe('Cómo funciona · COMGAS');
   });
 

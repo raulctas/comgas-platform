@@ -19,14 +19,14 @@ export const HeroSection = () => {
           <p className={styles.lead}>{t('home.hero.lead')}</p>
           <div className={styles.ctas}>
             <ButtonLink
-              to={routes.contract}
+              to={routes.buy}
               size="lg"
               iconEnd={<ArrowRight aria-hidden="true" size={20} />}
             >
-              {t('home.hero.contractCta')}
-            </ButtonLink>
-            <ButtonLink to={routes.buy} size="lg" variant="secondary">
               {t('home.hero.buyCta')}
+            </ButtonLink>
+            <ButtonLink to={routes.howItWorks} size="lg" variant="secondary">
+              {t('home.hero.howCta')}
             </ButtonLink>
           </div>
           <p className={styles.heroNote}>{t('home.hero.note')}</p>

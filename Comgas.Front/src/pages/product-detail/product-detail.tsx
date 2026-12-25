@@ -1,6 +1,6 @@
 import { ArrowRight, CircleCheck, Clock, FileText, PackageX, QrCode } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Breadcrumbs } from 'components/breadcrumbs';
@@ -103,10 +103,6 @@ export const ProductDetail = () => {
             >
               {t('productDetail.buyCta')}
             </ButtonLink>
-            <p className={styles.noContract}>
-              {t('productDetail.noContract')}{' '}
-              <Link to={routes.contract}>{t('productDetail.contractLink')}</Link>
-            </p>
           </div>
         </div>
 

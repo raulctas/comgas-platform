@@ -92,6 +92,10 @@ export const formatOpeningHours = (
 export const capitalize = (text: string, language: string) =>
   text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
 
+/** Nombre de un idioma en el idioma de la web, con mayúscula inicial: «Español», «Inglés». */
+export const formatLanguage = (code: string, language: string) =>
+  capitalize(new Intl.DisplayNames([language], { type: 'language' }).of(code) ?? code, language);
+
 /**
  * Nombre enmascarado, como lo devuelve la API (ContractCreatedDto.holderMaskedName):
  * inicial del nombre, primer apellido y inicial del segundo. "María Pérez García" → "M. Pérez G.".

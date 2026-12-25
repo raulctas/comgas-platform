@@ -128,9 +128,7 @@ public sealed partial class EmailTemplateRenderer : IEmailRenderer
         }
 
         var taxId = string.IsNullOrWhiteSpace(_options.SellerTaxId) ? string.Empty : $", RNC {_options.SellerTaxId}";
-        lines.Add(english
-            ? $"Sold and invoiced by {_options.SellerLegalName}{taxId}, Free Trade Zone of the Dominican Republic. Delivery in Cuba by COMGAS SURL."
-            : $"Vende y factura {_options.SellerLegalName}{taxId}, Zona Franca de República Dominicana. Entrega en Cuba: COMGAS SURL.");
+        lines.Add($"{_options.SellerLegalName}{taxId}");
         return lines;
     }
 

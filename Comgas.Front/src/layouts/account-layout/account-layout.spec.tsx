@@ -35,7 +35,7 @@ describe('AccountLayout', () => {
     expect(screen.queryByRole('button', { name: 'Menú' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Buscar en la web' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Comprar' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Contratar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Comprar' })).not.toBeInTheDocument();
   });
 
   it('no tiene problemas de accesibilidad', async () => {

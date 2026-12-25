@@ -1,10 +1,10 @@
-subject: Tu número de contrato COMGAS: {contractNumber}
-action: Comprar ahora | {webUrl}/buy
+subject: Ya puedes recibir gas de COMGAS
+action: Cómo funciona | {webUrl}/how-it-works
 ---
 Hola {holderName}:
 
-Tu contrato de suministro de gas está activo. Vende y factura ENERGY & COMGAS SRL; la entrega la hace COMGAS SURL en sus puntos.
+Hemos guardado tus datos para que recibas el gas de ENERGY & COMGAS. Desde ahora se puede comprar para ti en línea, y los pedidos se recogen en el punto de entrega que se elija.
 
-Tu número de contrato es **{contractNumber}**. Con él, tú o cualquier persona (por ejemplo, un familiar fuera de Cuba) puede comprar en {webUrl}/buy y pagar en línea.
+De cada pedido te llegarán por correo los avisos y el código QR para recogerlo. Llévalo con tu carné de identidad.
 
-Al comprar se elige el punto de entrega, y el pedido se recoge allí a partir de las 24 horas del pago con el código QR que llega por correo. Guarda este correo.
+Tu contrato de servicio es el **{contractNumber}**. No hace falta para comprar: guárdalo por si nos escribes.

@@ -6,9 +6,8 @@ import { HeroSection } from './hero-section';
 import { HowItWorksSection } from './how-it-works-section';
 import { PickupFinderSection } from './pickup-finder-section';
 import { ServicesSection } from './services-section';
-import { WhoIsWhoSection } from './who-is-who-section';
 
-/** Portada (Definición general, Portada): lleva a contratar o a comprar. */
+/** Portada (Definición general, Portada): lleva a comprar. */
 export const Home = () => {
   usePageTitle();
 
@@ -19,7 +18,6 @@ export const Home = () => {
       <ServicesSection />
       <HowItWorksSection />
       <PickupFinderSection />
-      <WhoIsWhoSection />
       <ClosingSection />
     </>
   );

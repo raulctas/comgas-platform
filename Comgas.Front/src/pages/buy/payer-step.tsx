@@ -237,7 +237,6 @@ export const PayerStep = ({ totalText, options, lines, pickupPointId, user }: Pa
             {t('buyPage.payer.paySoon')}
           </p>
         )}
-        <p className={styles.seller}>{t('buyPage.payer.seller')}</p>
       </div>
     </form>
   );

@@ -21,7 +21,6 @@ import { KeyboardEvent, useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 
-import { ButtonLink } from 'components/button';
 import { LanguageSelector } from 'components/language-selector';
 import { MENU_SECTIONS, NavigationItem } from 'constants/navigation';
 import { routes } from 'constants/routes';
@@ -161,9 +160,6 @@ export const SiteMenu = ({ id, onClose }: SiteMenuProps) => {
 
         <div className={styles.content}>
           <div className={styles.mobileActions}>
-            <ButtonLink to={routes.contract} variant="outline" fullWidth onClick={onClose}>
-              {t('nav.contract')}
-            </ButtonLink>
             <LanguageSelector />
           </div>
 

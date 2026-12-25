@@ -21,7 +21,7 @@ export const useCreateContract = () => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: createContract,
-    // Se olvidan los contratos que había: la compra espera a la lista con el nuevo.
-    onSuccess: () => client.removeQueries({ queryKey: ACCOUNT_CONTRACTS_KEY }),
+    // Termina cuando la lista ya trae el nuevo: la compra sigue con él.
+    onSuccess: () => client.invalidateQueries({ queryKey: ACCOUNT_CONTRACTS_KEY }),
   });
 };

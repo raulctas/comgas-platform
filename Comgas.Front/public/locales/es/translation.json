@@ -18,10 +18,10 @@
     "title": "Gas licuado para tu hogar o tu negocio en Cuba",
     "hero": {
       "eyebrow": "Gas licuado en Cuba",
-      "lead": "Crea tu cuenta, contrata una vez, para ti o para un familiar en Cuba, y compra el gas desde cualquier país: eliges el punto de entrega y pagas con tarjeta.",
-      "contractCta": "Contratarme",
-      "buyCta": "Comprar con mi número de contrato",
-      "note": "Recoges en tu punto a partir de las 24 horas del pago, con tu código QR y tu carné."
+      "lead": "Crea tu cuenta y compra el gas desde cualquier país, para ti o para un familiar en Cuba: eliges el punto de entrega y pagas con tarjeta.",
+      "buyCta": "Comprar gas",
+      "note": "Recoges en tu punto a partir de las 24 horas del pago, con tu código QR y tu carné.",
+      "howCta": "Cómo funciona"
     },
     "services": {
       "eyebrow": "Servicios",
@@ -36,13 +36,13 @@
       "title": "Tu gas en tres pasos",
       "more": "Ver cómo funciona con detalle",
       "steps": {
-        "contract": {
-          "title": "Contrátate",
-          "text": "Crea tu cuenta y rellena el contrato con los datos y el carné del titular. Recibes el número de contrato al momento."
+        "account": {
+          "title": "Crea tu cuenta",
+          "text": "Con tu correo y una contraseña. Desde ella compras y sigues tus pedidos."
         },
         "buy": {
           "title": "Compra y elige tu punto",
-          "text": "Desde tu cuenta eliges los servicios y el punto de entrega, y pagas con tarjeta."
+          "text": "Dices para quién es el gas, qué necesita y dónde se recoge, y pagas con tarjeta. Los datos de esa persona se piden solo la primera vez."
         },
         "pickup": {
           "title": "Recoge con tu QR",
@@ -69,21 +69,6 @@
       "error": "No hemos podido cargar las provincias.",
       "allCta": "Ver todos los puntos de entrega"
     },
-    "whoIsWho": {
-      "eyebrow": "Quién es quién",
-      "title": "Dos empresas, cada una con su parte",
-      "lead": "Sabes en todo momento a quién pagas y quién te entrega el gas.",
-      "seller": {
-        "role": "Vende y factura",
-        "country": "República Dominicana",
-        "text": "Es la titular de esta web: cobra el pago con tarjeta y te envía la factura electrónica por correo."
-      },
-      "provider": {
-        "role": "Entrega en Cuba",
-        "country": "Cuba",
-        "text": "Gestiona los puntos de entrega: comprueba tu QR y tu carné, te entrega el gas y te contacta si pasan 72 horas sin recogerlo."
-      }
-    },
     "counter": {
       "label": "Cilindros entregados",
       "total_one": "cilindro entregado",
@@ -93,7 +78,7 @@
     },
     "closing": {
       "title": "¿Tienes familia en Cuba?",
-      "text": "Si ya tienen contrato, puedes comprarles el gas desde cualquier país y pagar con tu tarjeta. Ellos lo recogen en su punto de entrega."
+      "text": "Cómprales el gas desde cualquier país y paga con tu tarjeta. Ellos lo recogen en su punto de entrega."
     }
   },
   "notFound": {
@@ -109,11 +94,10 @@
     "greetingSignIn": "Hola, identifícate",
     "greeting": "Hola, {{name}}",
     "helpAndInformation": "Ayuda e información",
-    "contract": "Contratar",
     "buy": "Comprar",
     "sections": {
       "products": "Productos y servicios",
-      "purchase": "Contratación y compras",
+      "purchase": "Compras",
       "locations": "Localización y contactos",
       "rights": "Derechos y deberes",
       "complaints": "Quejas y sugerencias",
@@ -126,8 +110,7 @@
       "newCylinder": "Cilindro nuevo con gas",
       "refill": "Recarga de cilindro",
       "installationModule": "Módulo de instalación",
-      "contract": "Contratar el servicio",
-      "buy": "Comprar con mi número de contrato",
+      "buy": "Comprar gas",
       "trackOrder": "Seguir mi pedido",
       "howItWorks": "Cómo funciona",
       "pickupPoints": "Puntos de entrega",
@@ -155,8 +138,7 @@
       "newCylinder": "comprar cilindro balon nuevo 10 kg precio",
       "refill": "recargar llenar balon vacio cambio 10 kg",
       "installationModule": "regulador manguera instalacion cocina",
-      "contract": "alta registro contrato carne familia negocio mipyme",
-      "buy": "pagar pago compra familiar extranjero tarjeta",
+      "buy": "pagar pago compra familiar extranjero tarjeta alta registro contrato carne familia negocio mipyme",
       "trackOrder": "pedido estado qr recoger codigo reserva",
       "howItWorks": "pasos como comprar recoger envase vacio",
       "pickupPoints": "donde recoger direccion horario municipio provincia",
@@ -173,13 +155,8 @@
   },
   "footer": {
     "tagline": "Gas licuado para familias y negocios en Cuba, con compra en línea y recogida en puntos de entrega.",
-    "whoIsWho": "Quién es quién",
-    "sellerRole": "Vende y factura",
-    "sellerCountry": "República Dominicana",
-    "providerRole": "Entrega en Cuba",
-    "providerCountry": "En sus puntos de entrega",
     "links": "Enlaces",
-    "copyright": "© {{year}} COMGAS",
+    "copyright": "© {{year}} ENERGY & COMGAS",
     "prices": "Precios en dólares estadounidenses (USD)."
   },
   "products": {
@@ -188,7 +165,7 @@
       "cilindro-nuevo-10kg": {
         "name": "Cilindro nuevo con gas",
         "description": "Un cilindro nuevo con 10 kg de gas licuado. El cilindro pasa a ser tuyo.",
-        "audience": "Para familias y negocios, hasta el límite de cilindros de tu contrato.",
+        "audience": "Para familias y negocios, hasta su límite de cilindros.",
         "priceUnit": "cilindro con 10 kg",
         "includes": [
           "Un cilindro nuevo, que pasa a ser 100 % tuyo",
@@ -199,7 +176,7 @@
       "recarga-10kg": {
         "name": "Recarga de 10 kg",
         "description": "Entregas tu cilindro vacío y te llevas uno lleno. Solo pagas el gas.",
-        "audience": "Para contratos que ya tienen cilindro propio.",
+        "audience": "Para quien ya tiene cilindro propio.",
         "priceUnit": "por recarga",
         "includes": [
           "10 kg de gas licuado (mezcla de propano y butano)",
@@ -210,7 +187,7 @@
       "modulo-instalacion": {
         "name": "Módulo de instalación",
         "description": "El módulo para conectar el cilindro a tu cocina con seguridad.",
-        "audience": "Para cualquier contrato, solo o junto con el gas.",
+        "audience": "Para familias y negocios, solo o junto con el gas.",
         "priceUnit": "por módulo",
         "includes": [
           "Un módulo de instalación del servicio de gas por unidad",
@@ -238,11 +215,11 @@
     "notes": {
       "audience": {
         "title": "Familias y negocios",
-        "text": "Cada contrato tiene un límite de cilindros: dos para familias y diez para negocios, por ahora."
+        "text": "Hay un límite de cilindros: dos por familia y diez por negocio, por ahora."
       },
       "container": {
         "title": "En la recarga, tu cilindro vacío",
-        "text": "Para recargar, el titular lleva al punto uno de los cilindros de su contrato, vacío, y se lleva uno lleno."
+        "text": "Para recargar, se lleva al punto uno de los cilindros propios, vacío, y se recoge uno lleno."
       },
       "noDelivery": {
         "title": "Sin gastos de entrega",
@@ -254,14 +231,12 @@
     "loading": "Cargando el servicio",
     "error": "No hemos podido cargar este servicio.",
     "buyCta": "Comprar",
-    "noContract": "¿Aún no tienes contrato?",
-    "contractLink": "Contrátate primero",
     "includesTitle": "Qué incluye",
     "pickupTitle": "Cómo se recoge",
     "pickup": {
       "when": "Puedes recoger a partir de las 24 horas del pago, en el punto de entrega que elijas al comprar.",
-      "how": "Presentas el código QR que te llega por correo y el carné del titular del contrato.",
-      "invoice": "La factura electrónica te llega por correo cuando la acepta la DGII."
+      "how": "Quien lo recoge presenta su carné y el código QR que llega por correo.",
+      "invoice": "La factura electrónica te llega por correo."
     },
     "othersTitle": "Otros servicios",
     "notOnSale": "{{name}}: ahora mismo no está a la venta",
@@ -287,26 +262,19 @@
   },
   "howItWorksPage": {
     "title": "Cómo funciona",
-    "lead": "Contratas una vez, compras cuando lo necesites (tú o un familiar desde cualquier país) y recoges tu gas en el punto de entrega que elijas.",
+    "lead": "Creas tu cuenta, compras cuando lo necesites, para ti o para un familiar en Cuba, y el gas se recoge en el punto de entrega que elijas.",
     "sections": {
-      "contract": {
-        "title": "1. Contrátate",
+      "account": {
+        "title": "1. Crea tu cuenta",
         "text": [
-          "Crea tu cuenta y rellena el formulario de contrato: si es para una familia o un negocio, el nombre del titular, su carné de identidad, un teléfono, un correo y su domicilio en Cuba. El titular puedes ser tú o un familiar.",
-          "Al enviarlo recibes al momento el número de contrato, también por correo, y el contrato queda en tu cuenta."
-        ],
-        "items": [
-          "Familias: para uso doméstico.",
-          "Negocios: mipymes, trabajadores por cuenta propia, iglesias, hostales, restaurantes, empresas 100 % extranjeras y otros."
+          "Solo hace falta tu correo, una contraseña y tu país. Puede ser la cuenta de quien recibe el gas o la de un familiar que compra desde fuera de Cuba."
         ]
       },
       "buy": {
-        "title": "2. Compra desde tu cuenta",
-        "text": [
-          "La compra se hace con la cuenta que tiene el contrato, desde cualquier país. Puede ser la del titular o la de un familiar fuera de Cuba que haya contratado para él. Hace falta una tarjeta emitida fuera de Cuba."
-        ],
+        "title": "2. Compra",
+        "text": ["Se compra desde cualquier país, con una tarjeta emitida fuera de Cuba."],
         "items": [
-          "Elige el contrato para el que compras; si solo tienes uno, ya viene elegido.",
+          "Di para quién es el gas: tú, un familiar o un negocio en Cuba. La primera vez pedimos su nombre, su carné de identidad, un teléfono, un correo y su domicilio. Después ya sale guardado.",
           "Elige los servicios: cilindros nuevos, recargas o módulos de instalación.",
           "Elige el punto de entrega donde se recogerá el pedido.",
           "Indica los datos de quien paga y paga con tarjeta, en dólares estadounidenses."
@@ -316,22 +284,20 @@
         "title": "3. Después del pago",
         "items": [
           "Al confirmarse el pago recibes por correo el código QR de recogida y un enlace para seguir el pedido.",
-          "La factura electrónica llega en otro correo en cuanto la acepta la DGII, y se puede descargar desde el enlace de seguimiento."
+          "La factura electrónica llega en otro correo, y se puede descargar desde el enlace de seguimiento."
         ]
       },
       "pickup": {
         "title": "4. Recoge en tu punto",
         "text": [
-          "A partir de las 24 horas del pago, el titular del contrato recoge el pedido en el punto elegido, en su horario."
+          "A partir de las 24 horas del pago, el pedido se recoge en el punto elegido, en su horario. Lo recoge quien recibe el gas o la persona que indiques al comprar."
         ],
         "items": [
           "Presenta el código QR (en el móvil o impreso) y su carné de identidad.",
           "Presencia el pesaje del cilindro, la retirada del sello y la revisión de la válvula.",
-          "En las recargas, entrega uno de los cilindros de su contrato, vacío y en buen estado, y se lleva uno lleno."
+          "En las recargas, entrega uno de sus cilindros, vacío y en buen estado, y se lleva uno lleno."
         ],
-        "after": [
-          "Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos con los datos del contrato."
-        ]
+        "after": ["Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."]
       },
       "container": {
         "title": "Política de envase",
@@ -340,9 +306,9 @@
         ]
       },
       "limits": {
-        "title": "Cuántos cilindros puede tener un contrato",
+        "title": "Cuántos cilindros se pueden tener",
         "text": [
-          "Cada contrato puede comprar cilindros nuevos hasta un límite: por ahora, dos para familias y diez para negocios. Las recargas pueden ser tantas como cilindros tenga el contrato, y los módulos de instalación se pueden comprar siempre."
+          "Se pueden comprar cilindros nuevos hasta un límite: por ahora, dos por familia y diez por negocio. Las recargas pueden ser tantas como cilindros se tengan, y los módulos de instalación se pueden comprar siempre."
         ]
       }
     }
@@ -481,23 +447,7 @@
   },
   "aboutUsPage": {
     "title": "Quiénes somos",
-    "lead": "Esta plataforma la hacen posible dos empresas: una vende y factura desde República Dominicana, y la otra entrega el gas en sus puntos de Cuba.",
-    "seller": {
-      "role": "Vende y factura",
-      "name": "ENERGY & COMGAS SRL",
-      "motto": "Energía que mueve el Caribe",
-      "text": [
-        "Sociedad dominicana radicada en una Zona Franca de República Dominicana. Es la titular de esta web: firma el contrato de servicio contigo, cobra los pagos con tarjeta y emite la factura electrónica.",
-        "Para entregar el gas en Cuba contrata ese servicio a COMGAS SURL."
-      ]
-    },
-    "provider": {
-      "role": "Entrega en Cuba",
-      "name": "COMGAS SURL",
-      "text": [
-        "Empresa dedicada a la comercialización de gas licuado del petróleo (GLP) en Cuba. Gestiona los puntos de entrega: comprueba tu código QR y tu carné, te entrega el gas y te contacta si no recoges tu pedido."
-      ]
-    },
+    "lead": "En ENERGY & COMGAS llevamos el gas licuado a familias y negocios en Cuba: se compra en línea desde cualquier país y se recoge en un punto de entrega.",
     "missionTitle": "Misión",
     "mission": "Garantizar el suministro confiable y seguro de gas licuado en Cuba, mediante procesos eficientes, transparentes y sostenibles, que fortalezcan la economía nacional y la confianza de nuestros clientes.",
     "visionTitle": "Visión",
@@ -535,7 +485,7 @@
         "items": [
           {
             "label": "Requisitos en cada entrega:",
-            "text": "que el titular presente su carné de identidad y el código QR del pedido; en las recargas, que entregue uno de los cilindros de su contrato, vacío y en buen estado."
+            "text": "que quien recoge el pedido presente su carné de identidad y el código QR; en las recargas, que entregue un cilindro vacío y en buen estado."
           },
           {
             "label": "Uso seguro:",
@@ -576,7 +526,7 @@
         "title": "Deberes de los clientes",
         "items": [
           "Dar datos ciertos y avisar de cualquier cambio de domicilio o teléfono.",
-          "Recoger el pedido con el código QR y el carné del titular, y guardar el QR sin compartirlo.",
+          "Recoger el pedido con el código QR y el carné de quien lo recoge, y guardar el QR sin compartirlo con nadie más.",
           "En las recargas, entregar el cilindro vacío en buen estado.",
           "Mantener el cilindro en posición vertical, en un lugar ventilado y lejos de fuentes de calor.",
           "No manipular la válvula ni trasvasar el gas.",
@@ -587,27 +537,33 @@
   },
   "faqPage": {
     "title": "Preguntas frecuentes",
-    "lead": "Las dudas más habituales sobre el contrato, la compra, la recogida y la factura.",
+    "lead": "Las dudas más habituales sobre la compra, la recogida y la factura.",
     "groups": [
       {
-        "title": "Contrato",
+        "title": "Antes de comprar",
         "questions": [
           {
-            "q": "¿Cómo me contrato?",
+            "q": "¿Qué necesito para comprar?",
             "a": [
-              "Crea tu cuenta y rellena el formulario de contrato con los datos del titular y su domicilio en Cuba. Recibes el número de contrato al momento y por correo."
+              "Una cuenta y los datos de quien recibe el gas en Cuba: nombre, carné de identidad, teléfono, correo y domicilio. Se piden dentro de la primera compra y quedan guardados para las siguientes."
             ]
           },
           {
-            "q": "¿Pueden contratarse los negocios?",
+            "q": "¿Tengo que firmar un contrato?",
             "a": [
-              "Sí: mipymes, trabajadores por cuenta propia, iglesias, hostales, restaurantes, empresas 100 % extranjeras y otros. Al contratar se indica el tipo de negocio, su nombre y su NIT."
+              "No hay ningún trámite aparte. El contrato de servicio queda hecho al dar esos datos y aceptar sus condiciones dentro de la compra."
             ]
           },
           {
-            "q": "¿Cuántos cilindros puede tener un contrato?",
+            "q": "¿Pueden comprar los negocios?",
             "a": [
-              "Por ahora, hasta dos cilindros nuevos para familias y hasta diez para negocios. Recargas, tantas como cilindros tenga el contrato."
+              "Sí: mipymes, trabajadores por cuenta propia, iglesias, hostales, restaurantes, empresas 100 % extranjeras y otros. En la primera compra se indica el tipo de negocio, su nombre y su NIT."
+            ]
+          },
+          {
+            "q": "¿Cuántos cilindros se pueden tener?",
+            "a": [
+              "Por ahora, hasta dos cilindros por familia y hasta diez por negocio. Recargas, tantas como cilindros se tengan."
             ]
           }
         ]
@@ -618,7 +574,7 @@
           {
             "q": "¿Puede comprar un familiar desde fuera de Cuba?",
             "a": [
-              "Sí. Tu familiar crea su cuenta y contrata el servicio con tus datos como titular. Después compra desde su cuenta con una tarjeta emitida fuera de Cuba, y recoges tú o la persona que se autorice en el pedido."
+              "Sí. Tu familiar crea su cuenta y, al comprar, da tus datos como la persona que recibe el gas. Paga con una tarjeta emitida fuera de Cuba, y recoges tú o la persona que indique en el pedido."
             ]
           },
           {
@@ -645,7 +601,7 @@
           {
             "q": "¿Qué tengo que llevar al punto?",
             "a": [
-              "El código QR que llega por correo (en el móvil o impreso) y el carné de identidad del titular. En las recargas, además, el cilindro vacío."
+              "Quien lo recoge lleva su carné de identidad y el código QR que llega por correo (en el móvil o impreso). En las recargas, además, el cilindro vacío."
             ]
           },
           {
@@ -656,13 +612,13 @@
           },
           {
             "q": "¿Puede recogerlo otra persona?",
-            "a": ["Por ahora, el pedido se entrega solo al titular del contrato."]
+            "a": [
+              "Sí. Al comprar indicas quién lo recoge, con su nombre y su carné de identidad, que presentará en el punto de entrega."
+            ]
           },
           {
             "q": "¿Y si no lo recojo a tiempo?",
-            "a": [
-              "Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos con los datos del contrato."
-            ]
+            "a": ["Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."]
           },
           {
             "q": "¿Qué hago si el cilindro tiene una fuga o le falta peso?",
@@ -678,7 +634,7 @@
           {
             "q": "¿Cómo recibo la factura?",
             "a": [
-              "ENERGY & COMGAS SRL emite una factura electrónica que llega al correo de quien paga en cuanto la acepta la DGII. También se puede descargar desde el enlace de seguimiento del pedido."
+              "La factura electrónica llega al correo de quien paga. También se puede descargar desde el enlace de seguimiento del pedido."
             ]
           },
           {
@@ -690,7 +646,7 @@
           {
             "q": "¿Cómo presento una queja o una sugerencia?",
             "a": [
-              "Desde el formulario de quejas y sugerencias, con tu número de contrato. Te respondemos por escrito."
+              "Desde el formulario de quejas y sugerencias. Te pide el número de contrato, que tienes en tu cuenta, en «Para quién compro». Te respondemos por escrito."
             ]
           }
         ]
@@ -740,7 +696,7 @@
     "complaintLink": "¿Quieres enviarnos una queja o una sugerencia? Hazlo en",
     "complaint": {
       "title": "Quejas y sugerencias",
-      "lead": "Con tu número de contrato podemos revisar tu caso. Te damos un número de seguimiento y te respondemos por escrito.",
+      "lead": "Con el número de contrato podemos revisar tu caso: lo tienes en tu cuenta, en «Para quién compro». Te damos un número de seguimiento y te respondemos por escrito.",
       "formTitle": "Envíanos tu queja o sugerencia",
       "otherQuestions": "Para otras dudas, escríbenos desde",
       "type": "¿Qué quieres enviar?",
@@ -766,12 +722,8 @@
     "Other": "Otro"
   },
   "contractPage": {
-    "title": "Contratar el servicio",
-    "step": "Paso 1 de 2 · Contrato",
-    "heading": "Contrata el gas en tu casa o tu negocio",
-    "lead": "Contrata para ti o para un familiar en Cuba. Es una sola vez: el contrato queda en tu cuenta y después compras y pagas en línea.",
     "segment": {
-      "legend": "¿Para quién es el servicio?",
+      "legend": "¿Es para una casa o para un negocio?",
       "Family": {
         "title": "Familia",
         "text": "Para uso doméstico."
@@ -788,43 +740,34 @@
       "taxId": "NIT"
     },
     "holder": {
-      "legend": "Titular del contrato",
+      "legend": "¿Quién recibe el gas?",
       "legendBusiness": "Persona de contacto del negocio",
       "fullName": "Nombre y apellidos",
       "nationalId": "Carné de identidad",
-      "nationalIdHint": "11 dígitos. Lo presentarás al recoger cada pedido.",
+      "nationalIdHint": "11 dígitos. Se presenta al recoger cada pedido.",
       "phone": "Teléfono",
       "phoneHint": "Con prefijo del país, por ejemplo +53 5 123 4567.",
       "email": "Correo electrónico",
-      "emailHint": "Aquí te enviaremos el número de contrato.",
+      "emailHint": "Aquí también llegarán los avisos de cada pedido.",
       "isMe": "Soy yo: usar los datos de mi cuenta"
     },
     "address": {
-      "legend": "Domicilio",
-      "hint": "Es un dato de contacto: el gas se recoge siempre en un punto de entrega, que eliges al comprar.",
-      "municipalityPlaceholder": "Elige tu municipio",
+      "legend": "Su domicilio en Cuba",
+      "hint": "Es un dato de contacto: el gas se recoge siempre en un punto de entrega, que eliges después.",
+      "municipalityPlaceholder": "Elige el municipio",
       "municipalityHint": "Solo aparecen los municipios donde ya hay un punto de entrega.",
       "address": "Dirección",
       "addressHint": "Calle, número y lo que ayude a encontrarla.",
       "seePoints": "Ver puntos",
       "noServiceTitle": "Todavía no damos servicio en {{name}}",
       "noServiceText": "Estamos ampliando la red de puntos de entrega. Si quieres que lleguemos a tu zona,",
-      "pointsInMunicipality_one": "En {{name}} hay {{count}} punto de entrega. Lo eliges al comprar.",
-      "pointsInMunicipality_other": "En {{name}} hay {{count}} puntos de entrega. Lo eliges al comprar."
+      "pointsInMunicipality_one": "En {{name}} hay {{count}} punto de entrega. Lo eliges después.",
+      "pointsInMunicipality_other": "En {{name}} hay {{count}} puntos de entrega. Lo eliges después."
     },
     "acceptsTerms": "Acepto las <terms>condiciones del contrato de servicio</terms>.",
-    "acceptsPrivacy": "He leído la <privacy>política de privacidad</privacy>, incluido que mis datos se guardan fuera de Cuba y se comunican a COMGAS SURL para la entrega.",
-    "submit": "Crear mi contrato",
-    "aside": {
-      "title": "Qué pasa después",
-      "step1": "Recibes tu número de contrato al momento y por correo.",
-      "step2": "Desde tu cuenta compras para ese contrato y eliges el punto de entrega.",
-      "step3": "Recoges a partir de las 24 horas del pago con tu código QR y tu carné.",
-      "already": "¿Ya tienes contrato?",
-      "buyLink": "Comprar ahora"
-    },
+    "acceptsPrivacy": "He leído la <privacy>política de privacidad</privacy>, incluido que mis datos se guardan fuera de Cuba y se comunican a quien hace la entrega en Cuba.",
     "error": {
-      "title": "No hemos podido crear el contrato",
+      "title": "No hemos podido guardar los datos",
       "generic": "Ha fallado algo al enviar el formulario. Inténtalo de nuevo en unos minutos.",
       "MunicipalityNotActive": "Todavía no entregamos en ese municipio. Elige otro o vuelve más adelante.",
       "ContractBusinessDataRequired": "Un negocio necesita su nombre y su tipo.",
@@ -832,20 +775,7 @@
       "InvalidPhoneNumber": "Escribe el teléfono con el prefijo del país, por ejemplo +53 5 123 4567.",
       "Validation": "Revisa los datos del formulario.",
       "TooManyRequests": "Has enviado demasiados formularios seguidos. Espera unos minutos y vuelve a intentarlo."
-    },
-    "account": {
-      "title": "Primero, crea tu cuenta",
-      "text": "Es un momento. El contrato queda en tu cuenta y después compras y sigues tus pedidos desde ella. Al terminar vuelves aquí."
     }
-  },
-  "contractCreatedPage": {
-    "title": "Tu contrato está listo",
-    "number": "Número de contrato",
-    "numberNote": "Guárdalo: lo necesitarás para cada compra.",
-    "holder": "Titular",
-    "municipality": "Municipio",
-    "mail": "También te llegará por correo a {{email}}, con un enlace para comprar.",
-    "buy": "Comprar ahora"
   },
   "quantity": {
     "decrease": "Quitar uno de {{label}}",
@@ -862,58 +792,57 @@
   },
   "buyPage": {
     "title": "Comprar gas",
-    "lead": "Compra para cualquiera de los contratos de tu cuenta. Puede pagar otra persona y puede recoger el titular o alguien a quien autorices. El pedido se recoge en el punto de entrega que elijas.",
+    "lead": "Para ti, para un familiar o para un negocio en Cuba. Pagas con tarjeta desde cualquier país y el pedido se recoge en el punto de entrega que elijas.",
     "stepOf": "Paso {{number}} de {{total}}:",
     "change": "Cambiar",
     "continue": "Continuar",
     "steps": {
-      "contract": "Contrato",
+      "person": "¿Para quién es?",
       "services": "¿Qué necesitas?",
       "pickup": "¿Dónde lo recoges?",
       "payer": "¿Quién paga y quién recoge?"
     },
     "account": {
       "title": "Crea tu cuenta o inicia sesión para comprar",
-      "text": "Así tus contratos y tus pedidos quedan guardados y la próxima compra es más rápida. Después sigues justo aquí."
+      "text": "Así tus datos y tus pedidos quedan guardados y la próxima compra es más rápida. Después sigues justo aquí."
     },
-    "contract": {
-      "loading": "Buscando el contrato",
-      "confirm": "Sí, continuar",
+    "person": {
+      "loading": "Comprobando qué se puede comprar",
       "segment": {
         "family": "Familia",
         "business": "Negocio"
       },
       "held_one": "{{count}} cilindro propio",
       "held_other": "{{count}} cilindros propios",
-      "notActiveTitle": "Este contrato no está activo",
-      "notActiveText": "Mientras esté suspendido no se pueden hacer compras. Para resolverlo,",
-      "errorTitle": "No hemos podido comprobar el contrato",
+      "notActiveTitle": "Ahora no se puede comprar para esta persona",
+      "notActiveText": "Su servicio está suspendido. Para resolverlo,",
+      "errorTitle": "No hemos podido comprobar qué se puede comprar",
       "errorText": "Inténtalo de nuevo en unos minutos. Si sigue sin funcionar,",
-      "choose": "Elige el contrato para el que compras:",
-      "noneTitle": "Aún no tienes contratos en tu cuenta",
-      "noneText": "Contrata el servicio, para ti o para un familiar en Cuba, y sigue con la compra. Se hace una sola vez.",
-      "addExisting": "Añadir un contrato que ya tengo",
-      "missing": "¿No ves tu contrato?"
+      "choose": "Elige quién recibe el gas:",
+      "addExisting": "Ya tengo un número de contrato",
+      "first": "Dinos quién recibe el gas en Cuba. Solo se pide la primera vez: después ya sale guardado.",
+      "other": "Otra persona o negocio",
+      "otherText": "Te pediremos sus datos solo esta vez."
     },
     "services": {
-      "newCylinderHint_one": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
-      "newCylinderHint_other": "El cilindro pasa a ser tuyo. Tienes {{count}}; puedes tener hasta {{limit}}.",
-      "newCylinderLimit_one": "Ya tienes el máximo de cilindros de tu contrato ({{count}}).",
-      "newCylinderLimit_other": "Ya tienes el máximo de cilindros de tu contrato ({{count}}).",
-      "refillHint_one": "Hasta {{count}} recarga: tantas como cilindros tienes.",
-      "refillHint_other": "Hasta {{count}} recargas: tantas como cilindros tienes.",
-      "noCylinders_one": "Tu contrato aún no tiene cilindros: compra primero un cilindro nuevo.",
-      "noCylinders_other": "Tu contrato aún no tiene cilindros: compra primero un cilindro nuevo.",
-      "unavailable_one": "Ahora no está disponible para tu contrato.",
-      "unavailable_other": "Ahora no está disponible para tu contrato.",
-      "refillNote": "El titular debe llevar al punto uno de sus cilindros, vacío y en buen estado. Sin él no se entrega el lleno ni se devuelve el importe.",
+      "newCylinderHint_one": "El cilindro pasa a ser suyo. Tiene {{count}}; puede tener hasta {{limit}}.",
+      "newCylinderHint_other": "El cilindro pasa a ser suyo. Tiene {{count}}; puede tener hasta {{limit}}.",
+      "newCylinderLimit_one": "Ya tiene el máximo de cilindros ({{count}}).",
+      "newCylinderLimit_other": "Ya tiene el máximo de cilindros ({{count}}).",
+      "refillHint_one": "Hasta {{count}} recarga: tantas como cilindros tiene.",
+      "refillHint_other": "Hasta {{count}} recargas: tantas como cilindros tiene.",
+      "noCylinders_one": "Aún no tiene cilindros: compra primero un cilindro nuevo.",
+      "noCylinders_other": "Aún no tiene cilindros: compra primero un cilindro nuevo.",
+      "unavailable_one": "Ahora no está disponible.",
+      "unavailable_other": "Ahora no está disponible.",
+      "refillNote": "Hay que llevar al punto uno de sus cilindros, vacío y en buen estado. Sin él no se entrega el lleno ni se devuelve el importe.",
       "chooseOne": "Elige al menos un servicio para continuar.",
-      "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora con este contrato. Hemos puesto lo que sí se puede: revísalo antes de continuar."
+      "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar."
     },
     "pickup": {
       "inMunicipality": "Puntos de entrega en {{municipality}}.",
       "inProvince": "Puntos de entrega en la provincia de {{province}}.",
-      "rules": "Podrás recoger a partir de 24 horas después del pago, presentando el código QR y el carné del titular. Si 72 horas después no lo has recogido, te contactaremos.",
+      "rules": "Se podrá recoger a partir de 24 horas después del pago, con el código QR y el carné de quien lo recoge. Si 72 horas después no se ha recogido, te contactaremos.",
       "suggested": "Sugerido",
       "missing": "No ofrece: {{services}}",
       "wholeProvince": "Ver los puntos de toda la provincia de {{province}}",
@@ -921,21 +850,20 @@
       "choose": "Elige un punto de entrega para continuar."
     },
     "payer": {
-      "lead": "Puede ser otra persona, por ejemplo un familiar fuera de Cuba. A su correo y al del titular llegan el QR de recogida, la factura y el enlace para seguir el pedido.",
+      "lead": "Puede ser otra persona, por ejemplo un familiar fuera de Cuba. El QR de recogida llega a su correo y al de quien recibe el gas.",
       "emailHint": "Aquí llegarán el QR y la factura.",
       "country": "País",
       "countryPlaceholder": "Elige el país",
       "acceptsTerms": "Acepto las <terms>condiciones de venta</terms>, incluida la de no reembolso si no se entrega el cilindro vacío en una recarga.",
       "pay": "Pagar {{total}}",
       "paySoon": "El pago en línea estará disponible próximamente",
-      "seller": "Vende y factura ENERGY & COMGAS SRL (República Dominicana). Entrega COMGAS SURL en Cuba.",
       "errorTitle": "No hemos podido hacer el pedido",
-      "errorChanged": "Algo de lo que elegiste ya no está disponible para este contrato o este punto. Revisa los servicios y el punto de entrega.",
+      "errorChanged": "Algo de lo que elegiste ya no está disponible. Revisa los servicios y el punto de entrega.",
       "errorGeneric": "No se ha cobrado nada. Inténtalo de nuevo en unos minutos."
     },
     "collector": {
       "title": "¿Quién recoge el pedido?",
-      "holder": "El titular del contrato",
+      "holder": "Quien recibe el gas",
       "holderText": "{{name}}, presentando su carné de identidad.",
       "other": "Otra persona",
       "otherText": "Por ejemplo, un familiar. Presentará el carné que indiques aquí.",
@@ -1274,7 +1202,7 @@
     "soon": "Próximamente",
     "groups": {
       "orders": "Pedidos",
-      "contract": "Contrato",
+      "people": "Personas",
       "account": "Mi cuenta",
       "help": "¿Necesitas ayuda?",
       "customers": "Personas",
@@ -1283,7 +1211,7 @@
     "items": {
       "profile": "Mis datos",
       "myOrders": "Mis pedidos",
-      "myContract": "Mi contrato",
+      "myPeople": "Para quién compro",
       "openOrders": "Pedidos abiertos",
       "orderHistory": "Historial de pedidos",
       "contact": "Contacto",
@@ -1338,8 +1266,7 @@
       "start": "Empieza por aquí",
       "viewOrder": "Ver el pedido",
       "allOrders": "Todos mis pedidos",
-      "noContract": "Para comprar gas necesitas un contrato, para ti o para un familiar en Cuba. Se hace una sola vez.",
-      "noOrders": "Ya tienes contrato: puedes hacer tu primer pedido."
+      "noOrders": "Todavía no has hecho ningún pedido. Di para quién es el gas, qué necesita y dónde se recoge."
     }
   },
   "orderStatus": {
@@ -1534,7 +1461,7 @@
   },
   "signupPage": {
     "title": "Crear cuenta",
-    "lead": "Con tu cuenta compras en línea para tu contrato y sigues tus pedidos.",
+    "lead": "Con tu cuenta compras gas en línea, para ti o para un familiar en Cuba, y sigues tus pedidos.",
     "fullName": "Nombre y apellidos",
     "phone": "Teléfono",
     "optional": "Opcional.",
@@ -1554,11 +1481,10 @@
     "invalid": "El enlace no es válido, ya se ha usado o ha caducado. Entra en tu cuenta y pide uno nuevo."
   },
   "accountContracts": {
-    "title": "Mis contratos",
-    "lead": "Los contratos de tu cuenta: los que has contratado con la sesión iniciada y los que añadas aquí.",
-    "loadErrorTitle": "No hemos podido cargar tus contratos",
-    "empty": "Aún no tienes ningún contrato en tu cuenta.",
-    "contractNew": "Contratar el servicio",
+    "title": "Para quién compro",
+    "lead": "Las personas y los negocios que reciben el gas que compras. Se añaden solos la primera vez que compras para ellos.",
+    "loadErrorTitle": "No hemos podido cargar para quién compras",
+    "empty": "Todavía no has comprado para nadie.",
     "segment": "Tipo",
     "business": "Negocio",
     "holder": "Titular",
@@ -1571,8 +1497,8 @@
       "Terminated": "De baja"
     },
     "link": {
-      "title": "Añadir un contrato que ya tengo",
-      "lead": "Si contrataste sin iniciar sesión, añádelo con su número y el carné de identidad del titular.",
+      "title": "¿Ya tenías un número de contrato?",
+      "lead": "Añádelo con el carné de identidad de su titular y podrás comprar para esa persona sin volver a dar sus datos.",
       "number": "Número de contrato",
       "nationalId": "Carné de identidad del titular",
       "nationalIdHint": "11 cifras.",
@@ -1585,7 +1511,9 @@
         "ContractAlreadyLinked": "Ese contrato ya está en otra cuenta. Si es tuyo, escríbenos desde Contacto.",
         "generic": "Algo ha fallado. Inténtalo de nuevo."
       }
-    }
+    },
+    "contact": "Persona de contacto",
+    "number": "Número de contrato"
   },
   "myOrders": {
     "title": "Mis pedidos",
@@ -1859,7 +1787,7 @@
   "accountGate": {
     "signup": "Crear una cuenta",
     "login": "Iniciar sesión",
-    "onlyCustomers": "Contratar y comprar en línea es para los clientes. Con una cuenta de gestión no se puede."
+    "onlyCustomers": "Comprar en línea es para los clientes. Con una cuenta de gestión no se puede."
   },
   "orderNext": {
     "placed": {

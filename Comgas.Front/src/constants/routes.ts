@@ -8,8 +8,6 @@ export const routes = {
   products: '/products',
   productDetail: (slug: string) => `/products/${slug}`,
   pickupPoints: '/pickup-points',
-  contract: '/contract',
-  contractCreated: '/contract/created',
   buy: '/buy',
   /** La compra con lo de un pedido anterior. */
   repeatOrder: (reservationCode: string) => `/buy?repeat=${reservationCode}`,

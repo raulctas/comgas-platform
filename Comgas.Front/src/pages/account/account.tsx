@@ -5,6 +5,7 @@ import { Navigate } from 'react-router-dom';
 import { routes } from 'constants/routes';
 import { Button } from 'components/button';
 import { usePageTitle } from 'hooks/use-page-title';
+import { formatLanguage } from 'libs/format';
 import { useCurrentUser } from 'queries/accounts';
 
 import styles from './account.module.css';
@@ -42,9 +43,7 @@ export const Account = () => {
     phone,
     countryId,
   } = user.data;
-  const languageName = new Intl.DisplayNames([i18n.language], { type: 'language' }).of(
-    languageCode,
-  );
+  const languageName = formatLanguage(languageCode, i18n.language);
 
   const isCustomer = role === 'Customer';
 

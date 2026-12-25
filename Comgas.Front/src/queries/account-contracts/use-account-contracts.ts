@@ -14,6 +14,10 @@ export interface AccountContract {
   createdAt: string;
 }
 
+/** Lo que ve el cliente en vez del número: el negocio o la persona que recibe el gas. */
+export const personName = ({ businessName, holderFullName }: AccountContract) =>
+  businessName ?? holderFullName;
+
 export const ACCOUNT_CONTRACTS_KEY = ['accounts', 'me', 'contracts'];
 
 /** GET ~/accounts/me/contracts (solo con la sesión de un cliente: `enabled`). */

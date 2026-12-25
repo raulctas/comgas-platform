@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 
 import { BrandLogo } from 'components/brand-logo';
 import { FOOTER_LINKS, LEGAL_SECTION } from 'constants/navigation';
-import { LEGAL_ENTITIES } from 'data/legal-entities';
 
 import styles from './site-footer.module.css';
 
-/** Pie: quién vende y quién entrega, enlaces rápidos y textos legales. */
+/** Pie: enlaces rápidos y textos legales. */
 export const SiteFooter = () => {
   const { t } = useTranslation();
   const year = new Date().getFullYear();
@@ -19,28 +18,6 @@ export const SiteFooter = () => {
           <BrandLogo tone="dark" />
           <p className={styles.tagline}>{t('footer.tagline')}</p>
         </div>
-
-        <section className={styles.column} aria-labelledby="footer-who">
-          <h2 id="footer-who" className={styles.title}>
-            {t('footer.whoIsWho')}
-          </h2>
-          <dl className={styles.entities}>
-            <div>
-              <dt>{t('footer.sellerRole')}</dt>
-              <dd>
-                <strong>{LEGAL_ENTITIES.seller.legalName}</strong>
-                <span>{t('footer.sellerCountry')}</span>
-              </dd>
-            </div>
-            <div>
-              <dt>{t('footer.providerRole')}</dt>
-              <dd>
-                <strong>{LEGAL_ENTITIES.deliveryProvider.legalName}</strong>
-                <span>{t('footer.providerCountry')}</span>
-              </dd>
-            </div>
-          </dl>
-        </section>
 
         <nav className={styles.column} aria-labelledby="footer-links">
           <h2 id="footer-links" className={styles.title}>

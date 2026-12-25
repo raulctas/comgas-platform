@@ -5,7 +5,7 @@ import { routes as routePaths } from 'constants/routes';
 import { AccountAreaLayout } from 'layouts/account-area-layout';
 import { AccountLayout } from 'layouts/account-layout';
 import { PublicLayout } from 'layouts/public-layout';
-import { Buy } from 'pages/buy';
+import { Buy, ContractRedirect } from 'pages/buy';
 import { Home } from 'pages/home';
 import { NotFound } from 'pages/not-found';
 
@@ -32,8 +32,6 @@ const Rights = lazyPage(() => import('pages/rights'), 'Rights');
 const Faq = lazyPage(() => import('pages/faq'), 'Faq');
 const Contact = lazyPage(() => import('pages/contact'), 'Contact');
 const Complaints = lazyPage(() => import('pages/contact'), 'Complaints');
-const Contract = lazyPage(() => import('pages/contract'), 'Contract');
-const ContractCreated = lazyPage(() => import('pages/contract-created'), 'ContractCreated');
 const Login = lazyPage(() => import('pages/login'), 'Login');
 const ResetPassword = lazyPage(() => import('pages/reset-password'), 'ResetPassword');
 const Signup = lazyPage(() => import('pages/signup'), 'Signup');
@@ -87,8 +85,6 @@ const LAZY_PAGES: [string, { preload: () => Promise<unknown> }][] = [
   [routePaths.faq, Faq],
   [routePaths.contact, Contact],
   [routePaths.complaints, Complaints],
-  [routePaths.contract, Contract],
-  [routePaths.contractCreated, ContractCreated],
   [routePaths.legal, LegalNotice],
   [routePaths.privacy, PrivacyPolicy],
   [routePaths.terms, Terms],
@@ -118,8 +114,8 @@ export const routes = (
       <Route path={routePaths.faq} element={<Faq />} />
       <Route path={routePaths.contact} element={<Contact />} />
       <Route path={routePaths.complaints} element={<Complaints />} />
-      <Route path={routePaths.contract} element={<Contract />} />
-      <Route path={routePaths.contractCreated} element={<ContractCreated />} />
+      {/* Contratar era una página aparte; ahora va dentro de la compra. */}
+      <Route path="/contract/*" element={<ContractRedirect />} />
       <Route path={routePaths.buy} element={<Buy />} />
       <Route path={routePaths.legal} element={<LegalNotice />} />
       <Route path={routePaths.privacy} element={<PrivacyPolicy />} />

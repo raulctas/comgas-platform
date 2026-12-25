@@ -41,22 +41,6 @@
   color: var(--color-text-on-primary);
 }
 
-.entities {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.entities dd {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-
-.entities strong {
-  color: var(--color-text-on-primary);
-}
-
 .links {
   display: flex;
   flex-direction: column;
@@ -89,6 +73,6 @@
 
 @media (width >= 768px) {
   .inner {
-    grid-template-columns: 1.4fr 1.4fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr;
   }
 }

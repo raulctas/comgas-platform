@@ -11,7 +11,7 @@ const servicesSection = () =>
   screen.getByRole('region', { name: 'Tres servicios, precios claros' });
 
 describe('Home', () => {
-  it('presenta la plataforma con las dos llamadas a la acción', () => {
+  it('presenta la plataforma con sus llamadas a la acción', () => {
     renderWithProviders(<Home />);
 
     expect(
@@ -20,13 +20,11 @@ describe('Home', () => {
         name: 'Gas licuado para tu hogar o tu negocio en Cuba',
       }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Contratarme' })[0]).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'Comprar gas' })[0]).toHaveAttribute('href', '/buy');
+    expect(screen.getByRole('link', { name: 'Cómo funciona' })).toHaveAttribute(
       'href',
-      '/contract',
+      '/how-it-works',
     );
-    expect(
-      screen.getAllByRole('link', { name: 'Comprar con mi número de contrato' })[0],
-    ).toHaveAttribute('href', '/buy');
   });
 
   it('muestra los tres servicios con su precio y enlace a su ficha', async () => {
@@ -49,14 +47,6 @@ describe('Home', () => {
     const steps = within(screen.getByRole('region', { name: 'Tu gas en tres pasos' }));
     expect(steps.getAllByRole('listitem')).toHaveLength(3);
     expect(steps.getByRole('heading', { name: 'Recoge con tu QR' })).toBeInTheDocument();
-  });
-
-  it('dice quién vende y quién entrega', () => {
-    renderWithProviders(<Home />);
-
-    const who = within(screen.getByRole('region', { name: 'Dos empresas, cada una con su parte' }));
-    expect(who.getByRole('heading', { name: 'ENERGY & COMGAS SRL' })).toBeInTheDocument();
-    expect(who.getByRole('heading', { name: 'COMGAS SURL' })).toBeInTheDocument();
   });
 
   describe('buscador de puntos de entrega', () => {
@@ -130,10 +120,7 @@ describe('Home', () => {
       screen.getByRole('heading', { level: 1, name: 'LPG for your home or business in Cuba' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('$105')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Sign me up' })[0]).toHaveAttribute(
-      'href',
-      '/contract',
-    );
+    expect(screen.getAllByRole('link', { name: 'Buy gas' })[0]).toHaveAttribute('href', '/buy');
   });
 
   it('no tiene problemas de accesibilidad', async () => {

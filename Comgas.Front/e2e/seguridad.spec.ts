@@ -52,7 +52,6 @@ test('ninguna página incumple la política de seguridad de contenido', async ({
     '/products/recarga-10kg',
     '/pickup-points',
     '/safety',
-    '/contract',
     '/contact',
     '/privacy',
   ]) {
@@ -60,8 +59,8 @@ test('ninguna página incumple la política de seguridad de contenido', async ({
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
   await loginAsCustomer(page);
-  await page.getByRole('radio', { name: /CG-2027-000101-7/ }).check();
-  await page.getByRole('button', { name: 'Sí, continuar' }).click();
+  await page.getByRole('radio', { name: /María Pérez García/ }).check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('region', { name: /Qué necesitas/ })).toBeVisible();
 
   expect(await violations()).toEqual([]);

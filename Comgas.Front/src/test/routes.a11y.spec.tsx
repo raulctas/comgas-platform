@@ -23,7 +23,7 @@ const PAGES: [string, string][] = [
   [paths.faq, 'Preguntas frecuentes'],
   [paths.contact, 'Contacto'],
   [paths.complaints, 'Quejas y sugerencias'],
-  [paths.contract, 'Contrata el gas en tu casa o tu negocio'],
+  ['/contract', 'Comprar gas'],
   [paths.buy, 'Comprar gas'],
   [paths.legal, 'Aviso legal'],
   [paths.privacy, 'Política de privacidad'],
@@ -31,9 +31,9 @@ const PAGES: [string, string][] = [
   ['/no-existe', 'Página no encontrada'],
 ];
 
-const renderRoute = (path: string, state?: unknown) => {
+const renderRoute = (path: string) => {
   const router = createMemoryRouter(createRoutesFromElements(routes), {
-    initialEntries: [{ pathname: path, state }],
+    initialEntries: [path],
     future: { v7_relativeSplatPath: true },
   });
   return render(
@@ -50,19 +50,6 @@ describe('accesibilidad de todas las páginas (vitest-axe)', () => {
     const { container } = renderRoute(path);
     expect(
       await screen.findByRole('heading', { level: 1, name: title }, { timeout: 4000 }),
-    ).toBeInTheDocument();
-
-    expect(await axe(container)).toHaveNoViolations();
-  });
-
-  it('la pantalla de contrato creado no tiene infracciones', async () => {
-    const { container } = renderRoute(paths.contractCreated, {
-      holderMaskedName: 'M. Pérez G.',
-      municipalityName: 'Cruces',
-      email: 'maria@example.com',
-    });
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Tu contrato está listo' }),
     ).toBeInTheDocument();
 
     expect(await axe(container)).toHaveNoViolations();

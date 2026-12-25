@@ -11,7 +11,7 @@ export type AccountMenuItem = {
 
 export type AccountMenuGroup = {
   /** Clave de accountArea.groups; también elige el icono. */
-  key: 'orders' | 'customers' | 'catalog' | 'contract' | 'account' | 'help';
+  key: 'orders' | 'customers' | 'catalog' | 'people' | 'account' | 'help';
   items: AccountMenuItem[];
 };
 
@@ -73,7 +73,7 @@ const ADMINISTRATOR: AccountMenuGroup[] = [
 const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
   Customer: [
     { key: 'orders', items: [{ labelKey: 'myOrders', to: routes.myOrders }] },
-    { key: 'contract', items: [{ labelKey: 'myContract', to: routes.accountContracts }] },
+    { key: 'people', items: [{ labelKey: 'myPeople', to: routes.accountContracts }] },
     ACCOUNT,
     HELP,
   ],

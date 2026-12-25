@@ -10,7 +10,7 @@ import { ContentPage } from 'layouts/content-page';
 import styles from './how-it-works.module.css';
 
 const SECTIONS = [
-  { id: 'contract', ordered: false },
+  { id: 'account', ordered: false },
   { id: 'buy', ordered: true },
   { id: 'afterPayment', ordered: false },
   { id: 'pickup', ordered: false },
@@ -32,14 +32,7 @@ export const HowItWorks = () => {
         />
       ))}
       <div className={styles.ctas}>
-        <ButtonLink
-          to={routes.contract}
-          size="lg"
-          iconEnd={<ArrowRight aria-hidden="true" size={20} />}
-        >
-          {t('home.hero.contractCta')}
-        </ButtonLink>
-        <ButtonLink to={routes.buy} size="lg" variant="secondary">
+        <ButtonLink to={routes.buy} size="lg" iconEnd={<ArrowRight aria-hidden="true" size={20} />}>
           {t('home.hero.buyCta')}
         </ButtonLink>
       </div>

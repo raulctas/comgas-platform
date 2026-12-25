@@ -1,11 +1,10 @@
-import { ArrowRight, FileText, Package, ShoppingCart } from 'lucide-react';
+import { ArrowRight, Package, ShoppingCart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { ButtonLink } from 'components/button';
 import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
-import { useAccountContracts } from 'queries/account-contracts';
 import { useCustomerOrder, useCustomerOrders } from 'queries/customer-orders';
 
 import { OrderStatusBadge } from '../managed-orders/order-status-badge';
@@ -51,19 +50,15 @@ const LastOrder = ({ reservationCode }: { reservationCode: string }) => {
   );
 };
 
-/** Inicio del cliente en Mi cuenta: su último pedido y qué toca hacer, o el primer paso que le falta. */
+/** Inicio del cliente en Mi cuenta: su último pedido y qué toca hacer, o empezar a comprar. */
 export const CustomerHome = () => {
   const { t } = useTranslation();
   const orders = useCustomerOrders(0);
-  const contracts = useAccountContracts();
   const last = orders.data?.items[0];
 
-  if (orders.isPending || contracts.isPending) {
+  if (orders.isPending) {
     return <Spinner label={t('common.loading')} />;
   }
-
-  // Sin contrato no se puede comprar: ese es el primer paso.
-  const needsContract = contracts.data?.length === 0;
 
   return (
     <section className={`${styles.card} ${styles.home}`} aria-labelledby="account-home">
@@ -75,20 +70,11 @@ export const CustomerHome = () => {
       {last && <LastOrder reservationCode={last.reservationCode} />}
       {orders.data && !last && (
         <>
-          <p>{t(needsContract ? 'accountPage.home.noContract' : 'accountPage.home.noOrders')}</p>
+          <p>{t('accountPage.home.noOrders')}</p>
           <div className={styles.actions}>
-            {needsContract ? (
-              <ButtonLink
-                to={routes.contract}
-                iconStart={<FileText aria-hidden="true" size={18} />}
-              >
-                {t('accountContracts.contractNew')}
-              </ButtonLink>
-            ) : (
-              <ButtonLink to={routes.buy} iconStart={<ShoppingCart aria-hidden="true" size={18} />}>
-                {t('myOrders.buy')}
-              </ButtonLink>
-            )}
+            <ButtonLink to={routes.buy} iconStart={<ShoppingCart aria-hidden="true" size={18} />}>
+              {t('myOrders.buy')}
+            </ButtonLink>
           </div>
         </>
       )}
