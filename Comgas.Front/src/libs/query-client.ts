@@ -8,7 +8,7 @@ const shouldRetry = (failureCount: number, error: unknown) => {
   return failureCount < 2 && (status === 0 || status >= 500);
 };
 
-export const createQueryClient = () =>
+const createQueryClient = () =>
   new QueryClient({
     defaultOptions: {
       queries: {

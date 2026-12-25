@@ -5,11 +5,12 @@ import { Link, useParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { ButtonLink } from 'components/button';
+import { OrderLinesTable } from 'components/order-lines-table';
 import { PageLoader } from 'components/page-loader';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import type { ManagedOrder as ManagedOrderData } from 'interfaces/managed-orders';
-import { formatDateTime, formatMoney } from 'libs/format';
+import { formatDateTime } from 'libs/format';
 import { useManagedOrder } from 'queries/managed-orders';
 
 import { ChangeStatusForm } from './change-status';
@@ -38,7 +39,6 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const order = useManagedOrder(reservationCode);
   const [conflict, setConflict] = useState(false);
   const date = (iso: string | null) => (iso ? formatDateTime(iso, i18n.language) : null);
-  const money = formatMoney;
   // Las notas y los contactos tienen su propio apartado.
   const history = order.data?.timeline.filter((event) => !event.isNote && !event.isContact) ?? [];
 
@@ -109,34 +109,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
 
               <section className={styles.card}>
                 <h2>{t('managedOrders.detail.products')}</h2>
-                <table className={styles.lines}>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('managedOrders.detail.product')}</th>
-                      <th scope="col">{t('managedOrders.detail.quantity')}</th>
-                      <th scope="col">{t('managedOrders.detail.unitPrice')}</th>
-                      <th scope="col">{t('managedOrders.detail.lineTotal')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {order.data.lines.map((line) => (
-                      <tr key={line.slug}>
-                        <td>{t(`products.items.${line.slug}.name`)}</td>
-                        <td>{line.quantity}</td>
-                        <td>{money(line.unitPrice, i18n.language)}</td>
-                        <td>{money(line.lineTotal, i18n.language)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <th scope="row" colSpan={3}>
-                        {t('managedOrders.detail.total')}
-                      </th>
-                      <td>{money(order.data.total, i18n.language)}</td>
-                    </tr>
-                  </tfoot>
-                </table>
+                <OrderLinesTable lines={order.data.lines} total={order.data.total} />
               </section>
 
               <section className={styles.card}>

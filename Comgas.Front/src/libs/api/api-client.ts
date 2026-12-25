@@ -1,16 +1,19 @@
-import axios, { AxiosInstance } from 'axios';
+import axios, { AxiosAdapter, AxiosInstance } from 'axios';
 import i18n from 'i18next';
 
+import { withAntiforgery } from './antiforgery';
 import { ApiError } from './api-error';
-import { createHybridAdapter, mockAdapter } from './mock/mock-adapter';
 
-export type ApiMode = 'mock' | 'api';
+type ApiMode = 'mock' | 'api';
 
-/**
- * Modo de la capa de datos: `mock` (por defecto) o `api`. En modo `api`, durante la fase 2,
- * solo van a la red las rutas que la API ya sirve (LIVE_ROUTES); el resto sigue simulado.
- */
-export const API_MODE: ApiMode = import.meta.env.VITE_API_MODE === 'api' ? 'api' : 'mock';
+/** Modo de la capa de datos: `mock` (por defecto), con datos simulados, o `api`, la API real. */
+const API_MODE: ApiMode = import.meta.env.VITE_API_MODE === 'api' ? 'api' : 'mock';
+
+/** Los datos simulados solo se descargan en modo `mock`: la web publicada no los lleva en su paquete. */
+const lazyMockAdapter: AxiosAdapter = async (config) => {
+  const { mockAdapter } = await import('./mock/mock-adapter');
+  return mockAdapter(config);
+};
 
 interface CreateApiClientOptions {
   mode?: ApiMode;
@@ -34,7 +37,8 @@ export const createApiClient = ({
     withCredentials: true,
     timeout: 20_000,
     headers: { Accept: 'application/json' },
-    adapter: mode === 'mock' ? mockAdapter : createHybridAdapter(),
+    adapter:
+      mode === 'mock' ? lazyMockAdapter : withAntiforgery(axios.getAdapter(axios.defaults.adapter)),
   });
 
   client.interceptors.request.use((config) => {

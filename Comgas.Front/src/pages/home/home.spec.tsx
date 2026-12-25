@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { DELIVERY_STATISTICS } from 'data/delivery-statistics';
 import { DEMO_ORDER } from 'data/demo-orders';
 import { apiClient } from 'libs/api/api-client';
 import { signInMockCustomer } from 'libs/api/mock/mock-routes';
@@ -141,32 +140,6 @@ describe('Home', () => {
 
       expect(within(municipality).getByRole('option', { name: /Boyeros/ })).toBeInTheDocument();
       expect(within(municipality).queryByRole('option', { name: /Playa/ })).not.toBeInTheDocument();
-    });
-  });
-
-  describe('contador de entregas', () => {
-    afterEach(() => {
-      DELIVERY_STATISTICS.deliveredCylindersTotal = 0;
-      DELIVERY_STATISTICS.deliveredCylindersLastWeek = 0;
-    });
-
-    it('no aparece mientras no haya entregas reales', async () => {
-      renderWithProviders(<Home />);
-
-      await within(servicesSection()).findAllByRole('article');
-      expect(
-        screen.queryByRole('region', { name: 'Cilindros entregados' }),
-      ).not.toBeInTheDocument();
-    });
-
-    it('aparece con la cifra de pedidos entregados cuando la hay', async () => {
-      DELIVERY_STATISTICS.deliveredCylindersTotal = 1250;
-      DELIVERY_STATISTICS.deliveredCylindersLastWeek = 48;
-      renderWithProviders(<Home />);
-
-      const counter = await screen.findByRole('region', { name: 'Cilindros entregados' });
-      expect(counter).toHaveTextContent('1250');
-      expect(counter).toHaveTextContent('48 en la última semana');
     });
   });
 

@@ -1,11 +1,8 @@
 import { Info, PackageCheck, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { Alert } from 'components/alert';
 import { Breadcrumbs } from 'components/breadcrumbs';
-import { Button } from 'components/button';
-import { ProductCard } from 'components/product-card';
-import { ProductCardSkeleton } from 'components/product-card-skeleton';
+import { ProductGrid } from 'components/product-grid';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { useProducts } from 'queries/catalog';
@@ -22,7 +19,7 @@ const NOTES = [
 export const Products = () => {
   const { t } = useTranslation();
   usePageTitle(t('productsPage.title'));
-  const { data: products, isPending, isError, refetch } = useProducts();
+  const { data: products, isError, refetch } = useProducts();
 
   return (
     <div className={styles.page}>
@@ -35,40 +32,12 @@ export const Products = () => {
         <p className={styles.lead}>{t('productsPage.lead')}</p>
       </header>
 
-      {isPending && (
-        <ul className={styles.grid} aria-busy="true" aria-label={t('home.services.loading')}>
-          {[0, 1, 2].map((index) => (
-            <li key={index}>
-              <ProductCardSkeleton showImage />
-            </li>
-          ))}
-        </ul>
-      )}
-      {isError && (
-        <Alert
-          variant="error"
-          title={t('home.services.error')}
-          action={
-            <Button variant="outline" onClick={() => void refetch()}>
-              {t('common.retry')}
-            </Button>
-          }
-        />
-      )}
-      {products && (
-        <ul className={styles.grid}>
-          {products.map((product) => (
-            <li key={product.id}>
-              <ProductCard
-                product={product}
-                to={routes.productDetail(product.slug)}
-                headingLevel={2}
-                showImage
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      <ProductGrid
+        products={products}
+        isError={isError}
+        onRetry={() => void refetch()}
+        headingLevel={2}
+      />
 
       <section className={styles.notes} aria-labelledby="products-notes">
         <h2 id="products-notes" className="visually-hidden">

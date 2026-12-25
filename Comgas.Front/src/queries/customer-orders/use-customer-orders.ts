@@ -7,7 +7,7 @@ import type { Schemas } from 'libs/api/schemas';
 import { toMoney } from 'queries/catalog/catalog.transformer';
 import { toPickupPoint } from 'queries/pickup-points/pickup-points.transformer';
 
-export const CUSTOMER_ORDERS_PAGE_SIZE = 20;
+const CUSTOMER_ORDERS_PAGE_SIZE = 20;
 
 export interface CustomerOrderSummary {
   reservationCode: string;
@@ -62,7 +62,7 @@ export interface CustomerOrder {
   timeline: { occurredAt: string; status: OrderStatus | null }[];
 }
 
-export const toCustomerOrderPage = (dto: Schemas['OrderSummaryPage']): CustomerOrderPage => ({
+const toCustomerOrderPage = (dto: Schemas['OrderSummaryPage']): CustomerOrderPage => ({
   pageIndex: dto.pageIndex,
   totalCount: dto.totalCount,
   totalPages: dto.totalPages,
@@ -77,7 +77,7 @@ export const toCustomerOrderPage = (dto: Schemas['OrderSummaryPage']): CustomerO
   })),
 });
 
-export const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder => ({
+const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder => ({
   reservationCode: dto.reservationCode,
   status: dto.status,
   createdAt: dto.createdAt,

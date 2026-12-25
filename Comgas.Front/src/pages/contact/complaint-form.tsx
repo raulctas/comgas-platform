@@ -30,8 +30,8 @@ const EMPTY: ComplaintFormValues = {
 };
 
 /**
- * Queja o sugerencia con número de contrato (POST ~/complaints en la fase 2). En la
- * demostración valida como la API y no guarda nada.
+ * Queja o sugerencia con número de contrato (POST ~/complaints, aún sin hacer en la
+ * API). De momento valida como la API y no guarda nada.
  */
 export const ComplaintForm = () => {
   const { t } = useTranslation();

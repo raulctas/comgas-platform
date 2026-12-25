@@ -1,0 +1,24 @@
+.table {
+  width: 100%;
+  font-size: var(--font-size-sm);
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.table tfoot th,
+.table tfoot td {
+  border-bottom: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+@media (width >= 768px) {
+  .table {
+    font-size: inherit;
+  }
+}

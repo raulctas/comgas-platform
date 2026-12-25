@@ -322,7 +322,23 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
 
-  # ---------------------------------------------------------------- Contratos
+  /accounts/me/password:
+    put:
+      tags: [Accounts]
+      operationId: changePassword
+      summary: Cambia la contraseña con la actual
+      description: 'Roles: Customer, Manager, Admin. 400 InvalidCredentials si la contraseña actual no es esa.'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangePasswordCommand'}
+      responses:
+        '204': {description: 'Contraseña cambiada'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
   # ---------------------------------------------------------------- Catálogo
   /products:
     get:
@@ -426,7 +442,7 @@ paths:
       tags: [Orders]
       operationId: placeOrder
       summary: Crea el pedido de un contrato de la cuenta (Customer, 20 por hora e IP)
-      description: 'Rol: Customer. 400 EmailNotConfirmed si el correo de la cuenta no está confirmado; 404 ContractNotFound si el contrato no es de la cuenta. Sin pickup, recoge el titular.'
+      description: 'Rol: Customer. 400 EmailNotConfirmed si el correo de la cuenta no está confirmado; 404 NotFound si la persona que recoge no es de la cuenta.'
       security: [{session: [], xsrf: []}]
       requestBody:
         required: true
@@ -1723,7 +1739,6 @@ components:
         - Duplicated
         - TooManyRequests
         - AntiforgeryTokenInvalid
-        - ContractNotFound
         - ContractNotActive
         - ContractInvalidStatusTransition
         - TermsNotAccepted
@@ -1873,21 +1888,27 @@ components:
         email: {type: string, format: email}
     ResetPasswordCommand:
       type: object
-      required: [userId, token, newPassword]
+      required: [email, token, password]
       properties:
-        userId: {$ref: '#/components/schemas/Guid'}
-        token: {type: string}
-        newPassword: {type: string, minLength: 10}
+        email: {type: string, format: email}
+        token: {type: string, maxLength: 100}
+        password: {type: string, minLength: 12, maxLength: 128}
+    ChangePasswordCommand:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: {type: string, maxLength: 128}
+        newPassword: {type: string, minLength: 12, maxLength: 128}
     ConfigureTwoFactorCommand:
       type: object
       properties:
         code: {type: [string, 'null'], minLength: 6, maxLength: 6}
     TwoFactorSetupDto:
       type: object
-      required: [sharedKey, authenticatorUri]
+      required: [secret, provisioningUri]
       properties:
-        sharedKey: {type: string}
-        authenticatorUri: {type: string}
+        secret: {type: string}
+        provisioningUri: {type: string, description: Dirección otpauth para el QR de la aplicación autenticadora}
     CurrentUserDto:
       type: object
       required: [userId, email, fullName, role, languageCode, isTwoFactorEnabled, twoFactorSetupRequired, isEmailConfirmed]
@@ -2804,7 +2825,6 @@ components:
         email: {type: string, format: email}
         fullName: {type: string, minLength: 2, maxLength: 120}
         role: {type: string, enum: [Manager, Admin]}
-        pickupPointIds: {type: array, items: {$ref: '#/components/schemas/Guid'}}
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
     ChangeStaffMemberRoleCommand:
       type: object

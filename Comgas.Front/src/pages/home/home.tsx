@@ -1,7 +1,6 @@
 import { usePageTitle } from 'hooks/use-page-title';
 
 import { ClosingSection } from './closing-section';
-import { DeliveryCounter } from './delivery-counter';
 import { HeroSection } from './hero-section';
 import { HowItWorksSection } from './how-it-works-section';
 import { PickupFinderSection } from './pickup-finder-section';
@@ -14,7 +13,6 @@ export const Home = () => {
   return (
     <>
       <HeroSection />
-      <DeliveryCounter />
       <ServicesSection />
       <HowItWorksSection />
       <PickupFinderSection />

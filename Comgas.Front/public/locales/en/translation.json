@@ -70,13 +70,6 @@
       "error": "We couldn't load the provinces.",
       "allCta": "See all pickup points"
     },
-    "counter": {
-      "label": "Cylinders delivered",
-      "total_one": "cylinder delivered",
-      "total_other": "cylinders delivered",
-      "lastWeek_one": "{{value}} in the last week",
-      "lastWeek_other": "{{value}} in the last week"
-    },
     "closing": {
       "title": "Do you have family in Cuba?",
       "text": "Buy their gas from any country and pay with your card. They pick it up at their pickup point."
@@ -1237,9 +1230,7 @@
       "holder": "Customer",
       "contract": "Contract",
       "name": "Name",
-      "nationalId": "ID card",
       "phone": "Phone",
-      "email": "Email",
       "address": "Address",
       "payer": "Who pays",
       "country": "Country",

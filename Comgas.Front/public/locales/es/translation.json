@@ -70,13 +70,6 @@
       "error": "No hemos podido cargar las provincias.",
       "allCta": "Ver todos los puntos de entrega"
     },
-    "counter": {
-      "label": "Cilindros entregados",
-      "total_one": "cilindro entregado",
-      "total_other": "cilindros entregados",
-      "lastWeek_one": "{{value}} en la última semana",
-      "lastWeek_other": "{{value}} en la última semana"
-    },
     "closing": {
       "title": "¿Tienes familia en Cuba?",
       "text": "Cómprales el gas desde cualquier país y paga con tu tarjeta. Ellos lo recogen en su punto de entrega."
@@ -1233,9 +1226,7 @@
       "holder": "Cliente",
       "contract": "Contrato",
       "name": "Nombre",
-      "nationalId": "Carné de identidad",
       "phone": "Teléfono",
-      "email": "Correo electrónico",
       "address": "Dirección",
       "payer": "Quién paga",
       "country": "País",

@@ -27,7 +27,6 @@ export const MENU_SECTIONS: NavigationSection[] = [
     id: 'purchase',
     items: [
       { id: 'buy', to: routes.buy },
-      // «Seguir mi pedido» (routes.orderFind) vuelve cuando la API esté en el servidor (fase 2).
       { id: 'howItWorks', to: routes.howItWorks },
     ],
   },

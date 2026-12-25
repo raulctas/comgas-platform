@@ -1,6 +1,4 @@
-import axios, { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-
-import { withAntiforgery } from '../antiforgery';
+import { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 import { MOCK_ROUTES, MockResponse } from './mock-routes';
 
@@ -85,67 +83,4 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     data: { status: 404, title: 'Not Found', traceId: 'mock-trace-id' },
   });
   throw new AxiosError('Mock 404', 'ERR_BAD_REQUEST', config, undefined, notFound);
-};
-
-/**
- * Rutas que ya sirve la API real (fase 2). En modo `api` van a la red; el resto sigue
- * simulado hasta que su tarea las lleve a la API. Al terminar la fase 2, se quitan.
- */
-export const LIVE_ROUTES: { method: string; pattern: RegExp }[] = [
-  { method: 'GET', pattern: /^\/products(\/[\w-]+)?$/ },
-  { method: 'GET', pattern: /^\/provinces(\/[\w-]+\/municipalities)?$/ },
-  { method: 'GET', pattern: /^\/pickup-points$/ },
-  { method: 'POST', pattern: /^\/orders$/ },
-  { method: 'GET', pattern: /^\/orders(\/[\w-]+)?$/ },
-  { method: 'GET', pattern: /^\/orders\/[\w-]+\/pickup-code$/ },
-  { method: 'POST', pattern: /^\/orders\/[\w-]+\/payments$/ },
-  { method: 'PUT', pattern: /^\/fake-payments\/[\w-]+\/result$/ },
-  { method: 'POST', pattern: /^\/sessions$/ },
-  { method: 'DELETE', pattern: /^\/sessions\/current$/ },
-  { method: 'GET', pattern: /^\/accounts\/me$/ },
-  { method: 'PUT', pattern: /^\/accounts\/me\/profile$/ },
-  { method: 'POST', pattern: /^\/accounts\/me\/two-factor$/ },
-  { method: 'POST', pattern: /^\/password-resets$/ },
-  { method: 'PUT', pattern: /^\/password-resets$/ },
-  { method: 'POST', pattern: /^\/accounts$/ },
-  { method: 'GET', pattern: /^\/(purchase-options|accounts\/me\/contacts)$/ },
-  { method: 'POST', pattern: /^\/accounts\/me\/contacts$/ },
-  { method: 'PUT', pattern: /^\/accounts\/me\/contacts\/[\w-]+$/ },
-  { method: 'DELETE', pattern: /^\/accounts\/me\/contacts\/[\w-]+$/ },
-  { method: 'POST', pattern: /^\/accounts\/email-confirmations(\/resend)?$/ },
-  { method: 'GET', pattern: /^\/management\/orders(\/[\w-]+)?$/ },
-  { method: 'GET', pattern: /^\/management\/(customers|staff-members|municipalities)$/ },
-  { method: 'GET', pattern: /^\/management\/contracts\/[\w-]+$/ },
-  { method: 'PUT', pattern: /^\/management\/contracts\/[\w-]+$/ },
-  { method: 'POST', pattern: /^\/management\/contracts\/[\w-]+\/status-changes$/ },
-  { method: 'PUT', pattern: /^\/management\/municipalities\/[\w-]+\/coverage$/ },
-  { method: 'GET', pattern: /^\/management\/pickup-points$/ },
-  { method: 'POST', pattern: /^\/management\/pickup-points$/ },
-  { method: 'PUT', pattern: /^\/management\/pickup-points\/[\w-]+$/ },
-  { method: 'GET', pattern: /^\/management\/products(\/changes)?$/ },
-  { method: 'PUT', pattern: /^\/management\/products\/[\w-]+$/ },
-  {
-    method: 'POST',
-    pattern:
-      /^\/management\/orders\/[\w-]+\/(status-changes|notes|contact-attempts|deliveries|cylinder-replacements|cancellations|refunds)$/,
-  },
-  { method: 'POST', pattern: /^\/management\/pickup-codes\/verifications$/ },
-];
-
-export const isLiveRoute = (config: InternalAxiosRequestConfig) => {
-  const { path } = pathOf(config);
-  const method = (config.method ?? 'get').toUpperCase();
-  return LIVE_ROUTES.some((route) => route.method === method && route.pattern.test(path));
-};
-
-/**
- * Adaptador del modo `api` mientras dura la fase 2: las rutas de LIVE_ROUTES van a la
- * API real con el adaptador normal de axios (y el token anti-falsificación en lo que
- * cambia datos); las demás, al simulado.
- */
-export const createHybridAdapter = (
-  networkAdapter: AxiosAdapter = axios.getAdapter(axios.defaults.adapter),
-): AxiosAdapter => {
-  const network = withAntiforgery(networkAdapter);
-  return (config) => (isLiveRoute(config) ? network(config) : mockAdapter(config));
 };
