@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ContentSection, ContentSectionText } from 'components/content-section';
+import { GuardPhone } from 'components/guard-phone';
 import { useContent } from 'hooks/use-content';
 import { ContentPage } from 'layouts/content-page';
 
@@ -26,6 +27,7 @@ export const Safety = () => {
 
   return (
     <ContentPage title={t('safetyPage.title')} lead={t('safetyPage.lead')}>
+      <GuardPhone />
       <nav aria-labelledby="safety-index" className={styles.index}>
         <h2 id="safety-index">{t('safetyPage.index')}</h2>
         <ol>

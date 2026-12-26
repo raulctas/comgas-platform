@@ -412,7 +412,7 @@
           },
           {
             "label": "Pide ayuda:",
-            "text": "no intentes reparar la fuga. Avisa al servicio de averías de Energy Comgas (el teléfono se publicará aquí) o a los servicios de emergencia."
+            "text": "no intentes reparar la fuga. Desde fuera de la cocina, llama al teléfono de guardia de Energy Comgas, +53 5 341 6335, las 24 horas, o a los servicios de emergencia."
           }
         ]
       },
@@ -629,6 +629,12 @@
             "a": [
               "Al recogerlo presencias el pesaje y la revisión de la válvula. Si después notas una fuga, un defecto o falta de peso, te lo sustituimos sin coste. Si hueles a gas, sigue la guía de seguridad."
             ]
+          },
+          {
+            "q": "¿Hay visitas técnicas a domicilio?",
+            "a": [
+              "Solo si las pides, y tienen un coste aparte. Escríbenos desde la página de contacto y te decimos el precio antes de ir."
+            ]
           }
         ]
       },
@@ -669,6 +675,7 @@
     "acceptTerms": "Tienes que aceptar las condiciones.",
     "country": "Elige el país de quien paga."
   },
+  "guardPhone": "¿Hueles a gas o tienes una avería? Llama a cualquier hora a nuestro teléfono de guardia: <phone>{{phone}}</phone>.",
   "contactPage": {
     "title": "Contacto",
     "lead": "Escríbenos con tus dudas sobre el servicio, los puntos de entrega o tu pedido. Te respondemos por escrito.",
@@ -796,7 +803,7 @@
       {
         "title": "Prestador del servicio en Cuba",
         "text": [
-          "La entrega del gas licuado del petróleo (GLP) en Cuba la realiza COMGAS SURL, [[forma jurídica]], con domicilio en Ave. 28 entre 45 y 47, Edificio 4504, Reparto Punta Gorda, Cienfuegos, Cuba, por contrato con ENERGY & COMGAS SRL, en los puntos de entrega publicados en la web."
+          "La entrega del gas licuado del petróleo (GLP) en Cuba la realiza COMGAS SURL, [[forma jurídica]], con domicilio social en Ave. 28 entre 45 y 47, Edificio 4504, Reparto Punta Gorda, Cienfuegos, Cuba, por contrato con ENERGY & COMGAS SRL, en los puntos de entrega publicados en la web."
         ]
       },
       {
@@ -1012,7 +1019,7 @@
       {
         "title": "Entrega",
         "text": [
-          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné; el personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El número del cilindro entregado consta en el comprobante de entrega. [[cuánto tiempo se guarda un pedido sin recoger y qué pasa después]]"
+          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné; el personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El número del cilindro entregado consta en el comprobante de entrega. Si aun así nadie lo recoge en [[días que se guarda un pedido sin recoger]], se cancela y se devuelve el dinero, descontando una penalización de [[importe de la penalización]]."
         ]
       },
       {
