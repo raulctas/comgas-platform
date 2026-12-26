@@ -23,10 +23,6 @@ describe('Contact', () => {
       '/privacy',
     );
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '+53 5 341 6335' })).toHaveAttribute(
-      'href',
-      'tel:+5353416335',
-    );
   });
 
   it('enlaza a las preguntas frecuentes y a quejas y sugerencias', () => {

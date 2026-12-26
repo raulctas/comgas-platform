@@ -414,7 +414,7 @@
           },
           {
             "label": "Get help:",
-            "text": "do not try to repair the leak yourself. From outside the kitchen, call the Energy Comgas on-call line, +53 5 341 6335, 24 hours a day, or the emergency services."
+            "text": "do not try to repair the leak yourself. Contact the Energy Comgas emergency line (the number will be published here) or the emergency services."
           }
         ]
       },
@@ -680,7 +680,6 @@
     "acceptTerms": "You need to accept the terms.",
     "country": "Choose the payer’s country."
   },
-  "guardPhone": "Do you smell gas or have a fault? Call our on-call line at any time: <phone>{{phone}}</phone>.",
   "contactPage": {
     "title": "Contact",
     "lead": "Write to us with your questions about the service, the pickup points or your order. We reply in writing.",
@@ -1038,7 +1037,7 @@
       {
         "title": "Delivery",
         "text": [
-          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The person collecting shows the order’s QR code (on a phone or printed) and their ID card; a courier named when buying must also show the ID card of the person they are collecting for and a document signed by the person sending them. The point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The number of the cylinder delivered appears on the delivery receipt. If it is still not collected within [[days an uncollected order is kept]], it is cancelled and the money is refunded, less a penalty of [[penalty amount]]."
+          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The person collecting shows the order’s QR code (on a phone or printed) and their ID card; a courier named when buying must also show the ID card of the person they are collecting for and a document signed by the person sending them. The point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The paid order remains available to you: the money is not refunded because it was not collected, without prejudice to your rights under the law. The number of the cylinder delivered appears on the delivery receipt."
         ]
       },
       {

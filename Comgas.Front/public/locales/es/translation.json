@@ -412,7 +412,7 @@
           },
           {
             "label": "Pide ayuda:",
-            "text": "no intentes reparar la fuga. Desde fuera de la cocina, llama al teléfono de guardia de Energy Comgas, +53 5 341 6335, las 24 horas, o a los servicios de emergencia."
+            "text": "no intentes reparar la fuga. Avisa al servicio de averías de Energy Comgas (el teléfono se publicará aquí) o a los servicios de emergencia."
           }
         ]
       },
@@ -676,7 +676,6 @@
     "acceptTerms": "Tienes que aceptar las condiciones.",
     "country": "Elige el país de quien paga."
   },
-  "guardPhone": "¿Hueles a gas o tienes una avería? Llama a cualquier hora a nuestro teléfono de guardia: <phone>{{phone}}</phone>.",
   "contactPage": {
     "title": "Contacto",
     "lead": "Escríbenos con tus dudas sobre el servicio, los puntos de entrega o tu pedido. Te respondemos por escrito.",
@@ -1034,7 +1033,7 @@
       {
         "title": "Entrega",
         "text": [
-          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné; si es un mensajero indicado al comprar, también el carné de la persona en cuyo nombre recoge y un documento firmado por quien le envía. El personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El número del cilindro entregado consta en el comprobante de entrega. Si aun así nadie lo recoge en [[días que se guarda un pedido sin recoger]], se cancela y se devuelve el dinero, descontando una penalización de [[importe de la penalización]]."
+          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné; si es un mensajero indicado al comprar, también el carné de la persona en cuyo nombre recoge y un documento firmado por quien le envía. El personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El pedido pagado sigue a tu disposición: no se devuelve el dinero por no haberlo recogido, sin perjuicio de los derechos que te reconozca la ley. El número del cilindro entregado consta en el comprobante de entrega."
         ]
       },
       {
