@@ -37,6 +37,8 @@ Ficheros:
 | `deploy/server/provision-api.sh`     | Prepara la API: MySQL 8.4, servicios, copias diarias. Una vez, se puede repetir.     |
 | `deploy/server/comgas-api-release`   | Activa una versión de la API (con migraciones) y vuelve atrás.                       |
 | `deploy/server/comgas-db-backup`     | Copia diaria de la base de datos, comprobada restaurándola.                          |
+| `deploy/server/setup-alerts.sh`      | Instala los avisos de caídas y copias. Se puede repetir.                             |
+| `deploy/server/comgas-health-check`  | Revisa producción cada 5 minutos y avisa por correo.                                 |
 | `.github/workflows/deploy.yml`       | Despliegue automático y manual.                                                      |
 | `.github/workflows/deploy-ci.yml`    | Prueba todo lo anterior en cada pull request.                                        |
 
@@ -243,9 +245,10 @@ despliegue sigue siendo solo de la web.
 - **Nginx** pasa `/api/` a la API quitando el prefijo, con la misma contraseña de la
   demostración que la web. La cabecera `Authorization` de esa contraseña no llega a la API.
 - **`deploy`** solo puede ejecutar `comgas-api-release` con `sudo`, nada más.
-- **Correo**: hasta contratarlo (F2-32) no hay servidor SMTP. Los avisos que se generen
-  quedan en la base de datos sin enviar. Al contratarlo, rellena `Smtp__*` en los `.env`
-  y reinicia los servicios.
+- **Correo**: producción envía con el buzón `pedidos@<dominio>` de Dinahosting (`Smtp__*` y
+  `Emails__*` en su `.env`, por el puerto 587). Si se cambia la contraseña del buzón, hay que
+  cambiarla ahí y reiniciar los dos servicios. Pruebas no envía: sus avisos se quedan en la
+  base de datos.
 
 ### Preparar el VPS (una vez)
 
@@ -432,6 +435,60 @@ sudo systemctl start comgas-api@test comgas-worker@test
 
 La copia lleva `CREATE DATABASE` y `USE`, así que vuelve a la misma base de datos.
 
+### Avisos de caídas y copias
+
+`comgas-health-check` revisa producción cada 5 minutos y escribe un correo cuando aparece un
+problema, cada 24 horas si sigue y cuando se resuelve. Se instala una vez, como root, y no
+reinicia nada de la web. Manda un correo de prueba:
+
+```bash
+cd /root/comgas-platform && git pull
+deploy/server/setup-alerts.sh --to <correo>
+```
+
+- Varios destinatarios, separados por comas. Mejor un correo que **no** sea del dominio: si
+  falla el del dominio, el aviso no llegaría. Los avisos no llevan datos de clientes.
+- Para cambiar el correo, se repite con otro `--to`.
+
+**Servicio externo.** Si se apaga el VPS o falla el correo, no puede avisar él mismo. Hace
+falta un servicio de fuera (Better Stack, Healthchecks.io, UptimeRobot...) que:
+
+1. Reciba una llamada en cada revisión y avise si deja de recibirla (un «heartbeat», cada 5
+   minutos y con 15 de margen). Su dirección va en `--heartbeat-url`. Es secreta: quien la
+   tenga puede hacer creer que todo va bien.
+2. Visite desde fuera `https://www.<dominio>/` y `https://www.<dominio>/api/health` (esta
+   debe contener `Healthy`) y avise si no responden.
+
+```bash
+deploy/server/setup-alerts.sh --heartbeat-url <dirección>
+```
+
+Para ver la última revisión, o mandar otro correo de prueba:
+
+```bash
+journalctl -u comgas-health-check -n 5
+comgas-health-check --test
+```
+
+| Aviso                                  | Qué mirar                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| La API no responde                     | `systemctl status comgas-api@production mysql` y su `journalctl -u`.                |
+| El worker está parado                  | `systemctl restart comgas-worker@production` y `journalctl -u`.                     |
+| La web no responde                     | `nginx -t`, `systemctl status nginx` y el DNS: `dig +short www.<dominio>`.          |
+| No responde a través de la web         | `nginx -t` y `tail -50 /var/log/nginx/error.log`.                                   |
+| La copia ha fallado o es antigua       | `journalctl -u comgas-db-backup -n 20`; a mano: `systemctl start comgas-db-backup`. |
+| Correos sin enviar o esperando         | La consulta de abajo. Si es la contraseña del buzón, `Smtp__Password` en el `.env`. |
+| El certificado caduca                  | `certbot renew` y su mensaje de error.                                              |
+| El disco está lleno                    | `df -h` y `du -xh / --max-depth=2 \| sort -h \| tail`.                              |
+| El servicio externo no recibe llamadas | El VPS está apagado, o `journalctl -u comgas-health-check -n 20`.                   |
+
+```bash
+mysql -t -e "SELECT Template_Code, ID_Outbox_Email_Status AS Estado, Attempts_Quantity AS Intentos, LEFT(Last_Error,150) AS Error, Created_At FROM comgas_production.OutboxEmails WHERE ID_Outbox_Email_Status <> 2 ORDER BY Created_At DESC LIMIT 10"
+```
+
+Antes de un trabajo largo en el servidor: `systemctl stop comgas-health-check.timer`, y
+después `systemctl start comgas-health-check.service comgas-health-check.timer`.
+
 ## Problemas frecuentes
 
 | Síntoma                            | Qué mirar                                                                   |
@@ -455,6 +512,7 @@ o los flujos de despliegue. En local, con Linux, Docker y Nginx:
 
 ```bash
 deploy/test/test-release.sh                              # versiones y vuelta atrás
+deploy/test/test-health-check.sh                         # avisos de caídas, copias, correo, disco...
 deploy/test/test-upload-retry.sh                         # reintentos de la subida si se corta la red
 deploy/test/test-nginx.sh Comgas.Front/dist              # Nginx real: cabeceras, caché, contraseña, HTTPS
 deploy/test/test-provision.sh Comgas.Front/dist          # VPS simulado: Ubuntu 24.04 limpio en Docker,

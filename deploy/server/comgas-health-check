@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+# Vigila producción y avisa por correo si algo falla (F2-37). Lo lanza cada 5 minutos el
+# temporizador comgas-health-check.timer (lo instala setup-alerts.sh); a mano, como root:
+#
+#   comgas-health-check           revisa, y avisa si ha cambiado algo
+#   comgas-health-check --test    manda un correo de prueba, sin revisar nada
+#
+# Qué revisa:
+#   - La API responde y llega a la base de datos, y el worker está en marcha.
+#   - La web y /api/health responden por su dirección pública.
+#   - La última copia de la base de datos no ha fallado y tiene menos de 26 horas.
+#   - No hay correos sin poder enviar en las últimas 24 horas, ni atascados más de 2 horas.
+#   - Al certificado le quedan más de 14 días, y el disco está por debajo del 85 %.
+#
+# Cuándo escribe: al aparecer un problema nuevo, cada 24 horas si sigue, y al resolverse.
+# Los correos no llevan datos de clientes.
+#
+# Si no puede enviar el aviso, o si el VPS está apagado, avisa el servicio externo: cada
+# revisión llama a HEARTBEAT_URL, salvo si el correo ha fallado. Al dejar de recibir
+# llamadas, ese servicio avisa por su cuenta.
+#
+# Configuración en /etc/comgas/alerts.env. El envío usa el SMTP de api-<entorno>.env.
+# Las variables COMGAS_* son para las pruebas.
+set -euo pipefail
+
+etc="${COMGAS_ETC:-/etc/comgas}"
+environment="${COMGAS_ALERT_ENVIRONMENT:-production}"
+state_dir="${COMGAS_ALERT_STATE:-/var/lib/comgas/alerts}"
+backup_dir="${COMGAS_BACKUP_DIR:-/var/backups/comgas}"
+api_root="${COMGAS_API_ROOT:-/srv/comgas/api}"
+cert_dir="${COMGAS_CERT_DIR:-/etc/letsencrypt/live}"
+disk_path="${COMGAS_ALERT_DISK:-/}"
+disk_limit="${COMGAS_ALERT_DISK_LIMIT:-85}"
+retry_wait="${COMGAS_ALERT_RETRY_WAIT:-15}"
+repeat_after=86400
+
+api_env="${etc}/api-${environment}.env"
+log() { echo "comgas-health-check: $*"; }
+
+# Un valor de un fichero .env, sin ejecutarlo: el último, sin las comillas de fuera.
+setting() { # setting <fichero> <nombre>
+  local value
+  value="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | tail -n 1)"
+  case "$value" in
+    \"*\") value="${value#\"}"; value="${value%\"}" ;;
+    \'*\') value="${value#\'}"; value="${value%\'}" ;;
+  esac
+  printf '%s' "$value"
+}
+
+recipients="$(setting "${etc}/alerts.env" ALERT_EMAILS)"
+heartbeat_url="$(setting "${etc}/alerts.env" HEARTBEAT_URL)"
+[[ -n "$recipients" ]] || { log "falta ALERT_EMAILS en ${etc}/alerts.env (setup-alerts.sh)" >&2; exit 1; }
+if [[ -z "${COMGAS_ALERT_WEB_URL:-}" ]]; then
+  web_url="$(setting "$api_env" Emails__WebUrl)"
+else
+  web_url="$COMGAS_ALERT_WEB_URL"
+fi
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+send_mail() { # send_mail <asunto> <fichero con el texto>
+  local host port from user password tls address args=()
+  host="$(setting "$api_env" Smtp__Host)"
+  port="$(setting "$api_env" Smtp__Port)"
+  from="$(setting "$api_env" Emails__FromAddress)"
+  user="$(setting "$api_env" Smtp__UserName)"
+  password="$(setting "$api_env" Smtp__Password)"
+  tls="$(setting "$api_env" Smtp__EnableSsl)"
+  [[ -n "$host" && -n "$from" ]] || { log "sin servidor de correo en ${api_env}" >&2; return 1; }
+  {
+    printf 'From: Vigilante de Energy Comgas <%s>\r\n' "$from"
+    printf 'To: %s\r\n' "$recipients"
+    printf 'Subject: =?UTF-8?B?%s?=\r\n' "$(printf '%s' "$1" | base64 -w0)"
+    printf 'Date: %s\r\n' "$(LC_ALL=C date -uR)"
+    printf 'Message-ID: <%s@%s>\r\n' "$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')" "${from#*@}"
+    printf 'MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n'
+    base64 <"$2" | sed 's/$/\r/'
+  } >"${work}/mail"
+  for address in ${recipients//,/ }; do args+=(--mail-rcpt "$address"); done
+  [[ "$tls" == "true" ]] && args+=(--ssl-reqd)
+  # La contraseña va por la entrada estándar: en la línea de órdenes la vería cualquier usuario.
+  password="${password//\\/\\\\}"
+  if [[ -n "$user" ]]; then printf 'user = "%s:%s"\n' "$user" "${password//\"/\\\"}"; fi |
+    curl -sS --max-time 30 --noproxy '*' --url "smtp://${host}:${port:-587}" --mail-from "$from" "${args[@]}" -T "${work}/mail" -K -
+}
+
+heartbeat() {
+  [[ -n "$heartbeat_url" ]] || return 0
+  curl -fsS --max-time 15 --retry 2 -o /dev/null "$heartbeat_url" || log "no se ha podido llamar al servicio externo" >&2
+}
+
+if [[ "${1:-}" == "--test" ]]; then
+  printf 'Los avisos de Energy Comgas funcionan. No hay ningún problema: es solo una prueba.\n' >"${work}/text"
+  send_mail "Prueba de los avisos" "${work}/text" || { log "ERROR: no se ha podido enviar el correo de prueba" >&2; exit 1; }
+  heartbeat
+  log "correo de prueba enviado a ${recipients}"
+  exit 0
+fi
+[[ $# -eq 0 ]] || { echo "Uso: comgas-health-check [--test]" >&2; exit 2; }
+
+if [[ ! -e "${api_root}/${environment}/current" ]]; then
+  log "${environment}: todavía no hay ninguna versión; nada que vigilar"
+  exit 0
+fi
+
+# Cada problema: una clave fija, para saber si es nuevo, y el texto del aviso.
+keys=()
+texts=()
+problem() { keys+=("$1"); texts+=("$2"); }
+
+# Reintenta antes de avisar: un despliegue reinicia la API y tarda unos segundos en responder.
+responds() { # responds <url> <texto esperado, o vacío>
+  local attempt body status
+  for attempt in 1 2 3 4; do
+    status="$(curl -sS --max-time 10 --noproxy '*' -o "${work}/body" -w '%{http_code}' "$1" 2>/dev/null)" || status="000"
+    body="$(head -c 2000 "${work}/body" 2>/dev/null | tr -d '\0')" || body=""
+    # 401: la web de la demostración, que pide contraseña. Responde.
+    if [[ "$status" == "401" ]] || [[ "$status" == "200" && "$body" == *"$2"* ]]; then return 0; fi
+    if [[ $attempt -lt 4 ]]; then sleep "$retry_wait"; fi
+  done
+  return 1
+}
+
+port="$(setting "$api_env" COMGAS_API_PORT)"
+api_ok="true"
+if ! responds "http://127.0.0.1:${port}/health" '"Healthy"'; then
+  api_ok="false"
+  problem api "La API no responde o no llega a la base de datos: no se puede entrar ni comprar."
+fi
+systemctl is-active --quiet "comgas-worker@${environment}" ||
+  problem worker "El worker está parado: no salen correos ni se cancelan los pedidos sin pagar."
+if ! responds "${web_url}/" ""; then
+  problem web "La web no responde en ${web_url}"
+elif [[ "$api_ok" == "true" ]] && ! responds "${web_url}/api/health" '"Healthy"'; then
+  problem web-api "La API está en marcha, pero no responde a través de la web (Nginx)."
+fi
+
+# Copia de la base de datos.
+last_backup="$(find "$backup_dir" -maxdepth 1 -name "${environment}-*.sql.gz" -printf '%T@\n' 2>/dev/null | sort -n | tail -n 1)" || last_backup=""
+if systemctl is-failed --quiet comgas-db-backup.service; then
+  problem backup "La última copia de la base de datos ha fallado."
+elif [[ -z "$last_backup" ]]; then
+  problem backup "No hay ninguna copia de la base de datos."
+elif (($(date +%s) - ${last_backup%.*} > 26 * 3600)); then
+  problem backup "La última copia de la base de datos tiene más de 26 horas."
+fi
+
+# Correos: 3 es fallido y 1, pendiente (OutboxEmailStatus). Si MySQL no responde, ya lo dice la API.
+if counts="$(mysql -N -B -e "SELECT
+    COALESCE(SUM(ID_Outbox_Email_Status = 3 AND Created_At > UTC_TIMESTAMP() - INTERVAL 24 HOUR), 0),
+    COALESCE(SUM(ID_Outbox_Email_Status = 1 AND Created_At < UTC_TIMESTAMP() - INTERVAL 2 HOUR), 0)
+    FROM \`comgas_${environment}\`.OutboxEmails" 2>/dev/null)"; then
+  read -r failed stuck <<<"$counts"
+  if ((failed > 0)); then problem mail-failed "Correos a clientes o al equipo que no se han podido enviar en las últimas 24 horas: ${failed}."; fi
+  if ((stuck > 0)); then problem mail-stuck "Correos que llevan más de 2 horas esperando para salir: ${stuck}."; fi
+elif [[ "$api_ok" == "true" ]]; then
+  problem database "No se puede consultar la base de datos desde el servidor."
+fi
+
+# Certificado (se renueva solo a los 30 días de caducar) y disco.
+host="${web_url#*://}"
+certificate="${cert_dir}/${host%%[:/]*}/fullchain.pem"
+if [[ -e "$certificate" ]] && ! openssl x509 -checkend $((14 * 86400)) -noout -in "$certificate" >/dev/null; then
+  problem certificate "El certificado de la web caduca en menos de 14 días y no se ha renovado."
+fi
+disk="$(df --output=pcent "$disk_path" | tail -n 1 | tr -dc '0-9')"
+if ((disk >= disk_limit)); then problem disk "El disco del servidor está al ${disk} %."; fi
+
+# ¿Ha cambiado algo desde el último aviso? El estado guarda las claves y cuándo se escribió.
+mkdir -p "$state_dir"
+state="${state_dir}/${environment}"
+current="${keys[*]:-}"
+previous=""
+sent_at=0
+if [[ -f "$state" ]]; then { read -r sent_at; read -r previous; } <"$state" || true; fi
+now="$(date +%s)"
+
+subject=""
+if [[ -n "$current" ]] && { [[ "$current" != "$previous" ]] || ((now - sent_at >= repeat_after)); }; then
+  if [[ ${#keys[@]} -eq 1 ]]; then subject="Aviso: hay un problema en la web"; else subject="Aviso: hay ${#keys[@]} problemas en la web"; fi
+  {
+    printf 'El vigilante de %s ha encontrado esto:\n\n' "$web_url"
+    printf -- '- %s\n' "${texts[@]}"
+    printf '\nQué mirar en cada caso: docs/runbook.md, «Avisos de caídas y copias».\nOtro correo avisará cuando se resuelva. Si sigue igual, se repite cada 24 horas.\n'
+  } >"${work}/text"
+elif [[ -z "$current" && -n "$previous" ]]; then
+  subject="Resuelto: la web vuelve a estar bien"
+  printf 'Ya no queda ningún aviso activo en %s.\n' "$web_url" >"${work}/text"
+fi
+
+if [[ -n "$subject" ]]; then
+  if ! send_mail "$subject" "${work}/text"; then
+    # Sin guardar el estado, para reintentarlo; y sin llamar al servicio externo, para que avise él.
+    log "ERROR: no se ha podido enviar el aviso (${current:-resuelto})" >&2
+    exit 1
+  fi
+  printf '%s\n%s\n' "$now" "$current" >"$state"
+fi
+heartbeat
+log "${environment}: ${current:-todo bien}"
