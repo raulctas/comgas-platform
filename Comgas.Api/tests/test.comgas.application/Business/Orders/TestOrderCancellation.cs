@@ -111,6 +111,17 @@ public sealed class TestRefundOrderCommandHandler : CommandHandlerTesterBase<Ref
         VerifyNotCommitted();
     }
 
+    [TestMethod]
+    public async Task WithoutAGatewayOnlyTheTestOrdersAreRefundedWhileThereIsATestAccount()
+    {
+        GetMock<IPaymentGateway>().SetupGet(gateway => gateway.IsAvailable).Returns(false);
+        _order.MarkAsTest();
+        Assert.AreEqual(ComgasErrors.PaymentNotAvailable, await Error(210));
+
+        GetMock<IPaymentGateway>().SetupGet(gateway => gateway.TestAccountEmail).Returns("prueba@example.com");
+        Assert.AreEqual(OrderStatus.Refunded, (await Sut.Handle(Command(210), CancellationToken)).Status);
+    }
+
     private async Task<ComgasErrorType> Error(decimal amount) =>
         (await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(Command(amount), CancellationToken))).ErrorType;
 

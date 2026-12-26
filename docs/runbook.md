@@ -406,7 +406,25 @@ PaymentGateway__Provider=Fake
 - Al aprobar un pago, el pedido recibe su código QR de recogida. Va cifrado en la base de datos con las claves de `/var/lib/comgas/<entorno>/keys`: si se pierden, los QR de los pedidos sin entregar dejan de poder leerse.
 - Un pedido no se puede entregar hasta 24 horas después de pagarlo, tampoco en pruebas. Para probar la entrega sin esperar, usa los pedidos de ejemplo que están listos para recoger.
 - Un pedido que nadie paga en 24 horas se cancela solo (lo revisa `comgas-worker` cada 10 minutos) y se avisa por correo a quien lo hizo.
-- En producción no hay pasarela y «Pagar» sale desactivado. La API ignora la simulada con la base de datos `comgas_production`, aunque se configure.
+- En producción no hay pasarela y «Pagar» sale desactivado. La API ignora `PaymentGateway__Provider=Fake` con la base de datos `comgas_production`.
+
+#### Ensayar la compra en producción con una sola cuenta
+
+Una cuenta de cliente puede usar el pago simulado en producción. El resto sigue viendo «Pagar» desactivado. Añade su correo a `/etc/comgas/api-production.env` y reinicia la API:
+
+```
+PaymentGateway__TestAccountEmail=<correo de la cuenta>
+```
+
+- La cuenta tiene que tener el correo confirmado y la sesión abierta. Quien entre en ella puede conseguir un QR sin pagar: usa una contraseña larga y única.
+- Solo se pagan así los pedidos hechos con la cuenta ya configurada. Salen con la etiqueta «Prueba» en el panel y no cuentan en las cifras de «Inicio».
+- **Al terminar**, borra la línea, reinicia la API y borra los pedidos. También borra sus pagos y los cilindros que se registraron al entregarlos:
+
+```bash
+sudo comgas-api-release delete-test-orders production
+```
+
+Hay que hacerlo antes de conectar la pasarela real. Los correos que ya se enviaron no se pueden deshacer.
 
 ### Copias de seguridad
 

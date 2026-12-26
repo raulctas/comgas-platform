@@ -190,6 +190,9 @@ check "pedidos de ejemplo: con el correo de un cliente sin contrato, no" "no cus
   "$(run_in comgas-api-release create-sample-orders test cliente@comgas.example 2>&1 || true)"
 check "pedidos de ejemplo: nunca en producción" "solo existen en test" \
   "$(run_in comgas-api-release create-sample-orders production 2>&1 || true)"
+check "pedidos de prueba: se borran" "Pedidos de prueba borrados: 0." \
+  "$(run_in comgas-api-release delete-test-orders test 2>&1 || true)"
+check "deploy no puede borrar pedidos de prueba" "0" "$(run_in sudo -l -U deploy | grep -c test-orders || true)"
 check "deploy no puede crear pedidos de ejemplo" "0" "$(run_in sudo -l -U deploy | grep -c sample-orders || true)"
 
 out="$(upload "$published" 20261220130000-bbbbbbb)"

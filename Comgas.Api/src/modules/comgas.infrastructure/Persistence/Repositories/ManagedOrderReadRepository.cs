@@ -118,6 +118,7 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             LastContact(row.Order),
             refunds.TryGetValue(row.Order.Id, out var refund) ? new MoneyDto(refund, row.Order.Total.CurrencyId) : null,
             row.Order.AllowedStatuses,
+            row.Order.IsTest,
             row.Order.RowVersion)).ToList();
         return new ManagedOrderSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
     }
@@ -125,15 +126,19 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
     public async Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(CancellationToken cancellationToken)
     {
         var counts = await context.Set<Order>().AsNoTracking()
+            .Where(order => !order.IsTest)
             .GroupBy(order => order.Status)
             .OrderBy(group => group.Key)
             .Select(group => new { Status = group.Key, Orders = group.Count(), NotCollected = group.Count(order => order.NotCollectedAt != null) })
             .ToListAsync(cancellationToken);
         var delayed = await Delayed(clock.UtcNow)
+            .Where(order => !order.IsTest)
             .GroupBy(order => order.Status)
             .Select(group => new { Status = group.Key, Orders = group.Count() })
             .ToDictionaryAsync(item => item.Status, item => item.Orders, cancellationToken);
-        var refundPending = await PendingRefunds().Select(charge => charge.OrderId).Distinct().CountAsync(cancellationToken);
+        var refundPending = await PendingRefunds()
+            .Where(charge => !context.Set<Order>().Any(order => order.Id == charge.OrderId && order.IsTest))
+            .Select(charge => charge.OrderId).Distinct().CountAsync(cancellationToken);
         return
         [
             .. counts.Select(item => new OrderStatusCountDto(

@@ -1201,6 +1201,10 @@
     "Refunded": "Refunded"
   },
   "managedOrders": {
+    "test": {
+      "badge": "Test",
+      "notice": "This is a test order: nothing has been charged. Don't hand over any product."
+    },
     "title": "Orders",
     "tabs": {
       "open": "Open orders",

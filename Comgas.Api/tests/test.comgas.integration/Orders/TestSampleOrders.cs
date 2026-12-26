@@ -129,6 +129,58 @@ public sealed class TestSampleOrders : IntegrationTesterBase
     }
 
     [TestMethod]
+    public async Task TheOrdersOfTheTestAccountAreRemovedWithTheirPaymentsAndCylinders()
+    {
+        const string database = "comgas_test_orders";
+        await using (var context = await NewDatabase(database))
+        {
+            await Samples(context).CreateAsync(null, CancellationToken);
+        }
+
+        await using (var context = Context(database))
+        {
+            // Las de prueba no cuentan en «Inicio».
+            var dashboard = new ManagedOrderReadRepository(context, Clock());
+            var before = await dashboard.GetStatusCounts(CancellationToken);
+            await context.Set<Order>().Where(order => order.Status == OrderStatus.InWarehouse).ExecuteUpdateAsync(update => update.SetProperty(order => order.IsTest, true), CancellationToken);
+            var after = await dashboard.GetStatusCounts(CancellationToken);
+            Assert.AreEqual((16, 14), (before.Sum(item => item.OrdersQuantity), after.Sum(item => item.OrdersQuantity)));
+            Assert.AreEqual(before.Sum(item => item.DelayedQuantity) - 1, after.Sum(item => item.DelayedQuantity));
+            await context.Set<Order>().ExecuteUpdateAsync(update => update.SetProperty(order => order.IsTest, false), CancellationToken);
+
+            // Uno entregado y devuelto en parte, como si fuera de la cuenta de prueba.
+            var codes = await context.Set<Order>()
+                .Where(order => order.Status == OrderStatus.ReadyForPickup && order.ExpectedReturnedCylindersQuantity == 0 && order.NotCollectedAt != null)
+                .Select(order => order.ReservationCode).ToListAsync(CancellationToken);
+            var order = (await new OrderRepository(context).FindByReservationCode(codes.Single(), CancellationToken))!;
+            order.MarkAsTest();
+            var cylinder = Cylinder.Register("PRUEBA-1", 10, 12.5m);
+            context.Add(cylinder);
+            order.Deliver([(cylinder, 22.5m)], [], Now);
+            var charge = Payment.Start(order.Id, order.Total, PaymentProvider.Fake);
+            charge.Complete(true, "FAKE-1", order.Total, "{}", Now);
+            var payments = new PaymentRepository(context);
+            payments.Insert(charge);
+            await UnitOfWork(context).CommitAsync(CancellationToken);
+            payments.Insert(charge.StartRefund(5));
+            await UnitOfWork(context).CommitAsync(CancellationToken);
+        }
+
+        await using (var context = Context(database))
+        {
+            var contracts = await context.Set<Contract>().CountAsync(CancellationToken);
+            var cylinders = await context.Set<Cylinder>().CountAsync(CancellationToken);
+            Assert.AreEqual(1, await Samples(context).DeleteTestOrdersAsync(CancellationToken));
+            Assert.AreEqual(0, await Samples(context).DeleteTestOrdersAsync(CancellationToken));
+            Assert.AreEqual(15, await context.Set<Order>().CountAsync(CancellationToken));
+            Assert.AreEqual(0, await context.Set<Payment>().CountAsync(CancellationToken));
+            Assert.AreEqual(contracts, await context.Set<Contract>().CountAsync(CancellationToken));
+            Assert.AreEqual(cylinders - 1, await context.Set<Cylinder>().CountAsync(CancellationToken));
+            Assert.IsFalse(await context.Set<Cylinder>().AnyAsync(item => item.SerialNumber == "PRUEBA-1", CancellationToken));
+        }
+    }
+
+    [TestMethod]
     public async Task InProductionTheyAreRefused()
     {
         await using var context = Context(SampleOrders.ProductionDatabase);

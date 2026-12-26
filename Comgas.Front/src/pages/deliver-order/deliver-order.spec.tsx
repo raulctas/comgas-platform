@@ -65,6 +65,7 @@ const order = (overrides: object = {}) => ({
   expectedReturnedCylindersQuantity: 1,
   replaceableCylinders: [],
   canBeCancelled: true,
+  isTest: false,
   refunded: { amount: 0, currencyId: 'USD' },
   refundable: { amount: 0, currencyId: 'USD' },
   rowVersion: 7,
@@ -97,6 +98,13 @@ const fillDelivery = async (user: ReturnType<typeof userEvent.setup>) => {
 describe('DeliverOrder', () => {
   beforeEach(() => {
     vi.spyOn(apiClient, 'get').mockResolvedValue({ data: manager });
+  });
+
+  it('avisa si el pedido es de prueba', async () => {
+    vi.spyOn(apiClient, 'post').mockResolvedValueOnce(verification({ isTest: true }));
+    renderPage();
+    await typeCodes(userEvent.setup());
+    expect(await screen.findByText(/no se ha cobrado nada/)).toBeInTheDocument();
   });
 
   it('con los códigos escritos se comprueba quién recoge y se entrega el pedido', async () => {

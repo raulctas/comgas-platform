@@ -67,6 +67,9 @@ export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action
         )}
       </span>
       <span className={styles.rowSide}>
+        {order.isTest && (
+          <span className={`${styles.status} ${styles.test}`}>{t('managedOrders.test.badge')}</span>
+        )}
         {/* «Sin recoger» y «Atascado» sustituyen a la etiqueta del estado: ya se lee en la fila. */}
         {order.isDelayed || (isReady && order.isNotCollected) ? (
           <span className={`${styles.status} ${styles.problem}`}>

@@ -2186,7 +2186,7 @@ components:
         options:
           type: array
           items: {$ref: '#/components/schemas/PurchaseOptionDto'}
-        isPaymentAvailable: {type: boolean, description: Si en este entorno se puede pagar en línea}
+        isPaymentAvailable: {type: boolean, description: Si quien pregunta puede pagar en línea en este entorno}
 
     # ------------------------------------------------------------ Catálogo
     LocalizedText:
@@ -2582,6 +2582,7 @@ components:
         - isDelayed
         - statusSince
         - allowedStatuses
+        - isTest
         - rowVersion
         - createdAt
       properties:
@@ -2604,6 +2605,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/LastContactDto'
             - type: 'null'
+        isTest: {type: boolean, description: De la cuenta de prueba; no se ha cobrado nada}
         pendingRefund:
           description: Lo que falta por devolver de un pedido cancelado
           oneOf:
@@ -2652,7 +2654,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/OrderDetailDto'
         - type: object
-          required: [contractId, holder, fullPayer, fullPickupPerson, fullMessenger, isDelayed, statusSince, contactAttempts, allowedStatuses, replaceableCylinders, canBeCancelled, rowVersion]
+          required: [contractId, holder, fullPayer, fullPickupPerson, fullMessenger, isDelayed, statusSince, contactAttempts, allowedStatuses, replaceableCylinders, canBeCancelled, isTest, rowVersion]
           properties:
             isDelayed: {type: boolean, description: Más de 48 horas pagado o en almacén}
             statusSince: {type: string, format: date-time, description: Desde cuándo está en su estado}
@@ -2696,6 +2698,7 @@ components:
               description: A qué estados puede pasarlo ahora el gestor
               items: {$ref: '#/components/schemas/OrderTargetStatus'}
             canBeCancelled: {type: boolean}
+            isTest: {type: boolean, description: De la cuenta de prueba; no se ha cobrado nada}
             replaceableCylinders:
               type: array
               description: Números de los cilindros entregados con este pedido que el cliente todavía tiene

@@ -24,8 +24,9 @@ using Serilog;
 //   comgas.host create-sample-orders [--email <correo>]
 //                                        crea pedidos de ejemplo (nunca en producción); con --email, también dos de ese cliente
 //   comgas.host delete-sample-orders     borra los pedidos y los contratos de ejemplo
+//   comgas.host delete-test-orders       borra los pedidos de la cuenta de prueba (PaymentGateway:TestAccountEmail)
 var command = args.Length > 0 ? args[0] : null;
-var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager" or "confirm-email" or "disable-two-factor" or "change-email" or "create-sample-orders" or "delete-sample-orders";
+var maintenance = command is "migrate" or "seed" or "create-admin" or "create-manager" or "confirm-email" or "disable-two-factor" or "change-email" or "create-sample-orders" or "delete-sample-orders" or "delete-test-orders";
 var builder = WebApplication.CreateBuilder(maintenance ? [] : args);
 
 // Logs según la sección Serilog de appsettings: consola y un fichero por día, con CorrelationId y UserId.
@@ -100,6 +101,10 @@ switch (command)
     case "delete-sample-orders":
         return await Maintain(async services =>
             Console.WriteLine($"Pedidos de ejemplo borrados: {await services.GetRequiredService<SampleOrders>().DeleteAsync(CancellationToken.None)}."));
+
+    case "delete-test-orders":
+        return await Maintain(async services =>
+            Console.WriteLine($"Pedidos de prueba borrados: {await services.GetRequiredService<SampleOrders>().DeleteTestOrdersAsync(CancellationToken.None)}."));
 }
 
 app.UseComgasApi(requestLogging: pipeline => pipeline.UseSerilogRequestLogging());

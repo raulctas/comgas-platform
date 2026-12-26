@@ -23,6 +23,7 @@ public sealed record ManagedOrderSummaryDto(
     LastContactDto? LastContact,
     MoneyDto? PendingRefund,
     IReadOnlyList<OrderStatus> AllowedStatuses,
+    bool IsTest,
     int RowVersion);
 
 /// <summary>El último intento de hablar con quien recoge.</summary>
@@ -32,7 +33,7 @@ public sealed record ContactAttemptDto(DateTime OccurredAt, ContactChannel Chann
 
 public sealed record ManagedOrderSummaryPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<ManagedOrderSummaryDto> Items);
 
-/// <summary>Cuántos pedidos hay en un estado, cuántos llevan más de 72 horas sin recoger, cuántos están atascados y cuántos tienen dinero por devolver.</summary>
+/// <summary>Cuántos pedidos hay en un estado, cuántos llevan más de 72 horas sin recoger, cuántos están atascados y cuántos tienen dinero por devolver. Sin los de prueba.</summary>
 public sealed record OrderStatusCountDto(OrderStatus Status, int OrdersQuantity, int NotCollectedQuantity, int DelayedQuantity, int RefundPendingQuantity);
 
 /// <summary>Un punto con pedidos, para filtrar el listado.</summary>
@@ -81,4 +82,5 @@ public sealed record ManagedOrderDetailDto(
     bool CanBeCancelled,
     MoneyDto Refunded,
     MoneyDto Refundable,
+    bool IsTest,
     int RowVersion);

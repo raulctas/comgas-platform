@@ -3186,6 +3186,10 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("binary(16)")
                         .HasColumnName("Idempotency_Key");
 
+                    b.Property<bool>("IsTest")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Is_Test");
+
                     b.Property<string>("LanguageCode")
                         .IsRequired()
                         .HasMaxLength(2)

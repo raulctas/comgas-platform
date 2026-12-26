@@ -1584,7 +1584,7 @@ export interface components {
       suggestedContactId: components['schemas']['Guid'] | null;
       heldCylindersQuantity: number;
       options: components['schemas']['PurchaseOptionDto'][];
-      /** @description Si en este entorno se puede pagar en línea */
+      /** @description Si quien pregunta puede pagar en línea en este entorno */
       isPaymentAvailable: boolean;
     };
     LocalizedText: {
@@ -1903,6 +1903,8 @@ export interface components {
        */
       statusSince: string;
       lastContact?: components['schemas']['LastContactDto'] | null;
+      /** @description De la cuenta de prueba; no se ha cobrado nada */
+      isTest: boolean;
       /** @description Lo que falta por devolver de un pedido cancelado */
       pendingRefund?: components['schemas']['Money'] | null;
       /** @description A qué estados puede pasarlo ahora el gestor */
@@ -1968,6 +1970,8 @@ export interface components {
       /** @description A qué estados puede pasarlo ahora el gestor */
       allowedStatuses: components['schemas']['OrderTargetStatus'][];
       canBeCancelled: boolean;
+      /** @description De la cuenta de prueba; no se ha cobrado nada */
+      isTest: boolean;
       /** @description Números de los cilindros entregados con este pedido que el cliente todavía tiene */
       replaceableCylinders: string[];
       rowVersion: number;
