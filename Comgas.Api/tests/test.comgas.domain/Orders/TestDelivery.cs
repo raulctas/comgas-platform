@@ -37,13 +37,29 @@ public sealed class TestDelivery
     }
 
     [TestMethod]
-    public void TheHistorySaysThatAMessengerCollectedIt()
+    [DataRow(null, "Luis Mensajero", "88020254321", "Lo recogió Luis Mensajero, mensajero de Pedro Autorizado.")]
+    [DataRow("88020254321", "Luis Mensajero", "88020254321", "Lo recogió Luis Mensajero, mensajero de Pedro Autorizado.")]
+    [DataRow("90020223456", "Pedro Autorizado", "90020223456", "Lo recogió Pedro Autorizado.")]
+    public void WithAMessengerOnlyTheyOrTheFinalCustomerCollectIt(string? cameWith, string name, string nationalId, string note)
     {
         var order = Place(ProductType.InstallationModule, 1, new PickupPerson(null, "Luis Mensajero", "88020254321", "+5358888888"));
+        Assert.AreEqual(ComgasErrors.CollectorNotAuthorized, Error(() => order.Deliver([], [], At, new OrderCollector("Otra Persona", new NationalId("87020254321")))));
 
-        order.Deliver([], [], At);
+        order.Deliver([], [], At, cameWith is null ? null : new OrderCollector("Como lo escriban", new NationalId(cameWith)));
 
-        Assert.AreEqual("Lo recogió Luis Mensajero, en nombre de Pedro Autorizado, con los dos carnés y el documento firmado.", order.Events[^1].Note);
+        Assert.AreEqual((name, nationalId, name), (order.CollectorFullName, order.CollectorNationalId, order.CollectedByName));
+        Assert.AreEqual(note, order.Events[^1].Note);
+    }
+
+    [TestMethod]
+    public void WithoutAMessengerSomeoneElseCanCollectItAndIsWrittenDown()
+    {
+        var order = Place(ProductType.InstallationModule, 1);
+
+        order.Deliver([], [], At, new OrderCollector("Otra Persona", new NationalId("87020254321")));
+
+        Assert.AreEqual(("Otra Persona", "87020254321"), (order.CollectorFullName, order.CollectorNationalId));
+        Assert.AreEqual("Lo recogió Otra Persona (carné 87020254321, sin figurar en el pedido), con el carné de Pedro Autorizado.", order.Events[^1].Note);
     }
 
     [TestMethod]

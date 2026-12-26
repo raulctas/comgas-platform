@@ -13,7 +13,9 @@ Horario: {openingHours}.
 
 Lo recoge {collectedBy}, con su carné de identidad y el código del pedido: **{reservationCode}**.
 
-?onBehalfOf Va en nombre de {onBehalfOf}: además de lo suyo, tiene que llevar el carné de identidad de {onBehalfOf} y un documento firmado por quien le envía.
+?onBehalfOf Va en nombre de {onBehalfOf}.
+
+?anotherWith Si no puede ir, puede recogerlo otra persona con su propio carné, el carné de {anotherWith} y el código.
 
 ?emptyCylinders Hay que entregar {emptyCylinders} cilindro(s) vacío(s).
 

@@ -412,7 +412,7 @@
           },
           {
             "label": "Pide ayuda:",
-            "text": "no intentes reparar la fuga. Desde fuera de la cocina, llama al teléfono de guardia de Energy Comgas, +53 5 341 6335, las 24 horas, o a los servicios de emergencia."
+            "text": "no intentes reparar la fuga. Avisa al servicio de averías de Energy Comgas (el teléfono se publicará aquí) o a los servicios de emergencia."
           }
         ]
       },
@@ -618,7 +618,8 @@
             "q": "¿Puede recogerlo otra persona?",
             "a": [
               "Sí. Al comprar indicas quién lo recoge, con su nombre y su carné de identidad, que presentará en el punto de entrega.",
-              "Si esa persona no puede ir, puedes indicar al comprar un mensajero. Tiene que llevar su carné, el de la persona en cuyo nombre recoge y un documento firmado por quien le envía."
+              "Si esa persona no puede ir, puedes indicar al comprar un mensajero. Solo tiene que llevar su carné y el código QR.",
+              "Si no indicaste un mensajero, puede ir otra persona con su propio carné, el carné de quien iba a recogerlo y el código QR. En el punto apuntan quién se lo lleva."
             ]
           },
           {
@@ -629,12 +630,6 @@
             "q": "¿Qué hago si el cilindro tiene una fuga o le falta peso?",
             "a": [
               "Al recogerlo presencias el pesaje y la revisión de la válvula. Si después notas una fuga, un defecto o falta de peso, te lo sustituimos sin coste. Si hueles a gas, sigue la guía de seguridad."
-            ]
-          },
-          {
-            "q": "¿Hay visitas técnicas a domicilio?",
-            "a": [
-              "Solo si las pides, y tienen un coste aparte. Escríbenos desde la página de contacto y te decimos el precio antes de ir."
             ]
           }
         ]
@@ -676,7 +671,6 @@
     "acceptTerms": "Tienes que aceptar las condiciones.",
     "country": "Elige el país de quien paga."
   },
-  "guardPhone": "¿Hueles a gas o tienes una avería? Llama a cualquier hora a nuestro teléfono de guardia: <phone>{{phone}}</phone>.",
   "contactPage": {
     "title": "Contacto",
     "lead": "Escríbenos con tus dudas sobre el servicio, los puntos de entrega o tu pedido. Te respondemos por escrito.",
@@ -773,7 +767,7 @@
     },
     "messenger": {
       "toggle": "Lo recogerá un mensajero en su lugar",
-      "hint": "Si esa persona no puede ir. El mensajero lleva los dos carnés de identidad y un documento firmado por quien le envía.",
+      "hint": "Si esa persona no puede ir. El mensajero solo tiene que llevar su carné de identidad y el código QR.",
       "title": "¿Quién es el mensajero?",
       "first": "Escribe sus datos. Quedan guardados para la próxima vez.",
       "choose": "Elige al mensajero.",
@@ -858,7 +852,7 @@
         "Para cumplir el contrato de servicio"
       ],
       [
-        "Quien recoge el pedido o el mensajero que va en su lugar",
+        "Quien recoge el pedido, el mensajero u otra persona que vaya en su lugar",
         "Nombre, carné de identidad y teléfono",
         "Entregarle el pedido (comprobando su carné) y llamarle si no se recoge",
         "Para cumplir la compra"
@@ -971,7 +965,7 @@
         "title": "Obligaciones del titular",
         "items": [
           "Dar datos ciertos y avisar de cualquier cambio de domicilio o teléfono.",
-          "Recoger el pedido en el punto elegido a partir de las 24 horas del pago, con el código QR y el carné de quien lo recoge, que puede ser el titular o la persona que se indique al comprar; si va un mensajero en su lugar, con el carné de los dos y un documento firmado por quien le envía. Y no compartir el QR con nadie más.",
+          "Recoger el pedido en el punto elegido a partir de las 24 horas del pago, con el código QR y el carné de quien lo recoge, que puede ser el titular, la persona que se indique al comprar o el mensajero que vaya en su lugar, y no compartir el QR con nadie más. Si no se indicó un mensajero, también puede recogerlo otra persona con su propio carné y el de quien iba a recogerlo.",
           "Usar y guardar los cilindros según las instrucciones de seguridad publicadas en la web: en lugar ventilado, lejos de fuentes de calor, en posición vertical y sin manipular la válvula.",
           "En cada recarga, entregar en el punto su cilindro vacío en buen estado, que se cambia por uno lleno.",
           "No revender ni ceder el servicio a terceros."
@@ -1034,7 +1028,7 @@
       {
         "title": "Entrega",
         "text": [
-          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné; si es un mensajero indicado al comprar, también el carné de la persona en cuyo nombre recoge y un documento firmado por quien le envía. El personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El número del cilindro entregado consta en el comprobante de entrega. Si aun así nadie lo recoge en [[días que se guarda un pedido sin recoger]], se cancela y se devuelve el dinero, descontando una penalización de [[importe de la penalización]]."
+          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné. Puede ser la persona indicada al comprar o, en su lugar, el mensajero que se indicara. Si no se indicó un mensajero, puede ir otra persona con su propio carné, el carné de la persona indicada y el código QR, y el punto anota su nombre y su número de carné. El personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El pedido pagado sigue a tu disposición: no se devuelve el dinero por no haberlo recogido, sin perjuicio de los derechos que te reconozca la ley. El número del cilindro entregado consta en el comprobante de entrega."
         ]
       },
       {
@@ -1426,8 +1420,7 @@
       "qr": "El código QR de este pedido, en el móvil o impreso.",
       "id": "El carné de identidad de {{name}}, que es quien recoge.",
       "messengerId": "El carné de identidad de {{name}}, que va como mensajero.",
-      "customerId": "El carné de identidad de {{name}}.",
-      "document": "Un documento firmado por quien envía al mensajero."
+      "other": "Si {{name}} no puede ir, puede recogerlo otra persona con su propio carné, el carné de {{name}} y el código. En el punto apuntan quién se lo lleva."
     },
     "payment": {
       "okTitle": "Pago recibido",
@@ -1452,7 +1445,7 @@
       "hours": "Horario: {{hours}}.",
       "codes": "Al llegar, di estos dos códigos: {{code}} y {{verification}}.",
       "id": "Lleva tu carné de identidad.",
-      "messengerId": "Lleva tu carné de identidad, el de {{name}} y un documento firmado por quien te envía.",
+      "onBehalfOf": "Lo recoges en nombre de {{name}}.",
       "cylinders_one": "Lleva también {{count}} cilindro vacío y en buen estado.",
       "cylinders_other": "Lleva también {{count}} cilindros vacíos y en buen estado.",
       "whatsApp": "Enviar por WhatsApp a {{name}}",
@@ -1771,13 +1764,15 @@
     "verificationCodeHint": "Los 6 caracteres que hay debajo del QR.",
     "check": "Comprobar",
     "orderTitle": "Entregar el pedido {{code}}",
-    "person": "Quién lo recoge",
+    "person": "Quién ha venido",
     "name": "Nombre",
     "nationalId": "Carné de identidad",
     "personHint": "Pide el carné y comprueba que coincide.",
     "messenger": "Mensajero",
-    "onBehalfOf": "En nombre de",
-    "messengerHint": "Pide los dos carnés y el documento firmado por quien envía al mensajero, y comprueba que coinciden.",
+    "customer": "Cliente final",
+    "idNumber": "Carné {{id}}",
+    "other": "Otra persona",
+    "otherHint": "Tiene que traer también el carné de {{name}}.",
     "products": "Qué se lleva",
     "cylinders": "Cilindros llenos que entregas",
     "cylindersHint": "Pesa cada uno delante de quien recoge.",
@@ -1792,7 +1787,7 @@
     "returnedHint_other": "Marca los {{count}} cilindros que devuelve.",
     "checks": "He comprobado el carné y, delante de quien recoge, el peso, el sello y la válvula de cada cilindro.",
     "checksId": "He comprobado el carné de quien recoge.",
-    "checksDocument": "He visto también el carné de la persona en cuyo nombre recoge y el documento firmado.",
+    "checksCustomerId": "He visto también el carné de {{name}}.",
     "confirm": "Entregar el pedido",
     "cancel": "Volver",
     "deliverThis": "Entregar con su código",

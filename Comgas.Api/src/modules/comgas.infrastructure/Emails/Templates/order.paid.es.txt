@@ -15,6 +15,8 @@ Lo recoge {collectedBy}, con su carné de identidad y este código QR, en el mó
 
 Código de verificación, por si el QR no se lee: **{verificationCode}**. Con estos códigos se entrega el pedido: envíaselos solo a quien lo recoge.
 
-?onBehalfOf Va en nombre de {onBehalfOf}: además de lo suyo, tiene que llevar el carné de identidad de {onBehalfOf} y un documento firmado por quien le envía.
+?onBehalfOf Va en nombre de {onBehalfOf}.
+
+?anotherWith Si no puede ir, puede recogerlo otra persona con su propio carné, el carné de {anotherWith} y el código.
 
 ?emptyCylinders Hay que entregar {emptyCylinders} cilindro(s) vacío(s).

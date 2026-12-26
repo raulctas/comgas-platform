@@ -100,14 +100,22 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     public string? MessengerPhone { get; private set; }
 
     /// <summary>
-    /// Quien viene en lugar de <see cref="Pickup"/>, si no puede ir: lleva los dos carnés y un documento firmado. null si va
+    /// Quien viene en lugar de <see cref="Pickup"/>, si no puede ir: lleva su carné y el código. null si va
     /// la propia persona. En columnas sueltas porque un tipo complejo de EF Core no puede ser null.
     /// </summary>
     public PickupPerson? Messenger =>
         MessengerFullName is null ? null : new PickupPerson(MessengerContactId, MessengerFullName, MessengerNationalId!, MessengerPhone!);
 
-    /// <summary>Quien se presenta en el punto: el mensajero, si lo hay.</summary>
-    public PickupPerson CollectedBy => Messenger ?? Pickup;
+    /// <summary>Quien se espera en el punto: el mensajero, si lo hay.</summary>
+    public PickupPerson ExpectedCollector => Messenger ?? Pickup;
+
+    /// <summary>Quien se lo llevó de verdad; null hasta la entrega.</summary>
+    public string? CollectorFullName { get; private set; }
+
+    public string? CollectorNationalId { get; private set; }
+
+    /// <summary>El nombre de quien se lo llevó o, hasta la entrega, de quien se espera.</summary>
+    public string CollectedByName => CollectorFullName ?? ExpectedCollector.FullName;
 
     public string AccessTokenHash { get; private set; }
 
@@ -369,11 +377,18 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     public void Deliver(
         IReadOnlyCollection<(Cylinder Cylinder, decimal GrossWeightKilograms)> delivered,
         IReadOnlyCollection<Cylinder> returned,
-        DateTime at)
+        DateTime at,
+        OrderCollector? collector = null)
     {
         ArgumentNullException.ThrowIfNull(delivered);
         ArgumentNullException.ThrowIfNull(returned);
         EnsureCanBeDelivered(at);
+        var collectorId = collector?.NationalId.Value ?? ExpectedCollector.NationalId;
+        if (Messenger is not null && collectorId != Messenger.NationalId && collectorId != Pickup.NationalId)
+        {
+            throw new ConflictException(ComgasErrors.CollectorNotAuthorized, "The order has a messenger: only they or the final customer can collect it.");
+        }
+
         if (returned.Count != ExpectedReturnedCylindersQuantity || returned.Any(cylinder => cylinder.ContractId != ContractId))
         {
             throw new ConflictException(ComgasErrors.ReturnedCylinderMismatch, "The empty cylinders are not the ones this contract has to return.");
@@ -394,6 +409,8 @@ public sealed class Order : AggregateRoot, IHasRowVersion
             TakeBack(cylinder, DeliveryCylinderDirection.Returned);
         }
 
+        CollectorNationalId = collectorId;
+        CollectorFullName = collectorId == Pickup.NationalId ? Pickup.FullName : Messenger?.FullName ?? collector!.FullName;
         _events.Add(OrderEvent.StatusChanged(Id, Status, OrderStatus.Delivered, isVisibleToPayer: true, DescribeDelivery()));
         Status = OrderStatus.Delivered;
         DeliveredAt = at;
@@ -480,14 +497,25 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     }
 
     /// <summary>Para el historial del equipo: quién lo recogió y qué cilindros cambiaron de manos.</summary>
+    private string DescribeCollector()
+    {
+        if (CollectorNationalId == Pickup.NationalId)
+        {
+            return Pickup.FullName;
+        }
+
+        return Messenger is null
+            ? $"{CollectorFullName} (carné {CollectorNationalId}, sin figurar en el pedido), con el carné de {Pickup.FullName}"
+            : $"{CollectorFullName}, mensajero de {Pickup.FullName}";
+    }
+
     private string DescribeDelivery()
     {
         string List(DeliveryCylinderDirection direction) =>
             string.Join(", ", _deliveryCylinders.Where(item => item.Direction == direction).Select(item => item.SerialNumber));
         var delivered = List(DeliveryCylinderDirection.Delivered);
         var returned = List(DeliveryCylinderDirection.Returned);
-        return $"Lo recogió {CollectedBy.FullName}"
-            + (Messenger is null ? "." : $", en nombre de {Pickup.FullName}, con los dos carnés y el documento firmado.")
+        return $"Lo recogió {DescribeCollector()}."
             + (delivered.Length > 0 ? $" Cilindros entregados: {delivered}." : string.Empty)
             + (returned.Length > 0 ? $" Vacíos recibidos: {returned}." : string.Empty);
     }

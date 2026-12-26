@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Comgas.BuildingBlocks.Domain.ValueObjects;
 using Comgas.Domain.Contacts;
+using Comgas.Domain.Contracts;
 
 namespace Comgas.Domain.Orders;
 
@@ -199,3 +200,6 @@ public sealed class PayerDetails : ValueObject
         yield return CountryId;
     }
 }
+
+/// <summary>Quien se llevó el pedido, con el carné que enseñó en el punto.</summary>
+public sealed record OrderCollector(string FullName, NationalId NationalId);

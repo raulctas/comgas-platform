@@ -161,13 +161,14 @@ public sealed class TestPaymentsApi
         Assert.AreEqual("85010112345", verified.GetProperty("order").GetProperty("fullPickupPerson").GetProperty("nationalId").GetString());
         var rowVersion = verified.GetProperty("order").GetProperty("rowVersion").GetInt32();
         object Form(object[] delivered, string[] returned, string verificationCode, int version, bool checks = true) =>
-            new { VerificationCode = verificationCode, DeliveredCylinders = delivered, ReturnedCylinderSerialNumbers = returned, ChecksConfirmed = checks, RowVersion = version };
+            new { VerificationCode = verificationCode, DeliveredCylinders = delivered, ReturnedCylinderSerialNumbers = returned, ChecksConfirmed = checks, RowVersion = version, Collector = new { FullName = "Otra Persona", NationalId = "87020254321" } };
 
         await Deliver(first, Form([], [], firstCode, rowVersion, checks: false), HttpStatusCode.BadRequest);
         var noTare = await Deliver(first, Form([new { SerialNumber = serial, GrossWeightKilograms = 22.5 }], [], firstCode, rowVersion), HttpStatusCode.Conflict);
         Assert.AreEqual(("CylinderTareRequired", serial), (noTare.GetProperty("code").GetString(), noTare.GetProperty("details").GetProperty("serialNumber").GetString()));
         var done = await Deliver(first, Form([new { SerialNumber = serial.ToLowerInvariant(), GrossWeightKilograms = 22.5, TareWeightKilograms = 12.5 }], [], firstCode, rowVersion), HttpStatusCode.OK);
         Assert.AreEqual("Delivered", done.GetProperty("status").GetString());
+        StringAssert.StartsWith(done.GetProperty("timeline").EnumerateArray().Last().GetProperty("note").GetString(), "Lo recogió Otra Persona (carné 87020254321, sin figurar en el pedido), con el carné de ");
         Assert.AreEqual("OrderAlreadyDelivered", (await Verify(first, firstCode, HttpStatusCode.Conflict)).GetProperty("code").GetString());
 
         // Sale con una fuga: se cambia por otro, que es el que tiene desde entonces.

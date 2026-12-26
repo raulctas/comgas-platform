@@ -37,9 +37,8 @@ const useMessage = (order: CustomerOrder, verificationCode: string) => {
           .join(' · '),
       }),
     t('myOrders.send.codes', { code: order.reservationCode, verification: verificationCode }),
-    messenger
-      ? t('myOrders.send.messengerId', { name: pickupPerson.fullName })
-      : t('myOrders.send.id'),
+    messenger && t('myOrders.send.onBehalfOf', { name: pickupPerson.fullName }),
+    t('myOrders.send.id'),
     emptyCylinders > 0 && t('myOrders.send.cylinders', { count: emptyCylinders }),
   ]
     .filter(Boolean)

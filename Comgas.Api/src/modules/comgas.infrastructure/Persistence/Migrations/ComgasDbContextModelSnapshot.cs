@@ -3135,6 +3135,17 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("Cancelled_At");
 
+                    b.Property<string>("CollectorFullName")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("Collector_Full_Name");
+
+                    b.Property<string>("CollectorNationalId")
+                        .HasMaxLength(11)
+                        .HasColumnType("char(11)")
+                        .HasColumnName("Collector_National_ID")
+                        .IsFixedLength();
+
                     b.Property<Guid>("ContractId")
                         .HasColumnType("binary(16)")
                         .HasColumnName("ID_Contract");

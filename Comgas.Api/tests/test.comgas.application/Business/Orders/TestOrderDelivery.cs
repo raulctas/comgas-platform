@@ -59,6 +59,15 @@ public sealed class TestRegisterOrderDeliveryCommandHandler : CommandHandlerTest
     }
 
     [TestMethod]
+    public async Task WhoeverIsNotInTheOrderIsWrittenDown()
+    {
+        await Sut.Handle(Command with { Collector = new() { FullName = " Otra Persona ", NationalId = "87020254321" } }, CancellationToken);
+
+        Assert.AreEqual(("Otra Persona", "87020254321"), (_order.CollectorFullName, _order.CollectorNationalId));
+        VerifyCommitted();
+    }
+
+    [TestMethod]
     public async Task AKnownCylinderDoesNotNeedItsTare()
     {
         var known = Cylinder.Register("LLENO-1", 10, 12.5m);

@@ -64,8 +64,9 @@ public sealed class OrderEmails(
         {
             ["reservationCode"] = order.ReservationCode.Value,
             ["holderName"] = order.Holder.FullName,
-            ["collectedBy"] = order.CollectedBy.FullName,
+            ["collectedBy"] = order.CollectedByName,
             ["onBehalfOf"] = order.Messenger is null ? string.Empty : order.Pickup.FullName,
+            ["anotherWith"] = order.Messenger is null ? order.Pickup.FullName : string.Empty,
             ["pickupPointName"] = point.Name,
             ["pickupPointAddress"] = point.Address.Contains(point.MunicipalityName, StringComparison.OrdinalIgnoreCase)
                 ? point.Address
