@@ -24,7 +24,10 @@ import { Link, NavLink } from 'react-router-dom';
 import { LanguageSelector } from 'components/language-selector';
 import { MENU_SECTIONS, NavigationItem } from 'constants/navigation';
 import { routes } from 'constants/routes';
+import type { ProductType } from 'interfaces/catalog';
+import { localized } from 'libs/format';
 import { useCurrentUser } from 'queries/accounts';
+import { useProducts } from 'queries/catalog';
 
 import styles from './site-menu.module.css';
 
@@ -43,6 +46,12 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   complaints: MessageSquareWarning,
   safety: ShieldCheck,
   faq: CircleHelp,
+};
+
+const PRODUCT_ICONS: Record<ProductType, LucideIcon> = {
+  newCylinder: Cylinder,
+  refill: RefreshCw,
+  installationModule: Wrench,
 };
 
 /** Los apartados con un solo enlace van juntos al final, para no repetir su título. */
@@ -68,8 +77,9 @@ interface SiteMenuProps {
  * idioma, que en escritorio están en la cabecera (Comprar se ve siempre).
  */
 export const SiteMenu = ({ id, onClose }: SiteMenuProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const user = useCurrentUser();
+  const { data: products } = useProducts();
   const titleId = useId();
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -106,13 +116,30 @@ export const SiteMenu = ({ id, onClose }: SiteMenuProps) => {
     }
   };
 
-  const renderItem = (item: NavigationItem) => {
-    const Icon = ITEM_ICONS[item.id];
+  /** Los productos del menú son los que se venden ahora; mientras llegan, los de siempre. */
+  const productItems = products?.map(({ slug, name, type }) => ({
+    id: slug,
+    to: routes.productDetail(slug),
+    icon: PRODUCT_ICONS[type],
+    label: localized(name, i18n.language),
+  }));
+
+  const entriesOf = (items: NavigationItem[]) => {
+    const entries = items.map(({ id, to }) => ({
+      id,
+      to,
+      icon: ITEM_ICONS[id],
+      label: t(`nav.items.${id}`),
+    }));
+    return productItems && items[0].id === 'allProducts' ? [entries[0], ...productItems] : entries;
+  };
+
+  const renderItem = ({ id: itemId, to, icon: Icon, label }: ReturnType<typeof entriesOf>[0]) => {
     return (
-      <li key={item.id}>
-        <NavLink to={item.to} end className={styles.item} onClick={onClose}>
+      <li key={itemId}>
+        <NavLink to={to} end className={styles.item} onClick={onClose}>
           <Icon aria-hidden="true" size={20} />
-          {t(`nav.items.${item.id}`)}
+          {label}
         </NavLink>
       </li>
     );
@@ -167,7 +194,9 @@ export const SiteMenu = ({ id, onClose }: SiteMenuProps) => {
             {MENU_GROUPS.map(({ titleKey, items }) => (
               <section key={titleKey} className={styles.section}>
                 <h2 id={`${titleId}-${titleKey}`}>{t(titleKey)}</h2>
-                <ul aria-labelledby={`${titleId}-${titleKey}`}>{items.map(renderItem)}</ul>
+                <ul aria-labelledby={`${titleId}-${titleKey}`}>
+                  {entriesOf(items).map(renderItem)}
+                </ul>
               </section>
             ))}
           </nav>

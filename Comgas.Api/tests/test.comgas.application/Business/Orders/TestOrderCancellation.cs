@@ -31,7 +31,7 @@ public sealed class TestCancelOrderCommandHandler : CommandHandlerTesterBase<Can
         GetMock<ICylinderRepository>();
         GetMock<IPaymentGateway>();
         GetMock<IPaymentRepository>().Setup(payments => payments.GetCharges(order.Id, CancellationToken)).ReturnsAsync([]);
-        GetMock<IUserRepository>().Setup(users => users.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync([]);
+        GetMock<IUserRepository>().Setup(users => users.GetNames(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync(new Dictionary<Guid, string>());
         var command = new CancelOrderCommand { ReservationCode = order.ReservationCode.Value, Reason = "Se arrepintió", RowVersion = order.RowVersion };
 
         await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(command with { ReservationCode = "nada" }, CancellationToken));
@@ -62,7 +62,7 @@ public sealed class TestRefundOrderCommandHandler : CommandHandlerTesterBase<Ref
         GetMock<IContractRepository>().Setup(contracts => contracts.GetById(_order.ContractId, CancellationToken)).ReturnsAsync(ContractSamples.Family());
         GetMock<ICatalogReadRepository>();
         GetMock<ICylinderRepository>();
-        GetMock<IUserRepository>().Setup(users => users.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync([]);
+        GetMock<IUserRepository>().Setup(users => users.GetNames(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync(new Dictionary<Guid, string>());
         GetMock<IPaymentRepository>().Setup(payments => payments.GetCharges(_order.Id, CancellationToken)).ReturnsAsync([_duplicated, _first]);
         GetMock<IPaymentRepository>().Setup(payments => payments.Insert(It.IsAny<Payment>())).Callback<Payment>(_refunds.Add);
         GetMock<IPaymentGateway>().SetupGet(gateway => gateway.IsAvailable).Returns(true);

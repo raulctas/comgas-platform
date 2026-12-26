@@ -14,7 +14,7 @@ public sealed class TestGetProductsQueryHandler : QueryHandlerTesterBase<GetProd
     [TestMethod]
     public async Task HandleReturnsTheActiveProducts()
     {
-        IReadOnlyList<ProductDto> products = [new(Guid.CreateVersion7(), "recarga-10kg", ProductType.Refill, 10, new MoneyDto(39, "USD"))];
+        IReadOnlyList<ProductDto> products = [new(Guid.CreateVersion7(), "recarga-10kg", new("Recarga", "Refill"), new("Gas", "Gas"), ProductType.Refill, 10, new MoneyDto(39, "USD"))];
         GetMock<ICatalogReadRepository>().Setup(catalog => catalog.GetActiveProducts(CancellationToken)).ReturnsAsync(products);
 
         Assert.AreSame(products, await Sut.Handle(new GetProductsQuery(), CancellationToken));
@@ -27,7 +27,7 @@ public sealed class TestGetProductBySlugQueryHandler : QueryHandlerTesterBase<Ge
     [TestMethod]
     public async Task HandleReturnsTheProduct()
     {
-        var product = new ProductDto(Guid.CreateVersion7(), "recarga-10kg", ProductType.Refill, 10, new MoneyDto(39, "USD"));
+        var product = new ProductDto(Guid.CreateVersion7(), "recarga-10kg", new("Recarga", "Refill"), new("Gas", "Gas"), ProductType.Refill, 10, new MoneyDto(39, "USD"));
         GetMock<ICatalogReadRepository>().Setup(catalog => catalog.FindActiveProductBySlug("recarga-10kg", CancellationToken)).ReturnsAsync(product);
 
         Assert.AreSame(product, await Sut.Handle(new GetProductBySlugQuery("recarga-10kg"), CancellationToken));

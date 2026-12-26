@@ -46,7 +46,7 @@ public sealed class TestManagedOrdersApi
         Assert.AreEqual("Lucía Rodríguez", row.GetProperty("holderFullName").GetString());
         Assert.AreEqual(holder, row.GetProperty("pickupFullName").GetString());
         Assert.AreEqual("+5351234567", row.GetProperty("pickupPhone").GetString());
-        Assert.AreEqual("1 × Cilindro nuevo con 10 kg de GLP", row.GetProperty("productsSummary").GetString());
+        Assert.AreEqual("1 × Cilindro nuevo con gas", row.GetProperty("productsSummary").GetString());
         Assert.AreEqual(105m, row.GetProperty("total").GetProperty("amount").GetDecimal());
         Assert.IsFalse(row.GetProperty("isNotCollected").GetBoolean());
         Assert.IsFalse(string.IsNullOrEmpty(row.GetProperty("pickupPointName").GetString()));

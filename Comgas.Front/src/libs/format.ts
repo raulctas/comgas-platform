@@ -1,4 +1,4 @@
-import type { Money, OpeningHour, WeekDay } from 'interfaces/catalog';
+import type { LocalizedText, Money, OpeningHour, WeekDay } from 'interfaces/catalog';
 
 const WEEK: WeekDay[] = [
   'monday',
@@ -12,6 +12,10 @@ const WEEK: WeekDay[] = [
 
 /** Lunes 5 de enero de 2026, para sacar los nombres de los días con Intl. */
 const MONDAY = Date.UTC(2026, 0, 5, 12);
+
+/** El texto en el idioma de la web. */
+export const localized = ({ es, en }: LocalizedText, language: string) =>
+  language.startsWith('en') ? en : es;
 
 /** Importe con el formato del idioma: "105 US$" en español, "$105" en inglés. */
 export const formatMoney = ({ amount, currency }: Money, language: string) =>

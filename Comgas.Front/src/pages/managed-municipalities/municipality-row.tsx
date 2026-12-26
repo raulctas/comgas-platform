@@ -9,12 +9,20 @@ import { useUpdateCoverage } from 'queries/managed-pickup-points';
 
 import styles from '../managed-orders/managed-orders.module.css';
 
-/** Un municipio con servicio: sus puntos, sus contratos y el botón para quitárselo. */
-export const MunicipalityRow = ({ municipality }: { municipality: ManagedMunicipality }) => {
+/** Un municipio: sus puntos, sus contratos y el botón para darle o quitarle el servicio. */
+export const MunicipalityRow = ({
+  municipality,
+  onAdded,
+}: {
+  municipality: ManagedMunicipality;
+  onAdded: (municipality: ManagedMunicipality) => void;
+}) => {
   const { t } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);
   const update = useUpdateCoverage();
-  const { id, name, provinceName, openPoints, contracts } = municipality;
+  const { id, name, provinceName, isActive, openPoints, contracts } = municipality;
+  const servedStatus = openPoints > 0 ? 'served' : 'missingPoint';
+  const servedStyle = openPoints > 0 ? styles.ready : styles.pending;
 
   return (
     <li className={`${styles.row} ${styles.product}`}>
@@ -27,8 +35,8 @@ export const MunicipalityRow = ({ municipality }: { municipality: ManagedMunicip
             {t('managedMunicipalities.contracts', { count: contracts })}
           </span>
         </div>
-        <span className={`${styles.status} ${openPoints > 0 ? styles.ready : styles.pending}`}>
-          {t(`managedMunicipalities.${openPoints > 0 ? 'served' : 'missingPoint'}`)}
+        <span className={`${styles.status} ${isActive ? servedStyle : styles.closed}`}>
+          {t(`managedMunicipalities.${isActive ? servedStatus : 'notServed'}`)}
         </span>
       </div>
 
@@ -57,7 +65,7 @@ export const MunicipalityRow = ({ municipality }: { municipality: ManagedMunicip
         </div>
       ) : (
         <div className={styles.actions}>
-          {openPoints === 0 && (
+          {isActive && openPoints === 0 && (
             <ButtonLink
               variant="outline"
               to={`${routes.accountPickupPointNew}?municipality=${id}`}
@@ -66,16 +74,29 @@ export const MunicipalityRow = ({ municipality }: { municipality: ManagedMunicip
               {t('managedPoints.add')}
             </ButtonLink>
           )}
-          <Button
-            variant="ghost"
-            aria-label={t('managedMunicipalities.removeOf', { name })}
-            onClick={() => {
-              update.reset();
-              setIsConfirming(true);
-            }}
-          >
-            {t('managedMunicipalities.remove')}
-          </Button>
+          {isActive ? (
+            <Button
+              variant="ghost"
+              aria-label={t('managedMunicipalities.removeOf', { name })}
+              onClick={() => {
+                update.reset();
+                setIsConfirming(true);
+              }}
+            >
+              {t('managedMunicipalities.remove')}
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              aria-label={t('managedMunicipalities.addOf', { name })}
+              isLoading={update.isPending}
+              onClick={() =>
+                update.mutate({ id, isActive: true }, { onSuccess: () => onAdded(municipality) })
+              }
+            >
+              {t('managedMunicipalities.add')}
+            </Button>
+          )}
         </div>
       )}
     </li>

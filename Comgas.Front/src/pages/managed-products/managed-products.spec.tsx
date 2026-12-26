@@ -14,7 +14,9 @@ const usd = (amount: number) => ({ amount, currencyId: 'USD' });
 const refill = {
   productId: 'p-2',
   slug: 'recarga-10kg',
-  name: 'Recarga',
+  name: { es: 'Recarga de 10 kg', en: '10 kg refill' },
+  description: { es: 'Gas para tu cilindro.', en: 'Gas for your cylinder.' },
+  type: 'Refill',
   price: usd(39),
   isActive: true,
   rowVersion: 4,
@@ -22,7 +24,9 @@ const refill = {
 const kit = {
   productId: 'p-3',
   slug: 'modulo-instalacion',
-  name: 'Módulo',
+  name: { es: 'Módulo de instalación', en: 'Installation kit' },
+  description: { es: 'Regulador y manguera.', en: 'Regulator and hose.' },
+  type: 'InstallationModule',
   price: usd(20),
   isActive: false,
   rowVersion: 1,
@@ -30,7 +34,7 @@ const kit = {
 
 const change = {
   productChangeId: 'c-1',
-  productSlug: 'recarga-10kg',
+  productName: { es: 'Recarga de 10 kg', en: '10 kg refill' },
   changedAt: '2026-12-22T14:00:00Z',
   authorName: 'Una Administradora',
   priceFrom: usd(35),
@@ -192,6 +196,106 @@ describe('ManagedProducts', () => {
     await user.click(await screen.findByRole('button', { name: /^Dejar de vender Recarga/ }));
     await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
     expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it('se filtran los que están en venta y los que no', async () => {
+    const user = userEvent.setup();
+    mockApi();
+    renderPage();
+
+    const filter = await screen.findByRole('combobox', { name: /estado/i });
+    await user.selectOptions(filter, 'No se vende (1)');
+    expect(screen.getByText('1 producto')).toBeInTheDocument();
+    expect(screen.queryByText('Recarga de 10 kg')).not.toBeInTheDocument();
+    await user.selectOptions(filter, 'En venta (1)');
+    expect(screen.getByText('Recarga de 10 kg')).toBeInTheDocument();
+    await user.selectOptions(filter, 'Todos los estados (2)');
+    expect(screen.getByText('2 productos')).toBeInTheDocument();
+  });
+
+  it('añade un producto, y si falla lo explica sin perder lo escrito', async () => {
+    const user = userEvent.setup();
+    mockApi();
+    const post = vi.spyOn(apiClient, 'post').mockRejectedValueOnce(new ApiError(500));
+    const { container } = renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Añadir un producto' }));
+    await user.type(screen.getByRole('textbox', { name: /^Nombre(?! en)/ }), ' Manguera ');
+    await user.type(screen.getByRole('textbox', { name: /^Descripción(?! en)/ }), 'Dos metros.');
+    await user.type(screen.getByRole('textbox', { name: /^Nombre en inglés/ }), 'Hose');
+    await user.type(screen.getByRole('textbox', { name: /^Descripción en inglés/ }), 'Two metres.');
+    await user.type(screen.getByRole('textbox', { name: /^Precio/ }), 'gratis');
+    const submit = screen.getByRole('button', { name: 'Añadir el producto' });
+    await user.click(submit);
+    expect(screen.getByText(/Escribe un precio entre/)).toBeInTheDocument();
+    expect(post).not.toHaveBeenCalled();
+    expect(await axe(container)).toHaveNoViolations();
+
+    await user.clear(screen.getByRole('textbox', { name: /^Precio/ }));
+    await user.type(screen.getByRole('textbox', { name: /^Precio/ }), '8,50');
+    await user.click(submit);
+    expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
+    post.mockResolvedValue({ data: {} });
+    await user.click(submit);
+
+    expect(await screen.findByText('Manguera: producto añadido.')).toBeInTheDocument();
+    expect(post).toHaveBeenLastCalledWith('/management/products', {
+      name: 'Manguera',
+      description: 'Dos metros.',
+      nameEnglish: 'Hose',
+      descriptionEnglish: 'Two metres.',
+      type: 'InstallationModule',
+      price: 8.5,
+    });
+  });
+
+  it('corrige el nombre y la descripción, y avisa si otra persona lo cambió antes', async () => {
+    const user = userEvent.setup();
+    mockApi();
+    const put = vi.spyOn(apiClient, 'put').mockRejectedValueOnce(new ApiError(409));
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Editar: Recarga de 10 kg' }));
+    const name = screen.getByRole('textbox', { name: /^Nombre(?! en)/ });
+    await user.clear(name);
+    await user.type(name, 'Recarga{Enter}');
+    expect(await screen.findByText(/Otra persona cambió este producto/)).toBeInTheDocument();
+    put.mockResolvedValue({ data: {} });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('Guardado.')).toBeInTheDocument();
+    expect(put).toHaveBeenLastCalledWith('/management/products/p-2/texts', {
+      name: 'Recarga',
+      description: 'Gas para tu cilindro.',
+      nameEnglish: '10 kg refill',
+      descriptionEnglish: 'Gas for your cylinder.',
+      rowVersion: 4,
+    });
+  });
+
+  it('elimina un producto después de confirmarlo', async () => {
+    const user = userEvent.setup();
+    const products = [refill, kit];
+    mockApi({ products: () => [...products] });
+    const remove = vi.spyOn(apiClient, 'delete').mockRejectedValueOnce(new ApiError(500));
+    renderPage();
+
+    const ask = { name: 'Eliminar: Recarga de 10 kg' };
+    await user.click(await screen.findByRole('button', ask));
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(remove).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', ask));
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }));
+    expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
+    remove.mockImplementation(async () => {
+      products.shift();
+      return { data: undefined };
+    });
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }));
+
+    expect(await screen.findByText('Recarga de 10 kg: producto eliminado.')).toBeInTheDocument();
+    expect(remove).toHaveBeenLastCalledWith('/management/products/p-2');
+    expect(await screen.findByText('1 producto')).toBeInTheDocument();
   });
 
   it('avisa si no se pueden cargar', async () => {

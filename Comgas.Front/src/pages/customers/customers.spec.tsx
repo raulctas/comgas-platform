@@ -32,8 +32,9 @@ const contract = (contractNumber: string, ordersQuantity: number, openOrdersQuan
 const customers = [
   {
     customerId: 'c-1',
-    hasAccount: true,
-    isEmailConfirmed: true,
+    status: 'Active',
+    countryId: 'ES',
+    languageCode: 'es',
     fullName: 'Ana López',
     email: 'ana@example.com',
     phone: '+53 5 123 4567',
@@ -41,8 +42,9 @@ const customers = [
   },
   {
     customerId: 'c-2',
-    hasAccount: true,
-    isEmailConfirmed: false,
+    status: 'Unconfirmed',
+    countryId: 'CU',
+    languageCode: 'en',
     fullName: 'Berta Gil',
     email: 'berta@example.com',
     phone: null,
@@ -50,8 +52,9 @@ const customers = [
   },
   {
     customerId: 'c-3',
-    hasAccount: false,
-    isEmailConfirmed: false,
+    status: 'WithoutAccount',
+    countryId: null,
+    languageCode: null,
     fullName: 'Carlos Ruiz',
     email: 'carlos@example.com',
     phone: '+5355000003',
@@ -172,10 +175,115 @@ describe('Customers', () => {
     expect(lastParams()).toMatchObject({ pageIndex: 1 });
 
     await user.type(screen.getByRole('searchbox', { name: /Buscar por nombre/ }), ' nadie {Enter}');
-    expect(await screen.findByText('No hay clientes con esa búsqueda.')).toBeInTheDocument();
+    expect(await screen.findByText('No hay clientes con esos filtros.')).toBeInTheDocument();
     expect(lastParams()).toMatchObject({ search: 'nadie', pageIndex: 0 });
-    await user.click(screen.getByRole('button', { name: 'Quitar la búsqueda' }));
+    await user.click(screen.getByRole('button', { name: 'Quitar los filtros' }));
     expect(await screen.findByText('Ana López')).toBeInTheDocument();
+  });
+
+  it('el gestor busca y filtra, pero no puede añadir, editar ni eliminar', async () => {
+    const user = userEvent.setup();
+    const get = mockApi('Manager', () => page(customers));
+    renderAt('/account/customers');
+
+    expect(await screen.findByText('Ana López')).toBeInTheDocument();
+    for (const name of [/Añadir/, /Editar/, /Eliminar/, /acceso/, /Confirmar/]) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+    await user.selectOptions(screen.getByRole('combobox', { name: /estado/i }), 'Unconfirmed');
+    await vi.waitFor(() =>
+      expect((get.mock.lastCall?.[1] as { params: object }).params).toMatchObject({
+        status: 'Unconfirmed',
+        pageIndex: 0,
+      }),
+    );
+  });
+
+  it('el administrador añade un cliente, y le explica si el correo ya existe', async () => {
+    const user = userEvent.setup();
+    mockApi('Administrator', () => page(customers));
+    const post = vi
+      .spyOn(apiClient, 'post')
+      .mockRejectedValueOnce(new ApiError(409, { code: 'Duplicated' }));
+    const { container } = renderAt('/account/customers');
+
+    await user.click(await screen.findByRole('button', { name: 'Añadir un cliente' }));
+    await user.type(screen.getByRole('textbox', { name: /Nombre/ }), ' Rosa Gil ');
+    await user.type(screen.getByRole('textbox', { name: /Correo/ }), 'rosa@example.com');
+    await user.selectOptions(screen.getByRole('combobox', { name: /País/ }), 'ES');
+    expect(await axe(container)).toHaveNoViolations();
+    const invite = screen.getByRole('button', { name: 'Añadir y enviar la invitación' });
+    await user.click(invite);
+    expect(await screen.findByText('Ya hay una cuenta con ese correo.')).toBeInTheDocument();
+    post.mockResolvedValue({ data: {} });
+    await user.click(invite);
+
+    expect(await screen.findByText(/^Rosa Gil: cuenta creada/)).toBeInTheDocument();
+    expect(post).toHaveBeenLastCalledWith('/management/customers', {
+      fullName: 'Rosa Gil',
+      email: 'rosa@example.com',
+      phone: null,
+      countryId: 'ES',
+      languageCode: 'es',
+    });
+  });
+
+  it('el administrador corrige sus datos', async () => {
+    const user = userEvent.setup();
+    mockApi('Administrator', () => page(customers));
+    const put = vi.spyOn(apiClient, 'put').mockResolvedValue({ data: undefined });
+    renderAt('/account/customers');
+
+    await user.click(await screen.findByRole('button', { name: 'Editar: Ana López' }));
+    expect(screen.getByText(/se corrigen en la ficha del contrato/)).toBeInTheDocument();
+    const email = screen.getByRole('textbox', { name: /Correo/ });
+    await user.clear(email);
+    await user.type(email, 'nueva@example.com');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('Ana López: datos guardados.')).toBeInTheDocument();
+    expect(put).toHaveBeenCalledWith(
+      '/management/customers/c-1',
+      expect.objectContaining({ email: 'nueva@example.com', countryId: 'ES', languageCode: 'es' }),
+    );
+  });
+
+  it('el administrador confirma el correo, quita y devuelve el acceso y elimina', async () => {
+    const user = userEvent.setup();
+    const blocked = {
+      ...customers[1],
+      customerId: 'c-4',
+      fullName: 'Darío Paz',
+      status: 'Blocked',
+    };
+    const invited = { ...customers[1], customerId: 'c-5', fullName: 'Eva Sol', status: 'Invited' };
+    mockApi('Administrator', () => page([...customers, blocked, invited]));
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: undefined });
+    const put = vi.spyOn(apiClient, 'put').mockResolvedValue({ data: undefined });
+    const remove = vi
+      .spyOn(apiClient, 'delete')
+      .mockRejectedValueOnce(new ApiError(409, { code: 'CustomerHasPendingOrders' }))
+      .mockResolvedValue({ data: undefined });
+    renderAt('/account/customers');
+    const run = async (action: string, name: string, done: RegExp) => {
+      await user.click(await screen.findByRole('button', { name: `${action}: ${name}` }));
+      await user.click(screen.getByRole('button', { name: action }));
+      expect(await screen.findByText(done)).toBeInTheDocument();
+    };
+
+    await run('Confirmar el correo', 'Berta Gil', /^Berta Gil: correo confirmado/);
+    expect(post).toHaveBeenLastCalledWith('/management/customers/c-2/email-confirmation');
+    await run('Reenviar la invitación', 'Eva Sol', /^Eva Sol: invitación enviada/);
+    expect(post).toHaveBeenLastCalledWith('/management/customers/c-5/invitations');
+    await run('Quitar el acceso', 'Ana López', /^Ana López: ya no tiene acceso/);
+    expect(put).toHaveBeenLastCalledWith('/management/customers/c-1/access', { isActive: false });
+    await run('Devolver el acceso', 'Darío Paz', /^Darío Paz: vuelve a tener/);
+    expect(put).toHaveBeenLastCalledWith('/management/customers/c-4/access', { isActive: true });
+    await run('Eliminar', 'Ana López', /Tiene pedidos abiertos o dinero por devolver/);
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }));
+    expect(await screen.findByText('Ana López: cuenta eliminada.')).toBeInTheDocument();
+    expect(remove).toHaveBeenLastCalledWith('/management/customers/c-1');
+    expect(screen.queryByRole('button', { name: /Carlos Ruiz/ })).not.toBeInTheDocument();
   });
 
   it('avisa si no se pueden cargar o si aún no hay ninguno', async () => {
@@ -199,14 +307,82 @@ describe('Managers', () => {
     const { container } = renderAt('/account/managers');
 
     expect(await screen.findByText('Perucho Pérez')).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
-    expect(screen.queryByText('Una Administradora')).not.toBeInTheDocument();
-    expect(screen.getByText('Activo')).toBeInTheDocument();
-    expect(screen.getByText('Invitación pendiente')).toBeInTheDocument();
-    expect(screen.getByText('De baja')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
+    expect(screen.getByText('Una Administradora')).toBeInTheDocument();
+    expect(screen.getAllByText('Activo', { selector: 'span' })).toHaveLength(2);
+    expect(screen.getByText('Invitación pendiente', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByText('De baja', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByText(/Último acceso: 22 dic 2026/)).toBeInTheDocument();
-    expect(screen.getAllByText('Todavía no ha entrado')).toHaveLength(2);
+    expect(screen.getAllByText(/Todavía no ha entrado/)).toHaveLength(3);
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('se buscan sin acentos y se filtran por estado', async () => {
+    const user = userEvent.setup();
+    mockApi('Administrator', () => staff);
+    renderAt('/account/managers');
+
+    await user.type(await screen.findByRole('searchbox'), 'perez{Enter}');
+    expect(await screen.findAllByRole('listitem')).toHaveLength(1);
+    await user.selectOptions(screen.getByRole('combobox', { name: /estado/i }), 'Inactive');
+    expect(await screen.findByText('No hay gestores con esos filtros.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quitar los filtros' }));
+    expect(await screen.findAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('se añaden, se editan y se eliminan', async () => {
+    const user = userEvent.setup();
+    mockApi('Administrator', () => staff);
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: {} });
+    const put = vi.spyOn(apiClient, 'put').mockResolvedValue({ data: undefined });
+    const remove = vi.spyOn(apiClient, 'delete').mockResolvedValue({ data: undefined });
+    renderAt('/account/managers');
+
+    await user.click(await screen.findByRole('button', { name: 'Añadir un gestor' }));
+    await user.type(screen.getByRole('textbox', { name: /Nombre/ }), 'Gestor Dos');
+    await user.type(screen.getByRole('textbox', { name: /Correo/ }), 'dos@comgas.example');
+    await user.click(screen.getByRole('button', { name: 'Añadir y enviar la invitación' }));
+    expect(await screen.findByText(/^Gestor Dos: cuenta creada/)).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/management/staff-members', {
+      fullName: 'Gestor Dos',
+      email: 'dos@comgas.example',
+      role: 'Manager',
+      languageCode: 'es',
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Editar: Nuevo Gestor' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: /Rol/ }), 'Administrator');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText('Nuevo Gestor: datos guardados.')).toBeInTheDocument();
+    expect(put).toHaveBeenCalledWith('/management/staff-members/m-2', {
+      fullName: 'Nuevo Gestor',
+      email: 'nuevo@comgas.example',
+      role: 'Administrator',
+    });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Quitar el doble factor: Una Administradora' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Quitar el doble factor' }));
+    expect(await screen.findByText(/doble factor quitado/)).toBeInTheDocument();
+    expect(remove).toHaveBeenLastCalledWith('/management/staff-members/a-1/two-factor');
+
+    await user.click(screen.getByRole('button', { name: 'Eliminar: Antiguo Gestor' }));
+    expect(screen.getByText(/sigue en el historial con su nombre/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }));
+    expect(await screen.findByText('Antiguo Gestor: cuenta eliminada.')).toBeInTheDocument();
+    expect(remove).toHaveBeenLastCalledWith('/management/staff-members/m-3');
+  });
+
+  it('con la propia cuenta solo se corrigen los datos', async () => {
+    const user = userEvent.setup();
+    mockApi('Administrator', () => [{ ...staff[3], userId: 'u-1' }]);
+    renderAt('/account/managers');
+
+    await user.click(await screen.findByRole('button', { name: 'Editar: Una Administradora' }));
+    expect(screen.queryByRole('combobox', { name: /Rol/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('button', { name: /Eliminar|acceso/ })).not.toBeInTheDocument();
   });
 
   it('avisa si no se pueden cargar o si no hay ninguno', async () => {

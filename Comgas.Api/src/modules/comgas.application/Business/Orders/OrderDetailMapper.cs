@@ -34,6 +34,7 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentRe
             [.. order.Lines.Select(line => new OrderLineDto(
                 line.ProductId,
                 line.ProductSlug,
+                new LocalizedTextDto(line.ProductName, line.ProductNameEnglish),
                 line.ProductType,
                 new MoneyDto(line.UnitPriceAmount, currency),
                 line.ItemsQuantity,

@@ -32,7 +32,7 @@ public sealed class GetPurchaseOptionsQueryHandler(
             contract?.PreferredPickupPointId,
             contract?.PreferredContactId,
             held,
-            [.. products.Select(product => new PurchaseOptionDto(product.ProductId, product.Slug, product.Type, product.Price, ContractPurchaseRules.MaxItems(product.Type, held)))],
+            [.. products.Select(product => new PurchaseOptionDto(product.ProductId, product.Slug, product.Name, product.Type, product.Price, ContractPurchaseRules.MaxItems(product.Type, held)))],
             gateway.IsAvailable);
     }
 }

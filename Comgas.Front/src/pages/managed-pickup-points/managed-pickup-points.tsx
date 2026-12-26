@@ -1,12 +1,14 @@
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { ButtonLink } from 'components/button';
 import { PageLoader } from 'components/page-loader';
+import { SelectField } from 'components/select-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
+import type { ManagedPickupPoint } from 'interfaces/managed-pickup-points';
 import { StaffOnly } from 'pages/managed-orders';
 import { useManagedPickupPoints } from 'queries/managed-pickup-points';
 
@@ -14,9 +16,18 @@ import { PickupPointRow } from './pickup-point-row';
 
 import styles from '../managed-orders/managed-orders.module.css';
 
+const FILTERS: Record<string, (point: ManagedPickupPoint) => boolean> = {
+  open: (point) => point.isActive,
+  closed: (point) => !point.isActive,
+  provisional: (point) => point.isProvisional,
+};
+
 const PointsList = () => {
   const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
   const points = useManagedPickupPoints();
+  const status = Object.keys(FILTERS).find((key) => key === params.get('status')) ?? '';
+  const found = status ? points.data?.filter(FILTERS[status]) : points.data;
   /** Nombre del punto que se acaba de guardar en su ficha. */
   const saved = (useLocation().state as { saved?: string } | null)?.saved;
   usePageTitle(t('managedPoints.title'));
@@ -33,11 +44,25 @@ const PointsList = () => {
       {saved && <Alert variant="success">{t('managedPoints.saved', { name: saved })}</Alert>}
       {points.isPending && <PageLoader label={t('managedPoints.loading')} />}
       {points.isError && <Alert variant="error">{t('managedPoints.error')}</Alert>}
-      {points.data && (
+      {points.data && found && (
         <>
-          <p className={styles.count}>{t('managedPoints.count', { count: points.data.length })}</p>
+          <div className={styles.narrow}>
+            <SelectField
+              label={t('managedOrders.filters.status')}
+              placeholder={`${t('managedOrders.filters.all')} (${points.data.length})`}
+              value={status}
+              options={Object.entries(FILTERS).map(([value, matches]) => ({
+                value,
+                label: `${t(`managedPoints.filters.${value}`)} (${points.data.filter(matches).length})`,
+              }))}
+              onChange={({ target }) => setParams(target.value ? { status: target.value } : {})}
+            />
+          </div>
+          <p className={styles.count} role="status">
+            {t('managedPoints.count', { count: found.length })}
+          </p>
           <ul className={styles.list}>
-            {points.data.map((point) => (
+            {found.map((point) => (
               <PickupPointRow key={point.id} point={point} />
             ))}
           </ul>

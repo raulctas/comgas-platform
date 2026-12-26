@@ -158,7 +158,6 @@
     "items": {
       "cilindro-nuevo-10kg": {
         "name": "Cilindro nuevo con gas",
-        "description": "Un cilindro nuevo con 10 kg de gas licuado. El cilindro pasa a ser tuyo.",
         "audience": "Para familias y negocios, hasta dos por pedido.",
         "priceUnit": "cilindro con 10 kg",
         "includes": [
@@ -169,7 +168,6 @@
       },
       "recarga-10kg": {
         "name": "Recarga de 10 kg",
-        "description": "Entregas tu cilindro vacío y te llevas uno lleno. Solo pagas el gas.",
         "audience": "Para quien ya tiene cilindro propio.",
         "priceUnit": "por recarga",
         "includes": [
@@ -180,7 +178,6 @@
       },
       "modulo-instalacion": {
         "name": "Módulo de instalación",
-        "description": "El módulo para conectar el cilindro a tu cocina con seguridad.",
         "audience": "Para familias y negocios, solo o junto con el gas.",
         "priceUnit": "por módulo",
         "includes": [
@@ -1485,19 +1482,27 @@
     "loading": "Cargando los clientes…",
     "error": "No se han podido cargar los clientes. Inténtalo de nuevo.",
     "empty": "Todavía no hay clientes.",
-    "notFound": "No hay clientes con esa búsqueda.",
-    "clear": "Quitar la búsqueda",
+    "notFound": "No hay clientes con esos filtros.",
     "count_one": "{{count}} cliente",
     "count_other": "{{count}} clientes",
     "noContract": "Sin contrato",
     "inactiveContract": "Contrato no activo",
-    "noAccount": "Sin cuenta en la web",
-    "unconfirmed": "Correo sin confirmar",
     "noOrders": "Sin pedidos",
     "orders_one": "{{count}} pedido",
     "orders_other": "{{count}} pedidos",
     "openOrders_one": "{{count}} abierto",
-    "openOrders_other": "{{count}} abiertos"
+    "openOrders_other": "{{count}} abiertos",
+    "add": "Añadir un cliente",
+    "new": "Cliente nuevo",
+    "emailHint": "Es con lo que entra. Si lo cambias, tendrá que confirmar el nuevo.",
+    "contractHint": "Aquí se cambia su cuenta. Los datos del contrato se corrigen en la ficha del contrato.",
+    "status": {
+      "Active": "Activo",
+      "Unconfirmed": "Correo sin confirmar",
+      "Invited": "Invitación pendiente",
+      "Blocked": "Bloqueado",
+      "WithoutAccount": "Sin cuenta en la web"
+    }
   },
   "managers": {
     "title": "Gestores",
@@ -1508,8 +1513,69 @@
     "neverLoggedIn": "Todavía no ha entrado",
     "status": {
       "Active": "Activo",
-      "Pending": "Invitación pendiente",
+      "Invited": "Invitación pendiente",
       "Inactive": "De baja"
+    },
+    "add": "Añadir un gestor",
+    "new": "Gestor nuevo",
+    "search": "Buscar por nombre o correo",
+    "notFound": "No hay gestores con esos filtros.",
+    "you": "tú",
+    "role": "Rol",
+    "roleHint": "Un administrador también gestiona precios, puntos de entrega, clientes y gestores.",
+    "roles": {
+      "Manager": "Gestor",
+      "Administrator": "Administrador"
+    },
+    "emailHint": "Es con lo que entra.",
+    "twoFactor": "Doble factor activado"
+  },
+  "people": {
+    "edit": "Editar",
+    "editOf": "Editar: {{name}}",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "invite": "Añadir y enviar la invitación",
+    "inviteHint": "Le llegará un enlace para crear su contraseña, que vale 48 horas.",
+    "language": "Idioma de sus correos",
+    "saved": "{{name}}: datos guardados.",
+    "invited": "{{name}}: cuenta creada. Le hemos enviado la invitación.",
+    "actions": {
+      "resendInvitation": "Reenviar la invitación",
+      "confirmEmail": "Confirmar el correo",
+      "disableTwoFactor": "Quitar el doble factor",
+      "block": "Quitar el acceso",
+      "unblock": "Devolver el acceso",
+      "delete": "Eliminar"
+    },
+    "confirm": {
+      "resendInvitation": "{{name}} recibirá otro enlace para crear su contraseña. El anterior dejará de valer.",
+      "confirmEmail": "Hazlo solo si sabes que ese correo es de {{name}}.",
+      "disableTwoFactor": "{{name}} entrará solo con su contraseña hasta que vuelva a activarlo. Se cerrarán sus sesiones.",
+      "block": "{{name}} no podrá entrar hasta que le devuelvas el acceso. Se cerrarán sus sesiones.",
+      "unblock": "{{name}} podrá volver a entrar.",
+      "customers": {
+        "delete": "{{name}} perderá su cuenta y sus personas de recogida, y no se podrá recuperar desde el panel. Si tiene pedidos, se conservan y su contrato se da de baja."
+      },
+      "staff-members": {
+        "delete": "{{name}} perderá su cuenta y no se podrá recuperar desde el panel. Lo que hizo sigue en el historial con su nombre."
+      }
+    },
+    "done": {
+      "resendInvitation": "{{name}}: invitación enviada.",
+      "confirmEmail": "{{name}}: correo confirmado.",
+      "disableTwoFactor": "{{name}}: doble factor quitado.",
+      "block": "{{name}}: ya no tiene acceso.",
+      "unblock": "{{name}}: vuelve a tener acceso.",
+      "delete": "{{name}}: cuenta eliminada."
+    },
+    "errors": {
+      "duplicated": "Ya hay una cuenta con ese correo.",
+      "pendingOrders": "Tiene pedidos abiertos o dinero por devolver. Termínalos antes de eliminarlo.",
+      "invitationAccepted": "Ya ha creado su contraseña: no necesita otra invitación.",
+      "notFound": "Esta cuenta ya no existe.",
+      "conflict": "Alguien cambió esta cuenta a la vez. Vuelve a intentarlo.",
+      "generic": "No se ha podido hacer. Inténtalo de nuevo."
     }
   },
   "managedProducts": {
@@ -1536,7 +1602,8 @@
       "price": "{{name}} pasará de {{from}} a {{to}}.",
       "stop": "{{name}} dejará de verse en la web y no se podrá comprar. Podrás volver a venderlo cuando quieras.",
       "resume": "{{name}} volverá a verse en la web y se podrá comprar.",
-      "submit": "Confirmar el cambio"
+      "submit": "Confirmar el cambio",
+      "delete": "{{name}} dejará de venderse y desaparecerá del panel y de los puntos de entrega. Los pedidos ya hechos lo conservan. Si solo quieres pausarlo, usa «Dejar de vender»."
     },
     "changes": {
       "title": "Registro de cambios",
@@ -1546,7 +1613,29 @@
       "stopped": "dejó de venderse",
       "resumed": "volvió a venderse"
     },
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "add": "Añadir un producto",
+    "new": "Producto nuevo",
+    "newLead": "Se verá en la web en unos minutos y se podrá comprar en todos los puntos de entrega. Puedes quitarlo de alguno desde «Puntos de entrega».",
+    "created": "{{name}}: producto añadido.",
+    "deleted": "{{name}}: producto eliminado.",
+    "count_one": "{{count}} producto",
+    "count_other": "{{count}} productos",
+    "types": {
+      "InstallationModule": "Accesorio (módulo, manguera…)",
+      "NewCylinderWithGas": "Cilindro nuevo con 10 kg de gas",
+      "Refill": "Recarga de 10 kg, a cambio de un cilindro vacío"
+    },
+    "form": {
+      "type": "Tipo",
+      "typeHint": "De él dependen los límites de compra y la entrega. No se puede cambiar después.",
+      "name": "Nombre",
+      "description": "Descripción",
+      "nameEnglish": "Nombre en inglés",
+      "descriptionEnglish": "Descripción en inglés",
+      "price": "Precio ({{currency}})",
+      "create": "Añadir el producto"
+    }
   },
   "managedPoints": {
     "title": "Puntos de entrega",
@@ -1609,7 +1698,12 @@
       "products": "Marca al menos un producto.",
       "review": "Revisa los campos marcados."
     },
-    "noService": "Municipio sin servicio"
+    "noService": "Municipio sin servicio",
+    "filters": {
+      "open": "Abiertos",
+      "closed": "Cerrados",
+      "provisional": "Con datos provisionales"
+    }
   },
   "managedMunicipalities": {
     "title": "Municipios con servicio",
@@ -1620,8 +1714,6 @@
     "count_one": "{{count}} municipio con servicio",
     "count_other": "{{count}} municipios con servicio",
     "addTitle": "Dar servicio en otro municipio",
-    "province": "Provincia",
-    "chooseProvince": "Elige una provincia",
     "add": "Dar servicio",
     "added": "{{name}} ya tiene servicio y se puede contratar.",
     "addedWithoutPoint": "{{name}} ya tiene servicio. Para que se pueda contratar, añade un punto de entrega.",
@@ -1634,7 +1726,19 @@
     "addPointIn": "Añadir un punto en {{name}}",
     "remove": "Quitar el servicio",
     "removeOf": "Quitar el servicio en {{name}}",
-    "confirmRemove": "En {{name}} no se podrá contratar y sus puntos de entrega dejarán de verse en la web. Los contratos y los pedidos que ya hay siguen adelante. Podrás volver a dar servicio cuando quieras."
+    "confirmRemove": "En {{name}} no se podrá contratar y sus puntos de entrega dejarán de verse en la web. Los contratos y los pedidos que ya hay siguen adelante. Podrás volver a dar servicio cuando quieras.",
+    "notServed": "Sin servicio",
+    "addOf": "Dar servicio en {{name}}",
+    "countFound_one": "{{count}} municipio",
+    "countFound_other": "{{count}} municipios",
+    "filters": {
+      "withService": "Con servicio",
+      "missingPoint": "Con servicio, falta un punto",
+      "withoutService": "Sin servicio",
+      "all": "Todos",
+      "province": "Filtrar por provincia",
+      "allProvinces": "Todas las provincias"
+    }
   },
   "managedContract": {
     "title": "Contrato {{number}}",

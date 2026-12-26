@@ -10,7 +10,7 @@ import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
 import type { PickupPoint, PurchaseOptions } from 'interfaces/catalog';
 import { ApiError } from 'libs/api/api-error';
-import { formatMoney } from 'libs/format';
+import { formatMoney, localized } from 'libs/format';
 import { loadPurchase, savePurchase, type StoredPurchase } from 'libs/purchase-storage';
 import { CurrentUser, useCurrentUser } from 'queries/accounts';
 import { type Contact, useContacts } from 'queries/contacts';
@@ -214,10 +214,10 @@ const Purchase = (props: PurchaseProps) => {
 
   // Nunca más de lo que se puede comprar ahora: puede cambiar mientras tanto, por ejemplo, con otra compra.
   const summaryLines: OrderSummaryLine[] = options.options.flatMap(
-    ({ productId, slug, price, maxQuantity }) => {
+    ({ productId, name, price, maxQuantity }) => {
       const quantity = Math.min(chosen[productId] ?? 0, maxQuantity);
       return quantity > 0
-        ? [{ id: productId, name: t(`products.items.${slug}.name`), quantity, unitPrice: price }]
+        ? [{ id: productId, name: localized(name, i18n.language), quantity, unitPrice: price }]
         : [];
     },
   );

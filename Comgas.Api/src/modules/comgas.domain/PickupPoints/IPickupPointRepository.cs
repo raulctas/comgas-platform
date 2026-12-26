@@ -6,6 +6,8 @@ public interface IPickupPointRepository : IRepository<PickupPoint>
 {
     Task<PickupPoint?> FindByCode(string code, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<PickupPoint>> GetAll(CancellationToken cancellationToken);
+
     /// <summary>El orden de un punto nuevo: detrás de todos.</summary>
     Task<int> NextSortOrder(CancellationToken cancellationToken);
 

@@ -1,0 +1,8 @@
+subject: Your Energy Comgas account
+action: Create my password | {inviteUrl}
+---
+Hello {fullName},
+
+We have created an Energy Comgas account for you, so you can buy gas and follow your orders. Use the button below to create your password.
+
+The link can be used once and is valid for 48 hours. If you were not expecting this email, you can ignore it.

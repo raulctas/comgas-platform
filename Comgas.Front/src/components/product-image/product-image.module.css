@@ -8,3 +8,16 @@
   width: 100%;
   height: auto;
 }
+
+/* Un producto sin foto. */
+.placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  color: var(--color-text-muted);
+}
+
+.placeholder svg {
+  width: 25%;
+  height: auto;
+}

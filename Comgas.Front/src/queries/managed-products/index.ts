@@ -1,1 +1,8 @@
-export { useManagedProducts, useProductChanges, useUpdateProduct } from './use-managed-products';
+export {
+  useCreateProduct,
+  useDeleteProduct,
+  useManagedProducts,
+  useProductChanges,
+  useUpdateProduct,
+  useUpdateProductTexts,
+} from './use-managed-products';

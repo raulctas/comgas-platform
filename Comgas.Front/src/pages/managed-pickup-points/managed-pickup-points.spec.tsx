@@ -42,10 +42,12 @@ const boyeros = {
   isActive: false,
   openOrdersQuantity: 0,
 };
-const product = (productId: string, slug: string, isActive: boolean) => ({
+const product = (productId: string, slug: string, name: string, isActive: boolean) => ({
   productId,
   slug,
-  name: slug,
+  name: { es: name, en: name },
+  description: { es: name, en: name },
+  type: 'Refill',
   price: { amount: 39, currencyId: 'USD' },
   isActive,
   rowVersion: 1,
@@ -83,7 +85,10 @@ const mockApi = ({
     }
     if (url === '/management/products') {
       return {
-        data: [product('p-2', 'recarga-10kg', true), product('p-3', 'modulo-instalacion', false)],
+        data: [
+          product('p-2', 'recarga-10kg', 'Recarga de 10 kg', true),
+          product('p-3', 'modulo-instalacion', 'Módulo de instalación', false),
+        ],
       };
     }
     return {
@@ -129,6 +134,30 @@ describe('ManagedPickupPoints', () => {
     expect(within(second).getByText('+53 7 1234567')).toBeInTheDocument();
     expect(within(second).queryByText('Datos provisionales')).not.toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('se filtran por estado, con cuántos hay de cada uno', async () => {
+    const user = userEvent.setup();
+    mockApi();
+    renderPage();
+
+    const filter = await screen.findByRole('combobox', { name: /estado/i });
+    expect(
+      within(filter)
+        .getAllByRole('option')
+        .map(({ textContent }) => textContent),
+    ).toEqual([
+      expect.stringMatching(/\(2\)$/),
+      expect.stringMatching(/\(1\)$/),
+      expect.stringMatching(/\(1\)$/),
+      expect.stringMatching(/\(1\)$/),
+    ]);
+    await user.selectOptions(filter, 'closed');
+    expect(screen.getByText('COMGAS Boyeros')).toBeInTheDocument();
+    expect(screen.queryByText('COMGAS Lajas')).not.toBeInTheDocument();
+    await user.selectOptions(filter, 'provisional');
+    expect(screen.getByText('COMGAS Lajas')).toBeInTheDocument();
+    expect(screen.queryByText('COMGAS Boyeros')).not.toBeInTheDocument();
   });
 
   it('cierra un punto y abre otro, después de confirmarlo', async () => {

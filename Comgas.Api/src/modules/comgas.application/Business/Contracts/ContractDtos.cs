@@ -3,7 +3,7 @@ using Comgas.Domain.Products;
 
 namespace Comgas.Application.Business.Contracts;
 
-public sealed record PurchaseOptionDto(Guid ProductId, string Slug, ProductType Type, MoneyDto Price, int MaxItemsQuantity);
+public sealed record PurchaseOptionDto(Guid ProductId, string Slug, LocalizedTextDto Name, ProductType Type, MoneyDto Price, int MaxItemsQuantity);
 
 /// <summary>
 /// Lo que puede comprar un cliente. HasContract: si ya ha comprado.

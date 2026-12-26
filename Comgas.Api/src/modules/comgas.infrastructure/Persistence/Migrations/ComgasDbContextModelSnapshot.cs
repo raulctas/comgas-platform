@@ -3628,6 +3628,12 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(120)")
                         .HasColumnName("Product_Name");
 
+                    b.Property<string>("ProductNameEnglish")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("Product_Name_English");
+
                     b.Property<string>("ProductSlug")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -4064,12 +4070,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("Is_Active");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("varchar(120)")
-                        .HasColumnName("Product_Name");
-
                     b.Property<int>("RowVersion")
                         .IsConcurrencyToken()
                         .HasColumnType("int")
@@ -4117,6 +4117,35 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                                 .HasColumnType("char(3)")
                                 .HasColumnName("ID_Currency")
                                 .IsFixedLength();
+                        });
+
+                    b.ComplexProperty<Dictionary<string, object>>("Texts", "Comgas.Domain.Products.Product.Texts#ProductTexts", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("varchar(500)")
+                                .HasColumnName("Description");
+
+                            b1.Property<string>("DescriptionEnglish")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("varchar(500)")
+                                .HasColumnName("Description_English");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(120)
+                                .HasColumnType("varchar(120)")
+                                .HasColumnName("Product_Name");
+
+                            b1.Property<string>("NameEnglish")
+                                .IsRequired()
+                                .HasMaxLength(120)
+                                .HasColumnType("varchar(120)")
+                                .HasColumnName("Product_Name_English");
                         });
 
                     b.HasKey("Id")

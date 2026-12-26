@@ -36,13 +36,14 @@ public sealed class ManagedContractReadRepository(ComgasDbContext context) : IMa
             return null;
         }
 
+        // Sin filtros: quien hizo el cambio sale aunque ya se haya eliminado.
         var changes = await (
             from change in context.Set<ContractChange>().AsNoTracking()
             join user in context.Set<User>().AsNoTracking() on change.CreatedBy equals (Guid?)user.Id into authors
             from author in authors.DefaultIfEmpty()
             where change.ContractId == row.Contract.Id
             orderby change.CreatedAt descending, change.Id descending
-            select new { Change = change, AuthorName = author!.FullName }).ToListAsync(cancellationToken);
+            select new { Change = change, AuthorName = author!.FullName }).IgnoreQueryFilters().ToListAsync(cancellationToken);
         var item = row.Contract;
         return new ManagedContractDto(
             item.Number.Value,

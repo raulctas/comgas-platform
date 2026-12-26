@@ -161,7 +161,7 @@ public sealed class TestDelivery
 
     private static Order Place(ProductType type, int quantity, PickupPerson? messenger = null)
     {
-        var product = Product.Create("producto", "Producto", type, type == ProductType.InstallationModule ? null : 10, Money.Dollars(39), 1);
+        var product = Product.Create("producto", new("Producto", "Producto", string.Empty, string.Empty), type, type == ProductType.InstallationModule ? null : 10, Money.Dollars(39), 1);
         var municipality = new Municipality(Guid.CreateVersion7(), Guid.CreateVersion7(), "Cruces");
         municipality.Activate();
         var point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [product.Id], 1, true));

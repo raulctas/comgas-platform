@@ -1,0 +1,8 @@
+subject: Tu cuenta en Energy Comgas
+action: Crear mi contraseña | {inviteUrl}
+---
+Hola {fullName}:
+
+Te hemos creado una cuenta en Energy Comgas para que puedas comprar gas y seguir tus pedidos. Con el botón de abajo creas tu contraseña.
+
+El enlace es de un solo uso y vale 48 horas. Si no esperabas este correo, puedes ignorarlo.

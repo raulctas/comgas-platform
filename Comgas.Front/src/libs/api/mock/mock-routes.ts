@@ -100,9 +100,10 @@ const purchaseOptions = (): Schemas['PurchaseOptionsDto'] => {
     suggestedPickupPointId: last?.pickupPoint.pickupPointId ?? null,
     suggestedContactId: last?.pickupPerson.contactId ?? null,
     heldCylindersQuantity: held,
-    options: PRODUCTS.map(({ productId, slug, type, price }) => ({
+    options: PRODUCTS.map(({ productId, slug, name, type, price }) => ({
       productId,
       slug,
+      name,
       type,
       price,
       maxItemsQuantity: maxFor[type],
@@ -179,10 +180,11 @@ const placeMockOrder = (body: unknown): MockResponse => {
     return problem(404, contact ? 'PickupPointNotFound' : 'NotFound');
   }
   const lines = command.lines.map(({ productId, itemsQuantity }) => {
-    const { slug, type, price } = PRODUCTS.find((item) => item.productId === productId)!;
+    const { slug, name, type, price } = PRODUCTS.find((item) => item.productId === productId)!;
     return {
       productId,
       slug,
+      name,
       type,
       unitPrice: price,
       itemsQuantity,

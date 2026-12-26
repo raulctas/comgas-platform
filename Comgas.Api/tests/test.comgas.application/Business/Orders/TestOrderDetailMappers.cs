@@ -43,7 +43,7 @@ public sealed class TestOrderDetailMappers : ComgasTesterBase<OrderDetailMapper>
     public async Task TheTeamSeesWhoCollectsItWithTheFullData()
     {
         var users = Mock.Of<IUserRepository>(repository =>
-            repository.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken) == Task.FromResult<IReadOnlyList<User>>(new List<User>()));
+            repository.GetNames(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken) == Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>()));
         var mapper = new ManagedOrderDetailMapper(Sut, users, GetMock<ICylinderRepository>().Object, GetMock<IDateTimeProvider>().Object);
 
         var detail = await mapper.Map(PlacedOrder(), ContractSamples.Family(), CancellationToken);
@@ -61,7 +61,7 @@ public sealed class TestOrderDetailMappers : ComgasTesterBase<OrderDetailMapper>
 
     private static Order PlacedOrder(PickupPerson? messenger = null)
     {
-        var product = Product.Create("cilindro-nuevo-10kg", "Cilindro", ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
+        var product = Product.Create("cilindro-nuevo-10kg", new("Cilindro", "Cilindro", string.Empty, string.Empty), ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
         var municipality = new Municipality(ContractSamples.Municipality, ContractSamples.Province, "Cruces");
         municipality.Activate();
         var point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [product.Id], 1, true));

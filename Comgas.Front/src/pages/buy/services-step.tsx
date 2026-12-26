@@ -7,7 +7,7 @@ import { Button } from 'components/button';
 import { QuantityStepper } from 'components/quantity-stepper';
 import { routes } from 'constants/routes';
 import type { PurchaseOption, PurchaseOptions } from 'interfaces/catalog';
-import { formatMoney } from 'libs/format';
+import { formatMoney, localized } from 'libs/format';
 import { withNext } from 'libs/next-path';
 
 import styles from './buy.module.css';
@@ -56,7 +56,7 @@ export const ServicesStep = ({
     >
       <ul className={styles.options}>
         {options.options.map((option) => {
-          const name = t(`products.items.${option.slug}.name`);
+          const name = localized(option.name, i18n.language);
           const quantity = lines[option.productId] ?? 0;
           const available = option.maxQuantity > 0;
           return (
@@ -69,7 +69,7 @@ export const ServicesStep = ({
                 <p className={styles.optionPrice}>
                   {formatMoney(option.price, i18n.language)}{' '}
                   <span className={styles.muted}>
-                    {t(`products.items.${option.slug}.priceUnit`)}
+                    {t(`products.items.${option.slug}.priceUnit`, '')}
                   </span>
                 </p>
                 <p className={styles.muted}>
@@ -91,7 +91,7 @@ export const ServicesStep = ({
                   ) : option.type === 'refill' ? (
                     t('buyPage.services.refillHint', { count: option.maxQuantity })
                   ) : (
-                    t(`products.items.${option.slug}.audience`)
+                    t(`products.items.${option.slug}.audience`, '')
                   )}
                 </p>
                 {option.type === 'refill' && quantity > 0 && (

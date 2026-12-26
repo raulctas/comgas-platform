@@ -1,5 +1,5 @@
 /** Pedidos vistos desde el panel (ya transformados desde los DTO de la API). */
-import type { Money } from './catalog';
+import type { LocalizedText, Money } from './catalog';
 
 export type OrderStatus =
   | 'Placed'
@@ -92,6 +92,7 @@ export interface ManagedOrderPage {
 
 export interface ManagedOrderLine {
   slug: string;
+  name: LocalizedText;
   quantity: number;
   unitPrice: Money;
   lineTotal: Money;

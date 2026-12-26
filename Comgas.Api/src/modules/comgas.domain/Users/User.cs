@@ -79,6 +79,9 @@ public sealed class User : AggregateRoot, IHasRowVersion
 
     public int RowVersion { get; private set; }
 
+    /// <summary>Invitado que todavía no ha creado su contraseña.</summary>
+    public bool IsInvitationPending => PasswordHash is null;
+
     public bool IsStaff => Role == AccountRole.Manager || Role == AccountRole.Administrator;
 
     /// <summary>
@@ -139,6 +142,17 @@ public sealed class User : AggregateRoot, IHasRowVersion
             IsActive = true,
         };
         user.ChangePassword(passwordHash);
+        return user;
+    }
+
+    /// <summary>
+    /// Cliente que da de alta un administrador: sin contraseña hasta que use el enlace de la invitación, que además
+    /// confirma su correo. Las condiciones las acepta al comprar.
+    /// </summary>
+    public static User InviteCustomer(string email, string fullName, string? phone, string countryId, string languageCode)
+    {
+        var user = new User { Email = NormalizeEmail(email), Role = AccountRole.Customer, IsActive = true };
+        user.UpdateProfile(fullName, phone, countryId, languageCode);
         return user;
     }
 
@@ -260,7 +274,6 @@ public sealed class User : AggregateRoot, IHasRowVersion
         TwoFactorLastStep = step;
     }
 
-    /// <summary>Acepta el paso TOTP si es posterior al último usado (evita reutilizar un código).</summary>
     /// <summary>Quita el doble factor y su clave (comgas.host disable-two-factor). False si no estaba activado.</summary>
     public bool DisableTwoFactor()
     {
@@ -271,6 +284,7 @@ public sealed class User : AggregateRoot, IHasRowVersion
         return wasEnabled;
     }
 
+    /// <summary>Acepta el paso TOTP si es posterior al último usado (evita reutilizar un código).</summary>
     public bool UseTwoFactorStep(long step)
     {
         if (TwoFactorLastStep >= step)
@@ -296,7 +310,23 @@ public sealed class User : AggregateRoot, IHasRowVersion
         PasswordTokenExpiresAt = null;
     }
 
+    /// <summary>Corrige el nombre de alguien del equipo.</summary>
+    public void Rename(string fullName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
+        FullName = fullName.Trim();
+    }
+
+    /// <summary>Le quita el acceso: no puede entrar ni recibe enlaces para cambiar la contraseña.</summary>
     public void Deactivate() => IsActive = false;
+
+    /// <summary>Le devuelve el acceso, sin el bloqueo por intentos fallidos.</summary>
+    public void Activate()
+    {
+        IsActive = true;
+        FailedLoginAttempts = 0;
+        LockedUntil = null;
+    }
 
     public void ChangeRole(AccountRole role)
     {
@@ -366,6 +396,9 @@ public interface IUserRepository : IRepository<User>
     Task<User?> FindByEmail(string email, CancellationToken cancellationToken);
 
     Task<bool> AnyAdministrator(CancellationToken cancellationToken);
+
+    /// <summary>Los nombres, también los de quien ya se eliminó: el historial sigue diciendo quién hizo cada cosa.</summary>
+    Task<IReadOnlyDictionary<Guid, string>> GetNames(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
 }
 
 public interface IUserSessionRepository : IRepository<UserSession>

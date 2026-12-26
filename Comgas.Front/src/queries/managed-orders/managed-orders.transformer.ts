@@ -77,6 +77,7 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     : null,
   lines: dto.lines.map((line) => ({
     slug: line.slug,
+    name: line.name,
     quantity: line.itemsQuantity,
     unitPrice: toMoney(line.unitPrice),
     lineTotal: toMoney(line.lineTotal),

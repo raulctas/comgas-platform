@@ -1,8 +1,11 @@
-import type { Money } from './catalog';
+import type { LocalizedText, Money, ProductType } from './catalog';
 
 export interface ManagedProduct {
   productId: string;
   slug: string;
+  name: LocalizedText;
+  description: LocalizedText;
+  type: ProductType;
   price: Money;
   /** false: no se vende, pero sigue en el panel. */
   isActive: boolean;
@@ -11,7 +14,7 @@ export interface ManagedProduct {
 
 export interface ProductChange {
   id: string;
-  slug: string;
+  name: LocalizedText;
   changedAt: string;
   authorName: string | null;
   /** Cambió el precio… */

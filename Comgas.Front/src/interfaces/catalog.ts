@@ -1,5 +1,11 @@
 /** Tipos de la web (ya transformados desde los DTO de la API). */
 
+/** Un texto que viene de la API en los dos idiomas de la web. */
+export interface LocalizedText {
+  es: string;
+  en: string;
+}
+
 export interface Money {
   amount: number;
   /** Código ISO 4217, por ejemplo USD. */
@@ -11,6 +17,8 @@ export type ProductType = 'newCylinder' | 'refill' | 'installationModule';
 export interface Product {
   id: string;
   slug: string;
+  name: LocalizedText;
+  description: LocalizedText;
   type: ProductType;
   price: Money;
   /** Kilos de gas (null en los módulos). */
@@ -67,6 +75,7 @@ export interface PickupPoint {
 export interface PurchaseOption {
   productId: string;
   slug: string;
+  name: LocalizedText;
   type: ProductType;
   price: Money;
   /** 0 si ahora no puede comprarlo. */

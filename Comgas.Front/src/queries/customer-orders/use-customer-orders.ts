@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import type { Money, PickupPoint } from 'interfaces/catalog';
+import type { LocalizedText, Money, PickupPoint } from 'interfaces/catalog';
 import type { OrderStatus } from 'interfaces/managed-orders';
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
@@ -52,7 +52,13 @@ export interface CustomerOrder {
   pickupPerson: CustomerOrderPerson;
   /** Quien va en su lugar; null si va la propia persona. */
   messenger: CustomerOrderPerson | null;
-  lines: { slug: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
+  lines: {
+    slug: string;
+    name: LocalizedText;
+    quantity: number;
+    unitPrice: Money;
+    lineTotal: Money;
+  }[];
   total: Money;
   /** Lo ya devuelto y lo que falta por devolver si se cancela. */
   refunded: Money;
@@ -97,6 +103,7 @@ const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder => ({
   messenger: dto.messenger ?? null,
   lines: dto.lines.map((line) => ({
     slug: line.slug,
+    name: line.name,
     quantity: line.itemsQuantity,
     unitPrice: toMoney(line.unitPrice),
     lineTotal: toMoney(line.lineTotal),

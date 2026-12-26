@@ -1,3 +1,4 @@
+import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import newCylinder from 'src/assets/products/cilindro-nuevo-10kg.webp';
@@ -25,20 +26,33 @@ const IMAGES: Record<ProductType, { full: string; medium: string; small: string 
 
 interface ProductImageProps {
   type: ProductType;
+  slug: string;
   /** `eager` donde es lo primero que se ve (ficha del producto y primera del catálogo). */
   loading?: 'lazy' | 'eager';
   /** Ancho con el que se ve (atributo `sizes`); por defecto, el de la ficha. */
   sizes?: string;
 }
 
-/** Imagen de cada producto, creada en 3D hasta tener fotos reales. */
+/**
+ * Imagen de cada producto, creada en 3D hasta tener fotos reales. La del módulo enseña sus piezas:
+ * otro accesorio lleva un dibujo.
+ */
 export const ProductImage = ({
   type,
+  slug,
   loading = 'lazy',
   sizes = '(width < 768px) 90vw, 560px',
 }: ProductImageProps) => {
   const { t } = useTranslation();
   const { full, medium, small } = IMAGES[type];
+
+  if (type === 'installationModule' && slug !== 'modulo-instalacion') {
+    return (
+      <div className={`${styles.frame} ${styles.placeholder}`}>
+        <Package aria-hidden="true" />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.frame}>

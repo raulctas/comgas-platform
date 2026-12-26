@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import type { Product, ProductType } from 'interfaces/catalog';
-import { formatMoney } from 'libs/format';
+import { formatMoney, localized } from 'libs/format';
 import { ProductImage } from 'components/product-image';
 
 import styles from './product-card.module.css';
@@ -27,8 +27,8 @@ interface ProductCardProps {
 }
 
 /**
- * Tarjeta de un servicio: nombre, para quién es, precio y enlace a su ficha. Los
- * textos salen de `products.items.<slug>`; el precio, de la API.
+ * Tarjeta de un producto: nombre, para quién es, precio y enlace a su ficha. De los tres de
+ * arranque, además, para quién es y la unidad del precio (`products.items.<slug>`).
  */
 export const ProductCard = ({
   product,
@@ -47,6 +47,7 @@ export const ProductCard = ({
       {showImage ? (
         <ProductImage
           type={product.type}
+          slug={product.slug}
           loading={imageLoading}
           sizes="(width < 768px) 85vw, 340px"
         />
@@ -57,14 +58,14 @@ export const ProductCard = ({
       )}
       <Heading className={styles.name}>
         <Link to={to} className={styles.link}>
-          {t(`${key}.name`)}
+          {localized(product.name, i18n.language)}
         </Link>
       </Heading>
-      <p className={styles.description}>{t(`${key}.description`)}</p>
-      <p className={styles.audience}>{t(`${key}.audience`)}</p>
+      <p className={styles.description}>{localized(product.description, i18n.language)}</p>
+      <p className={styles.audience}>{t(`${key}.audience`, '')}</p>
       <p className={styles.price}>
         <span className={styles.amount}>{formatMoney(product.price, i18n.language)}</span>
-        <span className={styles.unit}>{t(`${key}.priceUnit`)}</span>
+        <span className={styles.unit}>{t(`${key}.priceUnit`, '')}</span>
       </p>
       <span className={styles.more} aria-hidden="true">
         {t('products.seeDetails')}

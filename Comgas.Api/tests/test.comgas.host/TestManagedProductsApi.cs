@@ -51,11 +51,55 @@ public sealed class TestManagedProductsApi
         var changes = await Changes();
         CollectionAssert.AreEqual(new bool?[] { true, false, null }, changes.Select(IsActiveTo).ToArray(), "Los más recientes primero.");
         var price = changes[2];
-        Assert.AreEqual(Refill, price.GetProperty("productSlug").GetString());
+        Assert.AreEqual("Recarga de 10 kg", price.GetProperty("productName").GetProperty("es").GetString());
         Assert.AreEqual(39m, price.GetProperty("priceFrom").GetProperty("amount").GetDecimal());
         Assert.AreEqual(42.5m, price.GetProperty("priceTo").GetProperty("amount").GetDecimal());
         Assert.IsFalse(string.IsNullOrEmpty(price.GetProperty("authorName").GetString()));
         Assert.AreEqual(JsonValueKind.Null, changes[0].GetProperty("priceTo").ValueKind);
+    }
+
+    [TestMethod]
+    public async Task ANewProductIsSoldEverywhereAndLeavesTheHistoryWhenDeleted()
+    {
+        var database = HostDatabase.For("comgas_host_new_products");
+        await HostAssembly.PrepareDatabase(database);
+        await using var factory = new ComgasApiFactory(database);
+        using var admin = await SignedIn(factory, "Administrator");
+        using var customer = await factory.CreateCustomerClient();
+        var form = new { name = "Manguera de gas", nameEnglish = "Gas hose", description = "Dos metros de manguera.", descriptionEnglish = "Two metres of hose.", type = "InstallationModule", price = 8.5m };
+
+        var created = await Json(await admin.PostAsJsonAsync(Relative("management/products"), form), HttpStatusCode.Created);
+        var id = created.GetProperty("productId").GetGuid();
+        Assert.AreEqual("manguera-de-gas", created.GetProperty("slug").GetString());
+        var points = await Json(await customer.GetAsync(Relative("pickup-points")), HttpStatusCode.OK);
+        Assert.IsTrue(points.EnumerateArray().All(point => point.GetProperty("availableProductIds").EnumerateArray().Any(item => item.GetGuid() == id)));
+
+        // Se compra, y el pedido conserva el nombre aunque luego cambie.
+        var order = TestOrdersApi.Order(await ComgasApiFactory.NewContact(customer), id, 1);
+        var placed = (await Json(await customer.PostAsJsonAsync(Relative("orders"), order), HttpStatusCode.Created)).GetProperty("order");
+        Assert.AreEqual("Gas hose", placed.GetProperty("lines")[0].GetProperty("name").GetProperty("en").GetString());
+
+        var texts = new { name = "Manguera", nameEnglish = "Hose", description = "Dos metros.", descriptionEnglish = "Two metres.", rowVersion = created.GetProperty("rowVersion").GetInt32() };
+        var renamed = await Json(await admin.PutAsJsonAsync(Relative($"management/products/{id}/texts"), texts), HttpStatusCode.OK);
+        Assert.AreEqual("Hose", renamed.GetProperty("name").GetProperty("en").GetString());
+        Assert.AreEqual(HttpStatusCode.Conflict, (await admin.PutAsJsonAsync(Relative($"management/products/{id}/texts"), texts)).StatusCode);
+
+        Assert.AreEqual(HttpStatusCode.NoContent, (await admin.DeleteAsync(Relative($"management/products/{id}"))).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, (await customer.GetAsync(Relative("products/manguera-de-gas"))).StatusCode);
+        points = await Json(await customer.GetAsync(Relative("pickup-points")), HttpStatusCode.OK);
+        Assert.IsFalse(points.EnumerateArray().Any(point => point.GetProperty("availableProductIds").EnumerateArray().Any(item => item.GetGuid() == id)));
+        var kept = await Json(await customer.GetAsync(Relative($"orders/{placed.GetProperty("reservationCode").GetString()}")), HttpStatusCode.OK);
+        Assert.AreEqual("Manguera de gas", kept.GetProperty("lines")[0].GetProperty("name").GetProperty("es").GetString());
+        var change = (await Json(await admin.GetAsync(Relative("management/products/changes")), HttpStatusCode.OK))[0];
+        Assert.AreEqual("Manguera", change.GetProperty("productName").GetProperty("es").GetString());
+        Assert.IsFalse(change.GetProperty("isActiveTo").GetBoolean());
+
+        // Uno de los de arranque tampoco vuelve al desplegar.
+        var refill = (await Product(admin)).GetProperty("productId").GetGuid();
+        Assert.AreEqual(HttpStatusCode.NoContent, (await admin.DeleteAsync(Relative($"management/products/{refill}"))).StatusCode);
+        await using var scope = factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().LoadAsync(includeDevelopmentOnly: true, CancellationToken.None);
+        Assert.AreEqual(2, (await Json(await admin.GetAsync(Relative("management/products")), HttpStatusCode.OK)).GetArrayLength());
     }
 
     [TestMethod]
@@ -73,6 +117,10 @@ public sealed class TestManagedProductsApi
             Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.GetAsync(Relative(path))).StatusCode);
         }
 
+        var productPath = $"management/products/{product.GetProperty("productId").GetGuid()}";
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.PostAsJsonAsync(Relative("management/products"), new { })).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.PutAsJsonAsync(Relative($"{productPath}/texts"), new { })).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.DeleteAsync(Relative(productPath))).StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, (await Update(manager, product, 1m, true)).StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, (await Update(admin, product, 0m, true)).StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, (await Update(admin, product, 10_000.01m, true)).StatusCode);

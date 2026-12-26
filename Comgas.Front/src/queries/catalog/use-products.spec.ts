@@ -11,6 +11,8 @@ describe('catálogo', () => {
       toProduct({
         productId: 'p1',
         slug: 'recarga-10kg',
+        name: { es: 'Recarga', en: 'Refill' },
+        description: { es: 'Gas', en: 'Gas' },
         type: 'Refill',
         weightKilograms: 10,
         price: { amount: 39, currencyId: 'USD' },
@@ -18,6 +20,8 @@ describe('catálogo', () => {
     ).toEqual({
       id: 'p1',
       slug: 'recarga-10kg',
+      name: { es: 'Recarga', en: 'Refill' },
+      description: { es: 'Gas', en: 'Gas' },
       type: 'refill',
       weightKilograms: 10,
       price: { amount: 39, currency: 'USD' },

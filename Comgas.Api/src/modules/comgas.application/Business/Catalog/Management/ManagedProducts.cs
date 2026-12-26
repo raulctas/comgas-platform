@@ -17,12 +17,31 @@ public sealed record GetProductChangesQuery : Query<IReadOnlyList<ProductChangeD
     public const int MaxChanges = 50;
 }
 
-public sealed record ManagedProductDto(Guid ProductId, string Slug, string Name, MoneyDto Price, bool IsActive, int RowVersion);
+public sealed record ManagedProductDto(
+    Guid ProductId,
+    string Slug,
+    LocalizedTextDto Name,
+    LocalizedTextDto Description,
+    ProductType Type,
+    MoneyDto Price,
+    bool IsActive,
+    int RowVersion)
+{
+    internal static ManagedProductDto From(Product product) => new(
+        product.Id,
+        product.Slug,
+        new LocalizedTextDto(product.Texts.Name, product.Texts.NameEnglish),
+        new LocalizedTextDto(product.Texts.Description, product.Texts.DescriptionEnglish),
+        product.Type,
+        new MoneyDto(product.Price.Amount, product.Price.CurrencyId),
+        product.IsActive,
+        product.RowVersion);
+}
 
 /// <summary>Cambia el precio (PriceFrom y PriceTo) o si se vende (IsActiveTo). AuthorName: null si no lo hizo una persona.</summary>
 public sealed record ProductChangeDto(
     Guid ProductChangeId,
-    string ProductSlug,
+    LocalizedTextDto ProductName,
     DateTime ChangedAt,
     string? AuthorName,
     MoneyDto? PriceFrom,
@@ -86,12 +105,6 @@ public sealed class UpdateProductCommandHandler(IUnitOfWork unitOfWork, IProduct
         }
 
         await UnitOfWork.CommitAsync(cancellationToken);
-        return new ManagedProductDto(
-            product.Id,
-            product.Slug,
-            product.Name,
-            new MoneyDto(product.Price.Amount, product.Price.CurrencyId),
-            product.IsActive,
-            product.RowVersion);
+        return ManagedProductDto.From(product);
     }
 }

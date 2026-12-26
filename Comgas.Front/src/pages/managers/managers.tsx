@@ -1,53 +1,119 @@
+import { useState } from 'react';
+import { UserPlus, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
+import { Button } from 'components/button';
+import { EmptyState } from 'components/empty-state';
 import { PageLoader } from 'components/page-loader';
 import { usePageTitle } from 'hooks/use-page-title';
-import type { Manager } from 'interfaces/people';
-import { formatDateTime } from 'libs/format';
+import { MANAGER_STATUSES } from 'interfaces/people';
 import { StaffOnly } from 'pages/managed-orders';
+import { SearchFilters } from 'pages/people';
+import { useCurrentUser } from 'queries/accounts';
 import { useManagers } from 'queries/people';
 
 import styles from '../managed-orders/managed-orders.module.css';
+import { ManagerForm } from './manager-form';
+import { ManagerRow } from './manager-row';
 
-const STATUS_STYLES: Record<Manager['status'], string> = {
-  Active: styles.ready,
-  Pending: styles.active,
-  Inactive: styles.closed,
-};
+/** Sin mayúsculas ni acentos: «Pérez» también sale con «perez». */
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
 
 const ManagersList = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const search = (params.get('search') ?? '').trim();
+  const status = MANAGER_STATUSES.find((item) => item === params.get('status'));
+  const userId = useCurrentUser().data?.userId;
   const managers = useManagers();
+  const [isAdding, setIsAdding] = useState(false);
+  /** Cómo fue lo último que se hizo. */
+  const [notice, setNotice] = useState<string | null>(null);
   usePageTitle(t('managers.title'));
+
+  const found = managers.data?.filter(
+    (manager) =>
+      (!status || manager.status === status) &&
+      plain(`${manager.fullName} ${manager.email}`).includes(plain(search)),
+  );
+
+  const goTo = (next: { search?: string; status?: string }) => {
+    const query = new URLSearchParams();
+    const values = { search: next.search ?? search, status: next.status ?? status };
+    Object.entries(values).forEach(([key, value]) => value && query.set(key, value));
+    setParams(query);
+  };
 
   return (
     <div className={styles.page}>
-      <h1>{t('managers.title')}</h1>
+      <div className={styles.titleRow}>
+        <h1>{t('managers.title')}</h1>
+        {!isAdding && (
+          <Button
+            iconStart={<UserPlus aria-hidden="true" />}
+            onClick={() => {
+              setNotice(null);
+              setIsAdding(true);
+            }}
+          >
+            {t('managers.add')}
+          </Button>
+        )}
+      </div>
+      {isAdding && (
+        <section className={styles.card} aria-labelledby="new-manager">
+          <h2 id="new-manager">{t('managers.new')}</h2>
+          <ManagerForm
+            onClose={() => setIsAdding(false)}
+            onSaved={(name) => {
+              setIsAdding(false);
+              setNotice(t('people.invited', { name }));
+            }}
+          />
+        </section>
+      )}
+      <SearchFilters
+        label={t('managers.search')}
+        maxLength={60}
+        search={search}
+        status={status ?? ''}
+        statusOptions={MANAGER_STATUSES.map((value) => ({
+          value,
+          label: t(`managers.status.${value}`),
+        }))}
+        onChange={goTo}
+      />
+      {notice && <Alert variant="success">{notice}</Alert>}
       {managers.isPending && <PageLoader label={t('managers.loading')} />}
       {managers.isError && <Alert variant="error">{t('managers.error')}</Alert>}
-      {managers.data?.length === 0 && <p>{t('managers.empty')}</p>}
-      {managers.data && managers.data.length > 0 && (
+      {found?.length === 0 && (
+        <EmptyState
+          icon={<Users />}
+          title={t(search || status ? 'managers.notFound' : 'managers.empty')}
+          action={
+            (search || status) && (
+              <Button variant="outline" onClick={() => goTo({ search: '', status: '' })}>
+                {t('managedOrders.filters.clear')}
+              </Button>
+            )
+          }
+        />
+      )}
+      {found && found.length > 0 && (
         <ul className={styles.list}>
-          {managers.data.map((manager) => (
-            <li key={manager.userId} className={`${styles.row} ${styles.person}`}>
-              <div className={styles.rowMain}>
-                <strong className={styles.holder}>{manager.fullName}</strong>
-                <span className={styles.contact}>
-                  <a href={`mailto:${manager.email}`}>{manager.email}</a>
-                </span>
-                <span className={styles.muted}>
-                  {manager.lastLoginAt
-                    ? t('managers.lastLogin', {
-                        date: formatDateTime(manager.lastLoginAt, i18n.language),
-                      })
-                    : t('managers.neverLoggedIn')}
-                </span>
-              </div>
-              <span className={`${styles.status} ${STATUS_STYLES[manager.status]}`}>
-                {t(`managers.status.${manager.status}`)}
-              </span>
-            </li>
+          {found.map((manager) => (
+            <ManagerRow
+              key={manager.userId}
+              manager={manager}
+              isSelf={manager.userId === userId}
+              onNotice={setNotice}
+            />
           ))}
         </ul>
       )}
@@ -55,7 +121,7 @@ const ManagersList = () => {
   );
 };
 
-/** /account/managers: los gestores (solo administradores). */
+/** /account/managers: gestores y administradores (solo administradores). */
 export const Managers = () => (
   <StaffOnly administratorOnly>
     <ManagersList />

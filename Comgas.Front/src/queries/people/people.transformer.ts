@@ -6,11 +6,12 @@ export const toCustomerPage = (dto: Schemas['CustomerSummaryPageDto']): Customer
   totalPages: dto.totalPages,
   items: dto.items.map((item) => ({
     customerId: item.customerId,
-    hasAccount: item.hasAccount,
-    isEmailConfirmed: item.isEmailConfirmed,
+    status: item.status,
     fullName: item.fullName,
     email: item.email,
     phone: item.phone ?? null,
+    countryId: item.countryId ?? null,
+    languageCode: item.languageCode,
     contracts: item.contracts.map((contract) => ({
       contractNumber: contract.contractNumber,
       isActive: contract.status === 'Active',
@@ -25,17 +26,16 @@ const statusOf = (dto: Schemas['StaffMemberDto']): Manager['status'] => {
   if (!dto.isActive) {
     return 'Inactive';
   }
-  return dto.isInvitationPending ? 'Pending' : 'Active';
+  return dto.isInvitationPending ? 'Invited' : 'Active';
 };
 
-/** La API devuelve todo el equipo: aquí solo interesan los gestores. */
 export const toManagers = (dtos: Schemas['StaffMemberDto'][]): Manager[] =>
-  dtos
-    .filter((dto) => dto.role === 'Manager')
-    .map((dto) => ({
-      userId: dto.userId,
-      fullName: dto.fullName,
-      email: dto.email,
-      status: statusOf(dto),
-      lastLoginAt: dto.lastLoginAt ?? null,
-    }));
+  dtos.map((dto) => ({
+    userId: dto.userId,
+    fullName: dto.fullName,
+    email: dto.email,
+    role: dto.role,
+    status: statusOf(dto),
+    isTwoFactorEnabled: dto.isTwoFactorEnabled,
+    lastLoginAt: dto.lastLoginAt ?? null,
+  }));

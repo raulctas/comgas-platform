@@ -12,6 +12,22 @@ public sealed class TestCatalog
     private static readonly OpeningHours MondayMorning = new(WeekDay.Monday, new TimeOnly(8, 0), new TimeOnly(12, 0));
 
     [TestMethod]
+    public void AProductChangesItsTextsAndStopsSellingWhenDeleted()
+    {
+        var product = Product.Create("x-1", new("X", "X", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(1), 1);
+        var texts = new ProductTexts("Recarga", "Refill", "Gas", "Gas");
+        product.UpdateTexts(texts);
+        Assert.AreEqual(texts, product.Texts);
+        Assert.ThrowsException<ArgumentException>(() => product.UpdateTexts(texts with { NameEnglish = " " }));
+
+        product.Delete();
+
+        Assert.IsTrue(product.Deleted);
+        Assert.IsFalse(product.IsActive);
+        Assert.AreEqual(false, product.Changes.Single().IsActiveTo);
+    }
+
+    [TestMethod]
     public void MoneyRoundsToCentsAndComparesByValue()
     {
         var price = new Money(39.005m, "usd");
@@ -27,9 +43,9 @@ public sealed class TestCatalog
     [TestMethod]
     public void ProductKnowsWhatItIncludes()
     {
-        var cylinder = Product.Create("cilindro-nuevo-10kg", "Cilindro", ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
-        var refill = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2);
-        var module = Product.Create("modulo-instalacion", "Módulo", ProductType.InstallationModule, null, Money.Dollars(20), 3);
+        var cylinder = Product.Create("cilindro-nuevo-10kg", new("Cilindro", "Cilindro", string.Empty, string.Empty), ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
+        var refill = Product.Create("recarga-10kg", new("Recarga", "Recarga", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(39), 2);
+        var module = Product.Create("modulo-instalacion", new("Módulo", "Módulo", string.Empty, string.Empty), ProductType.InstallationModule, null, Money.Dollars(20), 3);
 
         Assert.IsTrue(cylinder.IncludesCylinder);
         Assert.IsFalse(cylinder.RequiresReturnedCylinder);
@@ -39,7 +55,7 @@ public sealed class TestCatalog
         Assert.IsNull(module.WeightKilograms);
         Assert.IsTrue(module.IsActive);
         Assert.AreEqual(3, module.SortOrder);
-        Assert.AreEqual("Módulo", module.Name);
+        Assert.AreEqual("Módulo", module.Texts.Name);
         Assert.AreEqual("modulo-instalacion", module.Slug);
         Assert.AreEqual(ProductType.InstallationModule, module.Type);
     }
@@ -47,23 +63,23 @@ public sealed class TestCatalog
     [TestMethod]
     public void ProductPricesArePositive()
     {
-        var product = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2);
+        var product = Product.Create("recarga-10kg", new("Recarga", "Recarga", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(39), 2);
 
         product.UpdatePrice(Money.Dollars(41));
         var exception = Assert.ThrowsException<ComgasException>(() => product.UpdatePrice(Money.Dollars(0)));
 
         Assert.AreEqual(Money.Dollars(41), product.Price);
         Assert.AreEqual(ComgasErrors.ProductInvalidPrice, exception.ErrorType);
-        Assert.ThrowsException<ComgasException>(() => Product.Create("x-1", "X", ProductType.Refill, 10, Money.Dollars(-1), 1));
+        Assert.ThrowsException<ComgasException>(() => Product.Create("x-1", new("X", "X", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(-1), 1));
         Assert.ThrowsException<ArgumentNullException>(() => product.UpdatePrice(null!));
-        Assert.ThrowsException<ArgumentException>(() => Product.Create(" ", "X", ProductType.Refill, 10, Money.Dollars(1), 1));
-        Assert.ThrowsException<ArgumentException>(() => Product.Create("x-1", " ", ProductType.Refill, 10, Money.Dollars(1), 1));
+        Assert.ThrowsException<ArgumentException>(() => Product.Create(" ", new("X", "X", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(1), 1));
+        Assert.ThrowsException<ArgumentException>(() => Product.Create("x-1", new(" ", " ", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(1), 1));
     }
 
     [TestMethod]
     public void ProductsRecordEachRealChange()
     {
-        var product = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2);
+        var product = Product.Create("recarga-10kg", new("Recarga", "Recarga", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(39), 2);
 
         product.UpdatePrice(Money.Dollars(39));
         product.Activate();
@@ -85,7 +101,7 @@ public sealed class TestCatalog
     [TestMethod]
     public void ProductsAndMunicipalitiesCanBeSwitchedOnAndOff()
     {
-        var product = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2);
+        var product = Product.Create("recarga-10kg", new("Recarga", "Recarga", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(39), 2);
         var municipality = new Municipality(Guid.CreateVersion7(), Guid.CreateVersion7(), "Cruces");
 
         product.Deactivate();
@@ -111,7 +127,7 @@ public sealed class TestCatalog
         var productId = Guid.CreateVersion7();
         var pointId = Guid.CreateVersion7();
 
-        var product = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2, productId);
+        var product = Product.Create("recarga-10kg", new("Recarga", "Recarga", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(39), 2, productId);
         var point = PickupPoint.Create("CFG-01", ActiveMunicipality(), Data([MondayMorning], [productId]), pointId);
 
         Assert.AreEqual(productId, product.Id);
