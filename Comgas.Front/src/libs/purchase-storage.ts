@@ -7,6 +7,7 @@ export interface StoredPurchase {
   lines: Record<string, number>;
   pickupPointId?: string;
   contactId?: string;
+  messengerContactId?: string;
   /** Empezada sin cuenta: al entrar sigue en quién recoge. */
   isGuest?: boolean;
 }

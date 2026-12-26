@@ -15,4 +15,6 @@ It will be collected by {collectedBy}, with their ID card and this QR code, on t
 
 Verification code, in case the QR cannot be read: **{verificationCode}**. The order is handed over with these codes: only send them to the person who collects it.
 
+?onBehalfOf They are collecting on behalf of {onBehalfOf}: they must also bring the ID card of {onBehalfOf} and a document signed by the person sending them.
+
 ?emptyCylinders {emptyCylinders} empty cylinder(s) must be returned.

@@ -137,6 +137,8 @@ export interface ManagedOrder {
   payer: { fullName: string; email: string; phone: string | null; countryId: string };
   /** Quién recoge, con su carné completo. */
   pickupPerson: { fullName: string; nationalId: string; phone: string };
+  /** El mensajero que va en su lugar, si lo hay. */
+  messenger: { fullName: string; nationalId: string; phone: string } | null;
   pickupPoint: { name: string; address: string; municipalityName: string } | null;
   lines: ManagedOrderLine[];
   subtotal: Money;

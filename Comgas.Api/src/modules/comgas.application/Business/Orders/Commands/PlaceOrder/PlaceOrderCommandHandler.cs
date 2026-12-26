@@ -53,6 +53,7 @@ public sealed class PlaceOrderCommandHandler(
         }
 
         var contact = await contacts.GetOwned(command.ContactId, userId, cancellationToken);
+        var messenger = command.MessengerContactId is { } messengerId ? await contacts.GetOwned(messengerId, userId, cancellationToken) : null;
         var pickupPoint = await pickupPoints.FindById(command.PickupPointId, cancellationToken)
             ?? throw new NotFoundException("PickupPoint", command.PickupPointId, ComgasErrors.PickupPointNotFound);
         var lines = new List<(Product Product, int Quantity)>();
@@ -77,7 +78,8 @@ public sealed class PlaceOrderCommandHandler(
             command.LanguageCode,
             options.Value.TermsVersion,
             command.IdempotencyKey,
-            userId);
+            userId,
+            messenger is null ? null : PickupPerson.From(messenger));
         orders.Insert(order);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await Placed(order, contract, accessToken.Value, cancellationToken);

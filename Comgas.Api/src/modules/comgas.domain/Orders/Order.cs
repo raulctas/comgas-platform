@@ -44,13 +44,17 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         TermsVersion = string.Empty;
     }
 
-    private Order(ReservationCode reservationCode, Contract contract, PickupPoint pickupPoint, PickupPerson pickup, PayerDetails payer, string accessTokenHash, string? languageCode, string termsVersion, Guid idempotencyKey, Guid? customerUserId)
+    private Order(ReservationCode reservationCode, Contract contract, PickupPoint pickupPoint, PickupPerson pickup, PickupPerson? messenger, PayerDetails payer, string accessTokenHash, string? languageCode, string termsVersion, Guid idempotencyKey, Guid? customerUserId)
     {
         ReservationCode = reservationCode;
         ContractId = contract.Id;
         Holder = new HolderSnapshot(contract.HolderFullName, contract.NationalId?.Value, contract.Phone?.Value, contract.Email, contract.MunicipalityId);
         PickupPointId = pickupPoint.Id;
         Pickup = pickup;
+        MessengerContactId = messenger?.ContactId;
+        MessengerFullName = messenger?.FullName;
+        MessengerNationalId = messenger?.NationalId;
+        MessengerPhone = messenger?.Phone;
         Payer = payer;
         AccessTokenHash = accessTokenHash;
         LanguageCode = EmailLanguage.Normalize(languageCode);
@@ -86,6 +90,24 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     /// <summary>La persona que lo recoge, tal como era al comprar.</summary>
     public PickupPerson Pickup { get; private set; }
+
+    public Guid? MessengerContactId { get; private set; }
+
+    public string? MessengerFullName { get; private set; }
+
+    public string? MessengerNationalId { get; private set; }
+
+    public string? MessengerPhone { get; private set; }
+
+    /// <summary>
+    /// Quien viene en lugar de <see cref="Pickup"/>, si no puede ir: lleva los dos carnés y un documento firmado. null si va
+    /// la propia persona. En columnas sueltas porque un tipo complejo de EF Core no puede ser null.
+    /// </summary>
+    public PickupPerson? Messenger =>
+        MessengerFullName is null ? null : new PickupPerson(MessengerContactId, MessengerFullName, MessengerNationalId!, MessengerPhone!);
+
+    /// <summary>Quien se presenta en el punto: el mensajero, si lo hay.</summary>
+    public PickupPerson CollectedBy => Messenger ?? Pickup;
 
     public string AccessTokenHash { get; private set; }
 
@@ -161,7 +183,8 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         string? languageCode,
         string termsVersion,
         Guid idempotencyKey,
-        Guid? customerUserId)
+        Guid? customerUserId,
+        PickupPerson? messenger = null)
     {
         ArgumentNullException.ThrowIfNull(reservationCode);
         ArgumentNullException.ThrowIfNull(contract);
@@ -205,7 +228,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         }
 
         var accessToken = OrderAccessToken.Generate();
-        var order = new Order(reservationCode, contract, pickupPoint, pickup, payer, accessToken.Hash, languageCode, termsVersion, idempotencyKey, customerUserId);
+        var order = new Order(reservationCode, contract, pickupPoint, pickup, messenger, payer, accessToken.Hash, languageCode, termsVersion, idempotencyKey, customerUserId);
         order._lines.AddRange(lines.Select(line => new OrderLine(order.Id, line.Product, line.Quantity)));
         var pricing = OrderPricingCalculator.Calculate(order._lines, lines.First().Product.Price.CurrencyId);
         order.Subtotal = pricing.Subtotal;
@@ -463,7 +486,8 @@ public sealed class Order : AggregateRoot, IHasRowVersion
             string.Join(", ", _deliveryCylinders.Where(item => item.Direction == direction).Select(item => item.SerialNumber));
         var delivered = List(DeliveryCylinderDirection.Delivered);
         var returned = List(DeliveryCylinderDirection.Returned);
-        return $"Lo recogió {Pickup.FullName}."
+        return $"Lo recogió {CollectedBy.FullName}"
+            + (Messenger is null ? "." : $", en nombre de {Pickup.FullName}, con los dos carnés y el documento firmado.")
             + (delivered.Length > 0 ? $" Cilindros entregados: {delivered}." : string.Empty)
             + (returned.Length > 0 ? $" Vacíos recibidos: {returned}." : string.Empty);
     }

@@ -59,7 +59,9 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
                 || row.Number == number
                 || row.Order.Holder.FullName.Contains(search)
                 || row.Order.Pickup.FullName.Contains(search)
-                || row.Order.Pickup.Phone.Contains(search));
+                || row.Order.Pickup.Phone.Contains(search)
+                || row.Order.MessengerFullName!.Contains(search)
+                || row.Order.MessengerPhone!.Contains(search));
         }
 
         rows = (filter.SortBy, filter.SortDirection) switch

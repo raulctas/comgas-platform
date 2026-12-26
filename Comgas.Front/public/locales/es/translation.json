@@ -617,7 +617,8 @@
           {
             "q": "¿Puede recogerlo otra persona?",
             "a": [
-              "Sí. Al comprar indicas quién lo recoge, con su nombre y su carné de identidad, que presentará en el punto de entrega."
+              "Sí. Al comprar indicas quién lo recoge, con su nombre y su carné de identidad, que presentará en el punto de entrega.",
+              "Si esa persona no puede ir, puedes indicar al comprar un mensajero. Tiene que llevar su carné, el de la persona en cuyo nombre recoge y un documento firmado por quien le envía."
             ]
           },
           {
@@ -770,6 +771,14 @@
       "choose": "Elige quién recoge el pedido.",
       "summary": "Recoge {{name}}"
     },
+    "messenger": {
+      "toggle": "Lo recogerá un mensajero en su lugar",
+      "hint": "Si esa persona no puede ir. El mensajero lleva los dos carnés de identidad y un documento firmado por quien le envía.",
+      "title": "¿Quién es el mensajero?",
+      "first": "Escribe sus datos. Quedan guardados para la próxima vez.",
+      "choose": "Elige al mensajero.",
+      "summary": "Recoge {{name}}, en nombre de {{customer}}"
+    },
     "loading": "Preparando tu compra",
     "suspendedTitle": "Ahora no puedes comprar",
     "suspendedText": "Tu servicio está suspendido. Para resolverlo,",
@@ -847,6 +856,12 @@
         "Nombre, carné de identidad, teléfono, correo y domicilio",
         "Darte de alta, entregarte el pedido en el punto que se elija (comprobando tu carné y el código QR), avisarte si no lo recoges y controlar los cilindros",
         "Para cumplir el contrato de servicio"
+      ],
+      [
+        "Quien recoge el pedido o el mensajero que va en su lugar",
+        "Nombre, carné de identidad y teléfono",
+        "Entregarle el pedido (comprobando su carné) y llamarle si no se recoge",
+        "Para cumplir la compra"
       ],
       [
         "Pagador",
@@ -956,7 +971,7 @@
         "title": "Obligaciones del titular",
         "items": [
           "Dar datos ciertos y avisar de cualquier cambio de domicilio o teléfono.",
-          "Recoger el pedido en el punto elegido a partir de las 24 horas del pago, con el código QR y el carné de quien lo recoge, que puede ser el titular o la persona que se indique al comprar, y no compartir el QR con nadie más.",
+          "Recoger el pedido en el punto elegido a partir de las 24 horas del pago, con el código QR y el carné de quien lo recoge, que puede ser el titular o la persona que se indique al comprar; si va un mensajero en su lugar, con el carné de los dos y un documento firmado por quien le envía. Y no compartir el QR con nadie más.",
           "Usar y guardar los cilindros según las instrucciones de seguridad publicadas en la web: en lugar ventilado, lejos de fuentes de calor, en posición vertical y sin manipular la válvula.",
           "En cada recarga, entregar en el punto su cilindro vacío en buen estado, que se cambia por uno lleno.",
           "No revender ni ceder el servicio a terceros."
@@ -1019,7 +1034,7 @@
       {
         "title": "Entrega",
         "text": [
-          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné; el personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El número del cilindro entregado consta en el comprobante de entrega. Si aun así nadie lo recoge en [[días que se guarda un pedido sin recoger]], se cancela y se devuelve el dinero, descontando una penalización de [[importe de la penalización]]."
+          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné; si es un mensajero indicado al comprar, también el carné de la persona en cuyo nombre recoge y un documento firmado por quien le envía. El personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El número del cilindro entregado consta en el comprobante de entrega. Si aun así nadie lo recoge en [[días que se guarda un pedido sin recoger]], se cancela y se devuelve el dinero, descontando una penalización de [[importe de la penalización]]."
         ]
       },
       {
@@ -1243,6 +1258,10 @@
       "point": "Punto",
       "from": "Desde",
       "idShort": "Carné",
+      "messenger": "Mensajero",
+      "messengerPhone": "Teléfono del mensajero",
+      "messengerId": "Carné del mensajero",
+      "onBehalfOf": "En nombre de",
       "emailShort": "Correo",
       "notCollectedEvent": "Más de 72 horas sin recoger"
     },
@@ -1405,7 +1424,10 @@
       "cylinders_one": "{{count}} cilindro vacío y en buen estado. Sin él no se entrega la recarga.",
       "cylinders_other": "{{count}} cilindros vacíos y en buen estado. Sin ellos no se entregan las recargas.",
       "qr": "El código QR de este pedido, en el móvil o impreso.",
-      "id": "El carné de identidad de {{name}}, que es quien recoge."
+      "id": "El carné de identidad de {{name}}, que es quien recoge.",
+      "messengerId": "El carné de identidad de {{name}}, que va como mensajero.",
+      "customerId": "El carné de identidad de {{name}}.",
+      "document": "Un documento firmado por quien envía al mensajero."
     },
     "payment": {
       "okTitle": "Pago recibido",
@@ -1430,6 +1452,7 @@
       "hours": "Horario: {{hours}}.",
       "codes": "Al llegar, di estos dos códigos: {{code}} y {{verification}}.",
       "id": "Lleva tu carné de identidad.",
+      "messengerId": "Lleva tu carné de identidad, el de {{name}} y un documento firmado por quien te envía.",
       "cylinders_one": "Lleva también {{count}} cilindro vacío y en buen estado.",
       "cylinders_other": "Lleva también {{count}} cilindros vacíos y en buen estado.",
       "whatsApp": "Enviar por WhatsApp a {{name}}",
@@ -1752,6 +1775,9 @@
     "name": "Nombre",
     "nationalId": "Carné de identidad",
     "personHint": "Pide el carné y comprueba que coincide.",
+    "messenger": "Mensajero",
+    "onBehalfOf": "En nombre de",
+    "messengerHint": "Pide los dos carnés y el documento firmado por quien envía al mensajero, y comprueba que coinciden.",
     "products": "Qué se lleva",
     "cylinders": "Cilindros llenos que entregas",
     "cylindersHint": "Pesa cada uno delante de quien recoge.",
@@ -1766,6 +1792,7 @@
     "returnedHint_other": "Marca los {{count}} cilindros que devuelve.",
     "checks": "He comprobado el carné y, delante de quien recoge, el peso, el sello y la válvula de cada cilindro.",
     "checksId": "He comprobado el carné de quien recoge.",
+    "checksDocument": "He visto también el carné de la persona en cuyo nombre recoge y el documento firmado.",
     "confirm": "Entregar el pedido",
     "cancel": "Volver",
     "deliverThis": "Entregar con su código",

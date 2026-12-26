@@ -36,13 +36,21 @@ const TO_COLLECT: OrderStatus[] = ['Placed', 'Paid', 'InWarehouse', 'ReadyForPic
 
 const WhatToBring = ({ order }: { order: CustomerOrder }) => {
   const { t } = useTranslation();
-  const { pickupPerson, emptyCylinders, reservationCode, hasPickupCode } = order;
+  const { pickupPerson, messenger, emptyCylinders, reservationCode, hasPickupCode } = order;
 
   return (
     <section className={styles.card}>
       <h2>{t('myOrders.bring.title')}</h2>
       <ul className={orderStyles.bring}>
-        <li>{t('myOrders.bring.id', { name: pickupPerson.fullName })}</li>
+        {messenger ? (
+          <>
+            <li>{t('myOrders.bring.messengerId', { name: messenger.fullName })}</li>
+            <li>{t('myOrders.bring.customerId', { name: pickupPerson.fullName })}</li>
+            <li>{t('myOrders.bring.document')}</li>
+          </>
+        ) : (
+          <li>{t('myOrders.bring.id', { name: pickupPerson.fullName })}</li>
+        )}
         <li>
           {t(hasPickupCode ? 'myOrders.bring.qr' : 'myOrders.bring.code', {
             code: reservationCode,
@@ -179,6 +187,13 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                 <Row
                   label={t('managedOrders.detail.pickupPerson')}
                   value={`${order.data.pickupPerson.fullName} (${order.data.pickupPerson.nationalIdMasked})`}
+                />
+                <Row
+                  label={t('managedOrders.detail.messenger')}
+                  value={
+                    order.data.messenger &&
+                    `${order.data.messenger.fullName} (${order.data.messenger.nationalIdMasked})`
+                  }
                 />
               </dl>
             </section>

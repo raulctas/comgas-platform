@@ -21,7 +21,7 @@ const Row = ({ label, value, href }: { label: string; value: string | null; href
  */
 export const OrderData = ({ order }: { order: ManagedOrder }) => {
   const { t, i18n } = useTranslation();
-  const { holder, payer, pickupPerson, pickupPoint } = order;
+  const { holder, payer, pickupPerson, messenger, pickupPoint } = order;
 
   return (
     <div className={styles.data}>
@@ -52,7 +52,23 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
       <div>
         <h3>{t('managedOrders.detail.pickup')}</h3>
         <dl className={styles.compact}>
-          <Row label={t('managedOrders.detail.collectedBy')} value={pickupPerson.fullName} />
+          {messenger && (
+            <>
+              <Row label={t('managedOrders.detail.messenger')} value={messenger.fullName} />
+              <Row
+                label={t('managedOrders.detail.messengerPhone')}
+                value={messenger.phone}
+                href={phoneHref(messenger.phone)}
+              />
+              <Row label={t('managedOrders.detail.messengerId')} value={messenger.nationalId} />
+            </>
+          )}
+          <Row
+            label={t(
+              messenger ? 'managedOrders.detail.onBehalfOf' : 'managedOrders.detail.collectedBy',
+            )}
+            value={pickupPerson.fullName}
+          />
           <Row
             label={t('managedOrders.detail.phone')}
             value={pickupPerson.phone}

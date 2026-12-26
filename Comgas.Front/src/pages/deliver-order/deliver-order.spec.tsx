@@ -150,6 +150,38 @@ describe('DeliverOrder', () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
+  it('si viene un mensajero se piden los dos carnés y el documento firmado', async () => {
+    const user = userEvent.setup();
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValueOnce(
+      verification({
+        fullMessenger: {
+          fullName: 'Luis Mensajero',
+          nationalId: '88020254321',
+          phone: '+5358888888',
+        },
+      }),
+    );
+    const { container } = renderPage();
+    await typeCodes(user);
+
+    expect(await screen.findByText('Luis Mensajero')).toBeInTheDocument();
+    for (const text of ['88020254321', 'Pedro Autorizado', '90020223456']) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+    expect(await axe(container)).toHaveNoViolations();
+
+    // Sin confirmar que ha visto el documento no se entrega.
+    await fillDelivery(user);
+    await user.click(screen.getByRole('button', { name: 'Entregar el pedido' }));
+    expect(screen.getByText('Confírmalo para entregar el pedido.')).toBeInTheDocument();
+    expect(post).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByLabelText(/el documento firmado/));
+    post.mockResolvedValueOnce({ data: order({ status: 'Delivered' }) });
+    await user.click(screen.getByRole('button', { name: 'Entregar el pedido' }));
+    expect(await screen.findByText('Pedido ABCDEFGHJK entregado.')).toBeInTheDocument();
+  });
+
   it('explica qué cilindro falla y, si el pedido ha cambiado, vuelve a pedir el código', async () => {
     const user = userEvent.setup();
     const post = vi.spyOn(apiClient, 'post').mockResolvedValueOnce(verification());

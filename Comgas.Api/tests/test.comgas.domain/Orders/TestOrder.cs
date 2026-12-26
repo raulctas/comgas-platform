@@ -50,6 +50,21 @@ public sealed class TestOrder
     }
 
     [TestMethod]
+    public void AMessengerCollectsOnBehalfOfTheFinalCustomer()
+    {
+        var messenger = new PickupPerson(Guid.CreateVersion7(), "Luis Mensajero", "88020254321", "+5358888888");
+        var contract = Contract();
+
+        var (own, _) = Order.Place(ReservationCode.Generate(), contract, Point(Cylinder), Collector, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null);
+        var (sent, _) = Order.Place(ReservationCode.Generate(), contract, Point(Cylinder), Collector, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null, messenger);
+
+        Assert.IsNull(own.Messenger);
+        Assert.AreEqual(Collector, own.CollectedBy);
+        Assert.AreEqual((Collector, messenger, messenger), (sent.Pickup, sent.Messenger, sent.CollectedBy));
+        Assert.AreEqual(Collector.ContactId, contract.PreferredContactId, "Se propone al cliente final, no al mensajero.");
+    }
+
+    [TestMethod]
     public void PlaceEnforcesThePurchaseRules()
     {
         var contract = Contract();

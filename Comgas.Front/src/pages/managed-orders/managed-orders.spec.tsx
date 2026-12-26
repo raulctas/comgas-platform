@@ -671,6 +671,23 @@ describe('ManagedOrder', () => {
     expect(screen.queryByText('Llamadas y contactos')).not.toBeInTheDocument();
   });
 
+  it('si va un mensajero, da sus datos y los de la persona en cuyo nombre recoge', async () => {
+    mockApi(manager, () => ({
+      ...detail,
+      fullMessenger: {
+        fullName: 'Luis Mensajero',
+        nationalId: '88020254321',
+        phone: '+5358888888',
+      },
+    }));
+    renderAt('/account/orders/ABCDEFGHJK');
+
+    expect(await screen.findByText('Luis Mensajero')).toBeInTheDocument();
+    expect(screen.getByText('88020254321')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '+5358888888' })).toBeInTheDocument();
+    expect(screen.getByText('En nombre de').nextSibling).toHaveTextContent('Luis Gómez Pérez');
+  });
+
   it('marca el que nadie ha recogido, y vale sin el teléfono del cliente', async () => {
     mockApi(manager, () => ({
       ...detail,

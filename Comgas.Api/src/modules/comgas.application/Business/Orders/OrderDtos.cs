@@ -30,6 +30,7 @@ public sealed record OrderDetailDto(
     bool HasPickupCode,
     OrderPayerDto Payer,
     OrderPickupPersonDto PickupPerson,
+    OrderPickupPersonDto? Messenger,
     IReadOnlyList<OrderLineDto> Lines,
     MoneyDto Subtotal,
     MoneyDto Total,

@@ -35,7 +35,7 @@ public sealed class TestOrderPersistence : IntegrationTesterBase
         var point = await new PickupPointRepository(context).GetById(CrucesPoint, CancellationToken);
         var cylinder = (await new ProductRepository(context).FindBySlug("cilindro-nuevo-10kg", CancellationToken))!;
         var code = ReservationCode.Generate();
-        var (order, token) = Order.Place(code, contract, point, new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), [(cylinder, 1)], 0, new PayerDetails("Ana Payer", "ana@example.com", "+34600000000", "es"), "es", "2026-12", Guid.CreateVersion7(), null);
+        var (order, token) = Order.Place(code, contract, point, new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), [(cylinder, 1)], 0, new PayerDetails("Ana Payer", "ana@example.com", "+34600000000", "es"), "es", "2026-12", Guid.CreateVersion7(), null, new PickupPerson(null, "Luis Mensajero", "88020254321", "+5358888888"));
         new OrderRepository(context).Insert(order);
         await UnitOfWork(context).CommitAsync(CancellationToken);
 
@@ -55,6 +55,7 @@ public sealed class TestOrderPersistence : IntegrationTesterBase
         Assert.AreEqual("María Pérez García", found.Holder.FullName);
         Assert.AreEqual("+34600000000", found.Payer.Phone);
         Assert.AreEqual(new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), found.Pickup);
+        Assert.AreEqual(new PickupPerson(null, "Luis Mensajero", "88020254321", "+5358888888"), found.Messenger);
         Assert.IsTrue(found.AcceptsAccessToken(token.Value));
         Assert.IsTrue(await repository.ReservationCodeExists(code, CancellationToken));
         Assert.IsFalse(await repository.ReservationCodeExists(ReservationCode.Generate(), CancellationToken));

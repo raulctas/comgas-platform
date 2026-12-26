@@ -46,6 +46,12 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             pickup.Property(value => value.NationalId).HasColumnName("Pickup_National_ID").HasMaxLength(11).IsFixedLength();
             pickup.Property(value => value.Phone).HasColumnName("Pickup_Phone").HasMaxLength(16);
         });
+        builder.Property(order => order.MessengerContactId).HasColumnName("ID_Contact_Messenger");
+        builder.Property(order => order.MessengerFullName).HasColumnName("Messenger_Full_Name").HasMaxLength(Contact.FullNameMaxLength);
+        builder.Property(order => order.MessengerNationalId).HasColumnName("Messenger_National_ID").HasMaxLength(11).IsFixedLength();
+        builder.Property(order => order.MessengerPhone).HasColumnName("Messenger_Phone").HasMaxLength(16);
+        builder.Ignore(order => order.Messenger);
+        builder.Ignore(order => order.CollectedBy);
         builder.Property(order => order.AccessTokenHash).HasMaxLength(64).IsFixedLength();
         builder.Property(order => order.ProtectedPickupCode).HasMaxLength(500);
         builder.Ignore(order => order.HasPickupCode);

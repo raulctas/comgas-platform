@@ -12,10 +12,13 @@ import orderStyles from './my-order.module.css';
 /** El mensaje para quien recoge: lleva los dos códigos, que en el punto valen igual que el QR. */
 const useMessage = (order: CustomerOrder, verificationCode: string) => {
   const { t, i18n } = useTranslation();
-  const { pickupPoint, pickupPerson, pickupAvailableFrom, emptyCylinders } = order;
+  const { pickupPoint, pickupPerson, messenger, pickupAvailableFrom, emptyCylinders } = order;
 
   return [
-    t('myOrders.send.hello', { name: pickupPerson.fullName, code: order.reservationCode }),
+    t('myOrders.send.hello', {
+      name: (messenger ?? pickupPerson).fullName,
+      code: order.reservationCode,
+    }),
     pickupPoint &&
       t('myOrders.send.where', { point: pickupPoint.name, address: pickupPoint.address }),
     pickupAvailableFrom &&
@@ -34,7 +37,9 @@ const useMessage = (order: CustomerOrder, verificationCode: string) => {
           .join(' · '),
       }),
     t('myOrders.send.codes', { code: order.reservationCode, verification: verificationCode }),
-    t('myOrders.send.id'),
+    messenger
+      ? t('myOrders.send.messengerId', { name: pickupPerson.fullName })
+      : t('myOrders.send.id'),
     emptyCylinders > 0 && t('myOrders.send.cylinders', { count: emptyCylinders }),
   ]
     .filter(Boolean)
@@ -48,7 +53,7 @@ const useMessage = (order: CustomerOrder, verificationCode: string) => {
 export const SendPickupCode = ({ order, code }: { order: CustomerOrder; code: PickupCode }) => {
   const { t } = useTranslation();
   const message = useMessage(order, code.verificationCode);
-  const { fullName, phone } = order.pickupPerson;
+  const { fullName, phone } = order.messenger ?? order.pickupPerson;
   const fileName = `comgas-${order.reservationCode}.png`;
 
   // Se prepara antes de pulsar: el navegador solo deja compartir justo después del clic.

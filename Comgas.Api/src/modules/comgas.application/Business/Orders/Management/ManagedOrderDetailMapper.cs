@@ -39,6 +39,7 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
             detail.HasPickupCode,
             detail.Payer,
             detail.PickupPerson,
+            detail.Messenger,
             detail.Lines,
             detail.Subtotal,
             detail.Total,
@@ -48,7 +49,8 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
             contract.Id,
             new ManagedOrderHolderDto(order.Holder.FullName, order.Holder.NationalId, order.Holder.Phone, order.Holder.Email, contract.Address),
             new ManagedOrderPayerDto(order.Payer.FullName, order.Payer.Email, order.Payer.Phone, order.Payer.CountryId, order.CustomerUserId),
-            new ManagedOrderPickupPersonDto(order.Pickup.FullName, order.Pickup.NationalId, order.Pickup.Phone),
+            ToDto(order.Pickup),
+            order.Messenger is { } messenger ? ToDto(messenger) : null,
             Order.IsDelayed(order.Status, order.StatusSince, clock.UtcNow),
             order.StatusSince,
             [.. order.Events.Where(item => item.Type == OrderEventType.ContactAttempt).OrderBy(item => item.CreatedAt).Select(ToContactAttempt)],
@@ -59,4 +61,6 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
             detail.Refundable,
             order.RowVersion);
     }
+
+    private static ManagedOrderPickupPersonDto ToDto(PickupPerson person) => new(person.FullName, person.NationalId, person.Phone);
 }

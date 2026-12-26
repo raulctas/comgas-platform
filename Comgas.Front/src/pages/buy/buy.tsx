@@ -141,6 +141,10 @@ const startOf = (
       contacts,
       ({ contactId }) => contactId,
     ) ?? (contacts.length === 1 ? contacts[0] : undefined);
+  const messengerId = repeated ? repeated.messenger?.contactId : saved?.messengerContactId;
+  const messenger = contacts.find(
+    ({ contactId }) => contactId === messengerId && contactId !== contact?.contactId,
+  );
 
   if (repeated) {
     const { lines, isPartial } = repeatLines(repeated, initialOptions);
@@ -153,8 +157,9 @@ const startOf = (
       point.id === repeated.pickupPoint?.id &&
       ids.every((id) => point.productIds.includes(id)) &&
       contact !== undefined &&
-      contact.contactId === repeated.pickupPerson.contactId;
-    return { lines, isPartial, point, contact, step: (isReady ? 3 : 1) as Step };
+      contact.contactId === repeated.pickupPerson.contactId &&
+      (repeated.messenger === null || messenger !== undefined);
+    return { lines, isPartial, point, contact, messenger, step: (isReady ? 3 : 1) as Step };
   }
   // Desde la ficha de un servicio (?product=slug) llega marcado, además de lo que hubiera.
   const product = initialOptions.options.find(({ slug }) => slug === productSlug);
@@ -170,7 +175,7 @@ const startOf = (
       productId in wanted ? [[productId, Math.min(wanted[productId], maxQuantity)]] : [],
     ),
   );
-  return { lines, isPartial: false, point, contact, step: (isBack ? 2 : 1) as Step };
+  return { lines, isPartial: false, point, contact, messenger, step: (isBack ? 2 : 1) as Step };
 };
 
 /**
@@ -188,6 +193,7 @@ const Purchase = (props: PurchaseProps) => {
   const [chosen, setChosen] = useState<Record<string, number>>(start.lines);
   const [pickupPointId, setPickupPointId] = useState(start.point?.id);
   const [contactId, setContactId] = useState(start.contact?.contactId);
+  const [messengerContactId, setMessengerContactId] = useState(start.messenger?.contactId);
   const options = usePurchaseOptions(user?.userId ?? null).data ?? initialOptions;
 
   // Sin ?repeat=, una recarga conserva lo que se cambie desde aquí.
@@ -201,10 +207,10 @@ const Purchase = (props: PurchaseProps) => {
   useEffect(() => {
     savePurchase(
       Object.values(chosen).some((quantity) => quantity > 0)
-        ? { lines: chosen, pickupPointId, contactId, isGuest: !user }
+        ? { lines: chosen, pickupPointId, contactId, messengerContactId, isGuest: !user }
         : null,
     );
-  }, [chosen, pickupPointId, contactId, user]);
+  }, [chosen, pickupPointId, contactId, messengerContactId, user]);
 
   // Nunca más de lo que se puede comprar ahora: puede cambiar mientras tanto, por ejemplo, con otra compra.
   const summaryLines: OrderSummaryLine[] = options.options.flatMap(
@@ -228,6 +234,7 @@ const Purchase = (props: PurchaseProps) => {
   );
   const pickupPoint = points.find(({ id }) => id === pickupPointId);
   const contact = contacts.find((item) => item.contactId === contactId);
+  const messenger = contacts.find((item) => item.contactId === messengerContactId);
 
   const statusOf = (number: Step): PurchaseStepStatus =>
     number < step ? 'done' : number === step ? 'open' : 'locked';
@@ -269,7 +276,12 @@ const Purchase = (props: PurchaseProps) => {
             summary={
               <>
                 <strong>{pickupPoint?.name}</strong> ·{' '}
-                {t('buyPage.collector.summary', { name: contact?.fullName })}
+                {messenger
+                  ? t('buyPage.messenger.summary', {
+                      name: messenger.fullName,
+                      customer: contact?.fullName,
+                    })
+                  : t('buyPage.collector.summary', { name: contact?.fullName })}
               </>
             }
             onChange={() => setStep(2)}
@@ -282,8 +294,10 @@ const Purchase = (props: PurchaseProps) => {
               productIds={Object.keys(lines)}
               pickupPointId={pickupPointId}
               contactId={contactId}
+              messengerContactId={messengerContactId}
               onPointChange={setPickupPointId}
               onContactChange={setContactId}
+              onMessengerChange={setMessengerContactId}
               onContinue={() => setStep(3)}
             />
           </PurchaseStep>
@@ -296,6 +310,7 @@ const Purchase = (props: PurchaseProps) => {
                 purchase={{
                   pickupPointId,
                   contactId,
+                  messengerContactId: messengerContactId ?? null,
                   lines: summaryLines.map(({ id, quantity }) => ({
                     productId: id,
                     itemsQuantity: quantity,

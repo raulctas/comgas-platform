@@ -35,6 +35,22 @@ type DeliveryFormProps = {
   onCancel: () => void;
 };
 
+const PersonId = ({ person }: { person: ManagedOrder['pickupPerson'] }) => {
+  const { t } = useTranslation();
+  return (
+    <dl className={styles.person}>
+      <div>
+        <dt>{t('deliverOrder.name')}</dt>
+        <dd>{person.fullName}</dd>
+      </div>
+      <div>
+        <dt>{t('deliverOrder.nationalId')}</dt>
+        <dd>{person.nationalId}</dd>
+      </div>
+    </dl>
+  );
+};
+
 /** Quién recoge, los cilindros que se lleva y los vacíos que deja. */
 export const DeliveryForm = ({
   verification,
@@ -45,6 +61,7 @@ export const DeliveryForm = ({
 }: DeliveryFormProps) => {
   const { t } = useTranslation();
   const { order, cylindersToDeliver, cylindersToReturn, heldCylinders } = verification;
+  const { messenger } = order;
   const deliver = useDeliverOrder(order.reservationCode);
   const [cylinders, setCylinders] = useState<CylinderInput[]>(() =>
     Array.from({ length: cylindersToDeliver }, () => EMPTY_CYLINDER),
@@ -54,6 +71,8 @@ export const DeliveryForm = ({
     heldCylinders.length === cylindersToReturn ? heldCylinders : [],
   );
   const [isChecked, setIsChecked] = useState(false);
+  const [isDocumentSeen, setIsDocumentSeen] = useState(false);
+  const isDocumentMissing = messenger !== null && !isDocumentSeen;
   const [showErrors, setShowErrors] = useState(false);
 
   const change = (index: number, value: CylinderInput) =>
@@ -64,7 +83,7 @@ export const DeliveryForm = ({
     event.preventDefault();
     setShowErrors(true);
     const hasErrors = cylinders.some((cylinder) => hasCylinderErrors(cylinder, t));
-    if (hasErrors || isReturnedWrong || !isChecked) return;
+    if (hasErrors || isReturnedWrong || !isChecked || isDocumentMissing) return;
     try {
       onDelivered(
         await deliver.mutateAsync({
@@ -88,17 +107,20 @@ export const DeliveryForm = ({
     <form className={styles.form} onSubmit={submit} noValidate>
       <section className={styles.card} aria-labelledby="deliver-person">
         <h2 id="deliver-person">{t('deliverOrder.person')}</h2>
-        <dl className={styles.person}>
-          <div>
-            <dt>{t('deliverOrder.name')}</dt>
-            <dd>{order.pickupPerson.fullName}</dd>
-          </div>
-          <div>
-            <dt>{t('deliverOrder.nationalId')}</dt>
-            <dd>{order.pickupPerson.nationalId}</dd>
-          </div>
-        </dl>
-        <p>{t('deliverOrder.personHint')}</p>
+        {messenger ? (
+          <>
+            <h3>{t('deliverOrder.messenger')}</h3>
+            <PersonId person={messenger} />
+            <h3>{t('deliverOrder.onBehalfOf')}</h3>
+            <PersonId person={order.pickupPerson} />
+            <p>{t('deliverOrder.messengerHint')}</p>
+          </>
+        ) : (
+          <>
+            <PersonId person={order.pickupPerson} />
+            <p>{t('deliverOrder.personHint')}</p>
+          </>
+        )}
         <h3>{t('deliverOrder.products')}</h3>
         <ul className={styles.products}>
           {order.lines.map((line) => (
@@ -160,6 +182,14 @@ export const DeliveryForm = ({
           error={showErrors && !isChecked && t('deliverOrder.errors.checks')}
           onChange={(event) => setIsChecked(event.target.checked)}
         />
+        {messenger && (
+          <CheckboxField
+            label={t('deliverOrder.checksDocument')}
+            checked={isDocumentSeen}
+            error={showErrors && isDocumentMissing && t('deliverOrder.errors.checks')}
+            onChange={(event) => setIsDocumentSeen(event.target.checked)}
+          />
+        )}
         {failure && (
           <Alert variant="error">
             {t(`deliverOrder.errors.${failureKey}`, {

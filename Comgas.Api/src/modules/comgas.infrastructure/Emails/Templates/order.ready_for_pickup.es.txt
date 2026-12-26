@@ -13,6 +13,8 @@ Horario: {openingHours}.
 
 Lo recoge {collectedBy}, con su carné de identidad y este código QR, en el móvil o impreso.
 
+?onBehalfOf Va en nombre de {onBehalfOf}: además de lo suyo, tiene que llevar el carné de identidad de {onBehalfOf} y un documento firmado por quien le envía.
+
 ?emptyCylinders Hay que entregar {emptyCylinders} cilindro(s) vacío(s).
 
 ?verificationCode [image:qr]

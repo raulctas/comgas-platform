@@ -1,10 +1,11 @@
-import { ArrowRight, Clock, IdCard, MapPin, UserPlus } from 'lucide-react';
+import { ArrowRight, Clock, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AccountInvite } from 'components/account-invite';
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { withDialingCode } from 'constants/dialing-codes';
 import { routes } from 'constants/routes';
@@ -13,9 +14,9 @@ import { capitalize, formatOpeningHours } from 'libs/format';
 import type { CurrentUser } from 'queries/accounts';
 import type { Contact } from 'queries/contacts';
 
-import { ContactFields } from '../pickup-contacts/contact-fields';
 import { useContactForm } from '../pickup-contacts/use-contact-form';
 import styles from './buy.module.css';
+import { PersonPicker } from './person-picker';
 
 interface PickupStepProps {
   options: PurchaseOptions;
@@ -27,8 +28,11 @@ interface PickupStepProps {
   productIds: string[];
   pickupPointId?: string;
   contactId?: string;
+  /** Quien va en su lugar, si no puede ir. */
+  messengerContactId?: string;
   onPointChange: (pickupPointId: string | undefined) => void;
   onContactChange: (contactId: string) => void;
+  onMessengerChange: (contactId: string | undefined) => void;
   onContinue: () => void;
 }
 
@@ -37,7 +41,8 @@ const placeOf = ({ municipalityName, provinceName }: PickupPoint) =>
 
 /**
  * Paso 2: el punto de entrega (solo valen los que ofrecen todo lo elegido) y quién lo recoge,
- * de la lista del cliente o alguien nuevo, que se guarda en ella al continuar.
+ * de la lista del cliente o alguien nuevo, que se guarda en ella al continuar. Si esa persona no
+ * puede ir, también el mensajero que va en su lugar.
  */
 export const PickupStep = ({
   options,
@@ -47,8 +52,10 @@ export const PickupStep = ({
   productIds,
   pickupPointId,
   contactId,
+  messengerContactId,
   onPointChange,
   onContactChange,
+  onMessengerChange,
   onContinue,
 }: PickupStepProps) => {
   const { t, i18n } = useTranslation();
@@ -67,6 +74,16 @@ export const PickupStep = ({
       ? { fullName: user.fullName, phone: withDialingCode(user.phone, user.countryId) }
       : undefined,
   );
+  const newMessenger = useContactForm();
+  const [hasMessenger, setHasMessenger] = useState(messengerContactId !== undefined);
+  const [wantsNewMessenger, setWantsNewMessenger] = useState(false);
+  // El mensajero es otra persona.
+  const messengers = contacts.filter((contact) => isAdding || contact.contactId !== contactId);
+  const isAddingMessenger = hasMessenger && (wantsNewMessenger || messengers.length === 0);
+  const isMessengerValid =
+    !hasMessenger ||
+    isAddingMessenger ||
+    messengers.some((contact) => contact.contactId === messengerContactId);
   const hasContact = isAdding || contacts.some((contact) => contact.contactId === contactId);
 
   const changePlace = (next: string) => {
@@ -79,21 +96,35 @@ export const PickupStep = ({
   const productName = (id: string) =>
     t(`products.items.${options.options.find(({ productId }) => productId === id)?.slug}.name`);
 
-  const submit = () => {
+  const submit = async () => {
     setShowErrors(true);
-    if (isAdding) {
-      // Se comprueba también lo de la persona, para enseñar todos los avisos a la vez.
-      if (!isPointValid) {
-        void newContact.form.trigger();
+    // Se comprueba todo antes de guardar a nadie, para enseñar todos los avisos a la vez.
+    const checks = await Promise.all([
+      !isAdding || newContact.form.trigger(),
+      !isAddingMessenger || newMessenger.form.trigger(),
+    ]);
+    if (!isPointValid || !hasContact || !isMessengerValid || checks.includes(false)) return;
+
+    const saveMessenger = () => {
+      if (!isAddingMessenger) {
+        onContinue();
         return;
       }
-      void newContact.submit((saved) => {
-        onContactChange(saved.contactId);
+      void newMessenger.submit((saved) => {
+        onMessengerChange(saved.contactId);
         onContinue();
       });
-    } else if (isPointValid && hasContact) {
-      onContinue();
+    };
+    if (!isAdding) {
+      saveMessenger();
+      return;
     }
+    void newContact.submit((saved) => {
+      onContactChange(saved.contactId);
+      // Ya está en la lista: si falla el mensajero, no se vuelve a guardar.
+      setIsAdding(false);
+      saveMessenger();
+    });
   };
 
   return (
@@ -102,7 +133,7 @@ export const PickupStep = ({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        submit();
+        void submit();
       }}
     >
       <SelectField
@@ -188,59 +219,54 @@ export const PickupStep = ({
         />
       ) : (
         <>
-          <fieldset className={styles.points}>
-            <legend className={styles.legend}>{t('buyPage.collector.title')}</legend>
-            {contacts.length === 0 && (
-              <p className={styles.muted}>{t('buyPage.collector.first')}</p>
-            )}
-            {contacts.map((contact) => (
-              <label key={contact.contactId} className={styles.point}>
-                <input
-                  type="radio"
-                  name="contact"
-                  value={contact.contactId}
-                  checked={!isAdding && contact.contactId === contactId}
-                  onChange={() => {
-                    setIsAdding(false);
-                    onContactChange(contact.contactId);
-                  }}
-                />
-                <span className={styles.pointBody}>
-                  <span className={styles.pointName}>{contact.fullName}</span>
-                  <span className={styles.pointLine}>
-                    <IdCard aria-hidden="true" size={16} />
-                    {contact.nationalId}
-                  </span>
-                </span>
-              </label>
-            ))}
-            {contacts.length > 0 && (
-              <label className={styles.point}>
-                <input
-                  type="radio"
-                  name="contact"
-                  value="new"
-                  checked={isAdding}
-                  onChange={() => setIsAdding(true)}
-                />
-                <span className={styles.pointBody}>
-                  <span className={styles.pointName}>
-                    <UserPlus aria-hidden="true" size={18} />
-                    {t('buyPage.collector.other')}
-                  </span>
-                  <span className={styles.pointLine}>{t('buyPage.collector.otherText')}</span>
-                </span>
-              </label>
-            )}
-            {isAdding && (
-              <div className={styles.fields}>
-                <ContactFields form={newContact.form} error={newContact.error} />
-              </div>
-            )}
-          </fieldset>
+          <PersonPicker
+            name="contact"
+            title={t('buyPage.collector.title')}
+            emptyText={t('buyPage.collector.first')}
+            contacts={contacts}
+            contactId={contactId}
+            isAdding={isAdding}
+            newContact={newContact}
+            onChoose={(id) => {
+              setIsAdding(false);
+              onContactChange(id);
+            }}
+            onAdd={() => setIsAdding(true)}
+          />
           {showErrors && !hasContact && (
             <p className={styles.stepError} role="alert">
               {t('buyPage.collector.choose')}
+            </p>
+          )}
+
+          <CheckboxField
+            label={t('buyPage.messenger.toggle')}
+            hint={t('buyPage.messenger.hint')}
+            checked={hasMessenger}
+            onChange={(event) => {
+              setHasMessenger(event.target.checked);
+              if (!event.target.checked) onMessengerChange(undefined);
+            }}
+          />
+          {hasMessenger && (
+            <PersonPicker
+              name="messenger"
+              title={t('buyPage.messenger.title')}
+              emptyText={t('buyPage.messenger.first')}
+              contacts={messengers}
+              contactId={messengerContactId}
+              isAdding={isAddingMessenger}
+              newContact={newMessenger}
+              onChoose={(id) => {
+                setWantsNewMessenger(false);
+                onMessengerChange(id);
+              }}
+              onAdd={() => setWantsNewMessenger(true)}
+            />
+          )}
+          {showErrors && !isMessengerValid && (
+            <p className={styles.stepError} role="alert">
+              {t('buyPage.messenger.choose')}
             </p>
           )}
 
@@ -249,7 +275,7 @@ export const PickupStep = ({
           <div>
             <Button
               type="submit"
-              isLoading={newContact.isSaving}
+              isLoading={newContact.isSaving || newMessenger.isSaving}
               iconEnd={<ArrowRight aria-hidden="true" size={18} />}
             >
               {t('buyPage.continue')}
