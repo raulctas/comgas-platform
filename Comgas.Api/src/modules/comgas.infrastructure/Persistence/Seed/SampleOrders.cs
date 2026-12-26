@@ -18,6 +18,7 @@ namespace Comgas.Infrastructure.Persistence.Seed;
 /// delete-sample-orders): uno o más en cada estado, con sus contratos, fechas e historial. Nunca en producción.
 /// Se reconocen por su clave de idempotencia fija, así que se borran sin tocar nada más. Como el dominio todavía no tiene
 /// los cambios de estado, el estado y las fechas se escriben directamente.
+/// También borra los pedidos de la cuenta de prueba (delete-test-orders), esos sí en producción.
 /// </summary>
 public sealed class SampleOrders(
     ComgasDbContext context,
@@ -123,6 +124,18 @@ public sealed class SampleOrders(
         return deleted;
     }
 
+    /// <summary>
+    /// Borra los pedidos de la cuenta de prueba, con sus pagos y los cilindros que se entregaron en ellos, y devuelve
+    /// cuántos eran. La cuenta, su contrato y sus personas se quedan.
+    /// </summary>
+    public async Task<int> DeleteTestOrdersAsync(CancellationToken cancellationToken)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        var deleted = await RemoveOrders(context.Set<Order>().IgnoreQueryFilters().Where(order => order.IsTest), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return deleted;
+    }
+
     private static string HolderPhone(int index) => string.Create(CultureInfo.InvariantCulture, $"+5355000{index + 1:D3}");
 
     private static Guid Key(int kind, int index) =>
@@ -151,30 +164,42 @@ public sealed class SampleOrders(
     /// <summary>Un contrato de ejemplo se conserva si alguien ha hecho con él un pedido de verdad.</summary>
     private async Task<int> Remove(CancellationToken cancellationToken)
     {
-        var orders = context.Set<Order>().IgnoreQueryFilters().Where(order => OrderKeys.Contains(order.IdempotencyKey));
-        var orderIds = await orders.Select(order => order.Id).ToListAsync(cancellationToken);
-        await context.Set<OrderEvent>().IgnoreQueryFilters().Where(item => orderIds.Contains(item.OrderId)).ExecuteDeleteAsync(cancellationToken);
-        await context.Set<OrderLine>().IgnoreQueryFilters().Where(line => orderIds.Contains(line.OrderId)).ExecuteDeleteAsync(cancellationToken);
-        // Los de un cliente se pueden pagar con la pasarela simulada.
-        await context.Set<Payment>().IgnoreQueryFilters().Where(payment => orderIds.Contains(payment.OrderId)).ExecuteDeleteAsync(cancellationToken);
-        await RemoveCylinders(orderIds, cancellationToken);
-        await orders.ExecuteDeleteAsync(cancellationToken);
+        var deleted = await RemoveOrders(context.Set<Order>().IgnoreQueryFilters().Where(order => OrderKeys.Contains(order.IdempotencyKey)), cancellationToken);
+        await context.Set<Cylinder>().IgnoreQueryFilters()
+            .Where(cylinder => cylinder.SerialNumber.StartsWith(CylinderPrefix)
+                && !context.Set<OrderDeliveryCylinder>().IgnoreQueryFilters().Any(item => item.CylinderId == cylinder.Id))
+            .ExecuteDeleteAsync(cancellationToken);
         await context.Set<Contract>().IgnoreQueryFilters()
             .Where(contract => ContractKeys.Contains(contract.IdempotencyKey)
                 && !context.Set<Order>().IgnoreQueryFilters().Any(order => order.ContractId == contract.Id)
                 && !context.Set<Cylinder>().IgnoreQueryFilters().Any(cylinder => cylinder.ContractId == contract.Id))
             .ExecuteDeleteAsync(cancellationToken);
+        return deleted;
+    }
+
+    /// <summary>Los pedidos con todo lo suyo. Se conservan los cilindros que han pasado por otro pedido.</summary>
+    private async Task<int> RemoveOrders(IQueryable<Order> orders, CancellationToken cancellationToken)
+    {
+        var orderIds = await orders.Select(order => order.Id).ToListAsync(cancellationToken);
+        await context.Set<OrderEvent>().IgnoreQueryFilters().Where(item => orderIds.Contains(item.OrderId)).ExecuteDeleteAsync(cancellationToken);
+        await context.Set<OrderLine>().IgnoreQueryFilters().Where(line => orderIds.Contains(line.OrderId)).ExecuteDeleteAsync(cancellationToken);
+        // Primero las devoluciones, que apuntan a su cobro.
+        var payments = context.Set<Payment>().IgnoreQueryFilters().Where(payment => orderIds.Contains(payment.OrderId));
+        await payments.Where(payment => payment.RefundedPaymentId != null).ExecuteDeleteAsync(cancellationToken);
+        await payments.ExecuteDeleteAsync(cancellationToken);
+        await RemoveCylinders(orderIds, cancellationToken);
+        await orders.Where(order => orderIds.Contains(order.Id)).ExecuteDeleteAsync(cancellationToken);
         return orderIds.Count;
     }
 
-    /// <summary>Los de ejemplo y los que se entregaron con esos pedidos, salvo los que ya han pasado por un pedido de verdad.</summary>
+    /// <summary>Los que se entregaron con esos pedidos, salvo los que ya han pasado por un pedido de verdad.</summary>
     private async Task RemoveCylinders(List<Guid> orderIds, CancellationToken cancellationToken)
     {
         var deliveries = context.Set<OrderDeliveryCylinder>().IgnoreQueryFilters();
         await deliveries.Where(item => orderIds.Contains(item.OrderId)).ExecuteDeleteAsync(cancellationToken);
         var cylinders = context.Set<Cylinder>().IgnoreQueryFilters();
         await cylinders
-            .Where(cylinder => (cylinder.SerialNumber.StartsWith(CylinderPrefix) || orderIds.Contains(cylinder.LastOrderId!.Value))
+            .Where(cylinder => orderIds.Contains(cylinder.LastOrderId!.Value)
                 && !deliveries.Any(item => item.CylinderId == cylinder.Id))
             .ExecuteDeleteAsync(cancellationToken);
         await cylinders.Where(cylinder => orderIds.Contains(cylinder.LastOrderId!.Value))

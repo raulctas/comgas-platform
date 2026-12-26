@@ -13,16 +13,16 @@ public sealed record StartOrderPaymentCommand(string ReservationCode, string? Ac
 
 /// <summary>
 /// Crea un pago pendiente por el total del pedido y dice adónde ir a pagar. Cada intento es un pago nuevo. 409
-/// PaymentNotAvailable si aquí no hay pasarela y OrderInvalidStatusTransition si el pedido ya no espera el pago.
+/// PaymentNotAvailable si no puede pagar aquí y OrderInvalidStatusTransition si el pedido ya no espera el pago.
 /// </summary>
-public sealed class StartOrderPaymentCommandHandler(IUnitOfWork unitOfWork, OrderAccess access, IPaymentRepository payments, IPaymentGateway gateway)
+public sealed class StartOrderPaymentCommandHandler(IUnitOfWork unitOfWork, OrderAccess access, IPaymentRepository payments, IPaymentGateway gateway, PaymentAvailability availability)
     : CommandHandler<StartOrderPaymentCommand, PaymentRedirectDto>(unitOfWork)
 {
     public override async Task<PaymentRedirectDto> Handle(StartOrderPaymentCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
         var order = await access.Find(command.ReservationCode, command.AccessToken, cancellationToken);
-        if (!gateway.IsAvailable)
+        if (!await availability.IsAvailableFor(order, cancellationToken))
         {
             throw new ConflictException(ComgasErrors.PaymentNotAvailable, "There is no payment gateway.");
         }

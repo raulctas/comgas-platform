@@ -134,6 +134,9 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     public Guid IdempotencyKey { get; private set; }
 
+    /// <summary>De la cuenta de prueba: se paga con la pasarela simulada, no cuenta en las cifras y se borra antes de vender.</summary>
+    public bool IsTest { get; private set; }
+
     public DateTime? PaidAt { get; private set; }
 
     /// <summary>El código de recogida, cifrado; null hasta que se paga.</summary>
@@ -174,6 +177,8 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     /// <summary>Desde cuándo está en su estado, según el historial.</summary>
     public DateTime StatusSince => _events.Where(item => item.StatusTo == Status).Max(item => item.CreatedAt);
+
+    public void MarkAsTest() => IsTest = true;
 
     /// <summary>
     /// Crea el pedido en Placed. Reglas: al menos una línea; misma divisa; contrato activo; punto activo, en un municipio

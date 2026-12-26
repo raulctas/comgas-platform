@@ -77,6 +77,8 @@ export interface ManagedOrderSummary {
   statusSince: string;
   /** El último intento de hablar con quien recoge. */
   lastContact: { occurredAt: string; result: ContactResult } | null;
+  /** De la cuenta de prueba: no se ha cobrado nada. */
+  isTest: boolean;
   /** Lo que falta por devolver de un pedido cancelado. */
   pendingRefund: Money | null;
   allowedStatuses: OrderTargetStatus[];
@@ -148,6 +150,8 @@ export interface ManagedOrder {
   /** Intentos de hablar con quien recoge, del más antiguo al más reciente. */
   contacts: OrderContact[];
   canBeCancelled: boolean;
+  /** De la cuenta de prueba: no se ha cobrado nada. */
+  isTest: boolean;
   /** Lo ya devuelto y lo que todavía se puede devolver de lo cobrado. */
   refunded: Money;
   refundable: Money;

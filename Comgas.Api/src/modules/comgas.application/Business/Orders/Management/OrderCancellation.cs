@@ -81,7 +81,7 @@ public sealed class RefundOrderCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
         var order = await orders.GetVersion(command.ReservationCode, command.RowVersion, cancellationToken);
-        if (!gateway.IsAvailable)
+        if (!gateway.IsAvailable && !(order.IsTest && gateway.TestAccountEmail is not null))
         {
             throw new ConflictException(ComgasErrors.PaymentNotAvailable, "There is no payment gateway.");
         }

@@ -22,10 +22,12 @@
 #   comgas-api-release create-sample-orders test [correo de un cliente]
 #   comgas-api-release delete-sample-orders test      Crea o borra pedidos de ejemplo, solo en pruebas; con el
 #                                                      correo, también dos de ese cliente
+#   comgas-api-release delete-test-orders <entorno>    Borra los pedidos de la cuenta de prueba, también en
+#                                                      producción (docs/runbook.md, «Pagos simulados»)
 #
 # Se ejecuta como root: el usuario deploy solo puede lanzarlo con sudo (provision-api.sh),
 # y las órdenes de usuarios (create-admin, create-manager, confirm-email, disable-two-factor,
-# change-email) y de pedidos de ejemplo, ni eso.
+# change-email) y de pedidos de ejemplo o de prueba, ni eso.
 # Al activar:
 #   1. Comgas.Host migrate y Comgas.Host seed --reference-data, como el usuario comgas
 #      y con /etc/comgas/api-<entorno>.env. Si fallan, no cambia nada.
@@ -256,6 +258,16 @@ sample_orders() { # sample_orders <create-sample-orders|delete-sample-orders> <e
     fail "${environment}: no se han cambiado los pedidos de ejemplo"
 }
 
+delete_test_orders() { # delete_test_orders <entorno>
+  local environment="$1" dir current
+  check_environment "$environment"
+  dir="$(env_dir "$environment")"
+  current="$(current_release "$dir")"
+  [[ -n "$current" ]] || fail "${environment} no tiene ninguna versión activa de la API"
+  maintenance "$environment" "${dir}/releases/${current}" delete-test-orders ||
+    fail "${environment}: no se han borrado los pedidos de prueba"
+}
+
 list() {
   local dir current
   check_environment "$1"
@@ -295,5 +307,9 @@ case "${1:-}" in
     [[ $# -eq 2 ]] || fail "uso: comgas-api-release delete-sample-orders test"
     sample_orders "$1" "$2"
     ;;
-  *) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  delete-test-orders)
+    [[ $# -eq 2 ]] || fail "uso: comgas-api-release delete-test-orders <entorno>"
+    delete_test_orders "$2"
+    ;;
+  *) sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

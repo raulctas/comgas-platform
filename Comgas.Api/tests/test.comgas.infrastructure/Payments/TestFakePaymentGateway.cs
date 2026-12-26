@@ -28,6 +28,26 @@ public sealed class TestFakePaymentGateway
     }
 
     [TestMethod]
+    [DataRow("comgas_production", "Fake", "prueba@example.com", "prueba@example.com")]
+    [DataRow("comgas_production", "", "prueba@example.com", "prueba@example.com")]
+    [DataRow("comgas_production", "", " ", null)]
+    [DataRow("comgas_test", "Fake", "prueba@example.com", null)]
+    public void OnlyTheTestAccountUsesItWhereItIsNotForEveryone(string database, string provider, string configured, string? expected)
+    {
+        using var services = Services(database, provider, configured);
+        var gateway = services.GetRequiredService<FakePaymentGateway>();
+        var payment = Payment.Start(Guid.CreateVersion7(), new Money(42.5m, "USD"), gateway.Provider);
+
+        Assert.AreEqual(expected, gateway.TestAccountEmail);
+        Assert.AreEqual(database == "comgas_test", gateway.IsAvailable);
+        if (expected is not null)
+        {
+            var sent = gateway.Notify(payment, true);
+            Assert.IsTrue(gateway.ReadNotification(sent.Body, sent.Headers).Succeeded);
+        }
+    }
+
+    [TestMethod]
     public async Task TheSignedNotificationIsReadAndAnyOtherIsRejected()
     {
         using var services = Services("comgas_test", "Fake");
@@ -51,12 +71,13 @@ public sealed class TestFakePaymentGateway
     private static void Rejected(Action read) =>
         Assert.AreEqual(ComgasErrors.InvalidSignature, Assert.ThrowsException<ComgasException>(read).ErrorType);
 
-    private static ServiceProvider Services(string database, string provider)
+    private static ServiceProvider Services(string database, string provider, string? testAccount = null)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:Comgas"] = $"Server=localhost;Database={database};User=x;Password=x",
             ["PaymentGateway:Provider"] = provider,
+            ["PaymentGateway:TestAccountEmail"] = testAccount,
         }).Build();
         return new ServiceCollection().AddComgasPayments(configuration).BuildServiceProvider();
     }

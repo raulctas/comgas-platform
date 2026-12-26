@@ -14,6 +14,9 @@ public interface IPaymentGateway
     /// <summary>Si se puede pagar en este entorno. Sin pasarela configurada, «Pagar» sigue desactivado.</summary>
     bool IsAvailable { get; }
 
+    /// <summary>Si no está disponible para todos, la única cuenta que puede usarla, para hacer pruebas. null si no hay ninguna.</summary>
+    string? TestAccountEmail { get; }
+
     /// <summary>Adónde mandar al pagador para pagar.</summary>
     Task<PaymentRedirectDto> Start(Payment payment, string reservationCode, CancellationToken cancellationToken);
 

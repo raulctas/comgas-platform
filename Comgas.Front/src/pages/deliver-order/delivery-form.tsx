@@ -95,6 +95,7 @@ export const DeliveryForm = ({
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
+      {order.isTest && <Alert variant="warning">{t('managedOrders.test.notice')}</Alert>}
       <section className={styles.card}>
         <CollectorSection
           order={order}

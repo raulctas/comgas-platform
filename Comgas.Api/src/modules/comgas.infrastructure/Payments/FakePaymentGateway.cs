@@ -7,6 +7,7 @@ using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.Domain;
 using Comgas.Domain.Common;
+using Comgas.Domain.Orders;
 using Comgas.Domain.Payments;
 using Microsoft.Extensions.Options;
 
@@ -18,12 +19,18 @@ public sealed class PaymentGatewayOptions
     public const string SectionName = "PaymentGateway";
 
     public PaymentProvider? Provider { get; set; }
+
+    /// <summary>
+    /// El correo de la única cuenta que puede pagar con la pasarela simulada donde no está disponible para todos, también
+    /// en producción. Sus pedidos quedan marcados como prueba. Vacío: nadie.
+    /// </summary>
+    public string? TestAccountEmail { get; set; }
 }
 
 /// <summary>
 /// Pasarela simulada para probar la compra sin cobrar nada: la web enseña una página para aprobar o rechazar el pago
-/// (/test-payment) y el resultado llega con una firma, como en una pasarela real. Nunca está disponible en producción,
-/// aunque se configure (AddComgasPayments).
+/// (/test-payment) y el resultado llega con una firma, como en una pasarela real. En producción nunca está disponible para
+/// todos, aunque se configure (AddComgasPayments): solo para la cuenta de prueba, si la hay.
 /// </summary>
 public sealed class FakePaymentGateway(IOptions<PaymentGatewayOptions> options) : IPaymentGateway
 {
@@ -37,6 +44,8 @@ public sealed class FakePaymentGateway(IOptions<PaymentGatewayOptions> options) 
     public PaymentProvider Provider => PaymentProvider.Fake;
 
     public bool IsAvailable => options.Value.Provider == PaymentProvider.Fake;
+
+    public string? TestAccountEmail => IsAvailable || string.IsNullOrWhiteSpace(options.Value.TestAccountEmail) ? null : options.Value.TestAccountEmail;
 
     public Task<PaymentRedirectDto> Start(Payment payment, string reservationCode, CancellationToken cancellationToken)
     {
@@ -59,7 +68,7 @@ public sealed class FakePaymentGateway(IOptions<PaymentGatewayOptions> options) 
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(headers);
         var signature = headers.GetValueOrDefault(SignatureHeader, string.Empty);
-        if (!IsAvailable || !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(Sign(body)), Encoding.UTF8.GetBytes(signature)))
+        if (!(IsAvailable || TestAccountEmail is not null) || !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(Sign(body)), Encoding.UTF8.GetBytes(signature)))
         {
             throw new ComgasException(ComgasErrors.InvalidSignature, "The notification signature is not valid.");
         }
@@ -81,17 +90,22 @@ public sealed class FakePaymentGateway(IOptions<PaymentGatewayOptions> options) 
     private sealed record FakeResult(Guid PaymentId, bool Succeeded, string Reference, decimal Amount, string CurrencyId);
 }
 
-/// <summary>Lo que hace la página de la pasarela simulada al aprobar o rechazar. Sin ella configurada, el pago no existe.</summary>
-public sealed class FakePayments(FakePaymentGateway gateway, IPaymentRepository payments, ICommandSender commandSender)
+/// <summary>Lo que hace la página de la pasarela simulada al aprobar o rechazar. Para quien no puede usarla, el pago no existe.</summary>
+public sealed class FakePayments(
+    FakePaymentGateway gateway,
+    PaymentAvailability availability,
+    IPaymentRepository payments,
+    IOrderRepository orders,
+    ICommandSender commandSender)
 {
     public async Task CompleteAsync(Guid paymentId, bool succeeded, CancellationToken cancellationToken)
     {
-        if (!gateway.IsAvailable)
+        var payment = await payments.GetById(paymentId, cancellationToken);
+        if (!await availability.IsAvailableFor(await orders.GetById(payment.OrderId, cancellationToken), cancellationToken))
         {
             throw new NotFoundException(nameof(Payment), paymentId);
         }
 
-        var payment = await payments.GetById(paymentId, cancellationToken);
         await commandSender.Send(gateway.Notify(payment, succeeded), cancellationToken);
     }
 }

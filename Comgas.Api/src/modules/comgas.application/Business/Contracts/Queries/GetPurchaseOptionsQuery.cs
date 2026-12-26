@@ -17,7 +17,7 @@ public sealed class GetPurchaseOptionsQueryHandler(
     IContractRepository contracts,
     ICylinderRepository cylinders,
     ICatalogReadRepository catalog,
-    IPaymentGateway gateway,
+    PaymentAvailability availability,
     IUserContextProvider users) : QueryHandler<GetPurchaseOptionsQuery, PurchaseOptionsDto>
 {
     public override async Task<PurchaseOptionsDto> Handle(GetPurchaseOptionsQuery query, CancellationToken cancellationToken)
@@ -33,6 +33,6 @@ public sealed class GetPurchaseOptionsQueryHandler(
             contract?.PreferredContactId,
             held,
             [.. products.Select(product => new PurchaseOptionDto(product.ProductId, product.Slug, product.Name, product.Type, product.Price, ContractPurchaseRules.MaxItems(product.Type, held)))],
-            gateway.IsAvailable);
+            await availability.IsAvailableToCurrentUser(cancellationToken));
     }
 }

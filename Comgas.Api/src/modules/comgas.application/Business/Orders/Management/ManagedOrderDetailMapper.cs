@@ -59,6 +59,7 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
             order.CanBeCancelled,
             detail.Refunded,
             detail.Refundable,
+            order.IsTest,
             order.RowVersion);
     }
 

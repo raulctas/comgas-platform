@@ -58,6 +58,11 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
           <header className={styles.detailHeader}>
             <h1>{t('managedOrders.detail.title', { code: order.data.reservationCode })}</h1>
             <OrderStatusBadge status={order.data.status} />
+            {order.data.isTest && (
+              <span className={`${styles.status} ${styles.test}`}>
+                {t('managedOrders.test.badge')}
+              </span>
+            )}
             {order.data.status === 'ReadyForPickup' && order.data.isNotCollected && (
               <span className={`${styles.status} ${styles.problem}`}>
                 {t('managedOrders.notCollected')}
@@ -75,6 +80,9 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
 
           <div className={styles.layout}>
             <div className={styles.statusArea}>
+              {order.data.isTest && (
+                <Alert variant="warning">{t('managedOrders.test.notice')}</Alert>
+              )}
               {order.data.status === 'Placed' && (
                 <Alert variant="info">{t('managedOrders.changeStatus.unpaid')}</Alert>
               )}

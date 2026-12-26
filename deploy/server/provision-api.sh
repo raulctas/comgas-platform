@@ -168,7 +168,7 @@ EOF
     echo "   ${environment}: ${env_file} ya existe; no se toca"
   fi
   # Pagos simulados, solo en pruebas: se compra sin cobrar nada. La API los rechaza con la base
-  # de datos de producción. Para quitarlos: PaymentGateway__Provider= (vacío) y reiniciar.
+  # de datos de producción, salvo a la cuenta de prueba (docs/runbook.md). Para quitarlos: PaymentGateway__Provider= (vacío) y reiniciar.
   if [[ "$environment" == test ]] && ! grep -q '^PaymentGateway__Provider=' "$env_file"; then
     echo 'PaymentGateway__Provider=Fake' >>"$env_file"
     echo "   ${environment}: pagos simulados activados"

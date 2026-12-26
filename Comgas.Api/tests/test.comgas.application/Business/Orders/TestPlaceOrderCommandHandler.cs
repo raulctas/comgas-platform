@@ -46,7 +46,7 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         municipality.Activate();
         _point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [_cylinder.Id], 1, true));
         Fixture.Inject(Options.Create(new ContractOptions()));
-        Fixture.Inject(new OrderDetailMapper(GetMock<ICatalogReadRepository>().Object, GetMock<IPaymentRepository>().Object, GetMock<IPaymentGateway>().Object));
+        Fixture.Inject(new OrderDetailMapper(GetMock<ICatalogReadRepository>().Object, GetMock<IPaymentRepository>().Object, new PaymentAvailability(GetMock<IPaymentGateway>().Object, GetMock<IUserRepository>().Object, GetMock<IUserContextProvider>().Object)));
         GetMock<IOrderRepository>();
         _customer.MarkEmailConfirmed();
         _contract.AssignTo(_customer.Id);
@@ -82,6 +82,21 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         Assert.AreEqual(new OrderPickupPersonDto(_contact.Id, "Pedro Gómez", "*******4321", "+5359999999"), placed.Order.PickupPerson);
         GetMock<IContractRepository>().Verify(repository => repository.Insert(It.IsAny<Contract>()), Times.Never);
         VerifyCommitted();
+    }
+
+    [TestMethod]
+    [DataRow(null, false)]
+    [DataRow("otra@example.com", false)]
+    [DataRow(" Lucia@Example.com ", true)]
+    public async Task OnlyTheOrdersOfTheTestAccountAreMarked(string? testAccount, bool expected)
+    {
+        GetMock<IPaymentGateway>().SetupGet(gateway => gateway.TestAccountEmail).Returns(testAccount);
+        Order? inserted = null;
+        GetMock<IOrderRepository>().Setup(repository => repository.Insert(It.IsAny<Order>())).Callback<Order>(order => inserted = order);
+
+        await Sut.Handle(Command(), CancellationToken);
+
+        Assert.AreEqual(expected, inserted!.IsTest);
     }
 
     [TestMethod]

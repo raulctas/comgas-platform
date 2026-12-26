@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Contacts;
 using Comgas.Application.Business.Contracts;
+using Comgas.Application.Business.Payments;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Application.Users;
 using Comgas.BuildingBlocks.Domain.Exceptions;
@@ -33,6 +34,7 @@ public sealed class PlaceOrderCommandHandler(
     IUserRepository accounts,
     IUserContextProvider users,
     OrderDetailMapper mapper,
+    PaymentAvailability payments,
     IDateTimeProvider clock,
     IOptions<ContractOptions> options) : CommandHandler<PlaceOrderCommand, PlacedOrderDto>(unitOfWork)
 {
@@ -80,6 +82,11 @@ public sealed class PlaceOrderCommandHandler(
             command.IdempotencyKey,
             userId,
             messenger is null ? null : PickupPerson.From(messenger));
+        if (payments.IsTestAccount(account))
+        {
+            order.MarkAsTest();
+        }
+
         orders.Insert(order);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await Placed(order, contract, accessToken.Value, cancellationToken);

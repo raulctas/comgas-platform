@@ -338,6 +338,57 @@ public sealed class TestPaymentsApi
             scope.ServiceProvider.GetRequiredService<FakePayments>().CompleteAsync(paymentId, true, CancellationToken.None));
     }
 
+    [TestMethod]
+    public async Task WithoutAGatewayOnlyTheTestAccountPaysAndItsOrdersDoNotCount()
+    {
+        await using var factory = new ComgasApiFactory();
+        using var tester = await factory.CreateCustomerClient();
+        var email = (await Json(await tester.GetAsync(Relative("accounts/me")), HttpStatusCode.OK)).GetProperty("email").GetString()!;
+        await using var closed = factory.WithWebHostBuilder(builder => builder
+            .UseSetting("PaymentGateway:Provider", string.Empty)
+            .UseSetting("PaymentGateway:TestAccountEmail", email));
+        using var client = await SignIn(closed, email);
+        using var other = await factory.CreateCustomerClient();
+        var otherEmail = (await Json(await other.GetAsync(Relative("accounts/me")), HttpStatusCode.OK)).GetProperty("email").GetString()!;
+        using var stranger = await SignIn(closed, otherEmail);
+        using var guest = closed.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+
+        async Task<bool> CanPay(HttpClient user) =>
+            (await Json(await user.GetAsync(Relative("purchase-options")), HttpStatusCode.OK)).GetProperty("isPaymentAvailable").GetBoolean();
+
+        Assert.AreEqual((true, false, false), (await CanPay(client), await CanPay(stranger), await CanPay(guest)));
+
+        var code = await PlaceOrder(client, await ComgasApiFactory.NewContact(client));
+        Assert.IsTrue((await Order(client, code)).GetProperty("canRetryPayment").GetBoolean());
+        var foreign = await PlaceOrder(stranger, await ComgasApiFactory.NewContact(stranger));
+        using var refused = await stranger.PostAsync(Relative($"orders/{foreign}/payments"), null);
+        Assert.AreEqual("PaymentNotAvailable", (await Json(refused, HttpStatusCode.Conflict)).GetProperty("code").GetString());
+
+        // Ni siquiera sabiendo el pago lo aprueba otra cuenta.
+        var paymentId = await Start(client, code);
+        await Complete(stranger, paymentId, true, HttpStatusCode.NotFound);
+        await Complete(client, paymentId, true, HttpStatusCode.NoContent);
+        Assert.AreEqual("Paid", (await Order(client, code)).GetProperty("status").GetString());
+
+        // En el panel sale marcado; la ficha también.
+        using var manager = closed.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        using var signedIn = await manager.GetAsync(Relative("probe/sign-in/Manager"));
+        var row = (await Json(await manager.GetAsync(Relative($"management/orders?search={code}")), HttpStatusCode.OK)).GetProperty("items").EnumerateArray().Single();
+        Assert.IsTrue(row.GetProperty("isTest").GetBoolean());
+        Assert.IsTrue((await Json(await manager.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK)).GetProperty("isTest").GetBoolean());
+        Assert.IsFalse((await Json(await manager.GetAsync(Relative($"management/orders/{foreign}")), HttpStatusCode.OK)).GetProperty("isTest").GetBoolean());
+    }
+
+    private static async Task<HttpClient> SignIn(Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> factory, string email)
+    {
+        var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        await ComgasApiFactory.RefreshToken(client);
+        using var session = await client.PostAsJsonAsync(Relative("sessions"), new { Email = email, Password = "una contraseña larga" });
+        Assert.IsTrue(session.IsSuccessStatusCode, await session.Content.ReadAsStringAsync());
+        await ComgasApiFactory.RefreshToken(client);
+        return client;
+    }
+
     /// <summary>Los correos en cola sobre un pedido.</summary>
     private static async Task<List<OutboxEmail>> Emails(ComgasDbContext context, string templateCode, string code) =>
         [.. (await context.Set<OutboxEmail>().AsNoTracking().Where(item => item.TemplateCode == templateCode).ToListAsync())
