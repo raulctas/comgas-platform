@@ -6,6 +6,7 @@
 #   2. upload-release.sh --kind api por SSH, como GitHub Actions: migra la base de
 #      datos, activa la versión y la API responde, también por Nginx
 #   3. una versión rota no se queda activa; vuelta atrás; copia comprobada
+#   4. setup-alerts.sh: el vigilante queda programado y ve bien la API, la copia y MySQL
 #
 #   deploy/test/test-provision-api.sh <carpeta publicada> [imagen]
 #
@@ -206,6 +207,27 @@ out="$(run_in systemctl start comgas-db-backup.service 2>&1; run_in journalctl -
 check "copia de pruebas comprobada" "test: copia comprobada" "$out"
 check "copia de producción (aún vacía) también" "production: copia comprobada" "$out"
 check "copias solo para root" "600" "$(run_in bash -c 'stat -c %a /var/backups/comgas/test-*.sql.gz | head -1')"
+
+# Avisos. Aquí no hay servidor de correo: la instalación tiene que decirlo.
+out="$(run_in /repo/deploy/server/setup-alerts.sh --to avisos@comgas.example 2>&1 || true)"
+check "avisos: dice que el correo de prueba no ha salido" "el correo de prueba no ha salido" "$out"
+check "avisos: vigilante programado" "comgas-health-check.timer" "$(run_in systemctl list-timers --all)"
+check "avisos: configuración solo para root" "600 root" "$(run_in stat -c '%a %U' /etc/comgas/alerts.env)"
+check "avisos: repetirlo conserva el correo" "ALERT_EMAILS=avisos@comgas.example" \
+  "$(run_in bash -c '/repo/deploy/server/setup-alerts.sh >/dev/null 2>&1; cat /etc/comgas/alerts.env')"
+check "avisos: un correo no válido, no" "indica a quién avisar" \
+  "$(run_in /repo/deploy/server/setup-alerts.sh --to 'no es un correo' 2>&1 || true)"
+check "avisos: producción sin versión, nada que vigilar" "nada que vigilar" \
+  "$(run_in journalctl -u comgas-health-check --no-pager -o cat 2>&1)"
+run_in bash -c "echo '127.0.0.1 test.${domain}' >>/etc/hosts"
+watch_test() { # el vigilante sobre pruebas, que aquí está en HTTP
+  run_in env COMGAS_ALERT_ENVIRONMENT=test COMGAS_ALERT_RETRY_WAIT=1 COMGAS_ALERT_DISK_LIMIT=101 \
+    "COMGAS_ALERT_WEB_URL=http://test.${domain}" comgas-health-check 2>&1 || true
+}
+check "avisos: con todo en marcha, todo bien" "test: todo bien" "$(watch_test)"
+run_in systemctl stop comgas-worker@test
+check "avisos: ve el worker parado" "no se ha podido enviar el aviso (worker)" "$(watch_test)"
+run_in systemctl start comgas-worker@test
 
 if [[ $failures -gt 0 ]]; then
   echo "--- journalctl de la API ---"
