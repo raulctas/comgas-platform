@@ -31,10 +31,13 @@ jobs:
           sudo systemctl stop nginx || true
 
       - name: ShellCheck
-        run: shellcheck deploy/server/*.sh deploy/server/comgas-release deploy/server/comgas-api-release deploy/server/comgas-db-backup deploy/ci/*.sh deploy/test/*.sh
+        run: shellcheck deploy/server/*.sh deploy/server/comgas-release deploy/server/comgas-api-release deploy/server/comgas-db-backup deploy/server/comgas-health-check deploy/ci/*.sh deploy/test/*.sh
 
       - name: Versiones (comgas-release)
         run: deploy/test/test-release.sh
+
+      - name: Avisos de caídas y copias (comgas-health-check)
+        run: deploy/test/test-health-check.sh
 
       - name: Reintentos de la subida (upload-release.sh)
         run: deploy/test/test-upload-retry.sh
