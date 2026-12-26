@@ -14,8 +14,11 @@ describe('LanguageSelector', () => {
     renderWithProviders(<LanguageSelector />);
 
     expect(screen.getByRole('group', { name: 'Idioma de la web' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Español' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'ES, Español' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'EN, English' })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
@@ -24,11 +27,14 @@ describe('LanguageSelector', () => {
   it('cambia la web al inglés', async () => {
     const { i18n } = renderWithProviders(<LanguageSelector />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    await userEvent.click(screen.getByRole('button', { name: 'EN, English' }));
 
     expect(i18n.language).toBe('en');
     expect(screen.getByRole('group', { name: 'Website language' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'EN, English' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   it('quita ?lng= de la URL al elegir otro idioma', async () => {
@@ -40,7 +46,7 @@ describe('LanguageSelector', () => {
       { route: '/?lng=es&foo=1' },
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    await userEvent.click(screen.getByRole('button', { name: 'EN, English' }));
 
     expect(screen.getByTestId('search')).toHaveTextContent('?foo=1');
   });
@@ -48,7 +54,7 @@ describe('LanguageSelector', () => {
   it('cada opción declara su idioma', () => {
     renderWithProviders(<LanguageSelector />);
 
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('lang', 'en');
+    expect(screen.getByRole('button', { name: 'EN, English' })).toHaveAttribute('lang', 'en');
   });
 
   it('no tiene problemas de accesibilidad', async () => {

@@ -44,7 +44,7 @@ export const LanguageSelector = ({ tone = 'light' }: LanguageSelectorProps) => {
             type="button"
             className={styles.option}
             lang={language.code}
-            aria-label={language.label}
+            aria-label={`${language.shortLabel}, ${language.label}`}
             aria-pressed={isCurrent}
             onClick={() => changeLanguage(language.code)}
           >

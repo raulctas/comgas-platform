@@ -216,9 +216,24 @@ public sealed class TestApi
     }
 
     [TestMethod]
+    public async Task LoginIsLimitedByItsOwnPolicy()
+    {
+        await using var factory = new ComgasApiFactory { SessionsPermitLimit = "1" };
+        using var client = factory.CreateHttpsClient();
+        await ComgasApiFactory.RefreshToken(client);
+        var form = new { Email = "nadie@example.com", Password = "una contraseña larga" };
+
+        using var first = await client.PostAsJsonAsync(new Uri("sessions", UriKind.Relative), form);
+        using var second = await client.PostAsJsonAsync(new Uri("sessions", UriKind.Relative), form);
+
+        Assert.AreNotEqual(HttpStatusCode.TooManyRequests, first.StatusCode);
+        Assert.AreEqual(HttpStatusCode.TooManyRequests, second.StatusCode);
+    }
+
+    [TestMethod]
     public async Task RateLimitedEndpointsAnswer429WithRetryAfter()
     {
-        await using var factory = new ComgasApiFactory();
+        await using var factory = new ComgasApiFactory { SessionsPermitLimit = "2" };
         using var client = factory.CreateHttpsClient();
 
         using var first = await client.GetAsync(new Uri("probe/limited", UriKind.Relative));

@@ -775,6 +775,7 @@
     }
   },
   "legalDocument": {
+    "tableLabel": "Tabla. En pantallas pequeñas se desplaza hacia los lados.",
     "draftTitle": "Borrador pendiente de revisión",
     "draftText": "Este texto es un borrador (versión 0.1) que aún debe revisar un abogado. Los datos marcados como pendientes llegarán cuando el cliente los confirme.",
     "pending": "Pendiente",

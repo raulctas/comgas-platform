@@ -48,7 +48,13 @@ export const LegalDocument = ({ documentKey, parts }: LegalDocumentProps) => {
     const headers = content<string[]>(`${documentKey}.tableHeaders`);
     const rows = content<string[][]>(`${documentKey}.table`);
     return (
-      <div className={styles.tableWrapper}>
+      <div
+        className={styles.tableWrapper}
+        role="region"
+        aria-label={t('legalDocument.tableLabel')}
+        // Se desplaza hacia los lados en el móvil: sin foco no se podría con el teclado.
+        tabIndex={0}
+      >
         <table className={styles.table}>
           <thead>
             <tr>
