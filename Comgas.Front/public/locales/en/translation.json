@@ -773,6 +773,7 @@
     }
   },
   "legalDocument": {
+    "tableLabel": "Table. On small screens it scrolls sideways.",
     "draftTitle": "Draft pending review",
     "draftText": "This text is a draft (version 0.1) that still has to be reviewed by a lawyer. Details marked as pending will be added once the client confirms them.",
     "pending": "Pending",

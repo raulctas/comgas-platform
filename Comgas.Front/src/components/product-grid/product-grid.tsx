@@ -24,13 +24,14 @@ export const ProductGrid = ({ products, isError, onRetry, headingLevel }: Produc
   if (products) {
     return (
       <ul className={styles.grid}>
-        {products.map((product) => (
+        {products.map((product, index) => (
           <li key={product.id}>
             <ProductCard
               product={product}
               to={routes.productDetail(product.slug)}
               headingLevel={headingLevel}
               showImage
+              imageLoading={index === 0 ? 'eager' : 'lazy'}
             />
           </li>
         ))}

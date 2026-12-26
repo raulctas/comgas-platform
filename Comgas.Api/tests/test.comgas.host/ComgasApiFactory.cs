@@ -16,6 +16,9 @@ public sealed class ComgasApiFactory(string? connectionString = null) : WebAppli
 {
     public const string AllowedOrigin = "https://test.energycomgas.com";
 
+    /// <summary>Accesos por minuto. Alto por defecto, para que no estorbe a las pruebas que entran varias veces.</summary>
+    public string SessionsPermitLimit { get; init; } = "200";
+
     public HttpClient CreateHttpsClient() =>
         CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
 
@@ -64,7 +67,7 @@ public sealed class ComgasApiFactory(string? connectionString = null) : WebAppli
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Comgas", connectionString ?? HostDatabase.Value);
         builder.UseSetting("Cors:AllowedOrigins:0", AllowedOrigin);
-        builder.UseSetting("RateLimiting:SessionsPermitLimit", "2");
+        builder.UseSetting("RateLimiting:SessionsPermitLimit", SessionsPermitLimit);
         // Cada prueba de compra da de alta su cliente y su contrato: el límite de formularios no debe estorbar.
         builder.UseSetting("RateLimiting:PublicFormsPermitLimit", "200");
         // La base de datos de los tests ya está migrada (HostAssembly) y no lleva datos de desarrollo.
