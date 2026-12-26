@@ -119,12 +119,16 @@ export const useResetPassword = () =>
       apiClient.put('/password-resets', input),
   });
 
-/** POST ~/accounts: alta de cliente; la API abre la sesión, así que se vuelve a pedir el usuario. */
+/**
+ * POST ~/accounts: alta de cliente. La API abre la sesión, así que se vuelve a pedir el usuario, y se
+ * espera a tenerlo. «all» porque la página de alta no lo usa: sin eso quedaría guardado que no hay
+ * sesión y Mi cuenta mandaría al acceso.
+ */
 export const useRegisterCustomer = () => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: RegisterCustomerInput) => apiClient.post('/accounts', input),
-    onSuccess: () => client.invalidateQueries({ queryKey: CURRENT_USER_KEY }),
+    onSuccess: () => client.invalidateQueries({ queryKey: CURRENT_USER_KEY, refetchType: 'all' }),
   });
 };
 

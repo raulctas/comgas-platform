@@ -1,9 +1,11 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
+import { Account } from 'pages/account/account';
+import { useCurrentUser } from 'queries/accounts';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
@@ -76,6 +78,52 @@ describe('Signup', () => {
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     expect(await screen.findByRole('heading', { name: 'Comprar' })).toBeInTheDocument();
+  });
+
+  it('si antes se visitó la web sin sesión, entra en Mi cuenta y no vuelve a pedir el acceso', async () => {
+    const user = userEvent.setup();
+    let isSignedIn = false;
+    vi.spyOn(apiClient, 'get').mockImplementation(async (url) => {
+      if (url !== '/accounts/me') return { data: [] };
+      if (!isSignedIn) throw new ApiError(401);
+      return {
+        data: {
+          userId: 'u-1',
+          email: 'luis@correo.example',
+          fullName: 'Luis Pérez',
+          role: 'Customer',
+          isTwoFactorEnabled: false,
+          twoFactorSetupRequired: false,
+          languageCode: 'es',
+          isEmailConfirmed: false,
+          phone: null,
+          countryId: 'ES',
+        },
+      };
+    });
+    vi.spyOn(apiClient, 'post').mockImplementation(async () => {
+      isSignedIn = true;
+      return { data: {} };
+    });
+    // Como la cabecera de la web: pregunta quién hay dentro, y la página de alta no la tiene.
+    const HomePage = () =>
+      useCurrentUser().isSuccess ? <Link to="/signup">Ir al alta</Link> : null;
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/login" element={<h1>Acceder</h1>} />
+      </Routes>,
+      { route: '/' },
+    );
+
+    await user.click(await screen.findByRole('link', { name: 'Ir al alta' }));
+    await fill(user);
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    expect(await screen.findByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Acceder' })).not.toBeInTheDocument();
   });
 
   it('si el correo ya tiene cuenta, lo dice y ofrece entrar', async () => {

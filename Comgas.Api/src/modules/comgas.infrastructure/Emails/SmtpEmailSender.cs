@@ -25,6 +25,8 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> smtpOptions, IOptions<
             HeadersEncoding = Encoding.UTF8,
         };
         mail.To.Add(message.To);
+        // SmtpClient no lo pone, y la falta de identificador puede contar como señal de spam.
+        mail.Headers.Add("Message-ID", $"<{Guid.NewGuid():N}@{mail.From.Host}>");
         if (!string.IsNullOrWhiteSpace(email.ReplyToAddress))
         {
             mail.ReplyToList.Add(email.ReplyToAddress);
