@@ -16,7 +16,12 @@ import styles from './deliver-order.module.css';
 import { DeliveryForm } from './delivery-form';
 import { QrScanner } from './qr-scanner';
 
-const VERIFY_ERRORS = ['PickupCodeMismatch', 'OrderAlreadyDelivered', 'TooManyRequests'];
+const VERIFY_ERRORS = [
+  'PickupCodeMismatch',
+  'OrderAlreadyDelivered',
+  'PickupNotYetAvailable',
+  'TooManyRequests',
+];
 
 type FindOrderProps = {
   initialCode: string;
