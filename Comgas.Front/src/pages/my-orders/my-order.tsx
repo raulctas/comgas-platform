@@ -43,11 +43,7 @@ const WhatToBring = ({ order }: { order: CustomerOrder }) => {
       <h2>{t('myOrders.bring.title')}</h2>
       <ul className={orderStyles.bring}>
         {messenger ? (
-          <>
-            <li>{t('myOrders.bring.messengerId', { name: messenger.fullName })}</li>
-            <li>{t('myOrders.bring.customerId', { name: pickupPerson.fullName })}</li>
-            <li>{t('myOrders.bring.document')}</li>
-          </>
+          <li>{t('myOrders.bring.messengerId', { name: messenger.fullName })}</li>
         ) : (
           <li>{t('myOrders.bring.id', { name: pickupPerson.fullName })}</li>
         )}
@@ -58,6 +54,7 @@ const WhatToBring = ({ order }: { order: CustomerOrder }) => {
         </li>
         {emptyCylinders > 0 && <li>{t('myOrders.bring.cylinders', { count: emptyCylinders })}</li>}
       </ul>
+      {!messenger && <p>{t('myOrders.bring.other', { name: pickupPerson.fullName })}</p>}
     </section>
   );
 };

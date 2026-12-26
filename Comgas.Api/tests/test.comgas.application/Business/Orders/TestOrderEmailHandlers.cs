@@ -58,7 +58,7 @@ public sealed class TestQueueStatusEmailWhenChangedOrderStatusDomainEventHandler
         Assert.AreEqual("14 de diciembre, 10:30", data["pickupFrom"]);
         Assert.AreEqual("lunes a viernes de 08:00 a 16:00; sábado de 08:00 a 12:00; domingo de 09:00 a 12:00", data["openingHours"]);
         Assert.AreEqual("Pedro Gómez", data["collectedBy"]);
-        Assert.AreEqual(string.Empty, data["onBehalfOf"]);
+        Assert.AreEqual((string.Empty, "Pedro Gómez"), (data["onBehalfOf"], data["anotherWith"]));
         Assert.AreEqual("María Pérez García", data["holderName"]);
         Assert.AreEqual("2", data["emptyCylinders"]);
         Assert.AreEqual("COMGAS Cruces", data["pickupPointName"]);
@@ -75,7 +75,7 @@ public sealed class TestQueueStatusEmailWhenChangedOrderStatusDomainEventHandler
         await Sut.Handle(Event(order, OrderStatus.ReadyForPickup), CancellationToken);
 
         var data = Data(_queued[0]);
-        Assert.AreEqual(("Luis Mensajero", "María Pérez García"), (data["collectedBy"], data["onBehalfOf"]));
+        Assert.AreEqual(("Luis Mensajero", "María Pérez García", string.Empty), (data["collectedBy"], data["onBehalfOf"], data["anotherWith"]));
     }
 
     [TestMethod]

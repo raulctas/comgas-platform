@@ -103,7 +103,7 @@ describe('DeliverOrder', () => {
       reservationCode: 'ABCDEFGHJK',
     });
     expect(await screen.findByText('Pedro Autorizado')).toBeInTheDocument();
-    expect(screen.getByText('90020223456')).toBeInTheDocument();
+    expect(screen.getByText('Carné 90020223456')).toBeInTheDocument();
     expect(screen.getByText('1 × Recarga de 10 kg')).toBeInTheDocument();
     expect(screen.getByLabelText('VACIO-1')).toBeChecked();
     expect(await axe(container)).toHaveNoViolations();
@@ -116,6 +116,7 @@ describe('DeliverOrder', () => {
     expect(await screen.findByText('Pedido ABCDEFGHJK entregado.')).toBeInTheDocument();
     expect(post).toHaveBeenLastCalledWith('/management/orders/ABCDEFGHJK/deliveries', {
       verificationCode: 'abc234',
+      collector: { fullName: 'Pedro Autorizado', nationalId: '90020223456' },
       deliveredCylinders: [
         { serialNumber: 'lleno-1', grossWeightKilograms: 22.5, tareWeightKilograms: 12.5 },
       ],
@@ -150,36 +151,73 @@ describe('DeliverOrder', () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
-  it('si viene un mensajero se piden los dos carnés y el documento firmado', async () => {
-    const user = userEvent.setup();
-    const post = vi.spyOn(apiClient, 'post').mockResolvedValueOnce(
-      verification({
-        fullMessenger: {
-          fullName: 'Luis Mensajero',
-          nationalId: '88020254321',
-          phone: '+5358888888',
-        },
-      }),
-    );
-    const { container } = renderPage();
-    await typeCodes(user);
+  describe('quién ha venido', () => {
+    const messenger = {
+      fullName: 'Luis Mensajero',
+      nationalId: '88020254321',
+      phone: '+5358888888',
+    };
+    const deliver = async (user: ReturnType<typeof userEvent.setup>) =>
+      user.click(screen.getByRole('button', { name: 'Entregar el pedido' }));
+    const sentCollector = (post: { mock: { calls: unknown[][] } }) =>
+      (post.mock.calls.at(-1)![1] as { collector: unknown }).collector;
 
-    expect(await screen.findByText('Luis Mensajero')).toBeInTheDocument();
-    for (const text of ['88020254321', 'Pedro Autorizado', '90020223456']) {
-      expect(screen.getByText(text)).toBeInTheDocument();
-    }
-    expect(await axe(container)).toHaveNoViolations();
+    it('con mensajero, él o el cliente final, y nadie más', async () => {
+      const user = userEvent.setup();
+      const post = vi
+        .spyOn(apiClient, 'post')
+        .mockResolvedValueOnce(verification({ fullMessenger: messenger }));
+      const { container } = renderPage();
+      await typeCodes(user);
 
-    // Sin confirmar que ha visto el documento no se entrega.
-    await fillDelivery(user);
-    await user.click(screen.getByRole('button', { name: 'Entregar el pedido' }));
-    expect(screen.getByText('Confírmalo para entregar el pedido.')).toBeInTheDocument();
-    expect(post).toHaveBeenCalledTimes(1);
+      expect(await screen.findByRole('radio', { name: /Luis Mensajero/ })).toBeChecked();
+      expect(screen.getByRole('radio', { name: /Pedro Autorizado/ })).not.toBeChecked();
+      expect(screen.queryByRole('radio', { name: /Otra persona/ })).not.toBeInTheDocument();
+      expect(await axe(container)).toHaveNoViolations();
 
-    await user.click(screen.getByLabelText(/el documento firmado/));
-    post.mockResolvedValueOnce({ data: order({ status: 'Delivered' }) });
-    await user.click(screen.getByRole('button', { name: 'Entregar el pedido' }));
-    expect(await screen.findByText('Pedido ABCDEFGHJK entregado.')).toBeInTheDocument();
+      await fillDelivery(user);
+      post.mockRejectedValueOnce(new ApiError(500));
+      await deliver(user);
+      expect(sentCollector(post)).toEqual({
+        fullName: 'Luis Mensajero',
+        nationalId: '88020254321',
+      });
+
+      await user.click(screen.getByRole('radio', { name: /Pedro Autorizado/ }));
+      post.mockResolvedValueOnce({ data: order({ status: 'Delivered' }) });
+      await deliver(user);
+      expect(await screen.findByText('Pedido ABCDEFGHJK entregado.')).toBeInTheDocument();
+      expect(sentCollector(post)).toEqual({
+        fullName: 'Pedro Autorizado',
+        nationalId: '90020223456',
+      });
+    });
+
+    it('sin mensajero puede venir otra persona: se apuntan sus datos y se pide el otro carné', async () => {
+      const user = userEvent.setup();
+      const post = vi.spyOn(apiClient, 'post').mockResolvedValueOnce(verification());
+      const { container } = renderPage();
+      await typeCodes(user);
+      await fillDelivery(user);
+      await user.click(screen.getByRole('radio', { name: /Otra persona/ }));
+      await deliver(user);
+
+      expect(screen.getAllByText('Este campo es obligatorio.')).toHaveLength(2);
+      expect(screen.getByText('Confírmalo para entregar el pedido.')).toBeInTheDocument();
+      expect(post).toHaveBeenCalledTimes(1);
+      expect(await axe(container)).toHaveNoViolations();
+
+      await user.type(screen.getByRole('textbox', { name: /Nombre/ }), 'Ana Vecina');
+      await user.type(screen.getByRole('textbox', { name: /Carné/ }), '87020254321');
+      await deliver(user);
+      expect(post).toHaveBeenCalledTimes(1);
+
+      await user.click(screen.getByLabelText(/He visto también el carné de Pedro Autorizado/));
+      post.mockResolvedValueOnce({ data: order({ status: 'Delivered' }) });
+      await deliver(user);
+      expect(await screen.findByText('Pedido ABCDEFGHJK entregado.')).toBeInTheDocument();
+      expect(sentCollector(post)).toEqual({ fullName: 'Ana Vecina', nationalId: '87020254321' });
+    });
   });
 
   it('explica qué cilindro falla y, si el pedido ha cambiado, vuelve a pedir el código', async () => {

@@ -254,16 +254,16 @@ describe('MyOrder', () => {
     renderAt('/account/my-orders/ABCDEFGHJK');
 
     expect(await screen.findByText(/carné de identidad de Pedro Gil/)).toBeInTheDocument();
+    expect(screen.getByText(/otra persona con su propio carné/)).toBeInTheDocument();
     expect(screen.queryByText(/cilindros? vacío/)).not.toBeInTheDocument();
   });
 
-  it('si va un mensajero, dice todo lo que tiene que llevar', async () => {
+  it('si va un mensajero, solo tiene que llevar su carné y el código', async () => {
     mockApi(customer, () => ({ ...detail, messenger }));
     renderAt('/account/my-orders/ABCDEFGHJK');
 
     expect(await screen.findByText(/carné de identidad de Luis Mensajero/)).toBeInTheDocument();
-    expect(screen.getByText('El carné de identidad de María Pérez García.')).toBeInTheDocument();
-    expect(screen.getByText(/documento firmado/)).toBeInTheDocument();
+    expect(screen.queryByText(/otra persona/)).not.toBeInTheDocument();
     expect(screen.getByText('Luis Mensajero (*******4321)')).toBeInTheDocument();
   });
 
@@ -327,7 +327,7 @@ describe('MyOrder', () => {
       expect(screen.queryByRole('button', { name: /imagen del QR/ })).not.toBeInTheDocument();
     });
 
-    it('si va un mensajero, el mensaje es para él y dice los documentos que lleva', async () => {
+    it('si va un mensajero, el mensaje es para él y dice en nombre de quién va', async () => {
       paid({ messenger });
       renderAt('/account/my-orders/ABCDEFGHJK');
 
@@ -336,9 +336,8 @@ describe('MyOrder', () => {
       expect(url.pathname).toBe('/5358888888');
       const text = url.searchParams.get('text')!;
       expect(text).toContain('Hola, Luis Mensajero.');
-      expect(text).toContain(
-        'Lleva tu carné de identidad, el de María Pérez García y un documento',
-      );
+      expect(text).toContain('Lo recoges en nombre de María Pérez García.');
+      expect(text).toContain('Lleva tu carné de identidad.');
     });
 
     it('sin punto, fecha ni cilindros, el mensaje no los nombra', async () => {

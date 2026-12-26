@@ -59,8 +59,8 @@ public sealed class TestOrder
         var (sent, _) = Order.Place(ReservationCode.Generate(), contract, Point(Cylinder), Collector, [(Cylinder, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null, messenger);
 
         Assert.IsNull(own.Messenger);
-        Assert.AreEqual(Collector, own.CollectedBy);
-        Assert.AreEqual((Collector, messenger, messenger), (sent.Pickup, sent.Messenger, sent.CollectedBy));
+        Assert.AreEqual((Collector, Collector.FullName), (own.ExpectedCollector, own.CollectedByName));
+        Assert.AreEqual((Collector, messenger, messenger), (sent.Pickup, sent.Messenger, sent.ExpectedCollector));
         Assert.AreEqual(Collector.ContactId, contract.PreferredContactId, "Se propone al cliente final, no al mensajero.");
     }
 

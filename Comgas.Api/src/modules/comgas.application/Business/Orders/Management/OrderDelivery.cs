@@ -1,10 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using Comgas.Application.Business.Contracts;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain;
+using Comgas.Domain.Contacts;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Cylinders;
 using Comgas.Domain.Orders;
@@ -63,6 +65,18 @@ public sealed record DeliveredCylinderInput
     public decimal? TareWeightKilograms { get; init; }
 }
 
+/// <summary>Quien se lleva el pedido, con el carné que enseña.</summary>
+public sealed record OrderCollectorInput
+{
+    [Required]
+    [StringLength(Contact.FullNameMaxLength, MinimumLength = Contact.FullNameMinLength)]
+    public string? FullName { get; init; }
+
+    [Required]
+    [RegularExpression("^[0-9]{11}$")]
+    public string? NationalId { get; init; }
+}
+
 /// <summary>POST ~/management/orders/{código}/deliveries: entrega el pedido a quien presenta su código.</summary>
 public sealed record RegisterOrderDeliveryCommand : Command<ManagedOrderDetailDto>
 {
@@ -75,6 +89,9 @@ public sealed record RegisterOrderDeliveryCommand : Command<ManagedOrderDetailDt
 
     [StringLength(20)]
     public string? VerificationCode { get; init; }
+
+    /// <summary>Quién ha venido. Sin él, la persona que se esperaba: el mensajero o, si no hay, el cliente final.</summary>
+    public OrderCollectorInput? Collector { get; init; }
 
     [Required]
     [MaxLength(200)]
@@ -120,7 +137,8 @@ public sealed class RegisterOrderDeliveryCommandHandler(
 
         var returnedNumbers = command.ReturnedCylinderSerialNumbers.Select(Cylinder.NormalizeSerialNumber).ToHashSet();
         var returned = (await cylinders.GetHeldBy(order.ContractId, cancellationToken)).Where(cylinder => returnedNumbers.Contains(cylinder.SerialNumber)).ToList();
-        order.Deliver([.. delivered.Values], returned, clock.UtcNow);
+        var collector = command.Collector is { } person ? new OrderCollector(person.FullName!.Trim(), ContractInput.NationalIdFrom(person.NationalId!)) : null;
+        order.Deliver([.. delivered.Values], returned, clock.UtcNow, collector);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await mapper.Map(order, await contracts.GetById(order.ContractId, cancellationToken), cancellationToken);
     }

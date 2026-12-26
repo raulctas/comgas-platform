@@ -707,7 +707,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Gestores y administradores. El pedido tiene que estar listo para recoger y haber pasado 24 horas del pago. Errores: PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
+    /** @description Gestores y administradores. El pedido tiene que estar listo para recoger y haber pasado 24 horas del pago. Errores: CollectorNotAuthorized, PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
     post: operations['registerOrderDelivery'];
     delete?: never;
     options?: never;
@@ -1298,6 +1298,7 @@ export interface components {
       | 'ElectronicInvoiceProviderUnavailable'
       | 'ReturnedCylinderMismatch'
       | 'DeliveredCylinderMismatch'
+      | 'CollectorNotAuthorized'
       | 'CylinderTareRequired'
       | 'CylinderHeldByAnotherContract'
       | 'PaymentNotAvailable'
@@ -1666,7 +1667,7 @@ export interface components {
       };
       /** @description Quién recoge, con los datos que tenía al comprar */
       pickupPerson: components['schemas']['OrderPickupPersonDto'];
-      /** @description Quien va en su lugar, con los dos carnés y un documento firmado; null si va la propia persona */
+      /** @description Quien va en su lugar, con su carné y el código; null si va la propia persona */
       messenger: components['schemas']['OrderPickupPersonDto'] | null;
       lines: components['schemas']['OrderLineDto'][];
       subtotal: components['schemas']['Money'];
@@ -1879,12 +1880,18 @@ export interface components {
       deliveredCylinders: components['schemas']['DeliveredCylinderInput'][];
       /** @description Tantos como recargas; cualquiera de los cilindros del contrato */
       returnedCylinderSerialNumbers: string[];
+      /** @description Quién ha venido. Si falta, la persona que se esperaba. Con mensajero solo valen él o el cliente final (CollectorNotAuthorized); sin él, vale otra persona con el carné del cliente final */
+      collector?: components['schemas']['OrderCollectorInput'] | null;
       /**
        * @description Carné comprobado y, delante de quien recoge, pesado y revisados el sello y la válvula
        * @constant
        */
       checksConfirmed: true;
       rowVersion: number;
+    };
+    OrderCollectorInput: {
+      fullName: string;
+      nationalId: string;
     };
     ChangeOrderPickupPointCommand: {
       pickupPointId: components['schemas']['Guid'];
