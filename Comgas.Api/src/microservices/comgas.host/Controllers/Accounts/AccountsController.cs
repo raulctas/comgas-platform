@@ -17,7 +17,7 @@ public sealed class AccountsController(ICommandSender commandSender, IQuerySende
     /// <summary>Inicia sesión (cookie). Gestores sin doble factor: sesión limitada para configurarlo.</summary>
     [HttpPost("~/sessions")]
     [AllowAnonymous]
-    [EnableRateLimiting(RateLimitPolicies.PublicForms)]
+    [EnableRateLimiting(RateLimitPolicies.Sessions)]
     public Task<CurrentUserDto> Login(LoginCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command, cancellationToken);
 

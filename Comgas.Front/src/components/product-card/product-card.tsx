@@ -22,6 +22,8 @@ interface ProductCardProps {
   headingLevel?: 2 | 3;
   /** Imagen del servicio en lugar del icono (catálogo). */
   showImage?: boolean;
+  /** `eager` si la imagen se ve nada más entrar. */
+  imageLoading?: 'lazy' | 'eager';
 }
 
 /**
@@ -33,6 +35,7 @@ export const ProductCard = ({
   to,
   headingLevel = 3,
   showImage = false,
+  imageLoading = 'lazy',
 }: ProductCardProps) => {
   const { t, i18n } = useTranslation();
   const Icon = ICONS[product.type];
@@ -42,7 +45,11 @@ export const ProductCard = ({
   return (
     <article className={styles.card}>
       {showImage ? (
-        <ProductImage type={product.type} />
+        <ProductImage
+          type={product.type}
+          loading={imageLoading}
+          sizes="(width < 768px) 85vw, 340px"
+        />
       ) : (
         <span className={styles.icon} aria-hidden="true">
           <Icon size={28} />

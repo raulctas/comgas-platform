@@ -45,7 +45,7 @@ describe('PublicLayout', () => {
     expect(header.getByRole('link', { name: 'Comprar' })).toHaveAttribute('href', '/buy');
     expect(header.getByRole('link', { name: /Energy Comgas/ })).toHaveAttribute('href', '/');
 
-    await user.click(header.getByRole('button', { name: 'English' }));
+    await user.click(header.getByRole('button', { name: 'EN, English' }));
 
     expect(await screen.findByRole('button', { name: 'Menu' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Skip to content' })).toBeInTheDocument();

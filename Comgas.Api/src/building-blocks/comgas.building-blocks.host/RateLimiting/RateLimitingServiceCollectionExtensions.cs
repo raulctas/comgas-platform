@@ -15,10 +15,10 @@ public sealed class RateLimitingOptions
 {
     public const string SectionName = "RateLimiting";
 
-    /// <summary>Inicio de sesión, contraseñas y doble factor.</summary>
-    public int SessionsPermitLimit { get; set; } = 5;
+    /// <summary>Inicio de sesión: frena a quien prueba contraseñas en muchas cuentas (cada cuenta se bloquea además por su lado).</summary>
+    public int SessionsPermitLimit { get; set; } = 10;
 
-    /// <summary>Formularios anónimos: contratarse, comprar, contacto y quejas.</summary>
+    /// <summary>Los demás formularios: alta, contraseñas, confirmación del correo, compra y pago.</summary>
     public int PublicFormsPermitLimit { get; set; } = 20;
 
     public int WindowSeconds { get; set; } = 60;

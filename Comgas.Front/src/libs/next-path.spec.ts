@@ -6,6 +6,9 @@ describe('next-path', () => {
     expect(safeNext('//otro.sitio')).toBeNull();
     expect(safeNext('/\\otro.sitio')).toBeNull();
     expect(safeNext('https://otro.sitio')).toBeNull();
+    // El navegador quita los tabuladores y saltos de línea: quedaría //otro.sitio.
+    expect(safeNext('/\t/otro.sitio')).toBeNull();
+    expect(safeNext('/\n/otro.sitio')).toBeNull();
     expect(safeNext(null)).toBeNull();
   });
 
