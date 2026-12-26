@@ -414,7 +414,7 @@
           },
           {
             "label": "Get help:",
-            "text": "do not try to repair the leak yourself. Contact the Energy Comgas emergency line (the number will be published here) or the emergency services."
+            "text": "do not try to repair the leak yourself. From outside the kitchen, call the Energy Comgas on-call line, +53 5 341 6335, 24 hours a day, or the emergency services."
           }
         ]
       },
@@ -633,6 +633,12 @@
             "a": [
               "At pickup you watch the weighing and the valve check. If you later notice a leak, a defect or missing weight, we replace it free of charge. If you smell gas, follow the safety guide."
             ]
+          },
+          {
+            "q": "Do you make technical visits at home?",
+            "a": [
+              "Only if you ask for one, and it is charged separately. Write to us from the contact page and we will tell you the price before we come."
+            ]
           }
         ]
       },
@@ -673,6 +679,7 @@
     "acceptTerms": "You need to accept the terms.",
     "country": "Choose the payer’s country."
   },
+  "guardPhone": "Do you smell gas or have a fault? Call our on-call line at any time: <phone>{{phone}}</phone>.",
   "contactPage": {
     "title": "Contact",
     "lead": "Write to us with your questions about the service, the pickup points or your order. We reply in writing.",
@@ -798,9 +805,9 @@
         ]
       },
       {
-        "title": "Service provider in Cuba",
+        "title": "Delivery in Cuba",
         "text": [
-          "Liquefied petroleum gas (LPG) is delivered in Cuba by COMGAS SURL, [[legal form]], with address at Ave. 28 between 45 and 47, Edificio 4504, Reparto Punta Gorda, Cienfuegos, Cuba, under contract with ENERGY & COMGAS SRL, at the pickup points published on the website."
+          "Liquefied petroleum gas (LPG) is delivered in Cuba by a company contracted by ENERGY & COMGAS SRL, at the pickup points published on the website."
         ]
       },
       {
@@ -868,7 +875,7 @@
       {
         "title": "Who processes your data",
         "text": [
-          "The controller is ENERGY & COMGAS SRL (details in the legal notice). COMGAS SURL receives the data needed to deliver in Cuba and reconcile sales, and may only use it for that. We apply Dominican Republic Law 172-13 on the protection of personal data. For any privacy matter: [[privacy email]]."
+          "The controller is ENERGY & COMGAS SRL (details in the legal notice). The company that makes the deliveries in Cuba receives the data needed to deliver and reconcile sales, and may only use it for that. We apply Dominican Republic Law 172-13 on the protection of personal data. For any privacy matter: [[privacy email]]."
         ]
       },
       {
@@ -886,13 +893,13 @@
       {
         "title": "Who we share it with",
         "text": [
-          "Only with those who help us provide the service: the website host (Dinahosting, Spain), the payment gateway ([[payment gateway]]), the email provider ([[email provider]]), the e-invoicing provider ([[e-invoicing provider]]) and the Dominican tax authority (DGII) for invoices, and COMGAS SURL for delivery in Cuba. We do not sell your data."
+          "Only with those who help us provide the service: the website host (Dinahosting, Spain), the payment gateway ([[payment gateway]]), the email provider ([[email provider]]), the e-invoicing provider ([[e-invoicing provider]]) and the Dominican tax authority (DGII) for invoices, and the company that makes the deliveries in Cuba. We do not sell your data."
         ]
       },
       {
         "title": "Where it is stored",
         "text": [
-          "On servers in Spain. If you hold a contract in Cuba, your data is stored outside Cuba; by accepting this policy in the contract form you consent to this transfer. You also consent to it being shared with COMGAS SURL, in Cuba, for delivery. [[requirements of Cuban Law 149/2022, to be reviewed]]"
+          "On servers in Spain. If you hold a contract in Cuba, your data is stored outside Cuba; by accepting this policy in the contract form you consent to this transfer. You also consent to it being shared with the company that makes the deliveries in Cuba. [[requirements of Cuban Law 149/2022, to be reviewed]]"
         ]
       },
       {
@@ -934,7 +941,7 @@
       {
         "title": "Parties",
         "text": [
-          "This contract is entered into between ENERGY & COMGAS SRL and the person or business that requests it on the website (\"the holder\"). ENERGY & COMGAS SRL sells and invoices; delivery in Cuba is provided by COMGAS SURL on its behalf."
+          "This contract is entered into between ENERGY & COMGAS SRL and the person or business that requests it on the website (\"the holder\"). ENERGY & COMGAS SRL sells and invoices; delivery in Cuba is carried out by a company it contracts."
         ]
       },
       {
@@ -966,7 +973,7 @@
         ]
       },
       {
-        "title": "Obligations of ENERGY & COMGAS SRL, fulfilled through COMGAS SURL",
+        "title": "Obligations of ENERGY & COMGAS SRL",
         "text": [
           "Have the order available at the chosen point from 24 hours after payment, with checked cylinders of the stated weight; contact the holder if it has not been collected 72 hours after becoming available; deliver the kits ordered; replace free of charge any cylinder delivered with a leak, defect or missing weight; handle complaints and incidents."
         ]
@@ -974,7 +981,7 @@
       {
         "title": "Suspension and cancellation",
         "text": [
-          "ENERGY & COMGAS SRL may suspend the contract, also at COMGAS SURL’s request, if the information is false, if cylinders are used dangerously or if the holder repeatedly breaches the terms. The holder may cancel the contract at any time by writing to [[email]]; cancellation does not affect orders already paid."
+          "ENERGY & COMGAS SRL may suspend the contract if the information is false, if cylinders are used dangerously or if the holder repeatedly breaches the terms. The holder may cancel the contract at any time by writing to [[email]]; cancellation does not affect orders already paid."
         ]
       },
       {
@@ -1016,7 +1023,7 @@
       {
         "title": "Delivery",
         "text": [
-          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The person collecting shows the order’s QR code (on a phone or printed) and their ID card; the point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The number of the cylinder delivered appears on the delivery receipt. [[how long an uncollected order is kept and what happens next]]"
+          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The person collecting shows the order’s QR code (on a phone or printed) and their ID card; the point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The number of the cylinder delivered appears on the delivery receipt. If it is still not collected within [[days an uncollected order is kept]], it is cancelled and the money is refunded, less a penalty of [[penalty amount]]."
         ]
       },
       {

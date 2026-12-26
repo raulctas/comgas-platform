@@ -42,6 +42,18 @@ describe('Safety', () => {
     expect(document.body).not.toHaveTextContent(/bombona/i);
   });
 
+  it('da el teléfono de guardia arriba, para llamar con un toque, y en la emergencia', () => {
+    renderWithProviders(<Safety />);
+
+    expect(screen.getByRole('link', { name: '+53 5 341 6335' })).toHaveAttribute(
+      'href',
+      'tel:+5353416335',
+    );
+    expect(
+      within(screen.getByRole('region', { name: 'Si hueles a gas' })).getByText(/5 341 6335/),
+    ).toBeInTheDocument();
+  });
+
   it('se traduce al inglés', () => {
     renderWithProviders(<Safety />, { language: 'en' });
 
