@@ -76,6 +76,7 @@ const detail = {
     {
       productId: 'x',
       slug: 'recarga-10kg',
+      name: { es: 'Recarga de 10 kg', en: '10 kg refill' },
       type: 'Refill',
       unitPrice: { amount: 7.5, currencyId: 'USD' },
       itemsQuantity: 2,

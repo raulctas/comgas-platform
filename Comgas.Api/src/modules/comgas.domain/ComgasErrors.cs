@@ -50,4 +50,7 @@ public static class ComgasErrors
     public static readonly ComgasErrorType EmailAlreadyConfirmed = new(nameof(EmailAlreadyConfirmed));
     public static readonly ComgasErrorType EmailNotConfirmed = new(nameof(EmailNotConfirmed));
     public static readonly ComgasErrorType CannotDeactivateYourself = new(nameof(CannotDeactivateYourself));
+    public static readonly ComgasErrorType CannotChangeOwnRole = new(nameof(CannotChangeOwnRole));
+    public static readonly ComgasErrorType InvitationAlreadyAccepted = new(nameof(InvitationAlreadyAccepted));
+    public static readonly ComgasErrorType CustomerHasPendingOrders = new(nameof(CustomerHasPendingOrders));
 }

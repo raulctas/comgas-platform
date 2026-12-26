@@ -964,7 +964,7 @@ export interface paths {
     /** @description Rol: Admin */
     get: operations['getManagedProducts'];
     put?: never;
-    /** @description Rol: Admin */
+    /** @description Rol: Administrator. Queda a la venta y en todos los puntos de entrega. */
     post: operations['createProduct'];
     delete?: never;
     options?: never;
@@ -999,6 +999,24 @@ export interface paths {
     get?: never;
     /** @description Rol: Administrator. Precio y si se vende; los pedidos ya hechos guardan su precio. 409 (ConcurrentUpdate) si alguien lo cambió después de leer rowVersion. */
     put: operations['updateProduct'];
+    post?: never;
+    /** @description Rol: Administrator. Borrado lógico: deja de venderse y sale de los puntos; los pedidos y el registro de cambios lo conservan. */
+    delete: operations['deleteProduct'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/products/{productId}/texts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** @description Rol: Administrator. Nombre y descripción; los pedidos ya hechos guardan su nombre. 409 (ConcurrentUpdate) si alguien lo cambió después de leer rowVersion. */
+    put: operations['updateProductTexts'];
     post?: never;
     delete?: never;
     options?: never;
@@ -1102,7 +1120,77 @@ export interface paths {
     /** @description Rol: Manager o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo. */
     get: operations['getCustomers'];
     put?: never;
+    /** @description Rol: Administrator. Crea la cuenta sin contraseña y envía account.invite, con un enlace de 48 horas para crearla. Duplicated si el correo ya tiene cuenta. */
+    post: operations['inviteCustomer'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/customers/{customerId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** @description Rol: Administrator. Corrige los datos de la cuenta; los del contrato se corrigen en su ficha. Si cambia el correo, cierra sus sesiones y envía el enlace al nuevo. */
+    put: operations['updateCustomer'];
     post?: never;
+    /** @description Rol: Administrator. Borrado lógico de la cuenta y de quienes recogen. El contrato se borra con ella o, si tiene pedidos, se da de baja y se conserva con ellos. CustomerHasPendingOrders con pedidos abiertos o dinero por devolver. */
+    delete: operations['deleteCustomer'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/customers/{customerId}/access': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** @description Rol: Administrator. Bloquea la cuenta y cierra sus sesiones, o le devuelve el acceso. */
+    put: operations['changeCustomerAccess'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/customers/{customerId}/invitations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Rol: Administrator. Otro enlace de 48 horas; el anterior deja de valer. InvitationAlreadyAccepted si ya tiene contraseña. */
+    post: operations['resendCustomerInvitation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/customers/{customerId}/email-confirmation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Rol: Administrator. Da el correo por confirmado sin el enlace. */
+    post: operations['confirmCustomerEmail'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1135,16 +1223,17 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put?: never;
+    /** @description Rol: Administrator. Nombre, correo y rol. Nadie cambia su propio rol (CannotChangeOwnRole). Si cambia el correo o el rol de otra persona, cierra sus sesiones. */
+    put: operations['updateStaffMember'];
     post?: never;
-    /** @description Rol: Admin. Revoca sus sesiones. */
-    delete: operations['deactivateStaffMember'];
+    /** @description Rol: Administrator. Borrado lógico: su nombre sigue en el historial y su correo queda libre. No la propia cuenta (CannotDeactivateYourself). */
+    delete: operations['deleteStaffMember'];
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  '/management/staff-members/{userId}/role': {
+  '/management/staff-members/{userId}/access': {
     parameters: {
       query?: never;
       header?: never;
@@ -1152,10 +1241,44 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** @description Rol: Admin. No el propio rol ni el último administrador; revoca las sesiones del usuario. */
-    put: operations['changeStaffMemberRole'];
+    /** @description Rol: Administrator. Da de baja y cierra sus sesiones, o devuelve el acceso. No la propia cuenta (CannotDeactivateYourself). */
+    put: operations['changeStaffMemberAccess'];
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/staff-members/{userId}/invitations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Rol: Administrator. Otro enlace de 48 horas; el anterior deja de valer. InvitationAlreadyAccepted si ya tiene contraseña. */
+    post: operations['resendStaffInvitation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/staff-members/{userId}/two-factor': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** @description Rol: Administrator. Quita el doble factor a quien ha perdido el móvil y cierra sus sesiones. No el propio (CannotDeactivateYourself). */
+    delete: operations['disableStaffTwoFactor'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1325,7 +1448,8 @@ export interface components {
       | 'AccountLocked'
       | 'CannotDeactivateYourself'
       | 'ExportTooLarge'
-      | 'LastAdminRequired'
+      | 'InvitationAlreadyAccepted'
+      | 'CustomerHasPendingOrders'
       | 'CannotChangeOwnRole'
       | 'EmailNotFailed'
       | 'InvoiceAlreadyAccepted'
@@ -1445,6 +1569,7 @@ export interface components {
     PurchaseOptionDto: {
       productId: components['schemas']['Guid'];
       slug: string;
+      name: components['schemas']['LocalizedText'];
       type: components['schemas']['ProductType'];
       price: components['schemas']['Money'];
       /** @description 0 si no puede comprarlo ahora; en cilindro nuevo, el límite por pedido */
@@ -1462,9 +1587,15 @@ export interface components {
       /** @description Si en este entorno se puede pagar en línea */
       isPaymentAvailable: boolean;
     };
+    LocalizedText: {
+      es: string;
+      en: string;
+    };
     ProductDto: {
       productId: components['schemas']['Guid'];
       slug: string;
+      name: components['schemas']['LocalizedText'];
+      description: components['schemas']['LocalizedText'];
       type: components['schemas']['ProductType'];
       weightKilograms?: number | null;
       price: components['schemas']['Money'];
@@ -1472,7 +1603,9 @@ export interface components {
     ManagedProductDto: {
       productId: components['schemas']['Guid'];
       slug: string;
-      name: string;
+      name: components['schemas']['LocalizedText'];
+      description: components['schemas']['LocalizedText'];
+      type: components['schemas']['ProductType'];
       price: components['schemas']['Money'];
       /** @description false: no se vende, pero no se borra */
       isActive: boolean;
@@ -1481,7 +1614,7 @@ export interface components {
     /** @description Cambia el precio (priceFrom y priceTo) o si se vende (isActiveTo) */
     ProductChangeDto: {
       productChangeId: components['schemas']['Guid'];
-      productSlug: string;
+      productName: components['schemas']['LocalizedText'];
       /** Format: date-time */
       changedAt: string;
       authorName?: string | null;
@@ -1610,6 +1743,7 @@ export interface components {
     OrderLineDto: {
       productId: components['schemas']['Guid'];
       slug: string;
+      name: components['schemas']['LocalizedText'];
       type: components['schemas']['ProductType'];
       unitPrice: components['schemas']['Money'];
       itemsQuantity: number;
@@ -2062,15 +2196,20 @@ export interface components {
       reply: string;
     };
     CreateProductCommand: {
-      slug: string;
       name: string;
+      nameEnglish: string;
+      description: string;
+      descriptionEnglish: string;
       type: components['schemas']['ProductType'];
-      /** @description 10 en cilindro y recarga; null en módulo */
-      weightKilograms?: number | null;
+      /** @description En dólares */
       price: number;
-      currencyId: string;
-      sortOrder: number;
-      isActive: boolean;
+    };
+    UpdateProductTextsCommand: {
+      name: string;
+      nameEnglish: string;
+      description: string;
+      descriptionEnglish: string;
+      rowVersion: number;
     };
     UpdateProductCommand: {
       /** @description En la divisa que ya tiene el producto */
@@ -2105,15 +2244,43 @@ export interface components {
       ordersQuantity: number;
       openOrdersQuantity: number;
     };
+    /**
+     * @description Unconfirmed: sin confirmar el correo. Invited: sin contraseña todavía. WithoutAccount: titular de un contrato que no está en ninguna cuenta
+     * @enum {string}
+     */
+    CustomerStatus: 'Active' | 'Unconfirmed' | 'Invited' | 'Blocked' | 'WithoutAccount';
+    InviteCustomerCommand: {
+      /** Format: email */
+      email: string;
+      fullName: string;
+      phone?: string | null;
+      countryId: string;
+      languageCode: components['schemas']['LanguageCode'];
+    };
+    UpdateCustomerCommand: {
+      /** Format: email */
+      email: string;
+      fullName: string;
+      phone?: string | null;
+      countryId: string;
+      languageCode: components['schemas']['LanguageCode'];
+    };
+    InvitedAccountDto: {
+      userId: components['schemas']['Guid'];
+    };
+    ChangeAccountAccessCommand: {
+      isActive: boolean;
+    };
     CustomerSummaryDto: {
       customerId: components['schemas']['Guid'];
-      /** @description false: titular de un contrato que no está en ninguna cuenta */
-      hasAccount: boolean;
-      isEmailConfirmed: boolean;
+      status: components['schemas']['CustomerStatus'];
       fullName: string;
       email: string;
       /** @description El de la cuenta o */
       phone?: string | null;
+      /** @description ISO 3166-1 alfa-2; null sin cuenta */
+      countryId?: string | null;
+      languageCode: components['schemas']['LanguageCode'];
       contracts: components['schemas']['CustomerContractDto'][];
     };
     CustomerSummaryPageDto: {
@@ -2140,14 +2307,15 @@ export interface components {
       email: string;
       fullName: string;
       /** @enum {string} */
-      role: 'Manager' | 'Admin';
+      role: 'Manager' | 'Administrator';
       languageCode: components['schemas']['LanguageCode'];
     };
-    ChangeStaffMemberRoleCommand: {
+    UpdateStaffMemberCommand: {
+      /** Format: email */
+      email: string;
+      fullName: string;
       /** @enum {string} */
-      role: 'Manager' | 'Admin';
-      /** @description Solo para Manager; filtro por defecto del panel */
-      pickupPointIds?: components['schemas']['Guid'][];
+      role: 'Manager' | 'Administrator';
     };
     ProcessIssueDto: {
       /** @enum {string} */
@@ -3767,7 +3935,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ProductDto'];
+          'application/json': components['schemas']['ManagedProductDto'];
         };
       };
       400: components['responses']['BadRequest'];
@@ -3810,6 +3978,60 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['UpdateProductCommand'];
+      };
+    };
+    responses: {
+      /** @description Producto actualizado */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ManagedProductDto'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  deleteProduct: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        productId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Producto eliminado */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+    };
+  };
+  updateProductTexts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        productId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateProductTextsCommand'];
       };
     };
     responses: {
@@ -3994,6 +4216,8 @@ export interface operations {
     parameters: {
       query?: {
         search?: components['parameters']['Search'];
+        /** @description Sin él, todos */
+        status?: components['schemas']['CustomerStatus'];
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
       };
@@ -4015,6 +4239,165 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
+    };
+  };
+  inviteCustomer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InviteCustomerCommand'];
+      };
+    };
+    responses: {
+      /** @description Cliente creado */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InvitedAccountDto'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  updateCustomer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        customerId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateCustomerCommand'];
+      };
+    };
+    responses: {
+      /** @description Datos guardados */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  deleteCustomer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        customerId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cliente eliminado */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  changeCustomerAccess: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        customerId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangeAccountAccessCommand'];
+      };
+    };
+    responses: {
+      /** @description Acceso cambiado */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+    };
+  };
+  resendCustomerInvitation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        customerId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Invitación enviada */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  confirmCustomerEmail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        customerId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Correo confirmado */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
     };
   };
   getStaffMembers: {
@@ -4058,7 +4441,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['StaffMemberDto'];
+          'application/json': components['schemas']['InvitedAccountDto'];
         };
       };
       400: components['responses']['BadRequest'];
@@ -4067,31 +4450,7 @@ export interface operations {
       409: components['responses']['Conflict'];
     };
   };
-  deactivateStaffMember: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        userId: components['schemas']['Guid'];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Acceso desactivado */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      403: components['responses']['Forbidden'];
-      404: components['responses']['NotFound'];
-    };
-  };
-  changeStaffMemberRole: {
+  updateStaffMember: {
     parameters: {
       query?: never;
       header?: never;
@@ -4102,23 +4461,126 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['ChangeStaffMemberRoleCommand'];
+        'application/json': components['schemas']['UpdateStaffMemberCommand'];
       };
     };
     responses: {
-      /** @description Rol cambiado */
-      200: {
+      /** @description Datos guardados */
+      204: {
         headers: {
           [name: string]: unknown;
         };
-        content: {
-          'application/json': components['schemas']['StaffMemberDto'];
-        };
+        content?: never;
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  deleteStaffMember: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cuenta eliminada */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  changeStaffMemberAccess: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangeAccountAccessCommand'];
+      };
+    };
+    responses: {
+      /** @description Acceso cambiado */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  resendStaffInvitation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Invitación enviada */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  disableStaffTwoFactor: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        userId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Doble factor quitado */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
     };
   };
   getProcessIssues: {

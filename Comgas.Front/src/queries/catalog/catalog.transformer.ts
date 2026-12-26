@@ -17,6 +17,8 @@ export const toMoney = ({ amount, currencyId }: Schemas['Money']): Money => ({
 export const toProduct = (dto: Schemas['ProductDto']): Product => ({
   id: dto.productId,
   slug: dto.slug,
+  name: dto.name,
+  description: dto.description,
   type: toProductType(dto.type),
   price: toMoney(dto.price),
   weightKilograms: dto.weightKilograms ?? null,

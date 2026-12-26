@@ -49,7 +49,14 @@ const order = (overrides: object = {}) => ({
   },
   pickupPoint: null,
   lines: [
-    { productId: 'p', slug: 'recarga-10kg', itemsQuantity: 1, unitPrice: money, lineTotal: money },
+    {
+      productId: 'p',
+      slug: 'recarga-10kg',
+      name: { es: 'Recarga de 10 kg', en: '10 kg refill' },
+      itemsQuantity: 1,
+      unitPrice: money,
+      lineTotal: money,
+    },
   ],
   subtotal: money,
   total: money,

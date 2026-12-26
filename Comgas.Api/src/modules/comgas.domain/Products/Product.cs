@@ -9,21 +9,22 @@ public sealed class Product : AggregateRoot, IHasRowVersion
 {
     public const int SlugMaxLength = 60;
     public const int NameMaxLength = 120;
+    public const int DescriptionMaxLength = 500;
     private readonly List<ProductChange> _changes = [];
 
     /// <summary>Para EF Core.</summary>
     private Product()
     {
         Slug = string.Empty;
-        Name = string.Empty;
+        Texts = new ProductTexts(string.Empty, string.Empty, string.Empty, string.Empty);
         Price = Money.Dollars(0);
     }
 
-    private Product(Guid id, string slug, string name, ProductType type, decimal? weightKilograms, Money price, int sortOrder)
+    private Product(Guid id, string slug, ProductTexts texts, ProductType type, decimal? weightKilograms, Money price, int sortOrder)
         : base(id)
     {
         Slug = slug;
-        Name = name;
+        Texts = texts;
         Type = type;
         WeightKilograms = weightKilograms;
         Price = price;
@@ -33,7 +34,8 @@ public sealed class Product : AggregateRoot, IHasRowVersion
 
     public string Slug { get; private set; }
 
-    public string Name { get; private set; }
+    /// <summary>Lo que se lee en la web, en sus dos idiomas.</summary>
+    public ProductTexts Texts { get; private set; }
 
     public ProductType Type { get; private set; }
 
@@ -58,12 +60,12 @@ public sealed class Product : AggregateRoot, IHasRowVersion
     public bool RequiresReturnedCylinder => Type == ProductType.Refill;
 
     /// <summary>Sin id, uno nuevo; los datos de arranque llevan el suyo fijo.</summary>
-    public static Product Create(string slug, string name, ProductType type, decimal? weightKilograms, Money price, int sortOrder, Guid? id = null)
+    public static Product Create(string slug, ProductTexts texts, ProductType type, decimal? weightKilograms, Money price, int sortOrder, Guid? id = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(slug);
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        CheckTexts(texts);
         CheckPrice(price);
-        return new Product(id ?? Guid.CreateVersion7(), slug, name, type, weightKilograms, price, sortOrder);
+        return new Product(id ?? Guid.CreateVersion7(), slug, texts, type, weightKilograms, price, sortOrder);
     }
 
     public void UpdatePrice(Money price)
@@ -78,10 +80,24 @@ public sealed class Product : AggregateRoot, IHasRowVersion
         Price = price;
     }
 
+    /// <summary>Los pedidos ya hechos conservan el nombre con el que se compró.</summary>
+    public void UpdateTexts(ProductTexts texts)
+    {
+        CheckTexts(texts);
+        Texts = texts;
+    }
+
     public void Activate() => SetActive(true);
 
     /// <summary>Se deja de vender sin borrarlo: los pedidos ya hechos no cambian.</summary>
     public void Deactivate() => SetActive(false);
+
+    /// <summary>Deja de venderse, y así queda en el registro de cambios.</summary>
+    public override void Delete()
+    {
+        Deactivate();
+        base.Delete();
+    }
 
     private void SetActive(bool isActive)
     {
@@ -92,6 +108,13 @@ public sealed class Product : AggregateRoot, IHasRowVersion
 
         _changes.Add(ProductChange.OfAvailability(Id, isActive));
         IsActive = isActive;
+    }
+
+    private static void CheckTexts(ProductTexts texts)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        ArgumentException.ThrowIfNullOrWhiteSpace(texts.Name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(texts.NameEnglish);
     }
 
     private static void CheckPrice(Money price)

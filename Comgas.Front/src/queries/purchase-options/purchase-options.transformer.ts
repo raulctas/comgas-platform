@@ -9,6 +9,7 @@ export const toPurchaseOptions = (dto: Schemas['PurchaseOptionsDto']): PurchaseO
   options: dto.options.map((option) => ({
     productId: option.productId,
     slug: option.slug,
+    name: option.name,
     type: toProductType(option.type),
     price: toMoney(option.price),
     maxQuantity: option.maxItemsQuantity,

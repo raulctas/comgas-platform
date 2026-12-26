@@ -31,7 +31,7 @@ const summary = (code: string, status: string, holder: string) => ({
   pickupFullName: 'Luis Gómez Pérez',
   pickupPhone: '+53 5 123 4567',
   pickupPointName: 'COMGAS Cruces',
-  productsSummary: '1 × Cilindro nuevo con 10 kg de GLP',
+  productsSummary: '1 × Cilindro nuevo con gas',
   total: { amount: 105, currencyId: 'USD' },
   isNotCollected: false,
   isDelayed: false,
@@ -80,6 +80,7 @@ const detail = {
     {
       productId: 'x',
       slug: 'cilindro-nuevo-10kg',
+      name: { es: 'Cilindro nuevo con gas', en: 'New cylinder with gas' },
       type: 'NewCylinderWithGas',
       unitPrice: { amount: 105, currencyId: 'USD' },
       itemsQuantity: 1,

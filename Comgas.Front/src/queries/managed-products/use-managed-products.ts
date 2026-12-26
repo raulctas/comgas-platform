@@ -4,13 +4,16 @@ import { queryKeys } from 'constants/query-keys';
 import type { ManagedProduct, ProductChange } from 'interfaces/managed-products';
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
-import { toMoney } from 'queries/catalog/catalog.transformer';
+import { toMoney, toProductType } from 'queries/catalog/catalog.transformer';
 
 const PRODUCTS_KEY = ['management', 'products'];
 
 const toManagedProduct = (dto: Schemas['ManagedProductDto']): ManagedProduct => ({
   productId: dto.productId,
   slug: dto.slug,
+  name: dto.name,
+  description: dto.description,
+  type: toProductType(dto.type),
   price: toMoney(dto.price),
   isActive: dto.isActive,
   rowVersion: dto.rowVersion,
@@ -18,7 +21,7 @@ const toManagedProduct = (dto: Schemas['ManagedProductDto']): ManagedProduct => 
 
 const toProductChange = (dto: Schemas['ProductChangeDto']): ProductChange => ({
   id: dto.productChangeId,
-  slug: dto.productSlug,
+  name: dto.productName,
   changedAt: dto.changedAt,
   authorName: dto.authorName ?? null,
   price:
@@ -51,15 +54,13 @@ export const useProductChanges = () =>
   });
 
 /**
- * PUT ~/management/products/{id}. Al terminar, bien o mal, se vuelven a pedir los productos: si otra
- * persona lo cambió antes (409), así se ve cómo está ahora.
+ * Un cambio en los productos. Al terminar, bien o mal, se vuelven a pedir: si otra persona lo cambió
+ * antes (409), así se ve cómo está ahora.
  */
-export const useUpdateProduct = (productId: string) => {
+const useProductMutation = <Input>(mutationFn: (input: Input) => Promise<unknown>) => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (input: Schemas['UpdateProductCommand']) => {
-      await apiClient.put(`/management/products/${productId}`, input);
-    },
+    mutationFn,
     onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: PRODUCTS_KEY }),
@@ -67,3 +68,25 @@ export const useUpdateProduct = (productId: string) => {
       ]),
   });
 };
+
+/** PUT ~/management/products/{id}: precio y si se vende. */
+export const useUpdateProduct = (productId: string) =>
+  useProductMutation((input: Schemas['UpdateProductCommand']) =>
+    apiClient.put(`/management/products/${productId}`, input),
+  );
+
+/** POST ~/management/products. */
+export const useCreateProduct = () =>
+  useProductMutation((input: Schemas['CreateProductCommand']) =>
+    apiClient.post('/management/products', input),
+  );
+
+/** PUT ~/management/products/{id}/texts: nombre y descripción. */
+export const useUpdateProductTexts = (productId: string) =>
+  useProductMutation((input: Schemas['UpdateProductTextsCommand']) =>
+    apiClient.put(`/management/products/${productId}/texts`, input),
+  );
+
+/** DELETE ~/management/products/{id}. */
+export const useDeleteProduct = (productId: string) =>
+  useProductMutation(() => apiClient.delete(`/management/products/${productId}`));

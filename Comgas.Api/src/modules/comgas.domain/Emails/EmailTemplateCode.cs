@@ -5,6 +5,7 @@ public static class EmailTemplateCode
 {
     public const string AccountVerify = "account.verify";
     public const string AccountReset = "account.reset";
+    public const string AccountInvite = "account.invite";
     public const string OrderPaid = "order.paid";
     public const string OrderInvoiceIssued = "order.invoice_issued";
     public const string OrderPaymentFailed = "order.payment_failed";
@@ -29,7 +30,7 @@ public static class EmailTemplateCode
 
     public static IReadOnlyList<string> All { get; } =
     [
-        AccountVerify, AccountReset, OrderPaid, OrderInvoiceIssued, OrderPaymentFailed, OrderInWarehouse,
+        AccountVerify, AccountReset, AccountInvite, OrderPaid, OrderInvoiceIssued, OrderPaymentFailed, OrderInWarehouse,
         OrderReadyForPickup, OrderDelivered, OrderIncident, OrderNotCollected, OrderPickupPointChanged, OrderCancelled,
         OrderRefunded, OrderAccessLink, ComplaintReceived, ComplaintReplied, StaffInvite, StaffDailySummary,
         StaffNewComplaint, StaffInvoiceRejected, CommercialContractCreated, CommercialOrderPaid, CommercialDailyConciliation,

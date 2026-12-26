@@ -11,6 +11,9 @@ public sealed class UserRepository(ComgasDbContext context) : EfRepository<User>
 
     public Task<bool> AnyAdministrator(CancellationToken cancellationToken) =>
         Set.AnyAsync(user => user.Role == AccountRole.Administrator, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetNames(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
+        await Set.IgnoreQueryFilters().Where(user => ids.Contains(user.Id)).ToDictionaryAsync(user => user.Id, user => user.FullName, cancellationToken);
 }
 
 public sealed class UserSessionRepository(ComgasDbContext context) : EfRepository<UserSession>(context), IUserSessionRepository

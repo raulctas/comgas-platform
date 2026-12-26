@@ -11,7 +11,13 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
     public void Configure(EntityTypeBuilder<Product> builder)
     {
         builder.Property(product => product.Slug).HasMaxLength(Product.SlugMaxLength);
-        builder.Property(product => product.Name).HasColumnName("Product_Name").HasMaxLength(Product.NameMaxLength);
+        builder.ComplexProperty(product => product.Texts, texts =>
+        {
+            texts.Property(text => text.Name).HasColumnName("Product_Name").HasMaxLength(Product.NameMaxLength);
+            texts.Property(text => text.NameEnglish).HasColumnName("Product_Name_English").HasMaxLength(Product.NameMaxLength);
+            texts.Property(text => text.Description).HasColumnName("Description").HasMaxLength(Product.DescriptionMaxLength);
+            texts.Property(text => text.DescriptionEnglish).HasColumnName("Description_English").HasMaxLength(Product.DescriptionMaxLength);
+        });
         builder.HasEnumeration(product => product.Type);
         builder.Property(product => product.WeightKilograms).IsWeight();
         builder.ComplexProperty(product => product.Price, price =>

@@ -11,7 +11,7 @@ import { ProductImage } from 'components/product-image';
 import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
-import { formatMoney } from 'libs/format';
+import { formatMoney, localized } from 'libs/format';
 import { NotFound } from 'pages/not-found';
 import { useProduct, useProducts } from 'queries/catalog';
 
@@ -24,7 +24,7 @@ export const ProductDetail = () => {
   const { data: product, isPending, isError, error, refetch } = useProduct(slug);
   const { data: products } = useProducts();
   const key = `products.items.${slug}`;
-  usePageTitle(product ? t(`${key}.name`) : null);
+  usePageTitle(product ? localized(product.name, i18n.language) : null);
 
   if (isError && 'isNotFound' in error && error.isNotFound) {
     // Lo conocemos, pero el administrador ha dejado de venderlo por ahora.
@@ -66,8 +66,8 @@ export const ProductDetail = () => {
     );
   }
 
-  const name = t(`${key}.name`);
-  const includes = t(`${key}.includes`, { returnObjects: true }) as string[];
+  const name = localized(product.name, i18n.language);
+  const includes = t(`${key}.includes`, { returnObjects: true, defaultValue: [] }) as string[];
   const others = (products ?? []).filter(({ id }) => id !== product.id);
 
   return (
@@ -82,19 +82,19 @@ export const ProductDetail = () => {
 
       <article className={styles.product}>
         <div className={styles.media}>
-          <ProductImage type={product.type} loading="eager" />
+          <ProductImage type={product.type} slug={product.slug} loading="eager" />
         </div>
 
         <div className={styles.summary}>
           <h1 className={styles.name}>{name}</h1>
-          <p className={styles.description}>{t(`${key}.description`)}</p>
+          <p className={styles.description}>{localized(product.description, i18n.language)}</p>
 
           <div className={styles.buyBox}>
             <p className={styles.price}>
               <span className={styles.amount}>{formatMoney(product.price, i18n.language)}</span>
-              <span className={styles.unit}>{t(`${key}.priceUnit`)}</span>
+              <span className={styles.unit}>{t(`${key}.priceUnit`, '')}</span>
             </p>
-            <p className={styles.audience}>{t(`${key}.audience`)}</p>
+            <p className={styles.audience}>{t(`${key}.audience`, '')}</p>
             <ButtonLink
               to={`${routes.buy}?product=${product.slug}`}
               size="lg"
@@ -106,17 +106,19 @@ export const ProductDetail = () => {
           </div>
         </div>
 
-        <section className={styles.includes} aria-labelledby="product-includes">
-          <h2 id="product-includes">{t('productDetail.includesTitle')}</h2>
-          <ul>
-            {includes.map((item) => (
-              <li key={item}>
-                <CircleCheck aria-hidden="true" size={20} />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {includes.length > 0 && (
+          <section className={styles.includes} aria-labelledby="product-includes">
+            <h2 id="product-includes">{t('productDetail.includesTitle')}</h2>
+            <ul>
+              {includes.map((item) => (
+                <li key={item}>
+                  <CircleCheck aria-hidden="true" size={20} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className={styles.pickup} aria-labelledby="product-pickup">
           <h2 id="product-pickup">{t('productDetail.pickupTitle')}</h2>

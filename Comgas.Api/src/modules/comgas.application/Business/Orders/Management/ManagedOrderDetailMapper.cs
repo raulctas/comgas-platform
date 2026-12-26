@@ -14,7 +14,7 @@ public sealed class ManagedOrderDetailMapper(OrderDetailMapper payerMapper, IUse
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(contract);
         var authorIds = order.Events.Select(item => item.CreatedBy).OfType<Guid>().Distinct().ToList();
-        var names = (await users.GetByIds(authorIds, cancellationToken)).ToDictionary(user => user.Id, user => user.FullName);
+        var names = await users.GetNames(authorIds, cancellationToken);
         string? NameOf(Guid? userId) => userId is { } id ? names.GetValueOrDefault(id) : null;
 
         ContactAttemptDto ToContactAttempt(OrderEvent item)

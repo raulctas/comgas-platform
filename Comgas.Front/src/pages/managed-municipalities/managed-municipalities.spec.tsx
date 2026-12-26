@@ -67,10 +67,10 @@ const renderPage = () =>
     { route: '/account/municipalities' },
   );
 
-const choose = async (user: ReturnType<typeof userEvent.setup>, province: string, name: string) => {
-  await user.selectOptions(await screen.findByRole('combobox', { name: 'Provincia' }), province);
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Municipio' }), name);
-  await user.click(screen.getByRole('button', { name: 'Dar servicio' }));
+const serve = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+  const add = screen.queryByRole('button', { name: 'Dar servicio en otro municipio' });
+  if (add) await user.click(add);
+  await user.click(await screen.findByRole('button', { name: `Dar servicio en ${name}` }));
 };
 
 describe('ManagedMunicipalities', () => {
@@ -96,16 +96,45 @@ describe('ManagedMunicipalities', () => {
     const user = userEvent.setup();
     const { put } = mockApi();
     renderPage();
+    await screen.findAllByRole('listitem');
 
-    await choose(user, 'Pinar del Río', 'Viñales');
+    await serve(user, 'Viñales');
     expect(await screen.findByText(/Viñales ya tiene servicio. Para que/)).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith('/management/municipalities/p-1/coverage', { isActive: true });
-    expect(await screen.findByText('3 municipios con servicio')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Añadir un punto en Viñales' })).toHaveAttribute(
+      'href',
+      '/account/pickup-points/new?municipality=p-1',
+    );
+    expect(await screen.findByText('1 municipio')).toBeInTheDocument();
 
-    await choose(user, 'Cienfuegos', 'Rodas');
+    await serve(user, 'Rodas');
     expect(
       await screen.findByText('Rodas ya tiene servicio y se puede contratar.'),
     ).toBeInTheDocument();
+  });
+
+  it('se filtran por estado y por provincia, y se da servicio desde la lista', async () => {
+    const user = userEvent.setup();
+    const { put } = mockApi();
+    renderPage();
+
+    const status = await screen.findByRole('combobox', { name: /estado/i });
+    const names = () => screen.getAllByRole('listitem').map((item) => item.textContent);
+    expect(within(status).getByRole('option', { name: 'Con servicio (2)' })).toBeInTheDocument();
+    await user.selectOptions(status, 'Con servicio, falta un punto (1)');
+    expect(names()).toEqual([expect.stringContaining('Lajas')]);
+    await user.selectOptions(status, 'Todos (4)');
+    expect(screen.getByText('4 municipios')).toBeInTheDocument();
+    await user.selectOptions(status, 'Sin servicio (2)');
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Filtrar por provincia' }),
+      'Pinar del Río',
+    );
+    expect(names()).toEqual([expect.stringMatching(/Viñales.*Sin servicio/)]);
+
+    await user.click(screen.getByRole('button', { name: 'Dar servicio en Viñales' }));
+    expect(await screen.findByText('0 municipios')).toBeInTheDocument();
+    expect(put).toHaveBeenCalledWith('/management/municipalities/p-1/coverage', { isActive: true });
   });
 
   it('quita el servicio después de confirmarlo', async () => {
@@ -135,8 +164,8 @@ describe('ManagedMunicipalities', () => {
     await user.click(await screen.findByRole('button', { name: 'Quitar el servicio en Cruces' }));
     await user.click(screen.getByRole('button', { name: 'Confirmar' }));
     expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
-    await choose(user, 'Pinar del Río', 'Viñales');
-    expect(await screen.findAllByText(/No se ha podido guardar/)).toHaveLength(2);
+    await serve(user, 'Viñales');
+    expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
   });
 
   it('avisa si no se pueden cargar', async () => {

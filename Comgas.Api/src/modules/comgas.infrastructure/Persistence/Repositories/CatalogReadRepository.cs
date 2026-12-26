@@ -16,31 +16,32 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
 {
     public async Task<IReadOnlyList<ProductDto>> GetActiveProducts(CancellationToken cancellationToken) =>
         await ActiveProducts().OrderBy(product => product.SortOrder).ThenBy(product => product.Slug)
-            .Select(product => new ProductDto(product.Id, product.Slug, product.Type, product.WeightKilograms, new MoneyDto(product.Price.Amount, product.Price.CurrencyId)))
+            .Select(product => new ProductDto(product.Id, product.Slug, new LocalizedTextDto(product.Texts.Name, product.Texts.NameEnglish), new LocalizedTextDto(product.Texts.Description, product.Texts.DescriptionEnglish), product.Type, product.WeightKilograms, new MoneyDto(product.Price.Amount, product.Price.CurrencyId)))
             .ToListAsync(cancellationToken);
 
     public Task<ProductDto?> FindActiveProductBySlug(string slug, CancellationToken cancellationToken) =>
         ActiveProducts().Where(product => product.Slug == slug)
-            .Select(product => new ProductDto(product.Id, product.Slug, product.Type, product.WeightKilograms, new MoneyDto(product.Price.Amount, product.Price.CurrencyId)))
+            .Select(product => new ProductDto(product.Id, product.Slug, new LocalizedTextDto(product.Texts.Name, product.Texts.NameEnglish), new LocalizedTextDto(product.Texts.Description, product.Texts.DescriptionEnglish), product.Type, product.WeightKilograms, new MoneyDto(product.Price.Amount, product.Price.CurrencyId)))
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<IReadOnlyList<ManagedProductDto>> GetManagedProducts(CancellationToken cancellationToken) =>
         await context.Set<Product>().AsNoTracking().OrderBy(product => product.SortOrder).ThenBy(product => product.Slug)
-            .Select(product => new ManagedProductDto(product.Id, product.Slug, product.Name, new MoneyDto(product.Price.Amount, product.Price.CurrencyId), product.IsActive, product.RowVersion))
+            .Select(product => new ManagedProductDto(product.Id, product.Slug, new LocalizedTextDto(product.Texts.Name, product.Texts.NameEnglish), new LocalizedTextDto(product.Texts.Description, product.Texts.DescriptionEnglish), product.Type, new MoneyDto(product.Price.Amount, product.Price.CurrencyId), product.IsActive, product.RowVersion))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<ProductChangeDto>> GetProductChanges(int maxChanges, CancellationToken cancellationToken)
     {
+        // Sin filtros: salen también los productos y las cuentas ya eliminados.
         var rows = await (
             from change in context.Set<ProductChange>().AsNoTracking()
             join product in context.Set<Product>().AsNoTracking() on change.ProductId equals product.Id
             join user in context.Set<User>().AsNoTracking() on change.CreatedBy equals (Guid?)user.Id into authors
             from author in authors.DefaultIfEmpty()
             orderby change.CreatedAt descending, change.Id descending
-            select new { Change = change, product.Slug, AuthorName = author!.FullName }).Take(maxChanges).ToListAsync(cancellationToken);
+            select new { Change = change, product.Texts, AuthorName = author!.FullName }).IgnoreQueryFilters().Take(maxChanges).ToListAsync(cancellationToken);
         return [.. rows.Select(row => new ProductChangeDto(
             row.Change.Id,
-            row.Slug,
+            new LocalizedTextDto(row.Texts.Name, row.Texts.NameEnglish),
             row.Change.CreatedAt,
             row.AuthorName,
             Amount(row.Change.PriceFromAmount, row.Change.CurrencyId),

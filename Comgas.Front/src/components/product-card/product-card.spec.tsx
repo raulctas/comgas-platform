@@ -8,6 +8,8 @@ import { ProductCard } from './product-card';
 const refill: Product = {
   id: 'p2',
   slug: 'recarga-10kg',
+  name: { es: 'Recarga de 10 kg', en: '10 kg refill' },
+  description: { es: 'Gas', en: 'Gas' },
   type: 'refill',
   weightKilograms: 10,
   price: { amount: 39, currency: 'USD' },

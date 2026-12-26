@@ -12,9 +12,9 @@ namespace Comgas.Domain.Tests.Orders;
 [TestClass]
 public sealed class TestOrder
 {
-    private static readonly Product Cylinder = Product.Create("cilindro-nuevo-10kg", "Cilindro", ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
-    private static readonly Product Refill = Product.Create("recarga-10kg", "Recarga", ProductType.Refill, 10, Money.Dollars(39), 2);
-    private static readonly Product Module = Product.Create("modulo-instalacion", "Módulo", ProductType.InstallationModule, null, Money.Dollars(20), 3);
+    private static readonly Product Cylinder = Product.Create("cilindro-nuevo-10kg", new("Cilindro", "Cilindro", string.Empty, string.Empty), ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
+    private static readonly Product Refill = Product.Create("recarga-10kg", new("Recarga", "Recarga", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(39), 2);
+    private static readonly Product Module = Product.Create("modulo-instalacion", new("Módulo", "Módulo", string.Empty, string.Empty), ProductType.InstallationModule, null, Money.Dollars(20), 3);
     private static readonly PickupPerson Collector = new(Guid.CreateVersion7(), "Pedro Gómez", "90010154321", "+5359999999");
     private static readonly PayerDetails Payer = new(" Ana Payer ", "ana@example.com", " ", "es");
 
@@ -83,7 +83,7 @@ public sealed class TestOrder
     [TestMethod]
     public void PlaceRejectsLinesInDifferentCurrencies()
     {
-        var euros = Product.Create("modulo-eur", "Módulo", ProductType.InstallationModule, null, new Money(20, "EUR"), 4);
+        var euros = Product.Create("modulo-eur", new("Módulo", "Módulo", string.Empty, string.Empty), ProductType.InstallationModule, null, new Money(20, "EUR"), 4);
 
         Assert.AreEqual(ComgasErrors.OrderCurrencyMismatch, Error(() => Order.Place(ReservationCode.Generate(), Contract(), Point(Module, euros), Collector, [(Module, 1), (euros, 1)], 0, Payer, "es", "v", Guid.CreateVersion7(), null)));
     }

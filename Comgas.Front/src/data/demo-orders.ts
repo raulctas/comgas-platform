@@ -34,6 +34,7 @@ export const DEMO_ORDER: Schemas['OrderDetailDto'] = {
     {
       productId: refill.productId,
       slug: refill.slug,
+      name: refill.name,
       type: refill.type,
       unitPrice: refill.price,
       itemsQuantity: 1,

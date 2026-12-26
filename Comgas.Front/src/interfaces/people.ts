@@ -1,3 +1,5 @@
+import type { Schemas } from 'libs/api/schemas';
+
 export interface CustomerContract {
   contractNumber: string;
   isActive: boolean;
@@ -8,14 +10,26 @@ export interface CustomerContract {
   openOrders: number;
 }
 
+/** Cómo está el acceso de un cliente; WithoutAccount, el titular de un contrato sin cuenta. */
+export type CustomerStatus = Schemas['CustomerStatus'];
+
+export const CUSTOMER_STATUSES: CustomerStatus[] = [
+  'Active',
+  'Unconfirmed',
+  'Invited',
+  'Blocked',
+  'WithoutAccount',
+];
+
 /** Un cliente: una cuenta con sus contratos, o el titular de un contrato sin cuenta. */
 export interface Customer {
   customerId: string;
-  hasAccount: boolean;
-  isEmailConfirmed: boolean;
+  status: CustomerStatus;
   fullName: string;
   email: string;
   phone: string | null;
+  countryId: string | null;
+  languageCode: string;
   contracts: CustomerContract[];
 }
 
@@ -25,11 +39,29 @@ export interface CustomerPage {
   items: Customer[];
 }
 
+/** Invited: todavía sin contraseña. Inactive: sin acceso. */
+export type ManagerStatus = 'Active' | 'Invited' | 'Inactive';
+
+export const MANAGER_STATUSES: ManagerStatus[] = ['Active', 'Invited', 'Inactive'];
+
+export type StaffRole = Schemas['StaffMemberDto']['role'];
+
+/** Un gestor o un administrador. */
 export interface Manager {
   userId: string;
   fullName: string;
   email: string;
-  /** Pending: invitado, pero todavía sin contraseña. */
-  status: 'Active' | 'Pending' | 'Inactive';
+  role: StaffRole;
+  status: ManagerStatus;
+  isTwoFactorEnabled: boolean;
   lastLoginAt: string | null;
 }
+
+/** Lo que se hace con una cuenta sin formulario. */
+export type AccountAction =
+  | 'resendInvitation'
+  | 'confirmEmail'
+  | 'disableTwoFactor'
+  | 'block'
+  | 'unblock'
+  | 'delete';

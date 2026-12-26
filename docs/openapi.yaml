@@ -1213,7 +1213,7 @@ paths:
     post:
       tags: [Administration]
       operationId: createProduct
-      description: 'Rol: Admin'
+      description: 'Rol: Administrator. Queda a la venta y en todos los puntos de entrega.'
       security: [{session: [], xsrf: []}]
       requestBody:
         required: true
@@ -1225,7 +1225,7 @@ paths:
           description: Producto creado
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ProductDto'}
+              schema: {$ref: '#/components/schemas/ManagedProductDto'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
@@ -1264,6 +1264,49 @@ paths:
         content:
           application/json:
             schema: {$ref: '#/components/schemas/UpdateProductCommand'}
+      responses:
+        '200':
+          description: Producto actualizado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedProductDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [Administration]
+      operationId: deleteProduct
+      description: 'Rol: Administrator. Borrado lógico: deja de venderse y sale de los puntos; los pedidos y el registro de cambios lo conservan.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '204': {description: Producto eliminado}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /management/products/{productId}/texts:
+    put:
+      tags: [Administration]
+      operationId: updateProductTexts
+      description: 'Rol: Administrator. Nombre y descripción; los pedidos ya hechos guardan su nombre. 409 (ConcurrentUpdate) si alguien lo cambió después de leer rowVersion.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateProductTextsCommand'}
       responses:
         '200':
           description: Producto actualizado
@@ -1413,6 +1456,10 @@ paths:
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          description: Sin él, todos
+          schema: {$ref: '#/components/schemas/CustomerStatus'}
         - $ref: '#/components/parameters/PageIndex'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -1424,6 +1471,123 @@ paths:
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Management - Customers]
+      operationId: inviteCustomer
+      description: 'Rol: Administrator. Crea la cuenta sin contraseña y envía account.invite, con un enlace de 48 horas para crearla. Duplicated si el correo ya tiene cuenta.'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InviteCustomerCommand'}
+      responses:
+        '201':
+          description: Cliente creado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvitedAccountDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/customers/{customerId}:
+    put:
+      tags: [Management - Customers]
+      operationId: updateCustomer
+      description: 'Rol: Administrator. Corrige los datos de la cuenta; los del contrato se corrigen en su ficha. Si cambia el correo, cierra sus sesiones y envía el enlace al nuevo.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateCustomerCommand'}
+      responses:
+        '204': {description: 'Datos guardados'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [Management - Customers]
+      operationId: deleteCustomer
+      description: 'Rol: Administrator. Borrado lógico de la cuenta y de quienes recogen. El contrato se borra con ella o, si tiene pedidos, se da de baja y se conserva con ellos. CustomerHasPendingOrders con pedidos abiertos o dinero por devolver.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '204': {description: 'Cliente eliminado'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/customers/{customerId}/access:
+    put:
+      tags: [Management - Customers]
+      operationId: changeCustomerAccess
+      description: 'Rol: Administrator. Bloquea la cuenta y cierra sus sesiones, o le devuelve el acceso.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeAccountAccessCommand'}
+      responses:
+        '204': {description: 'Acceso cambiado'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /management/customers/{customerId}/invitations:
+    post:
+      tags: [Management - Customers]
+      operationId: resendCustomerInvitation
+      description: 'Rol: Administrator. Otro enlace de 48 horas; el anterior deja de valer. InvitationAlreadyAccepted si ya tiene contraseña.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '204': {description: 'Invitación enviada'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/customers/{customerId}/email-confirmation:
+    post:
+      tags: [Management - Customers]
+      operationId: confirmCustomerEmail
+      description: 'Rol: Administrator. Da el correo por confirmado sin el enlace.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '204': {description: 'Correo confirmado'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
 
   /management/staff-members:
     get:
@@ -1456,34 +1620,17 @@ paths:
           description: Gestor invitado; se envía staff.invite
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/StaffMemberDto'}
+              schema: {$ref: '#/components/schemas/InvitedAccountDto'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
 
   /management/staff-members/{userId}:
-    delete:
-      tags: [Administration]
-      operationId: deactivateStaffMember
-      description: 'Rol: Admin. Revoca sus sesiones.'
-      security: [{session: [], xsrf: []}]
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema: {$ref: '#/components/schemas/Guid'}
-      responses:
-        '204': {description: 'Acceso desactivado'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-  /management/staff-members/{userId}/role:
     put:
       tags: [Administration]
-      operationId: changeStaffMemberRole
-      description: 'Rol: Admin. No el propio rol ni el último administrador; revoca las sesiones del usuario.'
+      operationId: updateStaffMember
+      description: 'Rol: Administrator. Nombre, correo y rol. Nadie cambia su propio rol (CannotChangeOwnRole). Si cambia el correo o el rol de otra persona, cierra sus sesiones.'
       security: [{session: [], xsrf: []}]
       parameters:
         - name: userId
@@ -1494,17 +1641,90 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/ChangeStaffMemberRoleCommand'}
+            schema: {$ref: '#/components/schemas/UpdateStaffMemberCommand'}
       responses:
-        '200':
-          description: Rol cambiado
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/StaffMemberDto'}
+        '204': {description: 'Datos guardados'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [Administration]
+      operationId: deleteStaffMember
+      description: 'Rol: Administrator. Borrado lógico: su nombre sigue en el historial y su correo queda libre. No la propia cuenta (CannotDeactivateYourself).'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '204': {description: 'Cuenta eliminada'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/staff-members/{userId}/access:
+    put:
+      tags: [Administration]
+      operationId: changeStaffMemberAccess
+      description: 'Rol: Administrator. Da de baja y cierra sus sesiones, o devuelve el acceso. No la propia cuenta (CannotDeactivateYourself).'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeAccountAccessCommand'}
+      responses:
+        '204': {description: 'Acceso cambiado'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/staff-members/{userId}/invitations:
+    post:
+      tags: [Administration]
+      operationId: resendStaffInvitation
+      description: 'Rol: Administrator. Otro enlace de 48 horas; el anterior deja de valer. InvitationAlreadyAccepted si ya tiene contraseña.'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '204': {description: 'Invitación enviada'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /management/staff-members/{userId}/two-factor:
+    delete:
+      tags: [Administration]
+      operationId: disableStaffTwoFactor
+      description: 'Rol: Administrator. Quita el doble factor a quien ha perdido el móvil y cierra sus sesiones. No el propio (CannotDeactivateYourself).'
+      security: [{session: [], xsrf: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Guid'}
+      responses:
+        '204': {description: 'Doble factor quitado'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /management/process-issues:
     get:
       tags: [Administration]
@@ -1790,7 +2010,8 @@ components:
         - AccountLocked
         - CannotDeactivateYourself
         - ExportTooLarge
-        - LastAdminRequired
+        - InvitationAlreadyAccepted
+        - CustomerHasPendingOrders
         - CannotChangeOwnRole
         - EmailNotFailed
         - InvoiceAlreadyAccepted
@@ -1938,10 +2159,11 @@ components:
     # ------------------------------------------------------------ Contratos
     PurchaseOptionDto:
       type: object
-      required: [productId, slug, type, price, maxItemsQuantity]
+      required: [productId, slug, name, type, price, maxItemsQuantity]
       properties:
         productId: {$ref: '#/components/schemas/Guid'}
         slug: {type: string}
+        name: {$ref: '#/components/schemas/LocalizedText'}
         type: {$ref: '#/components/schemas/ProductType'}
         price: {$ref: '#/components/schemas/Money'}
         maxItemsQuantity: {type: integer, minimum: 0, description: '0 si no puede comprarlo ahora; en cilindro nuevo, el límite por pedido'}
@@ -1967,32 +2189,42 @@ components:
         isPaymentAvailable: {type: boolean, description: Si en este entorno se puede pagar en línea}
 
     # ------------------------------------------------------------ Catálogo
+    LocalizedText:
+      type: object
+      required: [es, en]
+      properties:
+        es: {type: string}
+        en: {type: string}
     ProductDto:
       type: object
-      required: [productId, slug, type, price]
+      required: [productId, slug, name, description, type, price]
       properties:
         productId: {$ref: '#/components/schemas/Guid'}
         slug: {type: string}
+        name: {$ref: '#/components/schemas/LocalizedText'}
+        description: {$ref: '#/components/schemas/LocalizedText'}
         type: {$ref: '#/components/schemas/ProductType'}
         weightKilograms: {type: [number, 'null']}
         price: {$ref: '#/components/schemas/Money'}
     ManagedProductDto:
       type: object
-      required: [productId, slug, name, price, isActive, rowVersion]
+      required: [productId, slug, name, description, type, price, isActive, rowVersion]
       properties:
         productId: {$ref: '#/components/schemas/Guid'}
         slug: {type: string}
-        name: {type: string}
+        name: {$ref: '#/components/schemas/LocalizedText'}
+        description: {$ref: '#/components/schemas/LocalizedText'}
+        type: {$ref: '#/components/schemas/ProductType'}
         price: {$ref: '#/components/schemas/Money'}
         isActive: {type: boolean, description: 'false: no se vende, pero no se borra'}
         rowVersion: {type: integer}
     ProductChangeDto:
       type: object
       description: Cambia el precio (priceFrom y priceTo) o si se vende (isActiveTo)
-      required: [productChangeId, productSlug, changedAt]
+      required: [productChangeId, productName, changedAt]
       properties:
         productChangeId: {$ref: '#/components/schemas/Guid'}
-        productSlug: {type: string}
+        productName: {$ref: '#/components/schemas/LocalizedText'}
         changedAt: {type: string, format: date-time}
         authorName: {type: [string, 'null']}
         priceFrom:
@@ -2152,10 +2384,11 @@ components:
         email: {type: string, format: email}
     OrderLineDto:
       type: object
-      required: [productId, slug, type, unitPrice, itemsQuantity, lineTotal]
+      required: [productId, slug, name, type, unitPrice, itemsQuantity, lineTotal]
       properties:
         productId: {$ref: '#/components/schemas/Guid'}
         slug: {type: string}
+        name: {$ref: '#/components/schemas/LocalizedText'}
         type: {$ref: '#/components/schemas/ProductType'}
         unitPrice: {$ref: '#/components/schemas/Money'}
         itemsQuantity: {type: integer}
@@ -2761,16 +2994,23 @@ components:
     # ------------------------------------------------------------ Administración
     CreateProductCommand:
       type: object
-      required: [slug, name, type, price, currencyId, sortOrder, isActive]
+      required: [name, nameEnglish, description, descriptionEnglish, type, price]
       properties:
-        slug: {type: string, pattern: '^[a-z0-9-]{3,60}$'}
-        name: {type: string, maxLength: 100}
+        name: {type: string, minLength: 2, maxLength: 120}
+        nameEnglish: {type: string, minLength: 2, maxLength: 120}
+        description: {type: string, minLength: 5, maxLength: 500}
+        descriptionEnglish: {type: string, minLength: 5, maxLength: 500}
         type: {$ref: '#/components/schemas/ProductType'}
-        weightKilograms: {type: [number, 'null'], description: 10 en cilindro y recarga; null en módulo}
-        price: {type: number, minimum: 0.01, maximum: 10000}
-        currencyId: {type: string, minLength: 3, maxLength: 3}
-        sortOrder: {type: integer}
-        isActive: {type: boolean}
+        price: {type: number, minimum: 0.01, maximum: 10000, description: En dólares}
+    UpdateProductTextsCommand:
+      type: object
+      required: [name, nameEnglish, description, descriptionEnglish, rowVersion]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 120}
+        nameEnglish: {type: string, minLength: 2, maxLength: 120}
+        description: {type: string, minLength: 5, maxLength: 500}
+        descriptionEnglish: {type: string, minLength: 5, maxLength: 500}
+        rowVersion: {type: integer}
     UpdateProductCommand:
       type: object
       required: [price, isActive, rowVersion]
@@ -2819,16 +3059,41 @@ components:
         municipalityName: {type: [string, 'null']}
         ordersQuantity: {type: integer}
         openOrdersQuantity: {type: integer}
+    CustomerStatus:
+      type: string
+      description: 'Unconfirmed: sin confirmar el correo. Invited: sin contraseña todavía. WithoutAccount: titular de un contrato que no está en ninguna cuenta'
+      enum: [Active, Unconfirmed, Invited, Blocked, WithoutAccount]
+    InviteCustomerCommand: &customerForm
+      type: object
+      required: [email, fullName, countryId, languageCode]
+      properties:
+        email: {type: string, format: email, maxLength: 254}
+        fullName: {type: string, minLength: 2, maxLength: 120}
+        phone: {type: [string, 'null'], maxLength: 30}
+        countryId: {type: string, minLength: 2, maxLength: 2}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+    UpdateCustomerCommand: *customerForm
+    InvitedAccountDto:
+      type: object
+      required: [userId]
+      properties:
+        userId: {$ref: '#/components/schemas/Guid'}
+    ChangeAccountAccessCommand:
+      type: object
+      required: [isActive]
+      properties:
+        isActive: {type: boolean}
     CustomerSummaryDto:
       type: object
-      required: [customerId, hasAccount, isEmailConfirmed, fullName, email, contracts]
+      required: [customerId, status, fullName, email, languageCode, contracts]
       properties:
         customerId: {$ref: '#/components/schemas/Guid'}
-        hasAccount: {type: boolean, description: 'false: titular de un contrato que no está en ninguna cuenta'}
-        isEmailConfirmed: {type: boolean}
+        status: {$ref: '#/components/schemas/CustomerStatus'}
         fullName: {type: string}
         email: {type: string}
         phone: {type: [string, 'null'], description: El de la cuenta o, si no tiene, el de su primer contrato}
+        countryId: {type: [string, 'null'], description: 'ISO 3166-1 alfa-2; null sin cuenta'}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
         contracts: {type: array, items: {$ref: '#/components/schemas/CustomerContractDto'}}
     CustomerSummaryPageDto:
       type: object
@@ -2856,14 +3121,15 @@ components:
       properties:
         email: {type: string, format: email}
         fullName: {type: string, minLength: 2, maxLength: 120}
-        role: {type: string, enum: [Manager, Admin]}
+        role: {type: string, enum: [Manager, Administrator]}
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
-    ChangeStaffMemberRoleCommand:
+    UpdateStaffMemberCommand:
       type: object
-      required: [role]
+      required: [email, fullName, role]
       properties:
-        role: {type: string, enum: [Manager, Admin]}
-        pickupPointIds: {type: array, items: {$ref: '#/components/schemas/Guid'}, description: Solo para Manager; filtro por defecto del panel}
+        email: {type: string, format: email, maxLength: 254}
+        fullName: {type: string, minLength: 2, maxLength: 120}
+        role: {type: string, enum: [Manager, Administrator]}
     ProcessIssueDto:
       type: object
       required: [kind, occurredAt, correlationId, canRetry]

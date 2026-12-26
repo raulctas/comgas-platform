@@ -121,8 +121,8 @@ public sealed class TestOutboxEmail
     [TestMethod]
     public void EveryTemplateCodeIsListedOnce()
     {
-        Assert.AreEqual(23, EmailTemplateCode.All.Count);
-        Assert.AreEqual(23, EmailTemplateCode.All.Distinct().Count());
+        Assert.AreEqual(24, EmailTemplateCode.All.Count);
+        Assert.AreEqual(24, EmailTemplateCode.All.Distinct().Count());
         CollectionAssert.AreEqual(new[] { "es", "en" }, EmailLanguage.All.ToArray());
     }
 

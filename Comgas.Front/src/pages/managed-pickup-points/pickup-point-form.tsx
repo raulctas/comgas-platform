@@ -13,7 +13,7 @@ import type { OpeningHour, WeekDay } from 'interfaces/catalog';
 import type { ManagedMunicipality, ManagedPickupPoint } from 'interfaces/managed-pickup-points';
 import type { ManagedProduct } from 'interfaces/managed-products';
 import { ApiError } from 'libs/api/api-error';
-import { capitalize, formatWeekDay } from 'libs/format';
+import { capitalize, formatWeekDay, localized } from 'libs/format';
 import {
   type PickupPointInput,
   useCreatePickupPoint,
@@ -232,7 +232,7 @@ export const PickupPointForm = ({ point, municipalities, products }: PickupPoint
         {products.map((product) => (
           <CheckboxField
             key={product.productId}
-            label={t(`products.items.${product.slug}.name`)}
+            label={localized(product.name, i18n.language)}
             hint={product.isActive ? undefined : t('managedProducts.notOnSale')}
             checked={productIds.includes(product.productId)}
             onChange={(event) =>

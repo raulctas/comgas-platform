@@ -95,6 +95,7 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
         builder.Property(line => line.Id).ValueGeneratedNever();
         builder.HasOne<Product>().WithMany().HasForeignKey(line => line.ProductId);
         builder.Property(line => line.ProductName).HasMaxLength(Product.NameMaxLength);
+        builder.Property(line => line.ProductNameEnglish).HasMaxLength(Product.NameMaxLength);
         builder.Property(line => line.ProductSlug).HasMaxLength(Product.SlugMaxLength);
         builder.HasEnumeration(line => line.ProductType);
         builder.Property(line => line.UnitPriceAmount).IsAmount();

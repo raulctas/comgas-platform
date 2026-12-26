@@ -4,7 +4,7 @@ using Comgas.Domain.Products;
 
 namespace Comgas.Application.Business.Orders;
 
-public sealed record OrderLineDto(Guid ProductId, string Slug, ProductType Type, MoneyDto UnitPrice, int ItemsQuantity, MoneyDto LineTotal);
+public sealed record OrderLineDto(Guid ProductId, string Slug, LocalizedTextDto Name, ProductType Type, MoneyDto UnitPrice, int ItemsQuantity, MoneyDto LineTotal);
 
 public sealed record TimelineEventDto(DateTime OccurredAt, string Type, OrderStatus? Status, string? Note, string? CreatedByName = null);
 

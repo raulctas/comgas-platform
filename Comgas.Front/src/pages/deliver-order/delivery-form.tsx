@@ -15,6 +15,7 @@ import type { ManagedOrder, PickupVerification } from 'interfaces/managed-orders
 import { ApiError } from 'libs/api/api-error';
 import { type PickupCredentials, useDeliverOrder } from 'queries/managed-orders';
 
+import { localized } from 'libs/format';
 import { type Collector, toCollector } from './collector';
 import { CollectorSection } from './collector-section';
 import styles from './deliver-order.module.css';
@@ -45,7 +46,7 @@ export const DeliveryForm = ({
   onOutdated,
   onCancel,
 }: DeliveryFormProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { order, cylindersToDeliver, cylindersToReturn, heldCylinders } = verification;
   const deliver = useDeliverOrder(order.reservationCode);
   const [cylinders, setCylinders] = useState<CylinderInput[]>(() =>
@@ -105,7 +106,7 @@ export const DeliveryForm = ({
         <ul className={styles.products}>
           {order.lines.map((line) => (
             <li key={line.slug}>
-              {line.quantity} × {t(`products.items.${line.slug}.name`)}
+              {line.quantity} × {localized(line.name, i18n.language)}
             </li>
           ))}
         </ul>

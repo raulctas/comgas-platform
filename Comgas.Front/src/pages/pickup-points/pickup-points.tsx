@@ -17,6 +17,7 @@ import type { PickupPoint } from 'interfaces/catalog';
 import { useProducts } from 'queries/catalog';
 import { useAllPickupPoints } from 'queries/pickup-points';
 
+import { localized } from 'libs/format';
 import styles from './pickup-points.module.css';
 
 const PROVINCE_PARAM = 'province';
@@ -29,7 +30,7 @@ const MUNICIPALITY_PARAM = 'municipality';
  * Si el municipio no tiene puntos, se muestran los de su provincia.
  */
 export const PickupPoints = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   usePageTitle(t('pickupPointsPage.title'));
   const [searchParams, setSearchParams] = useSearchParams();
   const provinceId = searchParams.get(PROVINCE_PARAM) ?? '';
@@ -58,8 +59,8 @@ export const PickupPoints = () => {
   );
 
   const serviceNames = useMemo(
-    () => new Map((products ?? []).map(({ id, slug }) => [id, t(`products.items.${slug}.name`)])),
-    [products, t],
+    () => new Map((products ?? []).map(({ id, name }) => [id, localized(name, i18n.language)])),
+    [products, i18n.language],
   );
 
   const choose = (values: { province?: string; municipality?: string }) => {

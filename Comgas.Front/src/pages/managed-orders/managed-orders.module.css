@@ -201,7 +201,15 @@
   font-size: var(--font-size-sm);
 }
 
+.personForm {
+  max-width: 36rem;
+}
+
 /* Puntos de entrega */
+.narrow {
+  max-width: 20rem;
+}
+
 .titleRow {
   display: flex;
   flex-wrap: wrap;
@@ -437,6 +445,14 @@
   .filters {
     grid-template-columns: 1fr 12rem 14rem;
     align-items: end;
+  }
+
+  .halves {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .twoFilters {
+    grid-template-columns: 1fr 14rem;
   }
 
   .search {

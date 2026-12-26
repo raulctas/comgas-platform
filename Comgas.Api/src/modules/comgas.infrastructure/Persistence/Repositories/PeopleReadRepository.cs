@@ -2,6 +2,7 @@ using Comgas.Application.Business.Accounts.Management;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Locations;
 using Comgas.Domain.Orders;
+using Comgas.Domain.Payments;
 using Comgas.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,6 +39,19 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
             holders = matching.Where(contract => contract.OwnerUserId == null);
         }
 
+        if (filter.Status is { } status)
+        {
+            accounts = status switch
+            {
+                CustomerStatus.Active => accounts.Where(user => user.IsActive && user.PasswordHash != null && user.IsEmailConfirmed),
+                CustomerStatus.Unconfirmed => accounts.Where(user => user.IsActive && user.PasswordHash != null && !user.IsEmailConfirmed),
+                CustomerStatus.Invited => accounts.Where(user => user.IsActive && user.PasswordHash == null),
+                CustomerStatus.Blocked => accounts.Where(user => !user.IsActive),
+                _ => accounts.Where(user => false),
+            };
+            holders = holders.Where(contract => status == CustomerStatus.WithoutAccount);
+        }
+
         var rows = accounts.Select(user => new { user.Id, Name = user.FullName, HasAccount = true })
             .Concat(holders.Select(contract => new { contract.Id, Name = contract.HolderFullName, HasAccount = false }));
         var totalCount = await rows.CountAsync(cancellationToken);
@@ -72,11 +86,11 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
             if (!row.HasAccount)
             {
                 var holder = ofCustomer[0].Contract;
-                return new CustomerSummaryDto(row.Id, false, false, holder.HolderFullName, holder.Email, holder.Phone?.Value, summaries);
+                return new CustomerSummaryDto(row.Id, CustomerStatus.WithoutAccount, holder.HolderFullName, holder.Email, holder.Phone?.Value, null, holder.LanguageCode, summaries);
             }
 
             var user = users[row.Id];
-            return new CustomerSummaryDto(row.Id, true, user.IsEmailConfirmed, user.FullName, user.Email, user.Phone ?? ofCustomer.FirstOrDefault()?.Contract.Phone?.Value, summaries);
+            return new CustomerSummaryDto(row.Id, StatusOf(user), user.FullName, user.Email, user.Phone ?? ofCustomer.FirstOrDefault()?.Contract.Phone?.Value, user.CountryId, user.LanguageCode, summaries);
         }).ToList();
         return new CustomerSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
     }
@@ -87,4 +101,26 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
             .OrderBy(user => user.FullName).ThenBy(user => user.Id)
             .Select(user => new StaffMemberDto(user.Id, user.Email, user.FullName, user.Role, user.IsActive, user.PasswordHash == null, user.IsTwoFactorEnabled, user.LastLoginAt))
             .ToListAsync(cancellationToken);
+
+    public async Task<ContractOrdersCount> CountOrders(Guid contractId, CancellationToken cancellationToken)
+    {
+        var orders = context.Set<Order>().AsNoTracking().Where(order => order.ContractId == contractId);
+        var total = await orders.CountAsync(cancellationToken);
+        var pending = await orders.CountAsync(
+            order => !ClosedStatuses.Contains(order.Status)
+                || (order.Status == OrderStatus.Cancelled && context.Set<Payment>().Any(charge =>
+                    charge.OrderId == order.Id
+                    && charge.Kind == PaymentKind.Payment
+                    && charge.Status == PaymentStatus.Succeeded
+                    && charge.RefundedAmount < charge.Amount.Amount)),
+            cancellationToken);
+        return new ContractOrdersCount(total, pending);
+    }
+
+    /// <summary>La misma regla que el filtro de GetCustomers.</summary>
+    private static CustomerStatus StatusOf(User user) =>
+        !user.IsActive ? CustomerStatus.Blocked
+        : user.IsInvitationPending ? CustomerStatus.Invited
+        : user.IsEmailConfirmed ? CustomerStatus.Active
+        : CustomerStatus.Unconfirmed;
 }

@@ -26,6 +26,36 @@ public sealed class TestUser
     }
 
     [TestMethod]
+    public void AnInvitedCustomerIsPendingUntilTheyHaveAPassword()
+    {
+        var user = User.InviteCustomer(" Lucia@Example.com ", " Lucía ", " +53 5 1 ", "cu", "es");
+
+        Assert.AreEqual(("lucia@example.com", "Lucía", "+53 5 1", "CU"), (user.Email, user.FullName, user.Phone, user.CountryId));
+        Assert.IsFalse(user.IsStaff);
+        Assert.IsTrue(user.IsInvitationPending);
+        user.Rename(" Lucía Soto ");
+        Assert.AreEqual("Lucía Soto", user.FullName);
+        Assert.ThrowsException<ArgumentException>(() => user.Rename(" "));
+        Assert.IsFalse(User.RegisterCustomer("ana@example.com", "Ana", "hash", null, "ES", "es", "2026-12", Now).IsInvitationPending);
+    }
+
+    [TestMethod]
+    public void GivingTheAccessBackAlsoUnlocksTheAccount()
+    {
+        var user = Staff();
+        for (var attempt = 0; attempt < User.MaxFailedAttempts; attempt++)
+        {
+            user.RegisterFailedLogin(Now);
+        }
+
+        user.Deactivate();
+        user.Activate();
+
+        Assert.IsTrue(user.IsActive);
+        Assert.IsFalse(user.IsLockedOut(Now));
+    }
+
+    [TestMethod]
     public void FiveFailedLoginsInARowLockTheAccountForFifteenMinutes()
     {
         var user = Staff();

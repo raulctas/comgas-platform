@@ -26,7 +26,7 @@ namespace Comgas.Application.Tests.Business.Orders;
 [TestClass]
 public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<PlaceOrderCommandHandler>
 {
-    private readonly Product _cylinder = Product.Create("cilindro-nuevo-10kg", "Cilindro", ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
+    private readonly Product _cylinder = Product.Create("cilindro-nuevo-10kg", new("Cilindro", "Cilindro", string.Empty, string.Empty), ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
     private readonly Contract _contract = Contract.Create(
         ContractNumber.Create(2027, 101),
         new ContractDetails("María Pérez García", new NationalId("85010112345"), new PhoneNumber("+5351234567"), "maria@example.com", Guid.CreateVersion7(), "Calle 1", "es"),

@@ -40,7 +40,14 @@ public sealed class ReferenceDataSeeder(
             var product = await products.FindBySlug(item.Slug, cancellationToken);
             if (product is null)
             {
-                product = Product.Create(item.Slug, item.Name, item.Type, item.WeightKilograms, Money.Dollars(item.Price), item.SortOrder, item.ProductId);
+                // El que un administrador ha eliminado no vuelve al desplegar.
+                if (await products.HasExisted(item.Slug, cancellationToken))
+                {
+                    continue;
+                }
+
+                var texts = new ProductTexts(item.Name, item.NameEnglish, item.Description, item.DescriptionEnglish);
+                product = Product.Create(item.Slug, texts, item.Type, item.WeightKilograms, Money.Dollars(item.Price), item.SortOrder, item.ProductId);
                 products.Insert(product);
                 Inserted(logger, nameof(Product), item.Slug, null);
             }
@@ -60,7 +67,7 @@ public sealed class ReferenceDataSeeder(
                 ?? throw new InvalidOperationException($"Municipality {item.Municipality} ({item.Province}) does not exist.");
             municipality.Activate();
             var hours = item.Days.Select(day => new OpeningHours(day, Time(defaults.OpensAt), Time(defaults.ClosesAt))).ToList();
-            var offered = item.ProductSlugs?.Select(slug => productIds[slug]).ToList() ?? [.. productIds.Values];
+            var offered = item.ProductSlugs?.Where(productIds.ContainsKey).Select(slug => productIds[slug]).ToList() ?? [.. productIds.Values];
             var pointData = new PickupPointData(
                 item.Name ?? $"COMGAS {item.Municipality}",
                 $"Dirección pendiente de confirmar, {item.Municipality}",
@@ -91,7 +98,17 @@ internal sealed record ReferenceData(
     IReadOnlyList<ReferencePickupPoint> PickupPoints,
     ReferencePickupPointDefaults PickupPointDefaults);
 
-internal sealed record ReferenceProduct(Guid ProductId, string Slug, string Name, ProductType Type, decimal? WeightKilograms, decimal Price, int SortOrder);
+internal sealed record ReferenceProduct(
+    Guid ProductId,
+    string Slug,
+    string Name,
+    string NameEnglish,
+    string Description,
+    string DescriptionEnglish,
+    ProductType Type,
+    decimal? WeightKilograms,
+    decimal Price,
+    int SortOrder);
 
 internal sealed record ReferencePickupPoint(
     Guid PickupPointId,

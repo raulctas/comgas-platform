@@ -10,6 +10,12 @@ public sealed class ProductRepository(ComgasDbContext context) : EfRepository<Pr
 {
     public Task<Product?> FindBySlug(string slug, CancellationToken cancellationToken) =>
         Set.FirstOrDefaultAsync(product => product.Slug == slug, cancellationToken);
+
+    public Task<bool> HasExisted(string slug, CancellationToken cancellationToken) =>
+        Set.IgnoreQueryFilters().AnyAsync(product => product.Slug == slug, cancellationToken);
+
+    public async Task<int> NextSortOrder(CancellationToken cancellationToken) =>
+        (await Set.MaxAsync(product => (int?)product.SortOrder, cancellationToken) ?? 0) + 1;
 }
 
 public sealed class MunicipalityRepository(ComgasDbContext context) : EfRepository<Municipality>(context), IMunicipalityRepository
@@ -26,6 +32,9 @@ public sealed class PickupPointRepository(ComgasDbContext context) : EfRepositor
 
     public Task<PickupPoint?> FindByCode(string code, CancellationToken cancellationToken) =>
         Query.FirstOrDefaultAsync(point => point.Code == code, cancellationToken);
+
+    public async Task<IReadOnlyList<PickupPoint>> GetAll(CancellationToken cancellationToken) =>
+        await Query.ToListAsync(cancellationToken);
 
     public async Task<int> NextSortOrder(CancellationToken cancellationToken) =>
         (await Set.MaxAsync(point => (int?)point.SortOrder, cancellationToken) ?? 0) + 1;

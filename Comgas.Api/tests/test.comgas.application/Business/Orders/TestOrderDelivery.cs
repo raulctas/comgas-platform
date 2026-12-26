@@ -33,7 +33,7 @@ public sealed class TestRegisterOrderDeliveryCommandHandler : CommandHandlerTest
         GetMock<ICylinderRepository>().Setup(cylinders => cylinders.GetHeldBy(_order.ContractId, CancellationToken)).ReturnsAsync([_empty]);
         GetMock<ICylinderRepository>().Setup(cylinders => cylinders.FindBySerialNumber(It.IsAny<string>(), CancellationToken)).ReturnsAsync((Cylinder?)null);
         GetMock<ICatalogReadRepository>();
-        GetMock<IUserRepository>().Setup(users => users.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync([]);
+        GetMock<IUserRepository>().Setup(users => users.GetNames(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync(new Dictionary<Guid, string>());
     }
 
     private RegisterOrderDeliveryCommand Command => new()
@@ -114,7 +114,7 @@ public sealed class TestReplaceDeliveredCylinderCommandHandler : CommandHandlerT
         GetMock<ICylinderRepository>().Setup(cylinders => cylinders.FindBySerialNumber("MALO", CancellationToken)).ReturnsAsync(_faulty);
         GetMock<ICylinderRepository>().Setup(cylinders => cylinders.GetHeldBy(_order.ContractId, CancellationToken)).ReturnsAsync([_faulty]);
         GetMock<ICatalogReadRepository>();
-        GetMock<IUserRepository>().Setup(users => users.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync([]);
+        GetMock<IUserRepository>().Setup(users => users.GetNames(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync(new Dictionary<Guid, string>());
     }
 
     private ReplaceDeliveredCylinderCommand Command => new()
@@ -167,7 +167,7 @@ public sealed class TestVerifyPickupCodeQueryHandler : ComgasTesterBase<VerifyPi
         GetMock<IContractRepository>().Setup(contracts => contracts.GetById(order.ContractId, CancellationToken)).ReturnsAsync(ContractSamples.Family());
         GetMock<ICylinderRepository>().Setup(cylinders => cylinders.GetHeldBy(order.ContractId, CancellationToken)).ReturnsAsync([Cylinder.Register("VACIO-1", 10, 12.5m)]);
         GetMock<ICatalogReadRepository>();
-        GetMock<IUserRepository>().Setup(users => users.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync([]);
+        GetMock<IUserRepository>().Setup(users => users.GetNames(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync(new Dictionary<Guid, string>());
 
         var scanned = await Sut.Handle(new VerifyPickupCodeQuery(code.Content, null, null), CancellationToken);
         var typed = await Sut.Handle(new VerifyPickupCodeQuery(null, order.ReservationCode.Value, code.VerificationCode), CancellationToken);

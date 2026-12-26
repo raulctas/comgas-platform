@@ -7,13 +7,14 @@ import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
 import { useCustomerOrder, useCustomerOrders } from 'queries/customer-orders';
 
+import { localized } from 'libs/format';
 import { OrderStatusBadge } from '../managed-orders/order-status-badge';
 import { OrderNext } from '../my-orders/order-next';
 import { RepeatOrderLink } from '../my-orders/repeat-order-link';
 import styles from './account.module.css';
 
 const LastOrder = ({ reservationCode }: { reservationCode: string }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const order = useCustomerOrder(reservationCode);
 
   if (order.isPending) {
@@ -30,7 +31,7 @@ const LastOrder = ({ reservationCode }: { reservationCode: string }) => {
       </p>
       <p>
         {order.data.lines
-          .map(({ slug, quantity }) => `${t(`products.items.${slug}.name`)} × ${quantity}`)
+          .map(({ name, quantity }) => `${localized(name, i18n.language)} × ${quantity}`)
           .join(' · ')}
       </p>
       <OrderNext order={order.data} />

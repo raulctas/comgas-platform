@@ -569,13 +569,15 @@ public sealed class OrderLine : Entity
     private OrderLine()
     {
         ProductName = string.Empty;
+        ProductNameEnglish = string.Empty;
     }
 
     internal OrderLine(Guid orderId, Product product, int itemsQuantity)
     {
         OrderId = orderId;
         ProductId = product.Id;
-        ProductName = product.Name;
+        ProductName = product.Texts.Name;
+        ProductNameEnglish = product.Texts.NameEnglish;
         ProductSlug = product.Slug;
         ProductType = product.Type;
         UnitPriceAmount = product.Price.Amount;
@@ -588,6 +590,8 @@ public sealed class OrderLine : Entity
     public Guid ProductId { get; private set; }
 
     public string ProductName { get; private set; }
+
+    public string ProductNameEnglish { get; private set; }
 
     public string ProductSlug { get; private set; } = string.Empty;
 

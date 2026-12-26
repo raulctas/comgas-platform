@@ -5,7 +5,10 @@ namespace Comgas.Application.Business.Catalog;
 
 public sealed record MoneyDto(decimal Amount, string CurrencyId);
 
-public sealed record ProductDto(Guid ProductId, string Slug, ProductType Type, decimal? WeightKilograms, MoneyDto Price);
+/// <summary>Un texto en los dos idiomas de la web.</summary>
+public sealed record LocalizedTextDto(string Es, string En);
+
+public sealed record ProductDto(Guid ProductId, string Slug, LocalizedTextDto Name, LocalizedTextDto Description, ProductType Type, decimal? WeightKilograms, MoneyDto Price);
 
 public sealed record ProvinceDto(Guid ProvinceId, string Name, bool HasCoverage);
 

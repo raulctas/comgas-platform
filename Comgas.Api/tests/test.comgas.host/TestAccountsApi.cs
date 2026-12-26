@@ -90,8 +90,9 @@ public sealed partial class TestAccountsApi
 
         // La baja cierra sus sesiones; un administrador no se da de baja a sí mismo.
         var adminId = (await Json(await admin.GetAsync(Relative("probe/me")), HttpStatusCode.OK)).GetProperty("userId").GetGuid();
-        Assert.AreEqual(HttpStatusCode.NoContent, (await admin.DeleteAsync(Relative($"management/staff-members/{userId}"))).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NoContent, (await admin.PutAsJsonAsync(Relative($"management/staff-members/{userId}/access"), new { isActive = false })).StatusCode);
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await manager.GetAsync(Relative("accounts/me"))).StatusCode);
+        Assert.AreEqual("CannotDeactivateYourself", await Code(await admin.PutAsJsonAsync(Relative($"management/staff-members/{adminId}/access"), new { isActive = false }), HttpStatusCode.Conflict));
         Assert.AreEqual("CannotDeactivateYourself", await Code(await admin.DeleteAsync(Relative($"management/staff-members/{adminId}")), HttpStatusCode.Conflict));
         Assert.AreEqual(HttpStatusCode.NotFound, (await admin.DeleteAsync(Relative($"management/staff-members/{Guid.CreateVersion7()}"))).StatusCode);
 

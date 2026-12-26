@@ -158,7 +158,6 @@
     "items": {
       "cilindro-nuevo-10kg": {
         "name": "New cylinder with gas",
-        "description": "A new cylinder with 10 kg of LPG. The cylinder becomes yours.",
         "audience": "For families and businesses, up to two per order.",
         "priceUnit": "cylinder with 10 kg",
         "includes": [
@@ -169,7 +168,6 @@
       },
       "recarga-10kg": {
         "name": "10 kg refill",
-        "description": "Hand in your empty cylinder and take a full one. You only pay for the gas.",
         "audience": "For those who already have their own cylinder.",
         "priceUnit": "per refill",
         "includes": [
@@ -180,7 +178,6 @@
       },
       "modulo-instalacion": {
         "name": "Installation kit",
-        "description": "The kit to connect the cylinder to your stove safely.",
         "audience": "For families and businesses, on its own or with gas.",
         "priceUnit": "per kit",
         "includes": [
@@ -1489,19 +1486,27 @@
     "loading": "Loading the customers…",
     "error": "We couldn't load the customers. Please try again.",
     "empty": "There are no customers yet.",
-    "notFound": "No customers match that search.",
-    "clear": "Clear the search",
+    "notFound": "No customers match those filters.",
     "count_one": "{{count}} customer",
     "count_other": "{{count}} customers",
     "noContract": "No contract",
     "inactiveContract": "Contract not active",
-    "noAccount": "No account on the website",
-    "unconfirmed": "Email not confirmed",
     "noOrders": "No orders",
     "orders_one": "{{count}} order",
     "orders_other": "{{count}} orders",
     "openOrders_one": "{{count}} open",
-    "openOrders_other": "{{count}} open"
+    "openOrders_other": "{{count}} open",
+    "add": "Add a customer",
+    "new": "New customer",
+    "emailHint": "They sign in with it. If you change it, they will have to confirm the new one.",
+    "contractHint": "This changes their account. Contract details are corrected on the contract page.",
+    "status": {
+      "Active": "Active",
+      "Unconfirmed": "Email not confirmed",
+      "Invited": "Invitation pending",
+      "Blocked": "Blocked",
+      "WithoutAccount": "No web account"
+    }
   },
   "managers": {
     "title": "Managers",
@@ -1512,8 +1517,69 @@
     "neverLoggedIn": "Hasn't signed in yet",
     "status": {
       "Active": "Active",
-      "Pending": "Invitation pending",
+      "Invited": "Invitation pending",
       "Inactive": "Deactivated"
+    },
+    "add": "Add a manager",
+    "new": "New manager",
+    "search": "Search by name or email",
+    "notFound": "No managers match those filters.",
+    "you": "you",
+    "role": "Role",
+    "roleHint": "An administrator also manages prices, pickup points, customers and managers.",
+    "roles": {
+      "Manager": "Manager",
+      "Administrator": "Administrator"
+    },
+    "emailHint": "They sign in with it.",
+    "twoFactor": "Two-factor authentication on"
+  },
+  "people": {
+    "edit": "Edit",
+    "editOf": "Edit: {{name}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "invite": "Add and send the invitation",
+    "inviteHint": "They will receive a link to create their password, valid for 48 hours.",
+    "language": "Language of their emails",
+    "saved": "{{name}}: details saved.",
+    "invited": "{{name}}: account created. We have sent the invitation.",
+    "actions": {
+      "resendInvitation": "Resend the invitation",
+      "confirmEmail": "Confirm the email",
+      "disableTwoFactor": "Turn off two-factor",
+      "block": "Remove access",
+      "unblock": "Restore access",
+      "delete": "Delete"
+    },
+    "confirm": {
+      "resendInvitation": "{{name}} will receive another link to create their password. The previous one will stop working.",
+      "confirmEmail": "Only do this if you know the email belongs to {{name}}.",
+      "disableTwoFactor": "{{name}} will sign in with just their password until they turn it on again. Their sessions will be closed.",
+      "block": "{{name}} will not be able to sign in until you restore their access. Their sessions will be closed.",
+      "unblock": "{{name}} will be able to sign in again.",
+      "customers": {
+        "delete": "{{name}} will lose their account and pickup people, and it cannot be recovered from the panel. If they have orders, those are kept and their contract is terminated."
+      },
+      "staff-members": {
+        "delete": "{{name}} will lose their account and it cannot be recovered from the panel. What they did stays in the history under their name."
+      }
+    },
+    "done": {
+      "resendInvitation": "{{name}}: invitation sent.",
+      "confirmEmail": "{{name}}: email confirmed.",
+      "disableTwoFactor": "{{name}}: two-factor turned off.",
+      "block": "{{name}}: no longer has access.",
+      "unblock": "{{name}}: has access again.",
+      "delete": "{{name}}: account deleted."
+    },
+    "errors": {
+      "duplicated": "There is already an account with that email.",
+      "pendingOrders": "They have open orders or refunds to be made. Finish those before deleting.",
+      "invitationAccepted": "They have already created their password: no invitation needed.",
+      "notFound": "This account no longer exists.",
+      "conflict": "Someone changed this account at the same time. Please try again.",
+      "generic": "It could not be done. Please try again."
     }
   },
   "managedProducts": {
@@ -1540,7 +1606,8 @@
       "price": "{{name}} will go from {{from}} to {{to}}.",
       "stop": "{{name}} will no longer show on the website and nobody will be able to buy it. You can sell it again at any time.",
       "resume": "{{name}} will show on the website again and customers will be able to buy it.",
-      "submit": "Confirm the change"
+      "submit": "Confirm the change",
+      "delete": "{{name}} will no longer be sold and will disappear from the panel and the pickup points. Existing orders keep it. If you only want to pause it, use “Stop selling”."
     },
     "changes": {
       "title": "Change log",
@@ -1550,7 +1617,29 @@
       "stopped": "no longer on sale",
       "resumed": "back on sale"
     },
-    "continue": "Continue"
+    "continue": "Continue",
+    "add": "Add a product",
+    "new": "New product",
+    "newLead": "It will be on the website in a few minutes and can be bought at every pickup point. You can remove it from any of them in “Pickup points”.",
+    "created": "{{name}}: product added.",
+    "deleted": "{{name}}: product deleted.",
+    "count_one": "{{count}} product",
+    "count_other": "{{count}} products",
+    "types": {
+      "InstallationModule": "Accessory (kit, hose…)",
+      "NewCylinderWithGas": "New cylinder with 10 kg of gas",
+      "Refill": "10 kg refill, in exchange for an empty cylinder"
+    },
+    "form": {
+      "type": "Type",
+      "typeHint": "Purchase limits and delivery depend on it. It cannot be changed later.",
+      "name": "Name in Spanish",
+      "description": "Description in Spanish",
+      "nameEnglish": "Name in English",
+      "descriptionEnglish": "Description in English",
+      "price": "Price ({{currency}})",
+      "create": "Add the product"
+    }
   },
   "managedPoints": {
     "title": "Pickup points",
@@ -1613,7 +1702,12 @@
       "products": "Tick at least one product.",
       "review": "Check the highlighted fields."
     },
-    "noService": "Municipality without service"
+    "noService": "Municipality without service",
+    "filters": {
+      "open": "Open",
+      "closed": "Closed",
+      "provisional": "With provisional details"
+    }
   },
   "managedMunicipalities": {
     "title": "Municipalities with service",
@@ -1624,8 +1718,6 @@
     "count_one": "{{count}} municipality with service",
     "count_other": "{{count}} municipalities with service",
     "addTitle": "Offer service in another municipality",
-    "province": "Province",
-    "chooseProvince": "Choose a province",
     "add": "Offer service",
     "added": "{{name}} now has service and customers can sign up.",
     "addedWithoutPoint": "{{name}} now has service. Add a pickup point so customers can sign up.",
@@ -1638,7 +1730,19 @@
     "addPointIn": "Add a point in {{name}}",
     "remove": "Stop service",
     "removeOf": "Stop service in {{name}}",
-    "confirmRemove": "Customers won't be able to sign up in {{name}} and its pickup points will no longer show on the website. Existing contracts and orders go ahead. You can offer service again at any time."
+    "confirmRemove": "Customers won't be able to sign up in {{name}} and its pickup points will no longer show on the website. Existing contracts and orders go ahead. You can offer service again at any time.",
+    "notServed": "No service",
+    "addOf": "Offer service in {{name}}",
+    "countFound_one": "{{count}} municipality",
+    "countFound_other": "{{count}} municipalities",
+    "filters": {
+      "withService": "With service",
+      "missingPoint": "With service, missing a point",
+      "withoutService": "Without service",
+      "all": "All",
+      "province": "Filter by province",
+      "allProvinces": "All provinces"
+    }
   },
   "managedContract": {
     "title": "Contract {{number}}",

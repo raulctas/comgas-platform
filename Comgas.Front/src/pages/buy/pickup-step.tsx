@@ -10,7 +10,7 @@ import { SelectField } from 'components/select-field';
 import { withDialingCode } from 'constants/dialing-codes';
 import { routes } from 'constants/routes';
 import type { PickupPoint, PurchaseOptions } from 'interfaces/catalog';
-import { capitalize, formatOpeningHours } from 'libs/format';
+import { capitalize, formatOpeningHours, localized } from 'libs/format';
 import type { CurrentUser } from 'queries/accounts';
 import type { Contact } from 'queries/contacts';
 
@@ -94,7 +94,7 @@ export const PickupStep = ({
   };
 
   const productName = (id: string) =>
-    t(`products.items.${options.options.find(({ productId }) => productId === id)?.slug}.name`);
+    localized(options.options.find(({ productId }) => productId === id)!.name, i18n.language);
 
   const submit = async () => {
     setShowErrors(true);

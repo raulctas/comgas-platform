@@ -1,12 +1,18 @@
 import { useTranslation } from 'react-i18next';
 
-import type { Money } from 'interfaces/catalog';
-import { formatMoney } from 'libs/format';
+import type { LocalizedText, Money } from 'interfaces/catalog';
+import { formatMoney, localized } from 'libs/format';
 
 import styles from './order-lines-table.module.css';
 
 interface OrderLinesTableProps {
-  lines: { slug: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
+  lines: {
+    slug: string;
+    name: LocalizedText;
+    quantity: number;
+    unitPrice: Money;
+    lineTotal: Money;
+  }[];
   total: Money;
 }
 
@@ -27,7 +33,7 @@ export const OrderLinesTable = ({ lines, total }: OrderLinesTableProps) => {
       <tbody>
         {lines.map((line) => (
           <tr key={line.slug}>
-            <td>{t(`products.items.${line.slug}.name`)}</td>
+            <td>{localized(line.name, i18n.language)}</td>
             <td>{line.quantity}</td>
             <td>{formatMoney(line.unitPrice, i18n.language)}</td>
             <td>{formatMoney(line.lineTotal, i18n.language)}</td>

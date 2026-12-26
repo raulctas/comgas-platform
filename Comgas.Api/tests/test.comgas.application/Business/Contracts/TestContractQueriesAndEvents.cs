@@ -38,9 +38,9 @@ internal static class ContractSamples
 [TestClass]
 public sealed class TestGetPurchaseOptionsQueryHandler : QueryHandlerTesterBase<GetPurchaseOptionsQueryHandler>
 {
-    private static readonly ProductDto Cylinder = new(Guid.CreateVersion7(), "cilindro-nuevo-10kg", ProductType.NewCylinderWithGas, 10, new MoneyDto(105, "USD"));
-    private static readonly ProductDto Refill = new(Guid.CreateVersion7(), "recarga-10kg", ProductType.Refill, 10, new MoneyDto(39, "USD"));
-    private static readonly ProductDto Module = new(Guid.CreateVersion7(), "modulo-instalacion", ProductType.InstallationModule, null, new MoneyDto(20, "USD"));
+    private static readonly ProductDto Cylinder = new(Guid.CreateVersion7(), "cilindro-nuevo-10kg", new("X", "X"), new("X", "X"), ProductType.NewCylinderWithGas, 10, new MoneyDto(105, "USD"));
+    private static readonly ProductDto Refill = new(Guid.CreateVersion7(), "recarga-10kg", new("X", "X"), new("X", "X"), ProductType.Refill, 10, new MoneyDto(39, "USD"));
+    private static readonly ProductDto Module = new(Guid.CreateVersion7(), "modulo-instalacion", new("X", "X"), new("X", "X"), ProductType.InstallationModule, null, new MoneyDto(20, "USD"));
     private readonly Guid _user = Guid.CreateVersion7();
 
     public TestGetPurchaseOptionsQueryHandler()

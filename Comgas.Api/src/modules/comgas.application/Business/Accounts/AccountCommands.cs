@@ -321,27 +321,6 @@ public static class StaffInvitation
     }
 }
 
-/// <summary>DELETE ~/management/staff-members/{userId}: desactiva el acceso y revoca sus sesiones.</summary>
-public sealed record DeactivateStaffMemberCommand(Guid UserId) : Command;
-
-public sealed class DeactivateStaffMemberCommandHandler(IUnitOfWork unitOfWork, IUserRepository users, IUserContextProvider currentUser, ISessionManager sessions)
-    : CommandHandler<DeactivateStaffMemberCommand>(unitOfWork)
-{
-    public override async Task Handle(DeactivateStaffMemberCommand command, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(command);
-        var user = await users.GetById(command.UserId, cancellationToken);
-        if (!user.IsStaff || user.Id == currentUser.UserId)
-        {
-            throw new ConflictException(ComgasErrors.CannotDeactivateYourself, "This user cannot be deactivated here.");
-        }
-
-        user.Deactivate();
-        await UnitOfWork.CommitAsync(cancellationToken);
-        await sessions.RevokeAll(user.Id, cancellationToken);
-    }
-}
-
 /// <summary>GET ~/accounts/me (401 sin sesión).</summary>
 public sealed record GetCurrentUserQuery : Query<CurrentUserDto>;
 

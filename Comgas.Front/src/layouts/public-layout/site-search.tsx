@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { SEARCH_SUGGESTIONS } from 'constants/navigation';
+import { useProducts } from 'queries/catalog';
 
 import { searchContent, translatedEntries } from './search-content';
 import styles from './site-search.module.css';
@@ -15,7 +16,9 @@ interface SiteSearchProps {
 
 /** Panel del buscador de contenidos, bajo la cabecera. */
 export const SiteSearch = ({ id, inputRef }: SiteSearchProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { data: products } = useProducts();
+  const { language } = i18n;
   const [query, setQuery] = useState('');
   const inputId = useId();
   const listId = useId();
@@ -23,13 +26,14 @@ export const SiteSearch = ({ id, inputRef }: SiteSearchProps) => {
   const hasQuery = query.trim().length > 0;
   const results = useMemo(() => {
     if (hasQuery) {
-      return searchContent(t, query);
+      return searchContent({ t, language }, query, products);
     }
-    const entries = translatedEntries(t);
-    return SEARCH_SUGGESTIONS.map(
-      (suggestion) => entries.find((entry) => entry.id === suggestion)!,
+    const entries = translatedEntries({ t, language }, products);
+    // Un producto sugerido puede haber dejado de venderse.
+    return SEARCH_SUGGESTIONS.flatMap(
+      (suggestion) => entries.find((entry) => entry.id === suggestion) ?? [],
     );
-  }, [t, query, hasQuery]);
+  }, [t, language, products, query, hasQuery]);
 
   return (
     <div id={id} className={styles.panel}>
