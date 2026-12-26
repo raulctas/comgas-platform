@@ -85,6 +85,12 @@ describe('textos legales', () => {
     },
   );
 
+  it('la única empresa que se nombra en la web es la dominicana', () => {
+    for (const texts of [textsOf(es), textsOf(en)]) {
+      expect(texts.filter((text) => /SURL|Punta Gorda/.test(text))).toEqual([]);
+    }
+  });
+
   it.each(['/legal', '/privacy', '/terms'])(
     '%s no tiene problemas de accesibilidad',
     async (route) => {
