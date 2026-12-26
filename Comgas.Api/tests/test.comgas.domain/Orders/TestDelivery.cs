@@ -57,6 +57,17 @@ public sealed class TestDelivery
     }
 
     [TestMethod]
+    public void AReadyOrderIsNotDeliveredUntil24HoursAfterThePayment()
+    {
+        typeof(Order).GetProperty(nameof(Order.PaidAt))!.SetValue(_order, At.AddHours(-24));
+
+        Assert.AreEqual(ComgasErrors.PickupNotYetAvailable, Error(() => _order.Deliver([(Full("A"), 22.5m)], [_empty], At.AddSeconds(-1))));
+        _order.Deliver([(Full("A"), 22.5m)], [_empty], At);
+
+        Assert.AreEqual(OrderStatus.Delivered, _order.Status);
+    }
+
+    [TestMethod]
     public void TheLongestDeliveryFitsInTheHistoryAndAModuleMovesNoCylinder()
     {
         var many = Place(ProductType.Refill, 10);

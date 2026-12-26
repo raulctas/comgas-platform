@@ -184,9 +184,9 @@
         "audience": "For families and businesses, on its own or with gas.",
         "priceUnit": "per kit",
         "includes": [
-          "One gas service installation kit per unit",
+          "A pressure regulator, 2 metres of hose and two clamps",
           "Can be bought on its own or with gas",
-          "We are confirming the exact contents of the kit; you will see them here soon"
+          "You collect it at the pickup point and fit it yourself"
         ]
       }
     },
@@ -588,6 +588,12 @@
             "a": [
               "No. The order is collected at the chosen pickup point, so you only pay for the products."
             ]
+          },
+          {
+            "q": "Can I cancel my purchase?",
+            "a": [
+              "Yes, within 24 hours of payment. Write to us from the contact page with the order code and we will refund your money. After that, the purchase is final."
+            ]
           }
         ]
       },
@@ -794,7 +800,7 @@
       {
         "title": "Service provider in Cuba",
         "text": [
-          "Liquefied petroleum gas (LPG) is delivered in Cuba by COMGAS SURL, [[legal form]], with address at [[address in Cuba]], under contract with ENERGY & COMGAS SRL, at the pickup points published on the website."
+          "Liquefied petroleum gas (LPG) is delivered in Cuba by COMGAS SURL, [[legal form]], with address at Ave. 28 between 45 and 47, Edificio 4504, Reparto Punta Gorda, Cienfuegos, Cuba, under contract with ENERGY & COMGAS SRL, at the pickup points published on the website."
         ]
       },
       {
@@ -934,20 +940,20 @@
       {
         "title": "Purpose",
         "text": [
-          "The supply of LPG in 10 kg cylinders, which the holder collects at the pickup points published on the website, and gas service installation kits ([[how the kit is delivered or installed]])."
+          "The supply of LPG in 10 kg cylinders, which the holder collects at the pickup points published on the website, and gas service installation kits, which are collected at the same point. Customers fit the kit themselves."
         ]
       },
       {
         "title": "Sign-up",
         "text": [
-          "The contract becomes active when the form is submitted with true information and these terms are accepted. The holder receives a contract number that identifies their service. Anyone may pay for orders under that contract, but the order is always handed over to the holder, at the point chosen when buying, against the order’s QR code and their ID card."
+          "The contract becomes active when the form is submitted with true information and these terms are accepted. The holder receives a contract number that identifies their service. Anyone may pay for orders under that contract, but the order is always handed over to the person named when buying to collect it, at the chosen point, against the order’s QR code and their ID card."
         ]
       },
       {
         "title": "Holder’s obligations",
         "items": [
           "Provide true information and report any change of address or phone number.",
-          "Collect the order at the chosen point from 24 hours after payment, showing the QR code and their ID card, and keep the QR code private; the order is only handed over to the holder [[or to someone they authorise, according to the rule set by the client]].",
+          "Collect the order at the chosen point from 24 hours after payment, with the QR code and the ID card of the person collecting it, who may be the holder or the person named when buying, and not share the QR code with anyone else.",
           "Use and store the cylinders according to the safety instructions published on the website: in a ventilated place, away from heat sources, upright and without tampering with the valve.",
           "For each refill, hand in their empty cylinder in good condition at the point, which is exchanged for a full one.",
           "Not resell or transfer the service to third parties."
@@ -992,7 +998,7 @@
       {
         "title": "Who can buy",
         "text": [
-          "Any adult with a valid contract number and a card issued outside Cuba. The order is handed over to the contract holder at the pickup point chosen when buying. Each order can include up to 2 new cylinders (provisional) and as many refills as cylinders the contract has."
+          "Any adult with a valid contract number and a card issued outside Cuba. The order is handed over at the chosen pickup point to the person named when buying, who may be the holder or someone else. Each order can include up to 2 new cylinders (provisional) and as many refills as cylinders the contract has."
         ]
       },
       {
@@ -1010,12 +1016,15 @@
       {
         "title": "Delivery",
         "text": [
-          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The holder shows the order’s QR code (on a phone or printed) and their ID card; the point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The holder watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the holder using the contract details. The number of the cylinder delivered appears on the delivery receipt. [[how long an uncollected order is kept and what happens next]]"
+          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The person collecting shows the order’s QR code (on a phone or printed) and their ID card; the point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The number of the cylinder delivered appears on the delivery receipt. [[how long an uncollected order is kept and what happens next]]"
         ]
       },
       {
         "title": "Cancellations and refunds",
-        "text": ["[[cancellation and refund policy, to be defined with the client]]"]
+        "text": [
+          "You can cancel your purchase within 24 hours of payment by writing to us from the contact page with the order code. We refund the amount paid to the payment method you used.",
+          "After those 24 hours the sale is final and the order is kept for collection, without prejudice to your rights under the law and to the free replacement of any cylinder with a leak, defect or missing weight."
+        ]
       },
       {
         "title": "Complaints",
@@ -1765,6 +1774,7 @@
       "verify": "We couldn't check the code. Please try again.",
       "PickupCodeMismatch": "The code doesn't match any order. Check it and don't hand over anything until it matches.",
       "OrderAlreadyDelivered": "This order was already handed over. Don't hand over anything else.",
+      "PickupNotYetAvailable": "Don't hand it over yet: it was paid less than 24 hours ago and the customer can still cancel it.",
       "TooManyRequests": "Too many attempts. Wait a minute and try again.",
       "serial": "Enter the cylinder number.",
       "weight": "Enter a weight between {{min}} and {{max}} kg.",

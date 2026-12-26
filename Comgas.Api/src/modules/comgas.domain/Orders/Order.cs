@@ -350,7 +350,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     {
         ArgumentNullException.ThrowIfNull(delivered);
         ArgumentNullException.ThrowIfNull(returned);
-        EnsureCanBeDelivered();
+        EnsureCanBeDelivered(at);
         if (returned.Count != ExpectedReturnedCylindersQuantity || returned.Any(cylinder => cylinder.ContractId != ContractId))
         {
             throw new ConflictException(ComgasErrors.ReturnedCylinderMismatch, "The empty cylinders are not the ones this contract has to return.");
@@ -434,8 +434,11 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         _deliveryCylinders.Add(new OrderDeliveryCylinder(Id, cylinder, direction, null));
     }
 
-    /// <summary>Solo se entrega un pedido listo para recoger, y una vez.</summary>
-    public void EnsureCanBeDelivered()
+    /// <summary>
+    /// Solo se entrega un pedido listo para recoger, y una vez. Tampoco en las 24 horas siguientes al pago, aunque ya esté
+    /// listo: hasta entonces el cliente puede cancelarlo y recuperar su dinero.
+    /// </summary>
+    public void EnsureCanBeDelivered(DateTime at)
     {
         if (Status == OrderStatus.Delivered)
         {
@@ -445,6 +448,11 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         if (Status != OrderStatus.ReadyForPickup)
         {
             throw new ConflictException(ComgasErrors.PickupNotYetAvailable, "The order is not ready for pickup.");
+        }
+
+        if (at < PaidAt + PickupWindow.PreparationTime)
+        {
+            throw new ConflictException(ComgasErrors.PickupNotYetAvailable, "The order was paid less than 24 hours ago.");
         }
     }
 

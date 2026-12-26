@@ -184,9 +184,9 @@
         "audience": "Para familias y negocios, solo o junto con el gas.",
         "priceUnit": "por módulo",
         "includes": [
-          "Un módulo de instalación del servicio de gas por unidad",
+          "Un regulador de presión, 2 metros de manguera y dos abrazaderas (presillas)",
           "Se puede comprar solo o junto con el gas",
-          "Estamos confirmando el contenido exacto del módulo; lo verás aquí muy pronto"
+          "Lo recoges en el punto de entrega y lo montas tú"
         ]
       }
     },
@@ -586,6 +586,12 @@
             "a": [
               "No. El pedido se recoge en el punto de entrega elegido, así que solo pagas los productos."
             ]
+          },
+          {
+            "q": "¿Puedo cancelar la compra?",
+            "a": [
+              "Sí, en las 24 horas siguientes al pago. Escríbenos desde la página de contacto con el código del pedido y te devolvemos el dinero. Pasado ese plazo, la compra es firme."
+            ]
           }
         ]
       },
@@ -790,7 +796,7 @@
       {
         "title": "Prestador del servicio en Cuba",
         "text": [
-          "La entrega del gas licuado del petróleo (GLP) en Cuba la realiza COMGAS SURL, [[forma jurídica]], con domicilio en [[dirección en Cuba]], por contrato con ENERGY & COMGAS SRL, en los puntos de entrega publicados en la web."
+          "La entrega del gas licuado del petróleo (GLP) en Cuba la realiza COMGAS SURL, [[forma jurídica]], con domicilio en Ave. 28 entre 45 y 47, Edificio 4504, Reparto Punta Gorda, Cienfuegos, Cuba, por contrato con ENERGY & COMGAS SRL, en los puntos de entrega publicados en la web."
         ]
       },
       {
@@ -930,20 +936,20 @@
       {
         "title": "Objeto",
         "text": [
-          "El suministro de GLP en cilindros de 10 kg, que el titular recoge en los puntos de entrega publicados en la web, y los módulos de instalación del servicio de gas ([[forma de entrega o instalación del módulo]])."
+          "El suministro de GLP en cilindros de 10 kg, que el titular recoge en los puntos de entrega publicados en la web, y los módulos de instalación del servicio de gas, que se recogen en el mismo punto. El montaje del módulo lo hace el propio cliente."
         ]
       },
       {
         "title": "Alta",
         "text": [
-          "El contrato se activa al enviar el formulario con datos ciertos y aceptar estas condiciones. El titular recibe un número de contrato, que identifica su servicio. Cualquier persona puede pagar pedidos de ese contrato, pero el pedido siempre se entrega al titular, en el punto elegido al comprar, contra el código QR del pedido y su carné de identidad."
+          "El contrato se activa al enviar el formulario con datos ciertos y aceptar estas condiciones. El titular recibe un número de contrato, que identifica su servicio. Cualquier persona puede pagar pedidos de ese contrato, pero el pedido siempre se entrega a la persona indicada al comprar para recogerlo, en el punto elegido, contra el código QR del pedido y su carné de identidad."
         ]
       },
       {
         "title": "Obligaciones del titular",
         "items": [
           "Dar datos ciertos y avisar de cualquier cambio de domicilio o teléfono.",
-          "Recoger el pedido en el punto elegido a partir de las 24 horas del pago, presentando el código QR y su carné, y guardar el QR sin compartirlo; el pedido solo se entrega al titular [[o a quien autorice, según la regla que fije el cliente]].",
+          "Recoger el pedido en el punto elegido a partir de las 24 horas del pago, con el código QR y el carné de quien lo recoge, que puede ser el titular o la persona que se indique al comprar, y no compartir el QR con nadie más.",
           "Usar y guardar los cilindros según las instrucciones de seguridad publicadas en la web: en lugar ventilado, lejos de fuentes de calor, en posición vertical y sin manipular la válvula.",
           "En cada recarga, entregar en el punto su cilindro vacío en buen estado, que se cambia por uno lleno.",
           "No revender ni ceder el servicio a terceros."
@@ -988,7 +994,7 @@
       {
         "title": "Quién puede comprar",
         "text": [
-          "Cualquier persona mayor de edad, con un número de contrato válido y una tarjeta emitida fuera de Cuba. El pedido se entrega al titular del contrato en el punto de entrega elegido al comprar. Cada pedido puede llevar hasta 2 cilindros nuevos (provisional) y tantas recargas como cilindros tenga el contrato."
+          "Cualquier persona mayor de edad, con un número de contrato válido y una tarjeta emitida fuera de Cuba. El pedido se entrega en el punto elegido a la persona indicada al comprar, que puede ser el titular u otra. Cada pedido puede llevar hasta 2 cilindros nuevos (provisional) y tantas recargas como cilindros tenga el contrato."
         ]
       },
       {
@@ -1006,12 +1012,15 @@
       {
         "title": "Entrega",
         "text": [
-          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. El titular presenta el código QR del pedido (en el móvil o impreso) y su carné; el personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. El titular presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no lo ha recogido, le contactaremos con los datos del contrato. El número del cilindro entregado consta en el comprobante de entrega. [[cuánto tiempo se guarda un pedido sin recoger y qué pasa después]]"
+          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné; el personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El número del cilindro entregado consta en el comprobante de entrega. [[cuánto tiempo se guarda un pedido sin recoger y qué pasa después]]"
         ]
       },
       {
         "title": "Cancelaciones y reembolsos",
-        "text": ["[[política de cancelaciones y reembolsos, por definir con el cliente]]"]
+        "text": [
+          "Puedes cancelar la compra en las 24 horas siguientes al pago, escribiéndonos desde la página de contacto con el código del pedido. Te devolvemos el importe pagado, al medio con el que pagaste.",
+          "Pasadas esas 24 horas, la venta es firme y el pedido queda para recoger, sin perjuicio de los derechos que te reconozca la ley y de la sustitución sin coste de un cilindro con fuga, defecto o falta de peso."
+        ]
       },
       {
         "title": "Reclamaciones",
@@ -1761,6 +1770,7 @@
       "verify": "No hemos podido comprobar el código. Inténtalo otra vez.",
       "PickupCodeMismatch": "El código no corresponde a ningún pedido. Revísalo y no entregues nada hasta que coincida.",
       "OrderAlreadyDelivered": "Este pedido ya se entregó. No entregues nada más.",
+      "PickupNotYetAvailable": "Todavía no lo entregues: no han pasado 24 horas desde el pago y el cliente aún puede cancelarlo.",
       "TooManyRequests": "Demasiados intentos. Espera un minuto y vuelve a probar.",
       "serial": "Escribe el número del cilindro.",
       "weight": "Escribe un peso entre {{min}} y {{max}} kg.",

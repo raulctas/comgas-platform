@@ -188,6 +188,10 @@ describe('DeliverOrder', () => {
     await user.click(screen.getByRole('button', { name: 'Comprobar' }));
     expect(await screen.findByText(/No hemos podido comprobar el código/)).toBeInTheDocument();
 
+    post.mockRejectedValueOnce(new ApiError(409, { code: 'PickupNotYetAvailable' }));
+    await user.click(screen.getByRole('button', { name: 'Comprobar' }));
+    expect(await screen.findByText(/no han pasado 24 horas desde el pago/)).toBeInTheDocument();
+
     post.mockResolvedValueOnce(verification({ status: 'InWarehouse' }));
     await user.click(screen.getByRole('button', { name: 'Comprobar' }));
     expect(await screen.findByText(/el pedido está en «En almacén»/)).toBeInTheDocument();

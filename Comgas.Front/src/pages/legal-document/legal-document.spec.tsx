@@ -63,10 +63,9 @@ describe('textos legales', () => {
       .closest('section')!;
     expect(within(obligations).getByRole('list').tagName).toBe('OL');
     expect(
-      screen.getByText(
-        'Dato pendiente: política de cancelaciones y reembolsos, por definir con el cliente',
-      ),
+      screen.getByText(/Puedes cancelar la compra en las 24 horas siguientes al pago/),
     ).toBeInTheDocument();
+    expect(screen.getByText('Dato pendiente: plazo de pago')).toBeInTheDocument();
   });
 
   it('en inglés dice que prevalece la versión en español', () => {
