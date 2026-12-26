@@ -619,7 +619,8 @@
           {
             "q": "Can someone else pick it up?",
             "a": [
-              "Yes. When buying, you say who collects it, with their name and ID card number, which they will show at the pickup point."
+              "Yes. When buying, you say who collects it, with their name and ID card number, which they will show at the pickup point.",
+              "If that person can’t go, you can name a courier when buying. They must bring their own ID card, the ID card of the person they are collecting for and a document signed by the person sending them."
             ]
           },
           {
@@ -774,6 +775,14 @@
       "choose": "Choose who collects the order.",
       "summary": "Collected by {{name}}"
     },
+    "messenger": {
+      "toggle": "A courier will collect it for them",
+      "hint": "If that person can’t go. The courier brings both ID cards and a document signed by the person sending them.",
+      "title": "Who is the courier?",
+      "first": "Enter their details. They stay saved for next time.",
+      "choose": "Choose the courier.",
+      "summary": "Collected by {{name}}, on behalf of {{customer}}"
+    },
     "loading": "Getting your purchase ready",
     "suspendedTitle": "You can’t buy right now",
     "suspendedText": "Your service is suspended. To sort it out,",
@@ -851,6 +860,12 @@
         "Name, ID card number, phone, email and address",
         "Registering you, handing over the order at the chosen point (checking your ID card and the QR code), contacting you if you do not collect it and keeping track of cylinders",
         "To perform the service contract"
+      ],
+      [
+        "The person collecting the order, or the courier who goes instead",
+        "Name, ID card number and phone",
+        "Handing over the order (checking their ID card) and calling them if it is not collected",
+        "To perform the purchase"
       ],
       [
         "Payer",
@@ -960,7 +975,7 @@
         "title": "Holder’s obligations",
         "items": [
           "Provide true information and report any change of address or phone number.",
-          "Collect the order at the chosen point from 24 hours after payment, with the QR code and the ID card of the person collecting it, who may be the holder or the person named when buying, and not share the QR code with anyone else.",
+          "Collect the order at the chosen point from 24 hours after payment, with the QR code and the ID card of the person collecting it, who may be the holder or the person named when buying; if a courier goes instead, with both ID cards and a document signed by the person sending them. And not share the QR code with anyone else.",
           "Use and store the cylinders according to the safety instructions published on the website: in a ventilated place, away from heat sources, upright and without tampering with the valve.",
           "For each refill, hand in their empty cylinder in good condition at the point, which is exchanged for a full one.",
           "Not resell or transfer the service to third parties."
@@ -1023,7 +1038,7 @@
       {
         "title": "Delivery",
         "text": [
-          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The person collecting shows the order’s QR code (on a phone or printed) and their ID card; the point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The number of the cylinder delivered appears on the delivery receipt. If it is still not collected within [[days an uncollected order is kept]], it is cancelled and the money is refunded, less a penalty of [[penalty amount]]."
+          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The person collecting shows the order’s QR code (on a phone or printed) and their ID card; a courier named when buying must also show the ID card of the person they are collecting for and a document signed by the person sending them. The point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The number of the cylinder delivered appears on the delivery receipt. If it is still not collected within [[days an uncollected order is kept]], it is cancelled and the money is refunded, less a penalty of [[penalty amount]]."
         ]
       },
       {
@@ -1247,6 +1262,10 @@
       "point": "Point",
       "from": "From",
       "idShort": "ID card",
+      "messenger": "Courier",
+      "messengerPhone": "Courier’s phone",
+      "messengerId": "Courier’s ID card",
+      "onBehalfOf": "On behalf of",
       "emailShort": "Email",
       "notCollectedEvent": "Not collected for more than 72 hours"
     },
@@ -1409,7 +1428,10 @@
       "cylinders_one": "{{count}} empty cylinder in good condition. Without it the refill is not handed over.",
       "cylinders_other": "{{count}} empty cylinders in good condition. Without them the refills are not handed over.",
       "qr": "The QR code of this order, on your phone or printed.",
-      "id": "The ID card of {{name}}, who is picking it up."
+      "id": "The ID card of {{name}}, who is picking it up.",
+      "messengerId": "The ID card of {{name}}, the courier.",
+      "customerId": "The ID card of {{name}}.",
+      "document": "A document signed by the person sending the courier."
     },
     "payment": {
       "okTitle": "Payment received",
@@ -1434,6 +1456,7 @@
       "hours": "Opening hours: {{hours}}.",
       "codes": "When you arrive, give these two codes: {{code}} and {{verification}}.",
       "id": "Bring your ID card.",
+      "messengerId": "Bring your ID card, the ID card of {{name}} and a document signed by the person sending you.",
       "cylinders_one": "Also bring {{count}} empty cylinder in good condition.",
       "cylinders_other": "Also bring {{count}} empty cylinders in good condition.",
       "whatsApp": "Send by WhatsApp to {{name}}",
@@ -1756,6 +1779,9 @@
     "name": "Name",
     "nationalId": "ID card number",
     "personHint": "Ask for the ID card and check that it matches.",
+    "messenger": "Courier",
+    "onBehalfOf": "On behalf of",
+    "messengerHint": "Ask for both ID cards and the document signed by the person sending the courier, and check that they match.",
     "products": "What they take",
     "cylinders": "Full cylinders you hand over",
     "cylindersHint": "Weigh each one in front of the person collecting.",
@@ -1770,6 +1796,7 @@
     "returnedHint_other": "Tick the {{count}} cylinders they return.",
     "checks": "I have checked the ID card and, in front of the person collecting, the weight, seal and valve of each cylinder.",
     "checksId": "I have checked the ID card of the person collecting.",
+    "checksDocument": "I have also seen the ID card of the person they are collecting for and the signed document.",
     "confirm": "Hand over the order",
     "cancel": "Back",
     "deliverThis": "Hand over with its code",

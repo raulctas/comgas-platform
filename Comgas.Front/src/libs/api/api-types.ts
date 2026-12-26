@@ -1575,6 +1575,8 @@ export interface components {
       pickupPointId: components['schemas']['Guid'];
       /** @description Quién recoge, uno de los contactos del cliente */
       contactId: components['schemas']['Guid'];
+      /** @description El mensajero que va en lugar de contactId, otro de los contactos del cliente */
+      messengerContactId?: components['schemas']['Guid'] | null;
       lines: components['schemas']['OrderLineInput'][];
       payer: components['schemas']['PayerInput'];
       languageCode: components['schemas']['LanguageCode'];
@@ -1622,6 +1624,18 @@ export interface components {
       /** @description Solo en gestión */
       createdByName?: string | null;
     };
+    OrderPickupPersonDto: {
+      /** @description El contacto del que salió, para repetir el pedido */
+      contactId: components['schemas']['Guid'] | null;
+      fullName: string;
+      nationalIdMasked: string;
+      phone: string;
+    };
+    ManagedOrderPickupPersonDto: {
+      fullName: string;
+      nationalId: string;
+      phone: string;
+    };
     OrderDetailDto: {
       reservationCode: components['schemas']['ReservationCode'];
       status: components['schemas']['OrderStatus'];
@@ -1651,13 +1665,9 @@ export interface components {
         emailMasked: string;
       };
       /** @description Quién recoge, con los datos que tenía al comprar */
-      pickupPerson: {
-        /** @description El contacto del que salió, para repetir el pedido */
-        contactId: components['schemas']['Guid'] | null;
-        fullName: string;
-        nationalIdMasked: string;
-        phone: string;
-      };
+      pickupPerson: components['schemas']['OrderPickupPersonDto'];
+      /** @description Quien va en su lugar, con los dos carnés y un documento firmado; null si va la propia persona */
+      messenger: components['schemas']['OrderPickupPersonDto'] | null;
       lines: components['schemas']['OrderLineDto'][];
       subtotal: components['schemas']['Money'];
       total: components['schemas']['Money'];
@@ -1817,11 +1827,9 @@ export interface components {
         customerUserId?: components['schemas']['Guid'] | null;
       };
       /** @description Quién recoge, con el carné completo para cotejarlo en la entrega y el teléfono para llamar */
-      fullPickupPerson: {
-        fullName: string;
-        nationalId: string;
-        phone: string;
-      };
+      fullPickupPerson: components['schemas']['ManagedOrderPickupPersonDto'];
+      /** @description El mensajero, con su carné completo; null si no hay */
+      fullMessenger: components['schemas']['ManagedOrderPickupPersonDto'] | null;
       /** @description A qué estados puede pasarlo ahora el gestor */
       allowedStatuses: components['schemas']['OrderTargetStatus'][];
       canBeCancelled: boolean;

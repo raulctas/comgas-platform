@@ -85,6 +85,23 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
     }
 
     [TestMethod]
+    public async Task TheMessengerIsAnotherContactOfTheAccount()
+    {
+        var messenger = new Contact(_customer.Id, "Luis Mensajero", new NationalId("88020254321"), new PhoneNumber("+5358888888"));
+        var foreign = new Contact(Guid.CreateVersion7(), "De otra cuenta", new NationalId("87020254321"), new PhoneNumber("+5357777777"));
+        GetMock<IContactRepository>().Setup(repository => repository.FindById(messenger.Id, CancellationToken)).ReturnsAsync(messenger);
+        GetMock<IContactRepository>().Setup(repository => repository.FindById(foreign.Id, CancellationToken)).ReturnsAsync(foreign);
+
+        await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(Command() with { MessengerContactId = foreign.Id }, CancellationToken));
+        VerifyNotCommitted();
+        var placed = await Sut.Handle(Command() with { MessengerContactId = messenger.Id }, CancellationToken);
+
+        Assert.AreEqual("Pedro Gómez", placed.Order.PickupPerson.FullName);
+        Assert.AreEqual(new OrderPickupPersonDto(messenger.Id, "Luis Mensajero", "*******4321", "+5358888888"), placed.Order.Messenger);
+        Assert.AreEqual(_contact.Id, _contract.PreferredContactId);
+    }
+
+    [TestMethod]
     [DataRow("+53 5 123 4567", "+5351234567")]
     [DataRow("612 345 678", null)]
     public async Task TheFirstPurchaseCreatesTheContractWithTheDataOfTheAccount(string accountPhone, string? contractPhone)
@@ -173,9 +190,9 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         var context = new System.ComponentModel.DataAnnotations.ValidationContext(new object());
         var command = Command();
 
-        var errors = (command with { AcceptsTerms = false, IdempotencyKey = Guid.Empty, Lines = [command.Lines[0], command.Lines[0]] }).Validate(context).ToList();
+        var errors = (command with { AcceptsTerms = false, IdempotencyKey = Guid.Empty, MessengerContactId = command.ContactId, Lines = [command.Lines[0], command.Lines[0]] }).Validate(context).ToList();
 
-        CollectionAssert.AreEqual(new[] { "AcceptsTerms", "IdempotencyKey", "Lines" }, errors.SelectMany(error => error.MemberNames).ToArray());
+        CollectionAssert.AreEqual(new[] { "AcceptsTerms", "IdempotencyKey", "MessengerContactId", "Lines" }, errors.SelectMany(error => error.MemberNames).ToArray());
         Assert.AreEqual(0, command.Validate(context).Count());
     }
 

@@ -3182,6 +3182,26 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnName("Language_Code")
                         .IsFixedLength();
 
+                    b.Property<Guid?>("MessengerContactId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Contact_Messenger");
+
+                    b.Property<string>("MessengerFullName")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("Messenger_Full_Name");
+
+                    b.Property<string>("MessengerNationalId")
+                        .HasMaxLength(11)
+                        .HasColumnType("char(11)")
+                        .HasColumnName("Messenger_National_ID")
+                        .IsFixedLength();
+
+                    b.Property<string>("MessengerPhone")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("Messenger_Phone");
+
                     b.Property<DateTime?>("NotCollectedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("Not_Collected_At");

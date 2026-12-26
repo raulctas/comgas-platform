@@ -14,6 +14,9 @@ public sealed record PlaceOrderCommand : Command<PlacedOrderDto>, IValidatableOb
     /// <summary>Quién recoge: uno de los contactos del cliente.</summary>
     public Guid ContactId { get; init; }
 
+    /// <summary>El mensajero que va en su lugar, si no puede ir: otro de los contactos del cliente.</summary>
+    public Guid? MessengerContactId { get; init; }
+
     [Required]
     [MinLength(1)]
     [MaxLength(3)]
@@ -40,6 +43,11 @@ public sealed record PlaceOrderCommand : Command<PlacedOrderDto>, IValidatableOb
         if (IdempotencyKey == Guid.Empty)
         {
             yield return new ValidationResult("The idempotency key is required.", [nameof(IdempotencyKey)]);
+        }
+
+        if (MessengerContactId == ContactId)
+        {
+            yield return new ValidationResult("The messenger is someone else.", [nameof(MessengerContactId)]);
         }
 
         if (Lines.Select(line => line.ProductId).Distinct().Count() != Lines.Count)

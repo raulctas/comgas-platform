@@ -37,6 +37,8 @@ const renderBuy = async (route = '/buy', language = 'es') => {
 const step = (name: RegExp) => screen.getByRole('region', { name });
 const WHAT = /Qué necesitas/;
 const WHERE = /Dónde y quién/;
+const chosen = new RegExp(DEMO_CONTACTS[1].fullName);
+const other = new RegExp(DEMO_CONTACTS[0].fullName);
 const PAY = /Paso 3 de 3/;
 const isOpen = (name: RegExp) => expect(step(name)).toHaveAttribute('aria-current', 'step');
 
@@ -274,6 +276,113 @@ describe('Buy', () => {
     expect(screen.getByRole('radio', { name: /Pedro Gómez/ })).toBeChecked();
   });
 
+  it('si va un mensajero, se elige a otra persona de la lista y va en el pedido', async () => {
+    const user = userEvent.setup();
+    const post = vi.spyOn(apiClient, 'post');
+    const { container } = await renderBuy('/buy?product=recarga-10kg');
+    await next(user, WHAT);
+    const pickup = within(step(WHERE));
+
+    await user.click(pickup.getByRole('checkbox', { name: /mensajero/ }));
+    const messenger = within(pickup.getByRole('group', { name: '¿Quién es el mensajero?' }));
+    // No puede ser la misma persona.
+    expect(messenger.queryByRole('radio', { name: chosen })).not.toBeInTheDocument();
+    await next(user, WHERE);
+    expect(await pickup.findByText('Elige al mensajero.')).toBeInTheDocument();
+    isOpen(WHERE);
+    expect(await axe(container)).toHaveNoViolations();
+
+    await user.click(messenger.getByRole('radio', { name: other }));
+    await next(user, WHERE);
+    await waitFor(() => isOpen(PAY));
+    expect(step(WHERE)).toHaveTextContent(
+      `Recoge ${DEMO_CONTACTS[0].fullName}, en nombre de ${DEMO_CONTACTS[1].fullName}`,
+    );
+    expect(JSON.parse(sessionStorage.getItem('comgas.purchase')!)).toMatchObject({
+      messengerContactId: DEMO_CONTACTS[0].contactId,
+    });
+
+    const payer = within(step(PAY));
+    await user.click(payer.getByRole('checkbox', { name: /condiciones de venta/ }));
+    await user.click(payer.getByRole('button', { name: /Pagar 39/ }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        '/orders',
+        expect.objectContaining({
+          contactId: DEMO_CONTACTS[1].contactId,
+          messengerContactId: DEMO_CONTACTS[0].contactId,
+        }),
+      ),
+    );
+  });
+
+  it('si al final no va un mensajero, se desmarca y no va en el pedido', async () => {
+    const user = userEvent.setup();
+    await renderBuy('/buy?product=recarga-10kg');
+    await next(user, WHAT);
+    const pickup = within(step(WHERE));
+    const toggle = pickup.getByRole('checkbox', { name: /mensajero/ });
+
+    await user.click(toggle);
+    await user.click(
+      within(pickup.getByRole('group', { name: '¿Quién es el mensajero?' })).getByRole('radio', {
+        name: other,
+      }),
+    );
+    await user.click(toggle);
+    await next(user, WHERE);
+
+    await waitFor(() => isOpen(PAY));
+    expect(step(WHERE)).toHaveTextContent(`Recoge ${DEMO_CONTACTS[1].fullName}`);
+    expect(step(WHERE)).not.toHaveTextContent('en nombre de');
+    expect(JSON.parse(sessionStorage.getItem('comgas.purchase')!)).not.toHaveProperty(
+      'messengerContactId',
+    );
+  });
+
+  it('quien recoge y el mensajero pueden ser nuevos: si falla el segundo, no se repite el primero', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem('comgas.mock-contacts', '[]');
+    const post = vi.spyOn(apiClient, 'post');
+    await renderBuy('/buy?product=recarga-10kg');
+    await next(user, WHAT);
+    const pickup = within(step(WHERE));
+    await user.click(pickup.getByRole('checkbox', { name: /mensajero/ }));
+    const person = within(pickup.getByRole('group', { name: '¿Quién lo recoge?' }));
+    const messenger = within(pickup.getByRole('group', { name: '¿Quién es el mensajero?' }));
+    const fill = async (group: typeof person, name: string, id: string) => {
+      await user.type(group.getByRole('textbox', { name: /Nombre/ }), name);
+      await user.type(group.getByRole('textbox', { name: /Carné/ }), id);
+      await user.type(group.getByRole('textbox', { name: /Teléfono/ }), '51234567');
+    };
+
+    // Los avisos de los dos salen a la vez, y no se guarda a nadie.
+    await fill(person, 'Pedro Gómez', '90010154321');
+    await next(user, WHERE);
+    expect(await messenger.findAllByText('Este campo es obligatorio.')).toHaveLength(3);
+    expect(post).not.toHaveBeenCalled();
+
+    // El mismo carné no vale para los dos.
+    await fill(messenger, 'Luis Mensajero', '90010154321');
+    await next(user, WHERE);
+    expect(await messenger.findByRole('alert')).toBeInTheDocument();
+    expect(person.getByRole('radio', { name: /Pedro Gómez/ })).toBeChecked();
+    isOpen(WHERE);
+
+    const id = messenger.getByRole('textbox', { name: /Carné/ });
+    await user.clear(id);
+    await user.type(id, '88020254321');
+    await next(user, WHERE);
+    await waitFor(() => isOpen(PAY));
+    expect(step(WHERE)).toHaveTextContent('Recoge Luis Mensajero, en nombre de Pedro Gómez');
+    const saved = post.mock.calls.filter(([url]) => url === '/accounts/me/contacts');
+    expect(saved.map(([, body]) => (body as Schemas['ContactForm']).nationalId)).toEqual([
+      '90010154321',
+      '90010154321',
+      '88020254321',
+    ]);
+  });
+
   it('primera compra desde Cuba: hay que elegir el municipio y sus datos ya salen puestos', async () => {
     const user = userEvent.setup();
     sessionStorage.setItem('comgas.mock-contacts', '[]');
@@ -339,6 +448,23 @@ describe('Buy', () => {
 
     isOpen(WHAT);
     expect(screen.queryByText(/No todo lo de aquel pedido/)).not.toBeInTheDocument();
+  });
+
+  it('al repetir un pedido con mensajero, vuelve a ir el mismo', async () => {
+    sessionStorage.setItem(
+      'comgas.mock-orders',
+      JSON.stringify([
+        {
+          ...DEMO_ORDER,
+          reservationCode: 'CNMENSAJER',
+          messenger: { ...DEMO_CONTACTS[0], nationalIdMasked: '' },
+        },
+      ]),
+    );
+    await renderBuy('/buy?repeat=CNMENSAJER');
+
+    isOpen(PAY);
+    expect(step(WHERE)).toHaveTextContent(`Recoge ${DEMO_CONTACTS[0].fullName}, en nombre de`);
   });
 
   it('si el pedido que se repite no es de la cuenta, se compra desde cero', async () => {

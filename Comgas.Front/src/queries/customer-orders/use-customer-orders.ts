@@ -27,6 +27,14 @@ export interface CustomerOrderPage {
   items: CustomerOrderSummary[];
 }
 
+export interface CustomerOrderPerson {
+  /** Para repetir el pedido; null si se hizo antes de que hubiera contactos. */
+  contactId: string | null;
+  fullName: string;
+  nationalIdMasked: string;
+  phone: string;
+}
+
 export interface CustomerOrder {
   reservationCode: string;
   status: OrderStatus;
@@ -41,13 +49,9 @@ export interface CustomerOrder {
   isNotCollected: boolean;
   /** Cilindros vacíos que hay que llevar, uno por recarga. */
   emptyCylinders: number;
-  pickupPerson: {
-    /** Para repetir el pedido; null si se hizo antes de que hubiera contactos. */
-    contactId: string | null;
-    fullName: string;
-    nationalIdMasked: string;
-    phone: string;
-  };
+  pickupPerson: CustomerOrderPerson;
+  /** Quien va en su lugar; null si va la propia persona. */
+  messenger: CustomerOrderPerson | null;
   lines: { slug: string; quantity: number; unitPrice: Money; lineTotal: Money }[];
   total: Money;
   /** Lo ya devuelto y lo que falta por devolver si se cancela. */
@@ -89,12 +93,8 @@ const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder => ({
   pickupPoint: dto.pickupPoint ? toPickupPoint(dto.pickupPoint) : null,
   isNotCollected: dto.isNotCollected,
   emptyCylinders: dto.expectedReturnedCylindersQuantity,
-  pickupPerson: {
-    contactId: dto.pickupPerson.contactId,
-    fullName: dto.pickupPerson.fullName,
-    nationalIdMasked: dto.pickupPerson.nationalIdMasked,
-    phone: dto.pickupPerson.phone,
-  },
+  pickupPerson: dto.pickupPerson,
+  messenger: dto.messenger ?? null,
   lines: dto.lines.map((line) => ({
     slug: line.slug,
     quantity: line.itemsQuantity,

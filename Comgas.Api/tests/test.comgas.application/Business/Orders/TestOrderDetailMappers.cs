@@ -50,15 +50,22 @@ public sealed class TestOrderDetailMappers : ComgasTesterBase<OrderDetailMapper>
 
         Assert.AreEqual(new ManagedOrderPickupPersonDto("Pedro Gómez", "90010154321", "+5359999999"), detail.FullPickupPerson);
         Assert.AreEqual(new OrderPickupPersonDto(null, "Pedro Gómez", "*******4321", "+5359999999"), detail.PickupPerson);
+        Assert.IsNull(detail.Messenger);
+        Assert.IsNull(detail.FullMessenger);
+
+        var sent = await mapper.Map(PlacedOrder(new PickupPerson(null, "Luis Mensajero", "88020254321", "+5358888888")), ContractSamples.Family(), CancellationToken);
+        Assert.AreEqual("Pedro Gómez", sent.FullPickupPerson.FullName);
+        Assert.AreEqual(new ManagedOrderPickupPersonDto("Luis Mensajero", "88020254321", "+5358888888"), sent.FullMessenger);
+        Assert.AreEqual(new OrderPickupPersonDto(null, "Luis Mensajero", "*******4321", "+5358888888"), sent.Messenger);
     }
 
-    private static Order PlacedOrder()
+    private static Order PlacedOrder(PickupPerson? messenger = null)
     {
         var product = Product.Create("cilindro-nuevo-10kg", "Cilindro", ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
         var municipality = new Municipality(ContractSamples.Municipality, ContractSamples.Province, "Cruces");
         municipality.Activate();
         var point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Tuesday, new TimeOnly(8, 0), new TimeOnly(16, 0))], [product.Id], 1, true));
-        var (order, _) = Order.Place(ReservationCode.Generate(), ContractSamples.Family(), point, new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), [(product, 1)], 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", Guid.CreateVersion7(), null);
+        var (order, _) = Order.Place(ReservationCode.Generate(), ContractSamples.Family(), point, new PickupPerson(null, "Pedro Gómez", "90010154321", "+5359999999"), [(product, 1)], 0, new PayerDetails("Ana", "ana@example.com", null, "ES"), "es", "v", Guid.CreateVersion7(), null, messenger);
         return order;
     }
 

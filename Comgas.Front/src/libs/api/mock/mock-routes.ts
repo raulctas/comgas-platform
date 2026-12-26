@@ -160,11 +160,21 @@ const statusEvent = (status: Schemas['OrderStatus']) => ({
 
 const inOneDay = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
+const toOrderPerson = (contact: ContactDto): Schemas['OrderPickupPersonDto'] => ({
+  contactId: contact.contactId,
+  fullName: contact.fullName,
+  nationalIdMasked: `*******${contact.nationalId.slice(-4)}`,
+  phone: contact.phone,
+});
+
 /** POST ~/orders simulado: el pedido queda pendiente de pago. */
 const placeMockOrder = (body: unknown): MockResponse => {
   const command = body as Schemas['PlaceOrderCommand'];
   const contact = mockContacts().find(({ contactId }) => contactId === command.contactId);
   const point = PICKUP_POINTS.find((item) => item.pickupPointId === command.pickupPointId);
+  const messenger = mockContacts().find(
+    ({ contactId }) => contactId === command.messengerContactId,
+  );
   if (!contact || !point) {
     return problem(404, contact ? 'PickupPointNotFound' : 'NotFound');
   }
@@ -193,12 +203,8 @@ const placeMockOrder = (body: unknown): MockResponse => {
     deliveredAt: null,
     contract: { contractNumber: DEMO_CONTRACT_NUMBER },
     pickupPoint: toPickupPointDto(point),
-    pickupPerson: {
-      contactId: contact.contactId,
-      fullName: contact.fullName,
-      nationalIdMasked: `*******${contact.nationalId.slice(-4)}`,
-      phone: contact.phone,
-    },
+    pickupPerson: toOrderPerson(contact),
+    messenger: messenger ? toOrderPerson(messenger) : null,
     lines,
     subtotal: total,
     total,

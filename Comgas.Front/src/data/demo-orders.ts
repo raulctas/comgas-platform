@@ -29,6 +29,7 @@ export const DEMO_ORDER: Schemas['OrderDetailDto'] = {
     nationalIdMasked: '*******3456',
     phone: contact.phone,
   },
+  messenger: null,
   lines: [
     {
       productId: refill.productId,

@@ -29,7 +29,8 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentRe
             point,
             order.HasPickupCode,
             new OrderPayerDto(order.Payer.FullName, order.Payer.EmailMasked),
-            new OrderPickupPersonDto(order.Pickup.ContactId, order.Pickup.FullName, new NationalId(order.Pickup.NationalId).Masked, order.Pickup.Phone),
+            ToDto(order.Pickup),
+            order.Messenger is { } messenger ? ToDto(messenger) : null,
             [.. order.Lines.Select(line => new OrderLineDto(
                 line.ProductId,
                 line.ProductSlug,
@@ -48,4 +49,7 @@ public sealed class OrderDetailMapper(ICatalogReadRepository catalog, IPaymentRe
             new MoneyDto(charges.Sum(charge => charge.RefundedAmount), currency),
             new MoneyDto(charges.Sum(charge => charge.RefundableAmount), currency));
     }
+
+    private static OrderPickupPersonDto ToDto(PickupPerson person) =>
+        new(person.ContactId, person.FullName, new NationalId(person.NationalId).Masked, person.Phone);
 }

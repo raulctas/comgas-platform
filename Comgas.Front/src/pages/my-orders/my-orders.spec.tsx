@@ -114,6 +114,13 @@ const renderAt = (route: string) =>
     { route },
   );
 
+const messenger = {
+  contactId: 'c-2',
+  fullName: 'Luis Mensajero',
+  nationalIdMasked: '*******4321',
+  phone: '+5358888888',
+};
+
 describe('MyOrders', () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -250,6 +257,16 @@ describe('MyOrder', () => {
     expect(screen.queryByText(/cilindros? vacío/)).not.toBeInTheDocument();
   });
 
+  it('si va un mensajero, dice todo lo que tiene que llevar', async () => {
+    mockApi(customer, () => ({ ...detail, messenger }));
+    renderAt('/account/my-orders/ABCDEFGHJK');
+
+    expect(await screen.findByText(/carné de identidad de Luis Mensajero/)).toBeInTheDocument();
+    expect(screen.getByText('El carné de identidad de María Pérez García.')).toBeInTheDocument();
+    expect(screen.getByText(/documento firmado/)).toBeInTheDocument();
+    expect(screen.getByText('Luis Mensajero (*******4321)')).toBeInTheDocument();
+  });
+
   it('un pedido pagado enseña su QR de recogida y el código por si no se lee', async () => {
     const get = mockApi(customer, (url) =>
       url.endsWith('/pickup-code')
@@ -308,6 +325,20 @@ describe('MyOrder', () => {
       expect(text).toContain('2 cilindros vacíos');
       // Sin imagen (no se ha podido crear) queda solo el mensaje.
       expect(screen.queryByRole('button', { name: /imagen del QR/ })).not.toBeInTheDocument();
+    });
+
+    it('si va un mensajero, el mensaje es para él y dice los documentos que lleva', async () => {
+      paid({ messenger });
+      renderAt('/account/my-orders/ABCDEFGHJK');
+
+      const { link, url } = await whatsApp();
+      expect(link).toHaveAccessibleName(/a Luis Mensajero/);
+      expect(url.pathname).toBe('/5358888888');
+      const text = url.searchParams.get('text')!;
+      expect(text).toContain('Hola, Luis Mensajero.');
+      expect(text).toContain(
+        'Lleva tu carné de identidad, el de María Pérez García y un documento',
+      );
     });
 
     it('sin punto, fecha ni cilindros, el mensaje no los nombra', async () => {

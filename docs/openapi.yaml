@@ -2108,6 +2108,11 @@ components:
         contactId:
           description: Quién recoge, uno de los contactos del cliente
           $ref: '#/components/schemas/Guid'
+        messengerContactId:
+          description: El mensajero que va en lugar de contactId, otro de los contactos del cliente
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
         lines:
           type: array
           minItems: 1
@@ -2166,6 +2171,25 @@ components:
             - type: 'null'
         note: {type: [string, 'null'], description: Solo en gestión}
         createdByName: {type: [string, 'null'], description: Solo en gestión}
+    OrderPickupPersonDto:
+      type: object
+      required: [contactId, fullName, nationalIdMasked, phone]
+      properties:
+        contactId:
+          description: El contacto del que salió, para repetir el pedido
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
+        fullName: {type: string}
+        nationalIdMasked: {type: string}
+        phone: {type: string}
+    ManagedOrderPickupPersonDto:
+      type: object
+      required: [fullName, nationalId, phone]
+      properties:
+        fullName: {type: string}
+        nationalId: {type: string}
+        phone: {type: string}
     OrderDetailDto:
       type: object
       required:
@@ -2178,6 +2202,7 @@ components:
         - hasPickupCode
         - payer
         - pickupPerson
+        - messenger
         - lines
         - subtotal
         - total
@@ -2209,18 +2234,13 @@ components:
             fullName: {type: string}
             emailMasked: {type: string}
         pickupPerson:
-          type: object
-          required: [contactId, fullName, nationalIdMasked, phone]
           description: Quién recoge, con los datos que tenía al comprar
-          properties:
-            contactId:
-              description: El contacto del que salió, para repetir el pedido
-              oneOf:
-                - $ref: '#/components/schemas/Guid'
-                - type: 'null'
-            fullName: {type: string}
-            nationalIdMasked: {type: string}
-            phone: {type: string}
+          $ref: '#/components/schemas/OrderPickupPersonDto'
+        messenger:
+          description: Quien va en su lugar, con los dos carnés y un documento firmado; null si va la propia persona
+          oneOf:
+            - $ref: '#/components/schemas/OrderPickupPersonDto'
+            - type: 'null'
         lines:
           type: array
           items: {$ref: '#/components/schemas/OrderLineDto'}
@@ -2398,7 +2418,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/OrderDetailDto'
         - type: object
-          required: [contractId, holder, fullPayer, fullPickupPerson, isDelayed, statusSince, contactAttempts, allowedStatuses, replaceableCylinders, canBeCancelled, rowVersion]
+          required: [contractId, holder, fullPayer, fullPickupPerson, fullMessenger, isDelayed, statusSince, contactAttempts, allowedStatuses, replaceableCylinders, canBeCancelled, rowVersion]
           properties:
             isDelayed: {type: boolean, description: Más de 48 horas pagado o en almacén}
             statusSince: {type: string, format: date-time, description: Desde cuándo está en su estado}
@@ -2430,13 +2450,13 @@ components:
                     - $ref: '#/components/schemas/Guid'
                     - type: 'null'
             fullPickupPerson:
-              type: object
-              required: [fullName, nationalId, phone]
               description: Quién recoge, con el carné completo para cotejarlo en la entrega y el teléfono para llamar
-              properties:
-                fullName: {type: string}
-                nationalId: {type: string}
-                phone: {type: string}
+              $ref: '#/components/schemas/ManagedOrderPickupPersonDto'
+            fullMessenger:
+              description: El mensajero, con su carné completo; null si no hay
+              oneOf:
+                - $ref: '#/components/schemas/ManagedOrderPickupPersonDto'
+                - type: 'null'
             allowedStatuses:
               type: array
               description: A qué estados puede pasarlo ahora el gestor

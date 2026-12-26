@@ -66,11 +66,8 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     phone: dto.fullPayer.phone ?? null,
     countryId: dto.fullPayer.countryId,
   },
-  pickupPerson: {
-    fullName: dto.fullPickupPerson.fullName,
-    nationalId: dto.fullPickupPerson.nationalId,
-    phone: dto.fullPickupPerson.phone,
-  },
+  pickupPerson: dto.fullPickupPerson,
+  messenger: dto.fullMessenger ?? null,
   pickupPoint: dto.pickupPoint
     ? {
         name: dto.pickupPoint.name,
