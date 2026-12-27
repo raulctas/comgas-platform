@@ -44,6 +44,7 @@ const SALES: AccountMenuGroup = {
   items: [
     { labelKey: 'quotas', to: routes.accountQuotas },
     { labelKey: 'sales', to: routes.accountSales },
+    { labelKey: 'salesStatistics', to: routes.accountSalesStatistics },
   ],
 };
 

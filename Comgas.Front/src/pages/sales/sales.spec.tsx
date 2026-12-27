@@ -7,7 +7,7 @@ import { ApiError } from 'libs/api/api-error';
 import { axe } from 'src/test/axe';
 import { renderWithProviders } from 'src/test/test-utils';
 
-import { PickupPointSales, SalesQuotas } from '.';
+import { PickupPointSales, SalesQuotas, SalesStatistics } from '.';
 
 const cylinder = { es: 'Cilindro nuevo', en: 'New cylinder' };
 const refill = { es: 'Recarga', en: 'Refill' };
@@ -84,6 +84,7 @@ const renderAt = (route: string) =>
     <Routes>
       <Route path="/account/quotas" element={<SalesQuotas />} />
       <Route path="/account/sales" element={<PickupPointSales />} />
+      <Route path="/account/sales/statistics" element={<SalesStatistics />} />
       <Route path="/account/dashboard" element={<p>Inicio del gestor</p>} />
     </Routes>,
     { route },
@@ -295,5 +296,75 @@ describe('PickupPointSales', () => {
     mockApi(fail);
     renderAt('/account/sales');
     expect(await screen.findByText(/No se han podido cargar las ventas/)).toBeInTheDocument();
+  });
+});
+
+describe('SalesStatistics', () => {
+  const figures = (ordersQuantity: number, unitsQuantity: number, amount: number) => ({
+    ordersQuantity,
+    unitsQuantity,
+    amount: { amount, currencyId: 'USD' },
+  });
+  const statistics = {
+    periods: [
+      { startsOn: '2027-01-04', figures: figures(0, 0, 0) },
+      { startsOn: '2027-01-11', figures: figures(3, 6, 300) },
+    ],
+    total: figures(3, 6, 300),
+    previous: figures(4, 0, 200),
+    products: [
+      { productId: 'p-1', productName: cylinder, quantity: 6, previousQuantity: 2 },
+      { productId: 'p-2', productName: refill, quantity: 0, previousQuantity: 1 },
+    ],
+  };
+  const mockStatistics = (respond: () => unknown = () => statistics) =>
+    mockApi((url) =>
+      url === '/management/orders/pickup-points'
+        ? [{ pickupPointId: 'pp-1', name: 'COMGAS Cruces' }]
+        : respond(),
+    );
+
+  it('enseña la evolución, la comparación y el reparto por producto', async () => {
+    const user = userEvent.setup();
+    const get = mockStatistics();
+    const { container } = renderAt('/account/sales/statistics?point=pp-1&period=otro');
+
+    const totals = within(await screen.findByRole('region', { name: 'Total' }));
+    expect(totals.getByText(/^\+50\s%/)).toHaveTextContent(/antes, 200/);
+    expect(totals.getByText(/^-25\s%/)).toHaveTextContent('antes, 4');
+    expect(totals.getByText('Sin ventas en el periodo anterior')).toBeInTheDocument();
+    const now = screen.getByRole('row', { name: /Del 11 ene \(en curso\)/ });
+    expect(
+      within(now)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent),
+    ).toEqual([expect.stringMatching(/^300/), '3', '6']);
+    expect(screen.getByRole('row', { name: /^Recarga/ })).toHaveTextContent('Recarga01');
+    expect(get).toHaveBeenCalledWith('/management/sales/statistics', {
+      params: { unit: 'Week', periods: 12, pickupPointId: 'pp-1' },
+    });
+    expect(await axe(container)).toHaveNoViolations();
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Ver en las barras' }), 'units');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Periodo' }), '6m');
+    expect(await screen.findByRole('row', { name: /Enero de 2027 \(en curso\)/ })).toBeVisible();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Punto de entrega' }), '');
+    await vi.waitFor(() =>
+      expect(get).toHaveBeenCalledWith('/management/sales/statistics', {
+        params: { unit: 'Month', periods: 6, pickupPointId: undefined },
+      }),
+    );
+  });
+
+  it('dice si no hay ventas o no se cargan', async () => {
+    mockStatistics(() => ({ ...statistics, products: [] }));
+    const { unmount } = renderAt('/account/sales/statistics');
+    expect(await screen.findByText('No hay ventas en este periodo.')).toBeInTheDocument();
+    unmount();
+    vi.restoreAllMocks();
+
+    mockStatistics(fail);
+    renderAt('/account/sales/statistics');
+    expect(await screen.findByText(/No se han podido cargar las estad/)).toBeInTheDocument();
   });
 });

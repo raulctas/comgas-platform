@@ -124,6 +124,29 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
                     .Select(product => new ProductSalesDto(product.Id, Name(product.Texts), quantities[(total.PointId, product.Id)]))]))];
     }
 
+    public async Task<HourlySales> GetHourlySales(DateTime since, Guid? pickupPointId, CancellationToken cancellationToken)
+    {
+        var sold = Sold(since).Where(order => pickupPointId == null || order.PickupPointId == pickupPointId);
+        var orders = await sold
+            .GroupBy(order => new { order.PaidAt!.Value.Date, order.PaidAt!.Value.Hour })
+            .Select(group => new { group.Key.Date, group.Key.Hour, Orders = group.Count(), Amount = group.Sum(order => order.Total.Amount) })
+            .ToListAsync(cancellationToken);
+        var units = await sold
+            .Join(context.Set<OrderLine>(), order => order.Id, line => line.OrderId, (order, line) => new { PaidAt = order.PaidAt!.Value, line.ProductId, line.ItemsQuantity })
+            .GroupBy(line => new { line.PaidAt.Date, line.PaidAt.Hour, line.ProductId })
+            .Select(group => new { group.Key.Date, group.Key.Hour, group.Key.ProductId, Quantity = group.Sum(line => line.ItemsQuantity) })
+            .ToListAsync(cancellationToken);
+        var names = await context.Set<Product>().AsNoTracking().IgnoreQueryFilters()
+            .Select(product => new { product.Id, product.Texts })
+            .ToDictionaryAsync(product => product.Id, product => Name(product.Texts), cancellationToken);
+        return new HourlySales(
+            [.. orders.Select(item => new HourlyOrders(Utc(item.Date, item.Hour), item.Orders, item.Amount))],
+            [.. units.Select(item => new HourlyUnits(Utc(item.Date, item.Hour), item.ProductId, item.Quantity))],
+            names);
+    }
+
+    private static DateTime Utc(DateTime date, int hour) => DateTime.SpecifyKind(date.AddHours(hour), DateTimeKind.Utc);
+
     private IQueryable<Order> Real() => context.Set<Order>().AsNoTracking().Where(order => !order.IsTest);
 
     /// <summary>Pagado y sin cancelar.</summary>

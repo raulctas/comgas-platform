@@ -1207,7 +1207,8 @@
       "municipalities": "Municipios con servicio",
       "deliver": "Entregar un pedido",
       "quotas": "Cupos de venta",
-      "sales": "Ventas por punto"
+      "sales": "Ventas por punto",
+      "salesStatistics": "Estadísticas de ventas"
     }
   },
   "accountPage": {
@@ -2132,7 +2133,39 @@
       "openOrders": "Pedidos abiertos",
       "history": "Historial",
       "openOrdersOf": "Pedidos abiertos de {{point}}",
-      "historyOf": "Historial de {{point}}"
+      "historyOf": "Historial de {{point}}",
+      "statistics": "Evolución",
+      "statisticsOf": "Evolución de las ventas de {{point}}"
+    },
+    "statistics": {
+      "title": "Estadísticas de ventas",
+      "loading": "Cargando las estadísticas…",
+      "error": "No se han podido cargar las estadísticas. Inténtalo de nuevo.",
+      "periods": {
+        "4w": "Últimas 4 semanas",
+        "12w": "Últimas 12 semanas",
+        "6m": "Últimos 6 meses",
+        "12m": "Últimos 12 meses"
+      },
+      "metrics": {
+        "amount": "Importe",
+        "orders": "Pedidos",
+        "units": "Unidades"
+      },
+      "units": {
+        "Week": "Semana",
+        "Month": "Mes"
+      },
+      "change": "{{percent}} (antes, {{before}})",
+      "noPrevious": "Sin ventas en el periodo anterior",
+      "comparison": "Se compara con las mismas semanas o meses justo antes, hasta este mismo momento.",
+      "evolution": "Evolución",
+      "bars": "Ver en las barras",
+      "weekOf": "Del {{date}}",
+      "current": "en curso",
+      "byProduct": "Por producto",
+      "product": "Producto",
+      "before": "Antes"
     }
   }
 }

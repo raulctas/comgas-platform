@@ -180,6 +180,18 @@ public sealed class TestSalesApi
         Assert.AreEqual((Cruces, 1, 210m), (point.GetProperty("pickupPointId").GetString(), point.GetProperty("ordersQuantity").GetInt32(), point.GetProperty("amount").GetProperty("amount").GetDecimal()));
         Assert.AreEqual(2, point.GetProperty("products").EnumerateArray().Single().GetProperty("quantity").GetInt32());
 
+        async Task<(int Orders, int Units, decimal Amount, int Products)> Statistics(string query)
+        {
+            var statistics = await Json(await director.GetAsync(Relative($"management/sales/statistics{query}")), HttpStatusCode.OK);
+            var total = statistics.GetProperty("total");
+            return (total.GetProperty("ordersQuantity").GetInt32(), total.GetProperty("unitsQuantity").GetInt32(), total.GetProperty("amount").GetProperty("amount").GetDecimal(), statistics.GetProperty("products").GetArrayLength());
+        }
+
+        Assert.AreEqual((1, 2, 210m, 1), await Statistics(string.Empty));
+        Assert.AreEqual((1, 2, 210m, 1), await Statistics($"?unit=Month&periods=1&pickupPointId={Cruces}"));
+        Assert.AreEqual((0, 0, 0m, 0), await Statistics($"?pickupPointId={Guid.NewGuid()}"));
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await director.GetAsync(Relative("management/sales/statistics?periods=13"))).StatusCode);
+
         await using var scope = factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
         await context.Set<Order>().ExecuteUpdateAsync(change => change.SetProperty(order => order.PaidAt, DateTime.UtcNow.AddDays(-8)));
@@ -224,7 +236,7 @@ public sealed class TestSalesApi
             Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode, response.RequestMessage!.RequestUri!.ToString());
         }
 
-        foreach (var path in new[] { "management/sales-quotas", "management/sales-quotas/changes", "management/sales" })
+        foreach (var path in new[] { "management/sales-quotas", "management/sales-quotas/changes", "management/sales", "management/sales/statistics" })
         {
             Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.GetAsync(Relative(path))).StatusCode, path);
         }

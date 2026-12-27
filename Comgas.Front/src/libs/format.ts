@@ -43,6 +43,18 @@ export const formatDate = (iso: string, language: string) =>
 export const formatDay = (day: string, language: string) =>
   formatDate(`${day}T17:00:00Z`, language);
 
+/** Un día sin hora ni año (`yyyy-MM-dd`): "5 ene". */
+export const formatShortDay = (day: string, language: string) =>
+  new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(day),
+  );
+
+/** El mes de un día (`yyyy-MM-dd`): "enero de 2027". */
+export const formatMonth = (day: string, language: string) =>
+  new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(day),
+  );
+
 /** Hoy en Cuba, `yyyy-MM-dd`. */
 export const todayInCuba = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Havana' }).format(new Date());

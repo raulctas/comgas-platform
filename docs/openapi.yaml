@@ -1264,6 +1264,26 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
 
+  /management/sales/statistics:
+    get:
+      tags: [Administration]
+      operationId: getSalesStatistics
+      description: 'Rol: AdministrativeDirector o Administrator. Evolución de lo pagado y sin cancelar en las últimas semanas (de lunes a domingo) o meses, en la hora de Cuba; el último es el actual, a medias. Los pedidos de prueba no cuentan.'
+      security: [session: []]
+      parameters:
+        - {name: unit, in: query, schema: {type: string, enum: [Week, Month], default: Week}}
+        - {name: periods, in: query, description: 'Cuántas semanas o meses, con el actual', schema: {type: integer, minimum: 1, maximum: 12, default: 12}}
+        - {name: pickupPointId, in: query, description: 'Solo ese punto; sin él, todos', schema: {$ref: '#/components/schemas/Guid'}}
+      responses:
+        '200':
+          description: Estadísticas de ventas
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SalesStatisticsDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
   /management/products:
     get:
       tags: [Administration]
@@ -2351,6 +2371,41 @@ components:
               productId: {$ref: '#/components/schemas/Guid'}
               productName: {$ref: '#/components/schemas/LocalizedText'}
               quantity: {type: integer}
+    SalesFiguresDto:
+      type: object
+      required: [ordersQuantity, unitsQuantity, amount]
+      properties:
+        ordersQuantity: {type: integer}
+        unitsQuantity: {type: integer}
+        amount: {$ref: '#/components/schemas/Money'}
+    SalesStatisticsDto:
+      type: object
+      required: [periods, total, previous, products]
+      properties:
+        periods:
+          type: array
+          description: Del más antiguo al actual, también los que no tienen ventas
+          items:
+            type: object
+            required: [startsOn, figures]
+            properties:
+              startsOn: {type: string, format: date}
+              figures: {$ref: '#/components/schemas/SalesFiguresDto'}
+        total: {$ref: '#/components/schemas/SalesFiguresDto'}
+        previous:
+          description: Las mismas semanas o meses justo antes, hasta el mismo momento
+          allOf: [{$ref: '#/components/schemas/SalesFiguresDto'}]
+        products:
+          type: array
+          description: Los vendidos ahora o antes, de más a menos unidades
+          items:
+            type: object
+            required: [productId, productName, quantity, previousQuantity]
+            properties:
+              productId: {$ref: '#/components/schemas/Guid'}
+              productName: {$ref: '#/components/schemas/LocalizedText'}
+              quantity: {type: integer}
+              previousQuantity: {type: integer}
     ProductChangeDto:
       type: object
       description: Cambia el precio (priceFrom y priceTo) o si se vende (isActiveTo)

@@ -1211,7 +1211,8 @@
       "municipalities": "Municipalities with service",
       "deliver": "Hand over an order",
       "quotas": "Sales quotas",
-      "sales": "Sales by point"
+      "sales": "Sales by point",
+      "salesStatistics": "Sales statistics"
     }
   },
   "accountPage": {
@@ -2136,7 +2137,39 @@
       "openOrders": "Open orders",
       "history": "History",
       "openOrdersOf": "Open orders of {{point}}",
-      "historyOf": "History of {{point}}"
+      "historyOf": "History of {{point}}",
+      "statistics": "Trend",
+      "statisticsOf": "Sales trend of {{point}}"
+    },
+    "statistics": {
+      "title": "Sales statistics",
+      "loading": "Loading the statistics…",
+      "error": "The statistics could not be loaded. Please try again.",
+      "periods": {
+        "4w": "Last 4 weeks",
+        "12w": "Last 12 weeks",
+        "6m": "Last 6 months",
+        "12m": "Last 12 months"
+      },
+      "metrics": {
+        "amount": "Amount",
+        "orders": "Orders",
+        "units": "Units"
+      },
+      "units": {
+        "Week": "Week",
+        "Month": "Month"
+      },
+      "change": "{{percent}} (before, {{before}})",
+      "noPrevious": "No sales in the previous period",
+      "comparison": "Compared with the same weeks or months just before, up to this same moment.",
+      "evolution": "Trend",
+      "bars": "Show in the bars",
+      "weekOf": "From {{date}}",
+      "current": "in progress",
+      "byProduct": "By product",
+      "product": "Product",
+      "before": "Before"
     }
   }
 }

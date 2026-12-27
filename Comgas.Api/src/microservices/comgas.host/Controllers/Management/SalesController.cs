@@ -30,4 +30,8 @@ public sealed class SalesController(ICommandSender commandSender, IQuerySender q
     [HttpGet("~/management/sales")]
     public Task<IReadOnlyList<PickupPointSalesDto>> GetSales([FromQuery] GetPickupPointSalesQuery query, CancellationToken cancellationToken) =>
         QuerySender.Send(query, cancellationToken);
+
+    [HttpGet("~/management/sales/statistics")]
+    public Task<SalesStatisticsDto> GetStatistics([FromQuery] GetSalesStatisticsQuery query, CancellationToken cancellationToken) =>
+        QuerySender.Send(query, cancellationToken);
 }

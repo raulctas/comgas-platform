@@ -111,6 +111,7 @@ describe('qué ve cada rol', () => {
       'Inicio',
       'Cupos de venta',
       'Ventas por punto',
+      'Estadísticas de ventas',
       'Pedidos abiertos',
       'Historial de pedidos',
       'Clientes',
