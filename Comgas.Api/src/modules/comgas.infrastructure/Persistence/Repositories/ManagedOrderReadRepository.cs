@@ -152,9 +152,11 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
 
     public async Task<IReadOnlyList<OrderPickupPointDto>> GetPickupPoints(IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
     {
-        var visible = Visible(pickupPointLimit);
-        return await context.Set<PickupPoint>().AsNoTracking()
-            .Where(point => visible.Any(order => order.PickupPointId == point.Id))
+        var points = context.Set<PickupPoint>().AsNoTracking();
+        points = pickupPointLimit is null
+            ? points.Where(point => context.Set<Order>().Any(order => order.PickupPointId == point.Id))
+            : points.Where(point => pickupPointLimit.Contains(point.Id));
+        return await points
             .OrderBy(point => point.Name)
             .Select(point => new OrderPickupPointDto(point.Id, point.Name))
             .ToListAsync(cancellationToken);

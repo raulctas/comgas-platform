@@ -342,7 +342,8 @@ sudo comgas-api-release create-manager test <correo> "Nombre"
   que ya tiene contraseña. `deploy` no la puede ejecutar.
 - **Un gestor necesita al menos un punto de entrega:** solo ve los pedidos y los clientes de los suyos, y esta orden
   no se los asigna. Hasta que un administrador se los marque en «Equipo», no ve ninguno. Puede llevar varios puntos,
-  y un punto puede tener varios gestores.
+  y un punto puede tener varios gestores. Los ve en «Mis puntos de entrega», sin poder cambiarlos, y filtra por ellos
+  sus pedidos.
 
 ### Cupos de venta
 

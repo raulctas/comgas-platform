@@ -150,7 +150,7 @@ public sealed class TestSalesApi
         }
 
         Assert.AreEqual(HttpStatusCode.Forbidden, (await director.PostAsJsonAsync(Relative("management/pickup-codes/verifications"), new { })).StatusCode);
-        foreach (var path in new[] { "management/customers", "management/staff-members", "management/products", "management/contracts/CG" })
+        foreach (var path in new[] { "management/customers", "management/pickup-points", "management/staff-members", "management/products", "management/contracts/CG" })
         {
             Assert.AreEqual(HttpStatusCode.Forbidden, (await director.GetAsync(Relative(path))).StatusCode, path);
         }
@@ -187,12 +187,18 @@ public sealed class TestSalesApi
             (await Json(await manager.GetAsync(Relative("management/customers")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32());
 
         Assert.AreEqual((1, 1, 1, 1), await Seen(own));
-        Assert.AreEqual((1, 1, 1, 1), await Seen(several), "Un punto puede tener varios gestores, y un gestor varios puntos.");
+        Assert.AreEqual((1, 1, 2, 1), await Seen(several), "Un punto puede tener varios gestores, y un gestor varios puntos.");
+        foreach (var (manager, ids) in new (HttpClient, string[])[] { (own, [Cruces]), (several, [Cruces, elsewhereId]), (unassigned, []) })
+        {
+            var seen = (await Json(await manager.GetAsync(Relative("management/pickup-points")), HttpStatusCode.OK)).EnumerateArray();
+            CollectionAssert.AreEquivalent(ids, seen.Select(point => point.GetProperty("pickupPointId").GetString()).ToArray(), "Solo sus puntos.");
+        }
+
         await Json(await several.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK);
         await Json(await own.GetAsync(Relative($"management/contracts/{contract}")), HttpStatusCode.OK);
-        foreach (var manager in new[] { other, unassigned })
+        foreach (var (manager, pointCount) in new[] { (other, 1), (unassigned, 0) })
         {
-            Assert.AreEqual((0, 0, 0, 0), await Seen(manager));
+            Assert.AreEqual((0, 0, pointCount, 0), await Seen(manager));
             Assert.AreEqual(0, (await Json(await manager.GetAsync(Relative($"management/orders?pickupPointId={Cruces}")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32(), "El filtro no se salta el límite.");
             Assert.AreEqual(HttpStatusCode.NotFound, (await manager.GetAsync(Relative($"management/orders/{code}"))).StatusCode);
             Assert.AreEqual(HttpStatusCode.NotFound, (await manager.GetAsync(Relative($"management/contracts/{contract}"))).StatusCode);

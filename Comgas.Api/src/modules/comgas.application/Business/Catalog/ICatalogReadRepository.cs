@@ -17,7 +17,7 @@ public interface ICatalogReadRepository : IReadOnlyRepository
     Task<IReadOnlyList<ProductChangeDto>> GetProductChanges(int maxChanges, CancellationToken cancellationToken);
 
     /// <summary>También los cerrados, para el panel; con id, solo ese.</summary>
-    Task<IReadOnlyList<ManagedPickupPointDto>> GetManagedPickupPoints(Guid? pickupPointId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ManagedPickupPointDto>> GetManagedPickupPoints(IReadOnlyCollection<Guid>? pickupPointIds, CancellationToken cancellationToken);
 
     /// <summary>Todos, con o sin servicio, para el panel; con id, solo ese.</summary>
     Task<IReadOnlyList<ManagedMunicipalityDto>> GetManagedMunicipalities(Guid? municipalityId, CancellationToken cancellationToken);

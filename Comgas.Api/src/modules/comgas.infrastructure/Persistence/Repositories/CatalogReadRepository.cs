@@ -52,13 +52,13 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
         static MoneyDto? Amount(decimal? amount, string? currencyId) => amount is { } value ? new MoneyDto(value, currencyId!) : null;
     }
 
-    public async Task<IReadOnlyList<ManagedPickupPointDto>> GetManagedPickupPoints(Guid? pickupPointId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ManagedPickupPointDto>> GetManagedPickupPoints(IReadOnlyCollection<Guid>? pickupPointIds, CancellationToken cancellationToken)
     {
         var rows = await (
             from point in context.Set<PickupPoint>().AsNoTracking()
             join municipality in context.Set<Municipality>().AsNoTracking() on point.MunicipalityId equals municipality.Id
             join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id
-            where pickupPointId == null || point.Id == pickupPointId
+            where pickupPointIds == null || pickupPointIds.Contains(point.Id)
             orderby point.SortOrder, point.Name
             select new { Point = point, MunicipalityName = municipality.Name, IsMunicipalityActive = municipality.IsActive, ProvinceName = province.Name }).ToListAsync(cancellationToken);
         var ids = rows.Select(row => row.Point.Id).ToList();

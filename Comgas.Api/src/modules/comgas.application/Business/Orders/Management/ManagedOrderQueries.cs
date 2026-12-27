@@ -51,7 +51,7 @@ public sealed record GetOrdersByFiltersQuery : Query<ManagedOrderSummaryPageDto>
 /// <summary>GET ~/management/orders/status-counts: cuántos pedidos hay en cada estado (solo los estados con pedidos).</summary>
 public sealed record GetOrderStatusCountsQuery : Query<IReadOnlyList<OrderStatusCountDto>>;
 
-/// <summary>GET ~/management/orders/pickup-points: los puntos con algún pedido, también los cerrados, para filtrar.</summary>
+/// <summary>GET ~/management/orders/pickup-points: los puntos con algún pedido, también los cerrados, para filtrar; para un gestor, todos los suyos.</summary>
 public sealed record GetOrderPickupPointsQuery : Query<IReadOnlyList<OrderPickupPointDto>>;
 
 /// <summary>GET ~/management/orders/{código}: ficha completa del pedido.</summary>

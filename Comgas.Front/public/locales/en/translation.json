@@ -1193,6 +1193,7 @@
       "complaints": "Complaints and suggestions",
       "dashboard": "Home",
       "myCustomers": "My customers",
+      "myPickupPoints": "My pickup points",
       "allCustomers": "Customers",
       "managers": "Team",
       "products": "Products and prices",
@@ -1711,6 +1712,11 @@
     }
   },
   "managedPoints": {
+    "ownTitle": "My pickup points",
+    "ownLead": "These are the points you run. If something is wrong, ask an administrator to change it.",
+    "ownEmpty": "You have no pickup points yet. An administrator has to assign them to you.",
+    "orders": "See its orders",
+    "ordersOf": "See the orders of {{name}}",
     "title": "Pickup points",
     "lead": "Changes show on the website within a few minutes.",
     "add": "Add a point",

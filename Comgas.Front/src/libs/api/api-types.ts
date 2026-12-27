@@ -586,7 +586,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Los puntos con algún pedido, también los cerrados, para filtrar el listado. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Para filtrar el listado: los puntos con algún pedido, también los cerrados; para un gestor, todos los suyos. */
     get: operations['getOrderPickupPoints'];
     put?: never;
     post?: never;
@@ -1133,7 +1133,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Administrator. Todos, también los cerrados. */
+    /** @description Rol: Manager (solo los suyos) o Administrator. También los cerrados. */
     get: operations['getManagedPickupPoints'];
     put?: never;
     /** @description Rol: Administrator. Nace abierto; su código sale de la provincia y el municipio, que tiene que tener servicio. */
@@ -3464,7 +3464,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Puntos con pedidos, por nombre */
+      /** @description Los puntos, por nombre */
       200: {
         headers: {
           [name: string]: unknown;
@@ -4340,7 +4340,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Todos los puntos */
+      /** @description Los puntos */
       200: {
         headers: {
           [name: string]: unknown;

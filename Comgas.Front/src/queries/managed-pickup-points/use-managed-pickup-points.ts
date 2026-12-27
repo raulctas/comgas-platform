@@ -44,7 +44,7 @@ const toForm = (input: PickupPointInput): Schemas['PickupPointForm'] => ({
   isProvisional: input.isProvisional,
 });
 
-/** GET ~/management/pickup-points: todos, también los cerrados (solo administradores). */
+/** GET ~/management/pickup-points: también los cerrados; un gestor recibe solo los suyos. */
 export const useManagedPickupPoints = () =>
   useQuery({
     queryKey: POINTS_KEY,
