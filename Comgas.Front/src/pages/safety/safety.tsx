@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { ContentSection, ContentSectionText } from 'components/content-section';
 import { useContent } from 'hooks/use-content';
 import { ContentPage } from 'layouts/content-page';
+import soapTest from 'src/assets/safety/prueba-agua-jabon.svg';
 
+import { SafetyImage } from './safety-image';
 import { SafetySummary } from './safety-summary';
 import styles from './safety.module.css';
 
@@ -40,7 +42,14 @@ export const Safety = () => {
         </ol>
       </nav>
       {sections.map(({ id, ordered, tone, content: section }) => (
-        <ContentSection key={id} id={id} ordered={ordered} tone={tone} content={section} />
+        <ContentSection key={id} id={id} ordered={ordered} tone={tone} content={section}>
+          {id === 'test' && (
+            <figure className={styles.figure}>
+              <SafetyImage src={soapTest} alt={t('safetyPage.testImageAlt')} />
+              <figcaption>{t('safetyPage.testImageCaption')}</figcaption>
+            </figure>
+          )}
+        </ContentSection>
       ))}
     </ContentPage>
   );

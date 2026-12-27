@@ -31,6 +31,25 @@
   color: var(--color-error-strong);
 }
 
+/* Las ilustraciones son de 640 × 360: no se amplían más. */
+.image {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.figure figcaption {
+  font-weight: var(--font-weight-medium);
+}
+
 /* Resumen en tarjetas: verde, usar; azul, llevar; naranja, cuidado; rojo, emergencia. */
 .summary {
   display: flex;

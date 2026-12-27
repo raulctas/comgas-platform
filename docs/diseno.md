@@ -44,3 +44,8 @@ espacios están en `Comgas.Front/src/styles/design-tokens.css`.
 
 En `Comgas.Front/src/assets/products`: 1200 × 900 px y 600 × 450 px, WebP con fondo transparente. Son
 imágenes creadas en 3D, hasta tener fotos reales.
+
+## Ilustraciones de seguridad
+
+En `Comgas.Front/src/assets/safety`: SVG de 640 × 360 px. Una por tarjeta del resumen y otra para la
+prueba del agua con jabón. Lo que muestran se describe en el texto alternativo, en los dos idiomas.

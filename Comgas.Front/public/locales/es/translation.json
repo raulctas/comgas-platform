@@ -311,12 +311,15 @@
   "safetyPage": {
     "title": "Seguridad con los cilindros de gas",
     "lead": "Conectar un cilindro de gas licuado al fogón es sencillo, pero exige cuidado porque es un combustible a presión. Tu prioridad debe ser evitar fugas y asegurar la ventilación. Sigue esta guía paso a paso.",
+    "testImageCaption": "Si las burbujas crecen, hay una fuga.",
+    "testImageAlt": "Una brocha aplica espuma de jabón en la unión entre el regulador y el cilindro; alrededor salen burbujas.",
     "summary": {
       "call": "Llamar a los bomberos en Cuba: {{phone}}",
       "title": "Lo esencial, de un vistazo",
       "cards": {
         "use": {
           "title": "Uso correcto",
+          "imageAlt": "Cilindro de pie junto al fogón encendido, conectado con su regulador y su tubo, y con la ventana abierta.",
           "items": [
             "Siempre de pie, sobre un suelo plano y firme.",
             "En un lugar ventilado, nunca en un sótano.",
@@ -326,6 +329,7 @@
         },
         "transport": {
           "title": "Cómo llevarlo a casa",
+          "imageAlt": "Una persona lleva a casa el cilindro de pie y sujeto con una correa en una carretilla.",
           "items": [
             "De pie y bien sujeto, para que no ruede ni se caiga.",
             "Con la válvula cerrada y su tapón puesto.",
@@ -336,6 +340,7 @@
         },
         "warnings": {
           "title": "Advertencias",
+          "imageAlt": "Cilindro rodeado de cuatro señales de prohibido: fuego, sol, cigarrillos y golpes con herramientas que hacen chispas.",
           "items": [
             "No fumes ni enciendas fuego cerca.",
             "No lo dejes al sol ni junto a fuentes de calor.",
@@ -346,6 +351,7 @@
         },
         "emergency": {
           "title": "Si hueles a gas",
+          "imageAlt": "Casa con gas, con la puerta y la ventana abiertas. Una persona, ya fuera, llama al 105. Una señal prohíbe tocar los interruptores.",
           "items": [
             "No enciendas nada ni toques interruptores.",
             "Cierra la llave del regulador y abre puertas y ventanas.",
