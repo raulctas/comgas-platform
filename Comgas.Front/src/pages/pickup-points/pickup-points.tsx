@@ -13,6 +13,7 @@ import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
 import { useCoverageOptions } from 'hooks/use-coverage-options';
 import { usePageTitle } from 'hooks/use-page-title';
+import { useSoldOutTexts } from 'hooks/use-sold-out-texts';
 import type { PickupPoint } from 'interfaces/catalog';
 import { useProducts } from 'queries/catalog';
 import { useAllPickupPoints } from 'queries/pickup-points';
@@ -63,6 +64,8 @@ export const PickupPoints = () => {
     [products, i18n.language],
   );
 
+  const soldOutTexts = useSoldOutTexts();
+
   const choose = (values: { province?: string; municipality?: string }) => {
     const next = new URLSearchParams();
     if (values.province) {
@@ -86,6 +89,11 @@ export const PickupPoints = () => {
             services={point.productIds
               .map((id) => serviceNames.get(id))
               .filter((name): name is string => Boolean(name))}
+            soldOut={soldOutTexts(
+              point,
+              point.soldOutProductIds.filter((id) => serviceNames.has(id)),
+              (id) => serviceNames.get(id)!,
+            )}
           />
         </li>
       ))}

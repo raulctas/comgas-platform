@@ -47,9 +47,9 @@ const SALES: AccountMenuGroup = {
   ],
 };
 
-/** Directora administrativa: los cupos y las ventas, y los pedidos solo para consultarlos. */
+/** Directora administrativa: su inicio, las ventas y los cupos, y los pedidos solo para consultarlos. */
 const ADMINISTRATIVE_DIRECTOR: AccountMenuGroup[] = [
-  SALES,
+  { key: 'sales', items: [{ labelKey: 'dashboard', to: routes.accountDashboard }, ...SALES.items] },
   {
     key: 'orders',
     items: [
@@ -104,9 +104,5 @@ const MENU_BY_ROLE: Record<UserRole, AccountMenuGroup[]> = {
   Administrator: ADMINISTRATOR,
   AdministrativeDirector: ADMINISTRATIVE_DIRECTOR,
 };
-
-/** La página de entrada de alguien del equipo. */
-export const staffHome = (role: UserRole) =>
-  role === 'AdministrativeDirector' ? routes.accountQuotas : routes.accountDashboard;
 
 export const accountMenuGroups = (role: UserRole): AccountMenuGroup[] => MENU_BY_ROLE[role];

@@ -69,6 +69,29 @@ describe('PickupPoints', () => {
     expect(screen.getAllByRole('article')).toHaveLength(11);
   });
 
+  it('pide disculpas en el punto donde algo se ha agotado', async () => {
+    const get = apiClient.get.bind(apiClient);
+    const spy = vi.spyOn(apiClient, 'get').mockImplementation((async (
+      url: string,
+      config?: object,
+    ) => {
+      const response = await get(url, config);
+      return url === '/pickup-points'
+        ? {
+            ...response,
+            data: response.data.map((point: { name: string; availableProductIds: string[] }) =>
+              point.name === 'COMGAS Cruces'
+                ? { ...point, soldOutProductIds: point.availableProductIds }
+                : point,
+            ),
+          }
+        : response;
+    }) as typeof apiClient.get);
+    renderPage();
+    expect(await screen.findAllByText(/^Agotado aquí por ahora: .* Disculpa/)).toHaveLength(1);
+    spy.mockRestore();
+  });
+
   it('si falla la carga, deja reintentar', async () => {
     const get = apiClient.get.bind(apiClient);
     const spy = vi

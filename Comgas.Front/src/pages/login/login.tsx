@@ -5,7 +5,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { TextField } from 'components/text-field';
-import { staffHome } from 'constants/account-menu';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { ApiError } from 'libs/api/api-error';
@@ -50,7 +49,7 @@ export const Login = () => {
               // Un cliente vuelve a donde venía (?next=) o a la portada; un gestor o un
               // administrador va a su inicio, y si le falta el doble factor, a activarlo.
               onSuccess: (user) => {
-                const home = isStaff(user) ? staffHome(user.role) : next ?? routes.home;
+                const home = isStaff(user) ? routes.accountDashboard : next ?? routes.home;
                 navigate(user.twoFactorSetupRequired ? routes.account : home, { replace: true });
               },
             },

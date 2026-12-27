@@ -39,7 +39,7 @@ public sealed class SalesQuotaRepository(ComgasDbContext context) : EfRepository
 /// <summary>Cupos y ventas por punto para la dirección, sin seguimiento de cambios.</summary>
 public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRepository
 {
-    public async Task<IReadOnlyList<SalesQuotaDto>> GetQuotas(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SalesQuotaDto>> GetQuotas(DateOnly today, CancellationToken cancellationToken)
     {
         var rows = await (
             from offered in context.Set<PickupPointProduct>().AsNoTracking()
@@ -68,6 +68,7 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
                 quota?.AvailableQuantity,
                 awaiting.GetValueOrDefault(key),
                 sold.GetValueOrDefault(key),
+                quota is { AvailableQuantity: 0 } && quota.BackOnSaleOn >= today ? quota.BackOnSaleOn : null,
                 quota?.RowVersion);
         })];
     }
@@ -91,7 +92,8 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
             row.Change.CreatedAt,
             row.AuthorName,
             row.Change.QuantityFrom,
-            row.Change.QuantityTo))];
+            row.Change.QuantityTo,
+            row.Change.BackOnSaleOn))];
     }
 
     public async Task<IReadOnlyList<PickupPointSalesDto>> GetPickupPointSales(DateTime? since, CancellationToken cancellationToken)

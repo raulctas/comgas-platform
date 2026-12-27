@@ -107,17 +107,21 @@ const PurchaseLoader = ({ user }: { user: CurrentUser | null }) => {
   );
 };
 
-/** Los productos que ofrece algún punto pero que ahora no quedan en ninguno. */
+/**
+ * Los productos que ofrece algún punto pero que ahora no quedan en ninguno, con el primer día que
+ * vuelven en alguno, si se sabe.
+ */
 const soldOutEverywhere = ({ options }: PurchaseOptions, points: PickupPoint[]) =>
-  options
-    .map(({ productId }) => productId)
-    .filter((id) => {
+  new Map(
+    options.flatMap(({ productId: id }) => {
       const offering = points.filter(({ productIds }) => productIds.includes(id));
-      return (
+      const isSoldOut =
         offering.length > 0 &&
-        offering.every(({ soldOutProductIds }) => soldOutProductIds.includes(id))
-      );
-    });
+        offering.every(({ soldOutProductIds }) => soldOutProductIds.includes(id));
+      const dates = offering.flatMap(({ backOnSale }) => backOnSale[id] ?? []).sort();
+      return isSoldOut ? [[id, dates.at(0)] as const] : [];
+    }),
+  );
 
 /** Lo que se puede comprar, sin lo que está agotado en todos los puntos. */
 const withStock = (options: PurchaseOptions, points: PickupPoint[]): PurchaseOptions => {
@@ -125,7 +129,7 @@ const withStock = (options: PurchaseOptions, points: PickupPoint[]): PurchaseOpt
   return {
     ...options,
     options: options.options.map((option) =>
-      soldOut.includes(option.productId) ? { ...option, maxQuantity: 0 } : option,
+      soldOut.has(option.productId) ? { ...option, maxQuantity: 0 } : option,
     ),
   };
 };
@@ -288,7 +292,7 @@ const Purchase = (props: PurchaseProps) => {
               isGuest={!user}
               options={options}
               lines={lines}
-              soldOutIds={soldOutEverywhere(options, points)}
+              soldOut={soldOutEverywhere(options, points)}
               onChange={(productId, quantity) => setChosen({ ...chosen, [productId]: quantity })}
               onContinue={() => setStep(2)}
             />

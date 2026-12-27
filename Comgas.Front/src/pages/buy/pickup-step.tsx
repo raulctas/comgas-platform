@@ -10,6 +10,7 @@ import { SelectField } from 'components/select-field';
 import { withDialingCode } from 'constants/dialing-codes';
 import { routes } from 'constants/routes';
 import { useFirstError } from 'hooks/use-first-error';
+import { useSoldOutTexts } from 'hooks/use-sold-out-texts';
 import type { PickupPoint, PurchaseOptions } from 'interfaces/catalog';
 import { capitalize, formatOpeningHours, localized } from 'libs/format';
 import type { CurrentUser } from 'queries/accounts';
@@ -60,6 +61,7 @@ export const PickupStep = ({
   onContinue,
 }: PickupStepProps) => {
   const { t, i18n } = useTranslation();
+  const soldOutTexts = useSoldOutTexts();
   const missing = (point: PickupPoint) => productIds.filter((id) => !point.productIds.includes(id));
   const soldOut = (point: PickupPoint) =>
     productIds.filter((id) => point.soldOutProductIds.includes(id));
@@ -208,15 +210,11 @@ export const PickupStep = ({
                         .join(' · ')}{' '}
                       {t('common.cubaTime')}
                     </span>
-                    {exhausted.length > 0 && (
-                      <span className={styles.pointMissing}>
-                        {t('buyPage.pickup.soldOut', {
-                          services: new Intl.ListFormat(i18n.language).format(
-                            exhausted.map(productName),
-                          ),
-                        })}
+                    {soldOutTexts(point, exhausted, productName).map((text) => (
+                      <span key={text} className={styles.pointMissing}>
+                        {text}
                       </span>
-                    )}
+                    ))}
                     {lacking.length > 0 && (
                       <span className={styles.pointMissing}>
                         {t('buyPage.pickup.missing', {

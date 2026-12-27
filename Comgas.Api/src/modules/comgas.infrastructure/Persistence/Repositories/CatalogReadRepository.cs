@@ -144,12 +144,13 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
             null,
             null,
             null,
+            DateOnly.MaxValue, // El de un pedido ya hecho: no importa cuándo vuelve lo agotado.
             cancellationToken);
         return points.Count > 0 ? points[0] : null;
     }
 
-    public Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken) =>
-        PickupPoints(context.Set<PickupPoint>().AsNoTracking().Where(point => point.IsActive), CoveredMunicipalities(), provinceId, municipalityId, productId, cancellationToken);
+    public Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, DateOnly today, CancellationToken cancellationToken) =>
+        PickupPoints(context.Set<PickupPoint>().AsNoTracking().Where(point => point.IsActive), CoveredMunicipalities(), provinceId, municipalityId, productId, today, cancellationToken);
 
     private async Task<IReadOnlyList<PickupPointDto>> PickupPoints(
         IQueryable<PickupPoint> source,
@@ -157,6 +158,7 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
         Guid? provinceId,
         Guid? municipalityId,
         Guid? productId,
+        DateOnly today,
         CancellationToken cancellationToken)
     {
         var points = source
@@ -195,10 +197,11 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
             .Join(ActiveProducts(), offered => offered.ProductId, product => product.Id, (offered, product) => new { offered.PickupPointId, offered.ProductId, product.SortOrder })
             .OrderBy(offered => offered.SortOrder)
             .ToListAsync(cancellationToken);
-        var onSale = (await context.Set<SalesQuota>().AsNoTracking()
-            .Where(quota => ids.Contains(quota.PickupPointId) && quota.AvailableQuantity > 0)
-            .Select(quota => new { quota.PickupPointId, quota.ProductId })
-            .ToListAsync(cancellationToken)).Select(quota => (quota.PickupPointId, quota.ProductId)).ToHashSet();
+        var quotas = await context.Set<SalesQuota>().AsNoTracking()
+            .Where(quota => ids.Contains(quota.PickupPointId))
+            .Select(quota => new { quota.PickupPointId, quota.ProductId, quota.AvailableQuantity, quota.BackOnSaleOn })
+            .ToListAsync(cancellationToken);
+        var onSale = quotas.Where(quota => quota.AvailableQuantity > 0).Select(quota => (quota.PickupPointId, quota.ProductId)).ToHashSet();
 
         return [.. rows
             .Select(row => new PickupPointDto(
@@ -214,6 +217,7 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
                 [.. hours.Where(day => day.PickupPointId == row.Id).Select(day => new OpeningHourDto(day.WeekDay, Time(day.OpensAt), Time(day.ClosesAt)))],
                 [.. products.Where(product => product.PickupPointId == row.Id).Select(product => product.ProductId)],
                 [.. products.Where(product => product.PickupPointId == row.Id && !onSale.Contains((row.Id, product.ProductId))).Select(product => product.ProductId)],
+                [.. quotas.Where(quota => quota.PickupPointId == row.Id && quota.AvailableQuantity == 0 && quota.BackOnSaleOn >= today).Select(quota => new ProductBackOnSaleDto(quota.ProductId, quota.BackOnSaleOn!.Value))],
                 row.Latitude,
                 row.Longitude))
             .Where(point => productId is null || point.AvailableProductIds.Contains(productId.Value))];

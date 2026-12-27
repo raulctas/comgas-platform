@@ -92,11 +92,11 @@ describe('qué ve cada rol', () => {
     });
   });
 
-  it('la dirección entra en los cupos y no ve lo que no le toca', async () => {
+  it('la dirección entra en su inicio y no ve lo que no le toca', async () => {
     for (const path of [paths.home, paths.accountDashboard, paths.accountProducts]) {
       const { router, unmount } = renderAs('AdministrativeDirector', path);
-      expect(await heading('Cupos de venta')).toBeInTheDocument();
-      expect(router.state.location.pathname).toBe(paths.accountQuotas);
+      expect(await heading('Hola, Perucho')).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe(paths.accountDashboard);
       unmount();
       vi.restoreAllMocks();
     }
@@ -108,6 +108,7 @@ describe('qué ve cada rol', () => {
     const menu = within(screen.getByRole('dialog'));
     expect(menu.getByText('Directora administrativa')).toBeInTheDocument();
     expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Inicio',
       'Cupos de venta',
       'Ventas por punto',
       'Pedidos abiertos',

@@ -1483,6 +1483,7 @@ export interface components {
       | 'PickupCodeMismatch'
       | 'OrderAtAnotherPickupPoint'
       | 'ProductSoldOut'
+      | 'InvalidBackOnSaleDate'
       | 'PickupNotYetAvailable'
       | 'PickupAtAnotherPoint'
       | 'OrderAlreadyDelivered'
@@ -1696,11 +1697,21 @@ export interface components {
       awaitingPaymentQuantity: number;
       /** @description Pagado y sin cancelar */
       soldQuantity: number;
+      /**
+       * Format: date
+       * @description Agotado: el día que se prevé volver a venderlo; null si no se sabe o ya pasó
+       */
+      backOnSaleOn?: string | null;
       /** @description null si nadie ha puesto el cupo */
       rowVersion?: number | null;
     };
     SetSalesQuotaCommand: {
       availableQuantity: number;
+      /**
+       * Format: date
+       * @description Con 0 unidades, el día que se prevé volver a venderlo, de hoy a un año (InvalidBackOnSaleDate). No abre la venta; con unidades se borra
+       */
+      backOnSaleOn?: string | null;
       /** @description La del listado; null si no había cupo */
       rowVersion?: number | null;
     };
@@ -1714,6 +1725,8 @@ export interface components {
       /** @description null la primera vez */
       quantityFrom?: number | null;
       quantityTo: number;
+      /** Format: date */
+      backOnSaleOn?: string | null;
     };
     PickupPointSalesDto: {
       pickupPointId: components['schemas']['Guid'];
@@ -1783,6 +1796,12 @@ export interface components {
       availableProductIds: components['schemas']['Guid'][];
       /** @description De los que ofrece, los que ahora no se pueden comprar: su cupo se ha acabado o nadie lo ha puesto */
       soldOutProductIds: components['schemas']['Guid'][];
+      /** @description De los agotados, los que tienen fecha de vuelta y no ha pasado */
+      backOnSaleDates: {
+        productId: components['schemas']['Guid'];
+        /** Format: date */
+        backOnSaleOn: string;
+      }[];
       latitude?: number | null;
       longitude?: number | null;
     };

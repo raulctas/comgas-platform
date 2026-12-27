@@ -39,6 +39,14 @@ export const formatDate = (iso: string, language: string) =>
     new Date(iso),
   );
 
+/** Un día sin hora (`yyyy-MM-dd`): "5 ene 2027". */
+export const formatDay = (day: string, language: string) =>
+  formatDate(`${day}T17:00:00Z`, language);
+
+/** Hoy en Cuba, `yyyy-MM-dd`. */
+export const todayInCuba = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Havana' }).format(new Date());
+
 /** Nombre del día en el idioma ("lunes", "Monday"). */
 export const formatWeekDay = (weekDay: WeekDay, language: string) =>
   new Intl.DateTimeFormat(language, { weekday: 'long', timeZone: 'UTC' }).format(

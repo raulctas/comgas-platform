@@ -18,6 +18,7 @@ const toSalesQuota = (dto: Schemas['SalesQuotaDto']): SalesQuota => ({
   available: dto.availableQuantity ?? null,
   awaitingPayment: dto.awaitingPaymentQuantity,
   sold: dto.soldQuantity,
+  backOnSaleOn: dto.backOnSaleOn ?? null,
   rowVersion: dto.rowVersion ?? null,
 });
 
@@ -29,6 +30,7 @@ const toSalesQuotaChange = (dto: Schemas['SalesQuotaChangeDto']): SalesQuotaChan
   authorName: dto.authorName ?? null,
   from: dto.quantityFrom ?? null,
   to: dto.quantityTo,
+  backOnSaleOn: dto.backOnSaleOn ?? null,
 });
 
 const toPointSales = (dto: Schemas['PickupPointSalesDto']): PointSales => ({
@@ -72,8 +74,8 @@ export const useSalesQuotaChanges = () =>
 export const useSetSalesQuota = ({ pointId, productId, rowVersion }: SalesQuota) => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (availableQuantity: number) => {
-      const command: Schemas['SetSalesQuotaCommand'] = { availableQuantity, rowVersion };
+    mutationFn: async (input: { availableQuantity: number; backOnSaleOn: string | null }) => {
+      const command: Schemas['SetSalesQuotaCommand'] = { ...input, rowVersion };
       await apiClient.put(`/management/sales-quotas/${pointId}/${productId}`, command);
     },
     onSettled: () =>

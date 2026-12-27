@@ -201,7 +201,9 @@
     "hoursLine": "{{days}}, {{opensAt}} to {{closesAt}}",
     "services": "Products",
     "provisional": "Provisional details",
-    "provisionalNote": "Address, opening hours and phone to be confirmed."
+    "provisionalNote": "Address, opening hours and phone to be confirmed.",
+    "soldOut": "Sold out here for now: {{products}}. We are sorry for the inconvenience.",
+    "soldOutUntil": "Sold out here for now: {{products}}. We are sorry for the inconvenience: back on sale on {{date}}."
   },
   "productsPage": {
     "title": "Products",
@@ -784,7 +786,8 @@
       "partialRepeat": "Not everything in that order can be bought now. We have added what can: check it before you continue.",
       "guestRefill": "Already have cylinders? <login>Sign in</login> to refill them.",
       "newCylinderHint": "The cylinder becomes yours. You can buy up to {{limit}} per order.",
-      "soldOut": "Sold out for now."
+      "soldOut": "Sold out for now. We are sorry for the inconvenience.",
+      "soldOutUntil": "Sold out for now. We are sorry for the inconvenience: back on sale on {{date}}."
     },
     "pickup": {
       "rules": "The order can take up to 72 hours from payment to be ready. We will email you, and it is collected with the QR code and the ID card of the person going. If another 72 hours go by without it being collected, we will contact you.",
@@ -794,8 +797,7 @@
       "place": "In which municipality?",
       "placePlaceholder": "Choose the municipality",
       "point": "Pickup point",
-      "last": "Same as last time",
-      "soldOut": "Sold out here for now: {{services}}"
+      "last": "Same as last time"
     },
     "payer": {
       "lead": "Check the payer’s details. They can be outside Cuba.",
@@ -1554,6 +1556,19 @@
     "noPointTitle": "You do not have a pickup point yet",
     "noPointText": "You will see the orders once an administrator assigns you one."
   },
+  "directorDashboard": {
+    "lead": "How sales are going and what is left to sell.",
+    "sales": "Sales",
+    "topPoints": "Best-selling points, 30 days",
+    "viewSales": "View sales by point",
+    "quotas": "Quota needed",
+    "quotasLead": "Customers cannot buy this right now:",
+    "allOnSale": "Every open point has units on sale.",
+    "viewQuotas": "View all quotas",
+    "viewMoreQuotas_one": "View quotas: {{count}} more point needs one",
+    "viewMoreQuotas_other": "View quotas: {{count}} more points need one",
+    "changeQuotas": "Change quotas"
+  },
   "customers": {
     "mine": "My customers",
     "all": "Customers",
@@ -2079,10 +2094,14 @@
       "sold": "Sold",
       "soldOut": "Sold out",
       "notSet": "No quota",
+      "backOn": "Back on {{date}}",
       "change": "Change",
       "changeOf": "Change the quota of {{product}} at {{point}}",
       "newQuantity": "Units left to sell",
       "invalid": "Enter a whole number between 0 and 100000.",
+      "backOnSaleOn": "Back on sale on (optional)",
+      "backOnSaleHint": "We tell customers with an apology. Sales do not reopen on their own: you need to set units that day.",
+      "invalidDate": "Choose a day between today and one year from now.",
       "save": "Save",
       "cancel": "Cancel",
       "saved": "{{product}} at {{point}}: quota saved.",
@@ -2094,7 +2113,10 @@
         "error": "The change log could not be loaded.",
         "line": "from {{from}} to {{to}}",
         "first": "first quota, {{to}}"
-      }
+      },
+      "withoutUnits_one": "{{count}} product sold out or without a quota",
+      "withoutUnits_other": "{{count}} products sold out or without a quota",
+      "allOnSale": "Everything on sale"
     },
     "points": {
       "title": "Sales by point",

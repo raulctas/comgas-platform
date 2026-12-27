@@ -27,6 +27,7 @@ describe('puntos de entrega', () => {
       ],
       availableProductIds: [],
       soldOutProductIds: [],
+      backOnSaleDates: [],
       isProvisional: false,
     });
 

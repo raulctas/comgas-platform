@@ -35,5 +35,8 @@ export const toPickupPoint = (dto: Schemas['PickupPointDto']): PickupPoint => ({
     .sort((a, b) => WEEK_ORDER.indexOf(a.weekDay) - WEEK_ORDER.indexOf(b.weekDay)),
   productIds: dto.availableProductIds,
   soldOutProductIds: dto.soldOutProductIds,
+  backOnSale: Object.fromEntries(
+    dto.backOnSaleDates.map(({ productId, backOnSaleOn }) => [productId, backOnSaleOn]),
+  ),
   isProvisional: dto.isProvisional,
 });

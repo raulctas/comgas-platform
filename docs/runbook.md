@@ -352,6 +352,9 @@ administrador dice en «Cupos de venta» cuántas unidades quedan. También ocur
 Cada pedido descuenta las suyas al hacerse y las devuelve si se cancela o nadie lo paga en 24 horas. Los pedidos
 de prueba no descuentan. En desarrollo se cargan 1000 de cada uno.
 
+Con 0 unidades se puede poner la fecha en que vuelve la venta. El cliente la ve con una disculpa en la compra y en
+«Puntos de entrega» hasta ese día. **La venta no se abre sola:** hay que volver a poner unidades.
+
 ### Clientes: confirmar el correo a mano
 
 Un cliente se da de alta en la web (`/signup`) y entra con su contraseña al momento, con el correo sin

@@ -2047,6 +2047,7 @@ components:
         - PickupCodeMismatch
         - OrderAtAnotherPickupPoint
         - ProductSoldOut
+        - InvalidBackOnSaleDate
         - PickupNotYetAvailable
         - PickupAtAnotherPoint
         - OrderAlreadyDelivered
@@ -2307,12 +2308,14 @@ components:
         availableQuantity: {type: [integer, 'null'], description: 'Lo que queda a la venta; null si nadie ha puesto el cupo: no se vende'}
         awaitingPaymentQuantity: {type: integer, description: Reservado por pedidos sin pagar; ya no está en availableQuantity}
         soldQuantity: {type: integer, description: Pagado y sin cancelar}
+        backOnSaleOn: {type: [string, 'null'], format: date, description: 'Agotado: el día que se prevé volver a venderlo; null si no se sabe o ya pasó'}
         rowVersion: {type: [integer, 'null'], description: null si nadie ha puesto el cupo}
     SetSalesQuotaCommand:
       type: object
       required: [availableQuantity]
       properties:
         availableQuantity: {type: integer, minimum: 0, maximum: 100000}
+        backOnSaleOn: {type: [string, 'null'], format: date, description: 'Con 0 unidades, el día que se prevé volver a venderlo, de hoy a un año (InvalidBackOnSaleDate). No abre la venta; con unidades se borra'}
         rowVersion: {type: [integer, 'null'], description: 'La del listado; null si no había cupo'}
     SalesQuotaChangeDto:
       type: object
@@ -2325,6 +2328,7 @@ components:
         authorName: {type: [string, 'null']}
         quantityFrom: {type: [integer, 'null'], description: null la primera vez}
         quantityTo: {type: integer}
+        backOnSaleOn: {type: [string, 'null'], format: date}
     PickupPointSalesDto:
       type: object
       required: [pickupPointId, pickupPointName, provinceName, ordersQuantity, amount, products]
@@ -2397,7 +2401,7 @@ components:
       description: Hora de Cuba; un día ausente = cerrado
     PickupPointDto:
       type: object
-      required: [pickupPointId, code, name, municipalityName, provinceName, address, openingHours, availableProductIds, soldOutProductIds, isProvisional]
+      required: [pickupPointId, code, name, municipalityName, provinceName, address, openingHours, availableProductIds, soldOutProductIds, backOnSaleDates, isProvisional]
       properties:
         pickupPointId: {$ref: '#/components/schemas/Guid'}
         code: {type: string}
@@ -2415,6 +2419,15 @@ components:
           type: array
           items: {$ref: '#/components/schemas/Guid'}
         soldOutProductIds: {type: array, items: {$ref: '#/components/schemas/Guid'}, description: 'De los que ofrece, los que ahora no se pueden comprar: su cupo se ha acabado o nadie lo ha puesto'}
+        backOnSaleDates:
+          type: array
+          description: De los agotados, los que tienen fecha de vuelta y no ha pasado
+          items:
+            type: object
+            required: [productId, backOnSaleOn]
+            properties:
+              productId: {$ref: '#/components/schemas/Guid'}
+              backOnSaleOn: {type: string, format: date}
         latitude: {type: [number, 'null']}
         longitude: {type: [number, 'null']}
     ManagedPickupPointDto:

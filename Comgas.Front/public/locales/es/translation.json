@@ -201,7 +201,9 @@
     "hoursLine": "{{days}}, de {{opensAt}} a {{closesAt}}",
     "services": "Productos",
     "provisional": "Datos provisionales",
-    "provisionalNote": "Dirección, horario y teléfono pendientes de confirmar."
+    "provisionalNote": "Dirección, horario y teléfono pendientes de confirmar.",
+    "soldOut": "Agotado aquí por ahora: {{products}}. Disculpa las molestias.",
+    "soldOutUntil": "Agotado aquí por ahora: {{products}}. Disculpa las molestias: vuelve a la venta el {{date}}."
   },
   "productsPage": {
     "title": "Productos",
@@ -780,7 +782,8 @@
       "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar.",
       "guestRefill": "¿Ya tienes cilindros? <login>Inicia sesión</login> para recargarlos.",
       "newCylinderHint": "El cilindro pasa a ser tuyo. Puedes comprar hasta {{limit}} por pedido.",
-      "soldOut": "Agotado por ahora."
+      "soldOut": "Agotado por ahora. Disculpa las molestias.",
+      "soldOutUntil": "Agotado por ahora. Disculpa las molestias: vuelve a la venta el {{date}}."
     },
     "pickup": {
       "rules": "El pedido puede tardar hasta 72 horas desde el pago en estar listo. Te avisaremos por correo, y se recoge con el código QR y el carné de quien va. Si pasan otras 72 horas sin recogerlo, te contactaremos.",
@@ -790,8 +793,7 @@
       "place": "¿En qué municipio?",
       "placePlaceholder": "Elige el municipio",
       "point": "Punto de entrega",
-      "last": "El de la última vez",
-      "soldOut": "Agotado aquí por ahora: {{services}}"
+      "last": "El de la última vez"
     },
     "payer": {
       "lead": "Revisa los datos de quien paga. Puede estar fuera de Cuba.",
@@ -1550,6 +1552,19 @@
     "noPointTitle": "Todavía no tienes un punto de entrega",
     "noPointText": "Verás los pedidos cuando un administrador te asigne uno."
   },
+  "directorDashboard": {
+    "lead": "Así van las ventas y lo que queda por vender.",
+    "sales": "Ventas",
+    "topPoints": "Dónde más se vende, en 30 días",
+    "viewSales": "Ver las ventas por punto",
+    "quotas": "Falta cupo",
+    "quotasLead": "Aquí no se puede comprar ahora mismo:",
+    "allOnSale": "Todos los puntos abiertos tienen unidades a la venta.",
+    "viewQuotas": "Ver todos los cupos",
+    "viewMoreQuotas_one": "Ver los cupos: falta en {{count}} punto más",
+    "viewMoreQuotas_other": "Ver los cupos: falta en {{count}} puntos más",
+    "changeQuotas": "Cambiar los cupos"
+  },
   "customers": {
     "mine": "Mis clientes",
     "all": "Clientes",
@@ -2075,10 +2090,14 @@
       "sold": "Vendidos",
       "soldOut": "Agotado",
       "notSet": "Sin cupo",
+      "backOn": "Vuelve el {{date}}",
       "change": "Cambiar",
       "changeOf": "Cambiar el cupo de {{product}} en {{point}}",
       "newQuantity": "Unidades que quedan a la venta",
       "invalid": "Escribe un número entero entre 0 y 100000.",
+      "backOnSaleOn": "Vuelve a la venta el (opcional)",
+      "backOnSaleHint": "Se lo decimos al cliente con una disculpa. La venta no se abre sola: ese día hay que poner unidades.",
+      "invalidDate": "Elige un día entre hoy y dentro de un año.",
       "save": "Guardar",
       "cancel": "Cancelar",
       "saved": "{{product}} en {{point}}: cupo guardado.",
@@ -2090,7 +2109,10 @@
         "error": "No se ha podido cargar el registro de cambios.",
         "line": "de {{from}} a {{to}}",
         "first": "primer cupo, {{to}}"
-      }
+      },
+      "withoutUnits_one": "{{count}} producto agotado o sin cupo",
+      "withoutUnits_other": "{{count}} productos agotados o sin cupo",
+      "allOnSale": "Todo a la venta"
     },
     "points": {
       "title": "Ventas por punto",

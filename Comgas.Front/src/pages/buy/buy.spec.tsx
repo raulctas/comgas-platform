@@ -244,16 +244,31 @@ describe('Buy', () => {
   });
 
   /** Agotado en los puntos que se digan. */
-  const withSoldOut = (slug: string, isAt: (name: string) => boolean) => {
+  const withSoldOut = (
+    slug: string,
+    isAt: (name: string) => boolean,
+    dateAt: (name: string) => string | undefined = () => undefined,
+  ) => {
     const { productId } = PRODUCTS.find((product) => product.slug === slug)!;
     answer('/pickup-points', (points: Schemas['PickupPointDto'][]) =>
-      points.map((point) => ({ ...point, soldOutProductIds: isAt(point.name) ? [productId] : [] })),
+      points.map((point) => {
+        const backOnSaleOn = dateAt(point.name);
+        return {
+          ...point,
+          soldOutProductIds: isAt(point.name) ? [productId] : [],
+          backOnSaleDates: backOnSaleOn ? [{ productId, backOnSaleOn }] : [],
+        };
+      }),
     );
   };
 
   it('un punto donde se ha agotado se ve pero no se puede elegir', async () => {
     const user = userEvent.setup();
-    withSoldOut('cilindro-nuevo-10kg', (name) => name === 'COMGAS Cruces');
+    withSoldOut(
+      'cilindro-nuevo-10kg',
+      (name) => name === 'COMGAS Cruces',
+      () => '2027-01-05',
+    );
     const { container } = await renderBuy('/buy?product=cilindro-nuevo-10kg');
     await next(user, WHAT);
 
@@ -264,7 +279,11 @@ describe('Buy', () => {
     );
     expect(pickup.getByRole('radio', { name: /COMGAS Cruces/ })).toBeDisabled();
     expect(pickup.getByRole('radio', { name: /COMGAS Mal Tiempo/ })).toBeChecked();
-    expect(pickup.getByText('Agotado aquí por ahora: Cilindro nuevo con gas')).toBeInTheDocument();
+    expect(
+      pickup.getByText(
+        'Agotado aquí por ahora: Cilindro nuevo con gas. Disculpa las molestias: vuelve a la venta el 5 ene 2027.',
+      ),
+    ).toBeInTheDocument();
     expect(pickup.queryByText(/No ofrece/)).not.toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -276,7 +295,18 @@ describe('Buy', () => {
     expect(
       screen.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }),
     ).toBeDisabled();
-    expect(step(WHAT)).toHaveTextContent('Agotado por ahora.');
+    expect(step(WHAT)).toHaveTextContent('Agotado por ahora. Disculpa las molestias.');
+  });
+
+  it('de lo agotado en todos los puntos dice el primer día que vuelve', async () => {
+    withSoldOut(
+      'cilindro-nuevo-10kg',
+      () => true,
+      (name) => ({ 'COMGAS Cruces': '2027-01-08', 'COMGAS Mal Tiempo': '2027-01-05' })[name],
+    );
+    await renderBuy();
+
+    expect(step(WHAT)).toHaveTextContent('vuelve a la venta el 5 ene 2027');
   });
 
   it('recoge otra persona: se guarda en la lista al continuar', async () => {

@@ -7,7 +7,7 @@ import { Button } from 'components/button';
 import { QuantityStepper } from 'components/quantity-stepper';
 import { routes } from 'constants/routes';
 import type { PurchaseOption, PurchaseOptions } from 'interfaces/catalog';
-import { formatMoney, localized } from 'libs/format';
+import { formatDay, formatMoney, localized } from 'libs/format';
 import { withNext } from 'libs/next-path';
 
 import styles from './buy.module.css';
@@ -17,8 +17,8 @@ interface ServicesStepProps {
   isGuest: boolean;
   options: PurchaseOptions;
   lines: Record<string, number>;
-  /** Los agotados en todos los puntos. */
-  soldOutIds: string[];
+  /** Los agotados en todos los puntos y el primer día que vuelven en alguno, si se sabe. */
+  soldOut: Map<string, string | undefined>;
   onChange: (productId: string, quantity: number) => void;
   onContinue: () => void;
 }
@@ -32,7 +32,7 @@ export const ServicesStep = ({
   isGuest,
   options,
   lines,
-  soldOutIds,
+  soldOut,
   onChange,
   onContinue,
 }: ServicesStepProps) => {
@@ -62,6 +62,7 @@ export const ServicesStep = ({
           const name = localized(option.name, i18n.language);
           const quantity = lines[option.productId] ?? 0;
           const available = option.maxQuantity > 0;
+          const backOn = soldOut.get(option.productId);
           return (
             <li
               key={option.productId}
@@ -89,9 +90,12 @@ export const ServicesStep = ({
                     />
                   ) : !available ? (
                     t(
-                      soldOutIds.includes(option.productId)
-                        ? 'buyPage.services.soldOut'
-                        : unavailableKey(option),
+                      !soldOut.has(option.productId)
+                        ? unavailableKey(option)
+                        : backOn
+                          ? 'buyPage.services.soldOutUntil'
+                          : 'buyPage.services.soldOut',
+                      { date: backOn && formatDay(backOn, i18n.language) },
                     )
                   ) : option.type === 'newCylinder' ? (
                     t('buyPage.services.newCylinderHint', { limit: option.maxQuantity })

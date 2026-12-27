@@ -4262,6 +4262,10 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("Available_Quantity");
 
+                    b.Property<DateOnly?>("BackOnSaleOn")
+                        .HasColumnType("date")
+                        .HasColumnName("Back_On_Sale_On");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("Created_At");
@@ -4321,6 +4325,10 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("binary(16)")
                         .HasColumnName("ID_Sales_Quota_Change");
+
+                    b.Property<DateOnly?>("BackOnSaleOn")
+                        .HasColumnType("date")
+                        .HasColumnName("Back_On_Sale_On");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)")

@@ -4,6 +4,7 @@ using Comgas.Application.Business.Catalog;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Domain.Persistence;
+using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain;
 using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Products;
@@ -31,6 +32,7 @@ public sealed record GetPickupPointSalesQuery : Query<IReadOnlyList<PickupPointS
 /// <param name="AvailableQuantity">Lo que queda a la venta; null si nadie ha puesto el cupo: no se vende.</param>
 /// <param name="AwaitingPaymentQuantity">Reservado por pedidos sin pagar: ya no está en AvailableQuantity.</param>
 /// <param name="SoldQuantity">Pagado y sin cancelar.</param>
+/// <param name="BackOnSaleOn">Agotado: el día que se prevé volver a venderlo; null si no se sabe o ya pasó.</param>
 /// <param name="RowVersion">null si nadie ha puesto el cupo.</param>
 public sealed record SalesQuotaDto(
     Guid PickupPointId,
@@ -42,6 +44,7 @@ public sealed record SalesQuotaDto(
     int? AvailableQuantity,
     int AwaitingPaymentQuantity,
     int SoldQuantity,
+    DateOnly? BackOnSaleOn,
     int? RowVersion);
 
 /// <summary>QuantityFrom: null la primera vez. AuthorName: null si no lo hizo una persona.</summary>
@@ -52,7 +55,8 @@ public sealed record SalesQuotaChangeDto(
     DateTime ChangedAt,
     string? AuthorName,
     int? QuantityFrom,
-    int QuantityTo);
+    int QuantityTo,
+    DateOnly? BackOnSaleOn);
 
 public sealed record PickupPointSalesDto(
     Guid PickupPointId,
@@ -66,7 +70,8 @@ public sealed record ProductSalesDto(Guid ProductId, LocalizedTextDto ProductNam
 
 public interface ISalesReadRepository : IReadOnlyRepository
 {
-    Task<IReadOnlyList<SalesQuotaDto>> GetQuotas(CancellationToken cancellationToken);
+    /// <summary>Las fechas de vuelta anteriores a today no salen.</summary>
+    Task<IReadOnlyList<SalesQuotaDto>> GetQuotas(DateOnly today, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<SalesQuotaChangeDto>> GetQuotaChanges(int maxChanges, CancellationToken cancellationToken);
 
@@ -92,6 +97,9 @@ public sealed record SetSalesQuotaCommand : Command
     [Range(0, SalesQuota.MaxQuantity)]
     public int? AvailableQuantity { get; init; }
 
+    /// <summary>Con 0 unidades, el día que se prevé volver a venderlo: de hoy a un año (InvalidBackOnSaleDate). Con unidades se borra.</summary>
+    public DateOnly? BackOnSaleOn { get; init; }
+
     public int? RowVersion { get; init; }
 }
 
@@ -99,11 +107,17 @@ public sealed class SetSalesQuotaCommandHandler(
     IUnitOfWork unitOfWork,
     ISalesQuotaRepository quotas,
     IPickupPointRepository pickupPoints,
-    IProductRepository products) : CommandHandler<SetSalesQuotaCommand>(unitOfWork)
+    IProductRepository products,
+    IDateTimeProvider clock) : CommandHandler<SetSalesQuotaCommand>(unitOfWork)
 {
     public override async Task Handle(SetSalesQuotaCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
+        if (command.AvailableQuantity == 0 && command.BackOnSaleOn is { } date && (date < clock.Today || date > clock.Today.AddYears(1)))
+        {
+            throw new ComgasException(ComgasErrors.InvalidBackOnSaleDate, "The back on sale date must be within the next year.");
+        }
+
         var point = await pickupPoints.GetById(command.PickupPointId, cancellationToken);
         var product = await products.GetById(command.ProductId, cancellationToken);
         if (!point.AvailableProductIds.Contains(product.Id))
@@ -119,11 +133,11 @@ public sealed class SetSalesQuotaCommandHandler(
 
         if (quota is null)
         {
-            quotas.Insert(new SalesQuota(point.Id, product.Id, command.AvailableQuantity!.Value));
+            quotas.Insert(new SalesQuota(point.Id, product.Id, command.AvailableQuantity!.Value, command.BackOnSaleOn));
         }
         else
         {
-            quota.ChangeTo(command.AvailableQuantity!.Value);
+            quota.ChangeTo(command.AvailableQuantity!.Value, command.BackOnSaleOn);
         }
 
         await UnitOfWork.CommitAsync(cancellationToken);

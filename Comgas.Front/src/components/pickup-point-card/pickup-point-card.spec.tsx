@@ -23,6 +23,7 @@ const point: PickupPoint = {
   ],
   productIds: [],
   soldOutProductIds: [],
+  backOnSale: {},
   isProvisional: false,
 };
 
@@ -39,6 +40,11 @@ describe('PickupPointCard', () => {
       'href',
       'tel:+5343123456',
     );
+  });
+
+  it('pide disculpas por lo agotado', () => {
+    renderWithProviders(<PickupPointCard pickupPoint={point} soldOut={['Agotado aquí']} />);
+    expect(screen.getByText('Agotado aquí')).toBeInTheDocument();
   });
 
   it('en inglés traduce los días y la indicación horaria', () => {

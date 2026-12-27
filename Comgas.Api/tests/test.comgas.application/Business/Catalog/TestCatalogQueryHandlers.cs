@@ -91,7 +91,7 @@ public sealed class TestGetPickupPointsQueryHandler : QueryHandlerTesterBase<Get
         var provinceId = Guid.CreateVersion7();
         var productId = Guid.CreateVersion7();
         IReadOnlyList<PickupPointDto> points = [];
-        GetMock<ICatalogReadRepository>().Setup(catalog => catalog.GetActivePickupPoints(provinceId, null, productId, CancellationToken)).ReturnsAsync(points);
+        GetMock<ICatalogReadRepository>().Setup(catalog => catalog.GetActivePickupPoints(provinceId, null, productId, DateOnly.FromDateTime(Now), CancellationToken)).ReturnsAsync(points);
 
         Assert.AreSame(points, await Sut.Handle(new GetPickupPointsQuery(provinceId, null, productId), CancellationToken));
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));

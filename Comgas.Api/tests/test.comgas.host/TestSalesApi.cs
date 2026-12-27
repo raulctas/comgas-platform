@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -88,6 +89,52 @@ public sealed class TestSalesApi
         Assert.AreEqual((DevelopmentSalesQuotas.Quantity, 3), (changes[0].GetProperty("quantityFrom").GetInt32(), changes[0].GetProperty("quantityTo").GetInt32()));
         Assert.AreEqual("Probe", changes[0].GetProperty("authorName").GetString());
         Assert.AreEqual(JsonValueKind.Null, changes[^1].GetProperty("quantityFrom").ValueKind);
+    }
+
+    [TestMethod]
+    public async Task ASoldOutProductSaysWhenItIsBackUntilThatDayOrUntilThereAreUnits()
+    {
+        await using var factory = await NewFactory("comgas_host_back_on_sale");
+        using var director = await SignedIn(factory, "AdministrativeDirector");
+        using var client = await factory.CreateCustomerClient();
+        var cylinder = await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg");
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = today.AddDays(10);
+        var text = date.ToString("O", CultureInfo.InvariantCulture);
+
+        async Task<JsonElement> Quota() =>
+            (await Json(await director.GetAsync(Relative("management/sales-quotas")), HttpStatusCode.OK)).EnumerateArray()
+                .Single(item => item.GetProperty("pickupPointId").GetString() == Cruces && item.GetProperty("productId").GetGuid() == cylinder);
+        async Task<HttpResponseMessage> Set(int quantity, DateOnly? backOnSaleOn) =>
+            await director.PutAsJsonAsync(Relative($"management/sales-quotas/{Cruces}/{cylinder}"), new { AvailableQuantity = quantity, BackOnSaleOn = backOnSaleOn, RowVersion = Version(await Quota()) });
+        async Task<string?> Announced() =>
+            (await Json(await client.GetAsync(Relative("pickup-points")), HttpStatusCode.OK)).EnumerateArray()
+                .Single(item => item.GetProperty("pickupPointId").GetString() == Cruces).GetProperty("backOnSaleDates").EnumerateArray()
+                .Where(item => item.GetProperty("productId").GetGuid() == cylinder).Select(item => item.GetProperty("backOnSaleOn").GetString()).SingleOrDefault();
+
+        foreach (var wrong in new[] { today.AddDays(-3), today.AddDays(400) })
+        {
+            Assert.AreEqual("InvalidBackOnSaleDate", (await Json(await Set(0, wrong), HttpStatusCode.BadRequest)).GetProperty("code").GetString());
+        }
+
+        Assert.AreEqual(HttpStatusCode.NoContent, (await Set(0, null)).StatusCode);
+        Assert.IsNull(await Announced());
+        Assert.AreEqual(HttpStatusCode.NoContent, (await Set(0, date)).StatusCode);
+        Assert.AreEqual(text, await Announced());
+        Assert.AreEqual(text, (await Quota()).GetProperty("backOnSaleOn").GetString());
+        var change = (await Json(await director.GetAsync(Relative("management/sales-quotas/changes")), HttpStatusCode.OK)).EnumerateArray().First();
+        Assert.AreEqual(text, change.GetProperty("backOnSaleOn").GetString());
+
+        // Al pasar el día no se promete nada, y la venta no se abre sola.
+        await using var scope = factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ComgasDbContext>().Set<Comgas.Domain.Sales.SalesQuota>().Where(quota => quota.BackOnSaleOn != null)
+            .ExecuteUpdateAsync(quota => quota.SetProperty(item => item.BackOnSaleOn, today.AddDays(-3)));
+        Assert.IsNull(await Announced());
+        var expired = await Quota();
+        Assert.AreEqual((JsonValueKind.Null, 0), (expired.GetProperty("backOnSaleOn").ValueKind, expired.GetProperty("availableQuantity").GetInt32()));
+
+        Assert.AreEqual(HttpStatusCode.NoContent, (await Set(5, date)).StatusCode);
+        Assert.IsNull(await Announced());
     }
 
     [TestMethod]

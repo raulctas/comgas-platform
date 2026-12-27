@@ -39,6 +39,23 @@
   background-color: var(--color-surface);
 }
 
+.summary {
+  cursor: pointer;
+}
+
+.summary h2 {
+  display: inline;
+}
+
+.summary span {
+  display: block;
+}
+
+.warning {
+  color: var(--color-error);
+  font-weight: var(--font-weight-semibold);
+}
+
 .section {
   margin-top: var(--space-6);
 }
@@ -88,6 +105,10 @@
 
 .figures .soldOut {
   color: var(--color-error);
+}
+
+.backOn {
+  font-size: var(--font-size-sm);
 }
 
 .form {
