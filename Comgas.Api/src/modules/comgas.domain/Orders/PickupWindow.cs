@@ -2,10 +2,10 @@ using Comgas.Domain.PickupPoints;
 
 namespace Comgas.Domain.Orders;
 
-/// <summary>Desde cuándo se cuenta con tener un pedido: 24 horas después de pagarlo, con el punto abierto. Si llega antes, se puede recoger antes.</summary>
+/// <summary>Lo más tarde que puede estar listo un pedido: 72 horas después de pagarlo, con el punto abierto. En cuanto está listo se puede recoger.</summary>
 public static class PickupWindow
 {
-    public static readonly TimeSpan PreparationTime = TimeSpan.FromHours(24);
+    public static readonly TimeSpan PreparationTime = TimeSpan.FromHours(72);
 
     /// <summary>
     /// Cuánto falta desde esa hora (la del punto) hasta que esté abierto: cero si ya lo está, y también si el punto no

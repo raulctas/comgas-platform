@@ -20,7 +20,7 @@
       "eyebrow": "LPG in Cuba",
       "lead": "Buy gas from any country, for yourself or a relative in Cuba: choose what you need and where it is collected, create your account and pay by card.",
       "buyCta": "Buy",
-      "note": "Pick up at your point from 24 hours after payment, with your QR code and ID card.",
+      "note": "Pick up at your point with your QR code and ID card. It is ready within 72 hours of payment.",
       "howCta": "How it works",
       "repeatCta": "Repeat my last purchase"
     },
@@ -47,7 +47,7 @@
         },
         "pickup": {
           "title": "Pick up with your QR",
-          "text": "From 24 hours after payment, show the QR from the email and your ID card at the point. You watch the cylinder being weighed and checked."
+          "text": "It is ready within 72 hours of payment: we email you. Show the QR code and your ID card at the point. You watch the cylinder being weighed and checked."
         }
       }
     },
@@ -229,7 +229,7 @@
     "includesTitle": "What's included",
     "pickupTitle": "How pickup works",
     "pickup": {
-      "when": "You can pick up from 24 hours after payment, at the pickup point you choose when buying.",
+      "when": "It is ready within 72 hours of payment, at the pickup point you choose when buying. We email you.",
       "how": "The person collecting shows their ID card and the QR code sent by email.",
       "invoice": "The electronic invoice arrives by email."
     },
@@ -239,7 +239,7 @@
   },
   "pickupPointsPage": {
     "title": "Pickup points",
-    "lead": "This is where you pick up your gas, from 24 hours after payment. These are the open points, with their address, opening hours and products. Choose your province to see only the ones in your area.",
+    "lead": "This is where you pick up your gas, which is ready within 72 hours of payment. These are the open points, with their address, opening hours and products. Choose your province to see only the ones in your area.",
     "noCoverageText": "We are expanding our network. If you would like us to reach your area, write to us.",
     "contactLink": "Write to us",
     "noPointsTitle": "There are no pickup points in {{name}} yet",
@@ -285,7 +285,7 @@
       "pickup": {
         "title": "4. Pick up at your point",
         "text": [
-          "From 24 hours after payment, or earlier if it is ready, the order is collected at the chosen point, during its opening hours. The person you name when buying collects it."
+          "The order can take up to 72 hours from payment to be ready. As soon as it is, we email you and it is collected at the chosen point, during its opening hours. The person you name when buying collects it."
         ],
         "items": [
           "Show the QR code (on a phone or printed) and their ID card.",
@@ -554,7 +554,7 @@
         "items": [
           {
             "label": "The agreed service:",
-            "text": "to have your order at the chosen point from 24 hours after payment, with a cylinder in good condition and full weight, and to have it replaced free of charge if it leaks or does not work properly."
+            "text": "to have your order at the chosen point within 72 hours of payment, with a cylinder in good condition and full weight, and to have it replaced free of charge if it leaks or does not work properly."
           },
           {
             "label": "Information:",
@@ -651,7 +651,7 @@
           {
             "q": "When can I pick up my order?",
             "a": [
-              "From 24 hours after payment, during the chosen pickup point’s opening hours. If it is ready earlier, we email you and you can pick it up then."
+              "As soon as it is ready, and we email you. It can take up to 72 hours from payment; if the point is closed then, it will be there the first day it opens."
             ]
           },
           {
@@ -683,7 +683,7 @@
           {
             "q": "What if the cylinder leaks or is underweight?",
             "a": [
-              "At pickup you watch the weighing and the valve check. If you later notice a leak, a defect or missing weight, we replace it free of charge. If you smell gas, follow the safety guide."
+              "At pickup you watch the weighing and the valve check. Check the product carefully before leaving the point, because once handed over it cannot be returned. If you later notice a leak, a defect or missing weight, we replace it free of charge. If you smell gas, follow the safety guide."
             ]
           }
         ]
@@ -757,7 +757,7 @@
     "empty": "You haven’t chosen any product yet.",
     "total": "Total",
     "indicative": "Indicative total: the final amount is calculated at payment.",
-    "pickup": "You pick up at {{name}} from 24 hours after payment."
+    "pickup": "You pick up at {{name}}. It can take up to 72 hours from payment; we email you as soon as it is ready."
   },
   "buyPage": {
     "title": "Buy",
@@ -787,7 +787,7 @@
       "soldOut": "Sold out for now."
     },
     "pickup": {
-      "rules": "It can be collected from 24 hours after payment, or earlier if it is ready, with the QR code and the ID card of the person collecting. If it hasn’t been collected 72 hours later, we will contact you.",
+      "rules": "The order can take up to 72 hours from payment to be ready. We will email you, and it is collected with the QR code and the ID card of the person going. If another 72 hours go by without it being collected, we will contact you.",
       "missing": "Doesn’t offer: {{services}}",
       "choose": "Choose a pickup point to continue.",
       "choosePlace": "Choose the municipality where the order will be collected.",
@@ -805,6 +805,8 @@
       "acceptsTerms": "I accept the <terms>terms of sale and service</terms>, including that the purchase cannot be cancelled once paid and that there is no refund if the empty cylinder is not handed in for a refill, and I have read the <privacy>privacy policy</privacy>.",
       "pay": "Pay {{total}}",
       "paySoon": "Online payment will be available soon",
+      "checkTitle": "Before you pay",
+      "checkText": "The product is checked at the pickup point, before taking it away: once handed over, it cannot be returned. If the cylinder leaks, is faulty or is underweight, we replace it free of charge.",
       "errorTitle": "We could not place the order",
       "errorChanged": "Something you chose is no longer available. Check the products, the pickup point and who collects it.",
       "errorGeneric": "Nothing was charged. Try again in a few minutes.",
@@ -1023,7 +1025,7 @@
         "title": "Holder’s obligations",
         "items": [
           "Provide true information and report any change of address or phone number.",
-          "Collect the order at the chosen point from 24 hours after payment, or earlier if it is ready, with the QR code and the ID card of the person collecting it, who may be the holder, the person named when buying or the courier named to go instead, and not share the QR code with anyone else. If no courier was named, someone else may also collect it with their own ID card and that of the person who was going to collect it.",
+          "Collect the order at the chosen point when it is ready, with the QR code and the ID card of the person collecting it, who may be the holder, the person named when buying or the courier named to go instead, and not share the QR code with anyone else. If no courier was named, someone else may also collect it with their own ID card and that of the person who was going to collect it.",
           "Use and store the cylinders according to the safety instructions published on the website: in a ventilated place, away from heat sources, upright and without tampering with the valve.",
           "For each refill, hand in their empty cylinder in good condition at the point, which is exchanged for a full one.",
           "Not resell or transfer the service to third parties."
@@ -1038,7 +1040,7 @@
       {
         "title": "Obligations of ENERGY & COMGAS SRL",
         "text": [
-          "Have the order available at the chosen point from 24 hours after payment, with checked cylinders of the stated weight; contact the holder if it has not been collected 72 hours after becoming available; deliver the kits ordered; replace free of charge any cylinder delivered with a leak, defect or missing weight; handle complaints and incidents."
+          "Have the order available at the chosen point within 72 hours of payment or, if the point is closed then, on the first day it opens, with checked cylinders of the stated weight; contact the holder if it has not been collected 72 hours after becoming available; deliver the kits ordered; replace free of charge any cylinder delivered with a leak, defect or missing weight; handle complaints and incidents."
         ]
       },
       {
@@ -1086,14 +1088,14 @@
       {
         "title": "Delivery",
         "text": [
-          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. If the order is ready at the point before then, it can also be collected. The person collecting shows the order’s QR code (on a phone or printed) and their ID card. This may be the person named when buying or the courier named to go instead. If no courier was named, someone else may go with their own ID card, the ID card of the person named and the QR code, and the point writes down their name and ID card number. The point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The paid order remains available to you: the money is not refunded because it was not collected, without prejudice to your rights under the law. The number of the cylinder delivered appears on the delivery receipt."
+          "At the pickup point chosen when buying, during its opening hours. The order can take up to 72 hours from payment to be ready or, if the point is closed then, until the first day it opens; as soon as it is ready, an email is sent and it can be collected. The person collecting shows the order’s QR code (on a phone or printed) and their ID card. This may be the person named when buying or the courier named to go instead. If no courier was named, someone else may go with their own ID card, the ID card of the person named and the QR code, and the point writes down their name and ID card number. The point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check, and checks the product before leaving the point. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The paid order remains available to you: the money is not refunded because it was not collected, without prejudice to your rights under the law. The number of the cylinder delivered appears on the delivery receipt."
         ]
       },
       {
         "title": "Cancellations and refunds",
         "text": [
           "Once paid, the purchase is final: it cannot be cancelled, and the amount is not refunded because you change your mind or do not collect the order. If the person due to collect it cannot go, someone else may go instead, as explained in the delivery section.",
-          "If we cannot deliver your order, we refund the amount paid to the payment method you used. All of this is without prejudice to your rights under the law and to the free replacement of any cylinder with a leak, defect or missing weight."
+          "If we cannot deliver your order, we refund the amount paid to the payment method you used. Once handed over and checked at the point, the product cannot be returned. All of this is without prejudice to your rights under the law and to the free replacement of any cylinder with a leak, defect or missing weight."
         ]
       },
       {
@@ -1293,6 +1295,7 @@
       "createdAt": "Placed on",
       "paidAt": "Paid on",
       "pickupFrom": "Can be collected from",
+      "readyBy": "Ready by",
       "deliveredAt": "Delivered on",
       "cancelledAt": "Cancelled on",
       "holder": "Customer",
@@ -1485,6 +1488,7 @@
       "cylinders_one": "{{count}} empty cylinder in good condition. Without it the refill is not handed over.",
       "cylinders_other": "{{count}} empty cylinders in good condition. Without them the refills are not handed over.",
       "qr": "The QR code of this order, on your phone or printed.",
+      "check": "The product is checked at the pickup point, before taking it away: once handed over, it cannot be returned. If the cylinder leaks, is faulty or is underweight, we replace it free of charge.",
       "id": "The ID card of {{name}}, who is picking it up.",
       "messengerId": "The ID card of {{name}}, the courier.",
       "other": "If {{name}} can’t go, someone else can collect it with their own ID card, the ID card of {{name}} and the code. The point writes down who takes it."
@@ -1508,7 +1512,8 @@
     "send": {
       "hello": "Hi {{name}}. This is gas order {{code}}, for you to collect.",
       "where": "Where: {{point}}, {{address}}.",
-      "from": "From: {{date}} (Cuba time).",
+      "readyBy": "It is not ready yet: it will be by {{date}} at the latest (Cuba time). Before you go, wait until I let you know.",
+      "check": "Check the product before leaving the point: once handed over, it cannot be returned.",
       "hours": "Opening hours: {{hours}}.",
       "codes": "When you arrive, give these two codes: {{code}} and {{verification}}.",
       "id": "Bring your ID card.",
@@ -1887,7 +1892,7 @@
     },
     "preparingFrom": {
       "title": "We are preparing it",
-      "text": "Nothing to do for now: you will see here when it is ready to pick up. Expect it from {{date}} (your device’s time); if it arrives earlier, you can pick it up earlier."
+      "text": "Nothing to do for now: you will see here when it is ready to pick up. We will email you too. It will be there by {{date}} at the latest (Cuba time)."
     },
     "ready": {
       "title": "You can pick it up now",
@@ -1978,6 +1983,7 @@
     "checks": "I have checked the ID card and, in front of the person collecting, the weight, seal and valve of each cylinder.",
     "checksId": "I have checked the ID card of the person collecting.",
     "checksCustomerId": "I have also seen the ID card of {{name}}.",
+    "reminder": "Ask the person collecting to check the product before leaving: once handed over, it cannot be returned.",
     "confirm": "Hand over the order",
     "cancel": "Back",
     "deliverThis": "Hand over with its code",

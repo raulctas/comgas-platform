@@ -85,7 +85,7 @@ public sealed class TestConfirmPaymentCommandHandler : CommandHandlerTesterBase<
         await Sut.Handle(Command, CancellationToken);
         Assert.AreEqual((OrderStatus.Paid, Now), (_order.Status, _order.PaidAt));
         StringAssert.StartsWith(_order.ProtectedPickupCode, $"cifrado:CG1.{_order.ReservationCode.Value}.");
-        Assert.IsTrue(_order.PickupAvailableFrom >= Now.AddDays(1));
+        Assert.IsTrue(_order.PickupAvailableFrom >= Now.AddDays(3));
         VerifyCommitted();
 
         Notified(true, "R-2");

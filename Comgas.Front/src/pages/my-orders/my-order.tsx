@@ -10,6 +10,7 @@ import { PickupPointCard } from 'components/pickup-point-card';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import type { OrderStatus } from 'interfaces/managed-orders';
+import { isPreparing } from 'libs/order-status';
 import { formatDateTime, formatMoney } from 'libs/format';
 import { CustomerOrder, useCustomerOrder } from 'queries/customer-orders';
 import { usePayOrder } from 'queries/payments';
@@ -55,6 +56,7 @@ const WhatToBring = ({ order }: { order: CustomerOrder }) => {
         {emptyCylinders > 0 && <li>{t('myOrders.bring.cylinders', { count: emptyCylinders })}</li>}
       </ul>
       {!messenger && <p>{t('myOrders.bring.other', { name: pickupPerson.fullName })}</p>}
+      <p>{t('myOrders.bring.check')}</p>
     </section>
   );
 };
@@ -161,7 +163,9 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                 />
                 <Row label={t('managedOrders.detail.paidAt')} value={date(order.data.paidAt)} />
                 <Row
-                  label={t('managedOrders.detail.pickupFrom')}
+                  label={t(
+                    `managedOrders.detail.${isPreparing(order.data.status) ? 'readyBy' : 'pickupFrom'}`,
+                  )}
                   value={date(order.data.pickupAvailableFrom)}
                 />
                 <Row
