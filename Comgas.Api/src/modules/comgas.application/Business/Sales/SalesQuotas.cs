@@ -77,6 +77,9 @@ public interface ISalesReadRepository : IReadOnlyRepository
 
     /// <summary>Los puntos con ventas desde esa fecha, de más a menos importe.</summary>
     Task<IReadOnlyList<PickupPointSalesDto>> GetPickupPointSales(DateTime? since, CancellationToken cancellationToken);
+
+    /// <summary>Lo vendido desde esa hora (UTC), en un punto o en todos.</summary>
+    Task<HourlySales> GetHourlySales(DateTime since, Guid? pickupPointId, CancellationToken cancellationToken);
 }
 
 /// <summary>

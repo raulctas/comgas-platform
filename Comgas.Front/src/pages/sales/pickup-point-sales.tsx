@@ -47,6 +47,12 @@ const PointRow = ({ sales }: { sales: PointSales }) => {
         >
           {t('sales.points.history')}
         </Link>
+        <Link
+          to={routes.accountSalesStatisticsOfPoint(sales.pointId)}
+          aria-label={t('sales.points.statisticsOf', { point })}
+        >
+          {t('sales.points.statistics')}
+        </Link>
       </p>
     </section>
   );

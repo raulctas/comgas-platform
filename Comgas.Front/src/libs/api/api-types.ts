@@ -1022,6 +1022,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/management/sales/statistics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: AdministrativeDirector o Administrator. Evolución de lo pagado y sin cancelar en las últimas semanas (de lunes a domingo) o meses, en la hora de Cuba; el último es el actual, a medias. Los pedidos de prueba no cuentan. */
+    get: operations['getSalesStatistics'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/management/products': {
     parameters: {
       query?: never;
@@ -1738,6 +1755,29 @@ export interface components {
         productId: components['schemas']['Guid'];
         productName: components['schemas']['LocalizedText'];
         quantity: number;
+      }[];
+    };
+    SalesFiguresDto: {
+      ordersQuantity: number;
+      unitsQuantity: number;
+      amount: components['schemas']['Money'];
+    };
+    SalesStatisticsDto: {
+      /** @description Del más antiguo al actual, también los que no tienen ventas */
+      periods: {
+        /** Format: date */
+        startsOn: string;
+        figures: components['schemas']['SalesFiguresDto'];
+      }[];
+      total: components['schemas']['SalesFiguresDto'];
+      /** @description Las mismas semanas o meses justo antes, hasta el mismo momento */
+      previous: components['schemas']['SalesFiguresDto'];
+      /** @description Los vendidos ahora o antes, de más a menos unidades */
+      products: {
+        productId: components['schemas']['Guid'];
+        productName: components['schemas']['LocalizedText'];
+        quantity: number;
+        previousQuantity: number;
       }[];
     };
     /** @description Cambia el precio (priceFrom y priceTo) o si se vende (isActiveTo) */
@@ -4134,6 +4174,35 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PickupPointSalesDto'][];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
+  getSalesStatistics: {
+    parameters: {
+      query?: {
+        unit?: 'Week' | 'Month';
+        /** @description Cuántas semanas o meses, con el actual */
+        periods?: number;
+        /** @description Solo ese punto; sin él, todos */
+        pickupPointId?: components['schemas']['Guid'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Estadísticas de ventas */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SalesStatisticsDto'];
         };
       };
       400: components['responses']['BadRequest'];

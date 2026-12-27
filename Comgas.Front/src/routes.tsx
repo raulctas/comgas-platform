@@ -40,6 +40,7 @@ const Account = lazyPage(() => import('pages/account'), 'Account');
 const Customers = lazyPage(() => import('pages/customers'), 'Customers');
 const Managers = lazyPage(() => import('pages/managers'), 'Managers');
 const SalesQuotas = lazyPage(() => import('pages/sales'), 'SalesQuotas');
+const SalesStatistics = lazyPage(() => import('pages/sales'), 'SalesStatistics');
 const PickupPointSales = lazyPage(() => import('pages/sales'), 'PickupPointSales');
 const ManagedProducts = lazyPage(() => import('pages/managed-products'), 'ManagedProducts');
 const ManagedContract = lazyPage(() => import('pages/managed-contract'), 'ManagedContract');
@@ -134,6 +135,7 @@ export const routes = (
       <Route path={routePaths.accountManagers} element={<Managers />} />
       <Route path={routePaths.accountQuotas} element={<SalesQuotas />} />
       <Route path={routePaths.accountSales} element={<PickupPointSales />} />
+      <Route path={routePaths.accountSalesStatistics} element={<SalesStatistics />} />
       <Route path={routePaths.accountProducts} element={<ManagedProducts />} />
       <Route
         path={routePaths.accountCustomerContract(':contractNumber')}

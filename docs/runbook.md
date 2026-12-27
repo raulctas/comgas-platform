@@ -355,6 +355,9 @@ de prueba no descuentan. En desarrollo se cargan 1000 de cada uno.
 Con 0 unidades se puede poner la fecha en que vuelve la venta. El cliente la ve con una disculpa en la compra y en
 «Puntos de entrega» hasta ese día. **La venta no se abre sola:** hay que volver a poner unidades.
 
+En «Estadísticas de ventas» se ve la evolución por semanas o meses, con la hora de Cuba. Solo cuenta lo pagado y sin
+cancelar, y la comparación llega hasta el mismo momento del periodo anterior, porque el actual está a medias.
+
 La directora administrativa consulta además los pedidos, los clientes de cada punto y sus contratos, sin poder
 cambiarlos. Un cliente sale en todos los puntos donde tiene algún pedido.
 

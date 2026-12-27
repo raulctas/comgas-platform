@@ -1,1 +1,7 @@
-export { usePointSales, useSalesQuotaChanges, useSalesQuotas, useSetSalesQuota } from './use-sales';
+export {
+  usePointSales,
+  useSalesQuotaChanges,
+  useSalesQuotas,
+  useSalesStatistics,
+  useSetSalesQuota,
+} from './use-sales';

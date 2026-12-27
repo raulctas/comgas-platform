@@ -1,7 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { queryKeys } from 'constants/query-keys';
-import type { PointSales, SalesQuota, SalesQuotaChange } from 'interfaces/sales';
+import type {
+  PointSales,
+  SalesFigures,
+  SalesPeriodUnit,
+  SalesQuota,
+  SalesQuotaChange,
+  SalesStatistics,
+} from 'interfaces/sales';
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
 import { toMoney } from 'queries/catalog/catalog.transformer';
@@ -96,4 +103,37 @@ export const usePointSales = (days?: number) =>
       });
       return data.map(toPointSales);
     },
+  });
+
+const toFigures = (dto: Schemas['SalesFiguresDto']): SalesFigures => ({
+  orders: dto.ordersQuantity,
+  units: dto.unitsQuantity,
+  amount: toMoney(dto.amount),
+});
+
+/** GET ~/management/sales/statistics: las últimas semanas o meses, en un punto o en todos. */
+export const useSalesStatistics = (unit: SalesPeriodUnit, periods: number, pointId: string) =>
+  useQuery({
+    queryKey: ['management', 'sales', 'statistics', unit, periods, pointId],
+    queryFn: async (): Promise<SalesStatistics> => {
+      const { data } = await apiClient.get<Schemas['SalesStatisticsDto']>(
+        '/management/sales/statistics',
+        { params: { unit, periods, pickupPointId: pointId || undefined } },
+      );
+      return {
+        periods: data.periods.map(({ startsOn, figures }) => ({
+          startsOn,
+          figures: toFigures(figures),
+        })),
+        total: toFigures(data.total),
+        previous: toFigures(data.previous),
+        products: data.products.map(({ productId, productName, quantity, previousQuantity }) => ({
+          productId,
+          name: productName,
+          quantity,
+          previous: previousQuantity,
+        })),
+      };
+    },
+    placeholderData: keepPreviousData,
   });
