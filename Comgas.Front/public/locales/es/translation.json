@@ -632,7 +632,7 @@
           {
             "q": "¿Puedo cancelar la compra?",
             "a": [
-              "Sí, en las 24 horas siguientes al pago. Escríbenos desde la página de contacto con el código del pedido y te devolvemos el dinero. Pasado ese plazo, o si ya lo has recogido, la compra es firme."
+              "No. Una vez pagada, la compra es firme y no se puede cancelar: revisa bien el pedido antes de pagar. Si quien iba a recogerlo no puede ir, puede hacerlo otra persona. Si no podemos entregarte el pedido, te devolvemos el dinero."
             ]
           }
         ]
@@ -790,7 +790,7 @@
       "emailHint": "Aquí llegará el código QR para recoger el pedido.",
       "country": "País",
       "countryPlaceholder": "Elige el país",
-      "acceptsTerms": "Acepto las <terms>condiciones de venta y del servicio</terms>, incluida la de no reembolso si no se entrega el cilindro vacío en una recarga, y he leído la <privacy>política de privacidad</privacy>.",
+      "acceptsTerms": "Acepto las <terms>condiciones de venta y del servicio</terms>, incluidas la de que la compra no se puede cancelar una vez pagada y la de no reembolso si no se entrega el cilindro vacío en una recarga, y he leído la <privacy>política de privacidad</privacy>.",
       "pay": "Pagar {{total}}",
       "paySoon": "El pago en línea estará disponible próximamente",
       "errorTitle": "No hemos podido hacer el pedido",
@@ -1079,8 +1079,8 @@
       {
         "title": "Cancelaciones y reembolsos",
         "text": [
-          "Puedes cancelar la compra en las 24 horas siguientes al pago, escribiéndonos desde la página de contacto con el código del pedido. Te devolvemos el importe pagado, al medio con el que pagaste. Si el pedido se recoge antes de que pasen esas 24 horas, ya no se puede cancelar, porque has recibido el cilindro con su gas.",
-          "Pasadas esas 24 horas, o una vez recogido el pedido, la venta es firme, sin perjuicio de los derechos que te reconozca la ley y de la sustitución sin coste de un cilindro con fuga, defecto o falta de peso."
+          "Una vez pagada, la compra es firme: no se puede cancelar ni se devuelve el importe porque cambies de idea o no recojas el pedido. Si quien iba a recogerlo no puede ir, puede hacerlo otra persona en su lugar, como se explica en el apartado de entrega.",
+          "Si no podemos entregarte el pedido, te devolvemos el importe pagado, al medio con el que pagaste. Todo ello sin perjuicio de los derechos que te reconozca la ley y de la sustitución sin coste de un cilindro con fuga, defecto o falta de peso."
         ]
       },
       {

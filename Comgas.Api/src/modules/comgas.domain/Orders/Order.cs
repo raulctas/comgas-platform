@@ -481,8 +481,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     }
 
     /// <summary>
-    /// Solo se entrega un pedido listo para recoger, y una vez. No hace falta que hayan pasado 24 horas del pago: al
-    /// recogerlo, el cliente ya no puede cancelarlo.
+    /// Solo se entrega un pedido listo para recoger, y una vez. No hace falta que hayan pasado 24 horas del pago.
     /// </summary>
     public void EnsureCanBeDelivered()
     {

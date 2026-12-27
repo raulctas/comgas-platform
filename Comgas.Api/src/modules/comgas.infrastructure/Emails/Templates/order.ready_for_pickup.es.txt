@@ -3,7 +3,7 @@ action?hasAccount: Ver mi pedido | {webUrl}/account/my-orders/{reservationCode}
 ---
 Hola {recipientName}:
 
-El pedido **{reservationCode}** de {holderName} ya está en {pickupPointName} ({pickupPointAddress}). Ya se puede recoger, en el horario del punto. Una vez recogido, la compra no se puede cancelar.
+El pedido **{reservationCode}** de {holderName} ya está en {pickupPointName} ({pickupPointAddress}). Ya se puede recoger, en el horario del punto.
 
 Horario: {openingHours}.
 

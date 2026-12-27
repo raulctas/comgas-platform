@@ -634,7 +634,7 @@
           {
             "q": "Can I cancel my purchase?",
             "a": [
-              "Yes, within 24 hours of payment. Write to us from the contact page with the order code and we will refund your money. After that, or once you have picked it up, the purchase is final."
+              "No. Once paid, the purchase is final and cannot be cancelled: check your order carefully before paying. If the person due to collect it can't go, someone else can. If we cannot deliver your order, we refund your money."
             ]
           }
         ]
@@ -794,7 +794,7 @@
       "emailHint": "The QR code to collect the order will arrive here.",
       "country": "Country",
       "countryPlaceholder": "Choose the country",
-      "acceptsTerms": "I accept the <terms>terms of sale and service</terms>, including no refund if the empty cylinder is not handed in for a refill, and I have read the <privacy>privacy policy</privacy>.",
+      "acceptsTerms": "I accept the <terms>terms of sale and service</terms>, including that the purchase cannot be cancelled once paid and that there is no refund if the empty cylinder is not handed in for a refill, and I have read the <privacy>privacy policy</privacy>.",
       "pay": "Pay {{total}}",
       "paySoon": "Online payment will be available soon",
       "errorTitle": "We could not place the order",
@@ -1083,8 +1083,8 @@
       {
         "title": "Cancellations and refunds",
         "text": [
-          "You can cancel your purchase within 24 hours of payment by writing to us from the contact page with the order code. We refund the amount paid to the payment method you used. If the order is collected before those 24 hours have passed, it can no longer be cancelled, because you have received the cylinder with its gas.",
-          "After those 24 hours, or once the order has been collected, the sale is final, without prejudice to your rights under the law and to the free replacement of any cylinder with a leak, defect or missing weight."
+          "Once paid, the purchase is final: it cannot be cancelled, and the amount is not refunded because you change your mind or do not collect the order. If the person due to collect it cannot go, someone else may go instead, as explained in the delivery section.",
+          "If we cannot deliver your order, we refund the amount paid to the payment method you used. All of this is without prejudice to your rights under the law and to the free replacement of any cylinder with a leak, defect or missing weight."
         ]
       },
       {

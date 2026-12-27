@@ -63,7 +63,7 @@ describe('textos legales', () => {
       .closest('section')!;
     expect(within(obligations).getByRole('list').tagName).toBe('OL');
     expect(
-      screen.getByText(/Puedes cancelar la compra en las 24 horas siguientes al pago/),
+      screen.getByText(/Una vez pagada, la compra es firme: no se puede cancelar/),
     ).toBeInTheDocument();
     expect(screen.getByText('Dato pendiente: plazo de pago')).toBeInTheDocument();
   });
