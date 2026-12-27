@@ -1,17 +1,17 @@
 import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 
+import { staffHome } from 'constants/account-menu';
 import { routes } from 'constants/routes';
-import { useCurrentUser } from 'queries/accounts';
+import { useCurrentUser, type UserRole } from 'queries/accounts';
 
-/** Solo para gestores y administradores: sin sesión, al acceso; con otro rol, a Mi cuenta. */
+/** Solo para esos roles: sin sesión, al acceso; un cliente, a Mi cuenta; alguien del equipo con otro rol, a su inicio. */
 export const StaffOnly = ({
   children,
-  administratorOnly = false,
+  roles = ['Manager', 'Administrator'],
 }: {
   children: ReactNode;
-  /** Un gestor va a su inicio. */
-  administratorOnly?: boolean;
+  roles?: UserRole[];
 }) => {
   const user = useCurrentUser();
 
@@ -24,8 +24,8 @@ export const StaffOnly = ({
   if (user.data.role === 'Customer' || user.data.twoFactorSetupRequired) {
     return <Navigate to={routes.account} replace />;
   }
-  if (administratorOnly && user.data.role !== 'Administrator') {
-    return <Navigate to={routes.accountDashboard} replace />;
+  if (!roles.includes(user.data.role)) {
+    return <Navigate to={staffHome(user.data.role)} replace />;
   }
   return children;
 };

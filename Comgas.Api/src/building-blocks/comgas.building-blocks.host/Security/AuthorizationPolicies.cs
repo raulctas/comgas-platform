@@ -12,6 +12,12 @@ public static class AuthorizationPolicies
     /// <summary>Panel de gestión: gestores y administradores.</summary>
     public const string Management = nameof(Management);
 
+    /// <summary>Consultar los pedidos: gestores, administradores y la dirección.</summary>
+    public const string OrderReading = nameof(OrderReading);
+
+    /// <summary>Cupos y ventas: la dirección y los administradores.</summary>
+    public const string Direction = nameof(Direction);
+
     /// <summary>Administración: solo administradores.</summary>
     public const string Administration = nameof(Administration);
 }

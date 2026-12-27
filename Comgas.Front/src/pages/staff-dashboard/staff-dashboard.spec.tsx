@@ -79,6 +79,18 @@ const renderDashboard = (user: object, data: Data | null) => {
 describe('StaffDashboard', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('avisa al gestor que todavía no tiene punto de entrega', async () => {
+    const data = { counts: [], latest: [], notCollected: [], delayed: [] };
+    const { unmount } = renderDashboard(manager, data);
+    expect(await screen.findByText('Todavía no tienes un punto de entrega')).toBeInTheDocument();
+    unmount();
+    vi.restoreAllMocks();
+
+    renderDashboard({ ...manager, pickupPointId: 'p-1' }, data);
+    expect(await screen.findByText('Hola, Perucho')).toBeInTheDocument();
+    expect(screen.queryByText('Todavía no tienes un punto de entrega')).not.toBeInTheDocument();
+  });
+
   it('resume los pedidos, enlaza cada estado y muestra los últimos y los que nadie ha recogido', async () => {
     const { container, get } = renderDashboard(manager, {
       counts: [

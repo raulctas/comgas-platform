@@ -74,6 +74,14 @@ public sealed class TestManagedProductsApi
         var points = await Json(await customer.GetAsync(Relative("pickup-points")), HttpStatusCode.OK);
         Assert.IsTrue(points.EnumerateArray().All(point => point.GetProperty("availableProductIds").EnumerateArray().Any(item => item.GetGuid() == id)));
 
+        // Hasta que alguien pone su cupo, sale agotado.
+        Assert.IsTrue(points.EnumerateArray().All(point => point.GetProperty("soldOutProductIds").EnumerateArray().Any(item => item.GetGuid() == id)));
+        foreach (var point in points.EnumerateArray())
+        {
+            var quota = Relative($"management/sales-quotas/{point.GetProperty("pickupPointId").GetGuid()}/{id}");
+            Assert.AreEqual(HttpStatusCode.NoContent, (await admin.PutAsJsonAsync(quota, new { availableQuantity = 5 })).StatusCode);
+        }
+
         // Se compra, y el pedido conserva el nombre aunque luego cambie.
         var order = TestOrdersApi.Order(await ComgasApiFactory.NewContact(customer), id, 1);
         var placed = (await Json(await customer.PostAsJsonAsync(Relative("orders"), order), HttpStatusCode.Created)).GetProperty("order");

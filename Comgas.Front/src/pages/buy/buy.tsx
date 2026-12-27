@@ -83,7 +83,7 @@ const PurchaseLoader = ({ user }: { user: CurrentUser | null }) => {
     return (
       <Purchase
         user={user}
-        initialOptions={options.data}
+        initialOptions={withStock(options.data, points.data)}
         points={points.data}
         contacts={people}
         saved={saved}
@@ -105,6 +105,29 @@ const PurchaseLoader = ({ user }: { user: CurrentUser | null }) => {
       <Link to={routes.contact}>{t('pickupPointsPage.contactLink')}</Link>
     </Alert>
   );
+};
+
+/** Los productos que ofrece algún punto pero que ahora no quedan en ninguno. */
+const soldOutEverywhere = ({ options }: PurchaseOptions, points: PickupPoint[]) =>
+  options
+    .map(({ productId }) => productId)
+    .filter((id) => {
+      const offering = points.filter(({ productIds }) => productIds.includes(id));
+      return (
+        offering.length > 0 &&
+        offering.every(({ soldOutProductIds }) => soldOutProductIds.includes(id))
+      );
+    });
+
+/** Lo que se puede comprar, sin lo que está agotado en todos los puntos. */
+const withStock = (options: PurchaseOptions, points: PickupPoint[]): PurchaseOptions => {
+  const soldOut = soldOutEverywhere(options, points);
+  return {
+    ...options,
+    options: options.options.map((option) =>
+      soldOut.includes(option.productId) ? { ...option, maxQuantity: 0 } : option,
+    ),
+  };
 };
 
 /** Lo de aquel pedido, hasta lo que hoy se puede comprar, y si algo se ha quedado fuera. */
@@ -155,7 +178,7 @@ const startOf = (
       !isPartial &&
       point !== undefined &&
       point.id === repeated.pickupPoint?.id &&
-      ids.every((id) => point.productIds.includes(id)) &&
+      ids.every((id) => point.productIds.includes(id) && !point.soldOutProductIds.includes(id)) &&
       contact !== undefined &&
       contact.contactId === repeated.pickupPerson.contactId &&
       (repeated.messenger === null || messenger !== undefined);
@@ -194,7 +217,8 @@ const Purchase = (props: PurchaseProps) => {
   const [pickupPointId, setPickupPointId] = useState(start.point?.id);
   const [contactId, setContactId] = useState(start.contact?.contactId);
   const [messengerContactId, setMessengerContactId] = useState(start.messenger?.contactId);
-  const options = usePurchaseOptions(user?.userId ?? null).data ?? initialOptions;
+  const latest = usePurchaseOptions(user?.userId ?? null).data;
+  const options = latest ? withStock(latest, points) : initialOptions;
 
   // Sin ?repeat=, una recarga conserva lo que se cambie desde aquí.
   useEffect(() => {
@@ -264,6 +288,7 @@ const Purchase = (props: PurchaseProps) => {
               isGuest={!user}
               options={options}
               lines={lines}
+              soldOutIds={soldOutEverywhere(options, points)}
               onChange={(productId, quantity) => setChosen({ ...chosen, [productId]: quantity })}
               onContinue={() => setStep(2)}
             />

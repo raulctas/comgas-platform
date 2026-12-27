@@ -11,15 +11,16 @@ namespace Comgas.Infrastructure.Persistence.Repositories;
 /// <summary>La ficha de un contrato en el panel, con sus cambios.</summary>
 public sealed class ManagedContractReadRepository(ComgasDbContext context) : IManagedContractReadRepository
 {
-    public async Task<ManagedContractDto?> Find(ContractNumber number, CancellationToken cancellationToken)
+    public async Task<ManagedContractDto?> Find(ContractNumber number, Guid? pickupPointLimit, CancellationToken cancellationToken)
     {
+        var orders = context.Set<Order>().Where(order => pickupPointLimit == null || order.PickupPointId == pickupPointLimit);
         var row = await (
             from contract in context.Set<Contract>().AsNoTracking()
             join municipality in context.Set<Municipality>().AsNoTracking() on contract.MunicipalityId equals (Guid?)municipality.Id into municipalities
             from municipality in municipalities.DefaultIfEmpty()
             join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id into provinces
             from province in provinces.DefaultIfEmpty()
-            where contract.Number == number
+            where contract.Number == number && (pickupPointLimit == null || orders.Any(order => order.ContractId == contract.Id))
             select new
             {
                 Contract = contract,
@@ -28,8 +29,8 @@ public sealed class ManagedContractReadRepository(ComgasDbContext context) : IMa
                 ProvinceName = province.Name,
                 AccountEmail = context.Set<User>().Where(user => user.Id == contract.OwnerUserId).Select(user => user.Email).FirstOrDefault(),
                 HeldCylinders = context.Set<Cylinder>().Count(cylinder => cylinder.ContractId == contract.Id),
-                Orders = context.Set<Order>().Count(order => order.ContractId == contract.Id),
-                OpenOrders = context.Set<Order>().Count(order => order.ContractId == contract.Id && !PeopleReadRepository.ClosedStatuses.Contains(order.Status)),
+                Orders = orders.Count(order => order.ContractId == contract.Id),
+                OpenOrders = orders.Count(order => order.ContractId == contract.Id && !PeopleReadRepository.ClosedStatuses.Contains(order.Status)),
             }).FirstOrDefaultAsync(cancellationToken);
         if (row is null)
         {

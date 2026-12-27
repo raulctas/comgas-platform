@@ -118,7 +118,7 @@ const MunicipalitiesList = () => {
 
 /** /account/municipalities: dónde hay servicio (solo administradores). */
 export const ManagedMunicipalities = () => (
-  <StaffOnly administratorOnly>
+  <StaffOnly roles={['Administrator']}>
     <MunicipalitiesList />
   </StaffOnly>
 );

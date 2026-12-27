@@ -21,6 +21,7 @@ public static class ComgasErrors
     public static readonly ComgasErrorType PickupPointNotActive = new(nameof(PickupPointNotActive));
     public static readonly ComgasErrorType PickupPointNotFound = new(nameof(PickupPointNotFound));
     public static readonly ComgasErrorType ProductNotAvailableAtPickupPoint = new(nameof(ProductNotAvailableAtPickupPoint));
+    public static readonly ComgasErrorType ProductSoldOut = new(nameof(ProductSoldOut));
     public static readonly ComgasErrorType CylinderLimitExceeded = new(nameof(CylinderLimitExceeded));
     public static readonly ComgasErrorType RefillExceedsHeldCylinders = new(nameof(RefillExceedsHeldCylinders));
     public static readonly ComgasErrorType CylinderHeldByAnotherContract = new(nameof(CylinderHeldByAnotherContract));
@@ -30,6 +31,7 @@ public static class ComgasErrors
     public static readonly ComgasErrorType CylinderTareRequired = new(nameof(CylinderTareRequired));
     public static readonly ComgasErrorType DeliveredCylinderMismatch = new(nameof(DeliveredCylinderMismatch));
     public static readonly ComgasErrorType ReturnedCylinderMismatch = new(nameof(ReturnedCylinderMismatch));
+    public static readonly ComgasErrorType OrderAtAnotherPickupPoint = new(nameof(OrderAtAnotherPickupPoint));
     public static readonly ComgasErrorType OrderAlreadyDelivered = new(nameof(OrderAlreadyDelivered));
     public static readonly ComgasErrorType PickupCodeMismatch = new(nameof(PickupCodeMismatch));
     public static readonly ComgasErrorType PickupNotYetAvailable = new(nameof(PickupNotYetAvailable));

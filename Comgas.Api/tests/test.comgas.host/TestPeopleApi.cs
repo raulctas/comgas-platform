@@ -23,7 +23,7 @@ public sealed class TestPeopleApi
         using var withContract = await factory.CreateCustomerClient();
         using var withoutContract = await factory.CreateCustomerClient(confirmed: false);
         var number = await Buy(withContract);
-        using var manager = await SignedIn(factory, "Manager");
+        using var manager = await SignedIn(factory, "Administrator");
 
         async Task<JsonElement> Customers(string query) => await Json(await manager.GetAsync(Relative($"management/customers?{query}")), HttpStatusCode.OK);
         static string?[] Names(JsonElement page) => [.. page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("fullName").GetString())];
@@ -80,7 +80,7 @@ public sealed class TestPeopleApi
         using var admin = await SignedIn(factory, "Administrator");
         await ComgasApiFactory.RefreshToken(admin);
         var email = $"gestor-{Guid.CreateVersion7():N}@comgas.example";
-        await Json(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Gestor Listado", role = "Manager", languageCode = "es" }), HttpStatusCode.Created);
+        await Json(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Gestor Listado", role = "Manager", languageCode = "es", pickupPointId = "0193e2c0-0003-7000-8000-000000000004" }), HttpStatusCode.Created);
 
         foreach (var path in new[] { "management/customers", "management/staff-members" })
         {
@@ -96,6 +96,10 @@ public sealed class TestPeopleApi
         var invited = staff.EnumerateArray().Single(item => item.GetProperty("email").GetString() == email);
         Assert.AreEqual("Gestor Listado", invited.GetProperty("fullName").GetString());
         Assert.AreEqual("Manager", invited.GetProperty("role").GetString());
+        Assert.AreEqual("0193e2c0-0003-7000-8000-000000000004", invited.GetProperty("pickupPointId").GetString());
+        Assert.IsFalse(string.IsNullOrEmpty(invited.GetProperty("pickupPointName").GetString()));
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Sin punto", role = "Manager" })).StatusCode);
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Cliente", role = "Customer" })).StatusCode);
         Assert.IsTrue(invited.GetProperty("isInvitationPending").GetBoolean());
         Assert.AreEqual(JsonValueKind.Null, invited.GetProperty("lastLoginAt").ValueKind);
         Assert.IsFalse(staff.EnumerateArray().Any(item => item.GetProperty("role").GetString() == "Customer"));
@@ -178,7 +182,7 @@ public sealed class TestPeopleApi
         using var manager = await SignedIn(factory, "Manager");
         await ComgasApiFactory.RefreshToken(manager);
         var email = $"gestor-{Guid.CreateVersion7():N}@comgas.example";
-        var id = (await Json(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Gestor Dos", role = "Manager", languageCode = "es" }), HttpStatusCode.Created)).GetProperty("userId").GetGuid();
+        var id = (await Json(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Gestor Dos", role = "Manager", languageCode = "es", pickupPointId = "0193e2c0-0003-7000-8000-000000000004" }), HttpStatusCode.Created)).GetProperty("userId").GetGuid();
         var path = $"management/staff-members/{id}";
         async Task<JsonElement?> Member()
         {
@@ -202,6 +206,9 @@ public sealed class TestPeopleApi
 
         Assert.AreEqual(HttpStatusCode.NoContent, (await admin.PutAsJsonAsync(Relative(path), data)).StatusCode);
         Assert.AreEqual("Administrator", (await Member())!.Value.GetProperty("role").GetString());
+        Assert.AreEqual(JsonValueKind.Null, (await Member())!.Value.GetProperty("pickupPointId").ValueKind, "Solo los gestores tienen punto.");
+        Assert.AreEqual(HttpStatusCode.NoContent, (await admin.PutAsJsonAsync(Relative(path), new { email, fullName = "Directora", role = "AdministrativeDirector" })).StatusCode);
+        Assert.AreEqual("AdministrativeDirector", (await Member())!.Value.GetProperty("role").GetString());
         Assert.AreEqual(HttpStatusCode.NoContent, (await admin.PostAsync(Relative($"{path}/invitations"), null)).StatusCode);
         Assert.AreEqual(HttpStatusCode.NoContent, (await admin.DeleteAsync(Relative($"{path}/two-factor"))).StatusCode);
         Assert.AreEqual(HttpStatusCode.NoContent, (await admin.DeleteAsync(Relative(path))).StatusCode);

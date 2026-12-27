@@ -552,7 +552,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager o Administrator. Pedidos por estado, con búsqueda por código de reserva, número de contrato, nombre o teléfono del titular. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Pedidos por estado, con búsqueda por código de reserva, número de contrato, nombre o teléfono del titular. */
     get: operations['getOrdersByFilters'];
     put?: never;
     post?: never;
@@ -569,7 +569,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager o Administrator. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea. */
     get: operations['getOrderStatusCounts'];
     put?: never;
     post?: never;
@@ -586,7 +586,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager o Administrator. Los puntos con algún pedido, también los cerrados, para filtrar el listado. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Los puntos con algún pedido, también los cerrados, para filtrar el listado. */
     get: operations['getOrderPickupPoints'];
     put?: never;
     post?: never;
@@ -654,7 +654,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager o Administrator. Trae el carné y el teléfono del titular; cada lectura queda en el registro de la API con el usuario que la hace. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Trae el carné y el teléfono del titular; cada lectura queda en el registro de la API con el usuario que la hace. */
     get: operations['getManagedOrderByReservationCode'];
     put?: never;
     post?: never;
@@ -673,7 +673,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual). */
+    /** @description Rol: Manager (solo los de su punto; los demás, 404) o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual). */
     post: operations['changeOrderStatus'];
     delete?: never;
     options?: never;
@@ -690,7 +690,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Gestores y administradores, con el límite de los formularios. Confronta el QR presentado, o el código del pedido y el corto, con el generado al pagar; no cambia nada. Errores: PickupCodeMismatch, OrderAlreadyDelivered, PickupNotYetAvailable (está listo, pero no han pasado 24 horas del pago). */
+    /** @description Gestores y administradores, con el límite de los formularios. Confronta el QR presentado, o el código del pedido y el corto, con el generado al pagar; no cambia nada. Errores: PickupCodeMismatch, OrderAtAnotherPickupPoint (un gestor con un pedido de otro punto), OrderAlreadyDelivered, PickupNotYetAvailable (está listo, pero no han pasado 24 horas del pago). */
     post: operations['verifyPickupCode'];
     delete?: never;
     options?: never;
@@ -758,7 +758,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido. */
+    /** @description Rol: Manager (solo los de su punto; los demás, 404) o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido. */
     post: operations['registerOrderContactAttempt'];
     delete?: never;
     options?: never;
@@ -775,7 +775,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS. */
+    /** @description Rol: Manager (solo los de su punto; los demás, 404) o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS. */
     post: operations['addOrderNote'];
     delete?: never;
     options?: never;
@@ -954,6 +954,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/management/sales-quotas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: AdministrativeDirector o Administrator. Cada producto en venta de cada punto, también de los cerrados. Cada pedido descuenta sus unidades al hacerse y las devuelve si se cancela; sin cupo puesto no se vende. */
+    get: operations['getSalesQuotas'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/sales-quotas/changes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: AdministrativeDirector o Administrator. Los últimos 50 cambios hechos a mano, del más reciente al más antiguo. */
+    get: operations['getSalesQuotaChanges'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/sales-quotas/{pickupPointId}/{productId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** @description Rol: AdministrativeDirector o Administrator. Cuántas unidades quedan a la venta. 409 (ConcurrentUpdate) si alguien lo cambió o compró después de leer rowVersion. ProductNotAvailableAtPickupPoint si el punto no lo ofrece. */
+    put: operations['setSalesQuota'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/sales': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: AdministrativeDirector o Administrator. Lo pagado y sin cancelar en cada punto, de más a menos importe. Los pedidos de prueba no cuentan. */
+    get: operations['getPickupPointSales'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/management/products': {
     parameters: {
       query?: never;
@@ -1117,7 +1185,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo. */
+    /** @description Rol: Manager (solo quienes tienen algún pedido en su punto, y solo cuenta esos pedidos) o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo. */
     get: operations['getCustomers'];
     put?: never;
     /** @description Rol: Administrator. Crea la cuenta sin contraseña y envía account.invite, con un enlace de 48 horas para crearla. Duplicated si el correo ya tiene cuenta. */
@@ -1358,7 +1426,7 @@ export interface components {
     /** @enum {string} */
     LanguageCode: 'es' | 'en';
     /** @enum {string} */
-    UserRole: 'Customer' | 'Manager' | 'Admin';
+    UserRole: 'Customer' | 'Manager' | 'Administrator' | 'AdministrativeDirector';
     /** @enum {string} */
     OrderStatus:
       | 'Placed'
@@ -1413,6 +1481,8 @@ export interface components {
       | 'PickupPointNotActive'
       | 'ProductNotAvailableAtPickupPoint'
       | 'PickupCodeMismatch'
+      | 'OrderAtAnotherPickupPoint'
+      | 'ProductSoldOut'
       | 'PickupNotYetAvailable'
       | 'PickupAtAnotherPoint'
       | 'OrderAlreadyDelivered'
@@ -1559,6 +1629,8 @@ export interface components {
       phone?: string | null;
       /** @description País del alta del cliente; los gestores no tienen */
       countryId?: string | null;
+      /** @description El punto de un gestor; null en los demás y en un gestor sin punto */
+      pickupPointId?: components['schemas']['Guid'] | null;
     };
     UpdateCustomerProfileCommand: {
       fullName: string;
@@ -1610,6 +1682,50 @@ export interface components {
       /** @description false: no se vende, pero no se borra */
       isActive: boolean;
       rowVersion: number;
+    };
+    SalesQuotaDto: {
+      pickupPointId: components['schemas']['Guid'];
+      pickupPointName: string;
+      provinceName: string;
+      isPickupPointActive: boolean;
+      productId: components['schemas']['Guid'];
+      productName: components['schemas']['LocalizedText'];
+      /** @description Lo que queda a la venta; null si nadie ha puesto el cupo: no se vende */
+      availableQuantity?: number | null;
+      /** @description Reservado por pedidos sin pagar; ya no está en availableQuantity */
+      awaitingPaymentQuantity: number;
+      /** @description Pagado y sin cancelar */
+      soldQuantity: number;
+      /** @description null si nadie ha puesto el cupo */
+      rowVersion?: number | null;
+    };
+    SetSalesQuotaCommand: {
+      availableQuantity: number;
+      /** @description La del listado; null si no había cupo */
+      rowVersion?: number | null;
+    };
+    SalesQuotaChangeDto: {
+      salesQuotaChangeId: components['schemas']['Guid'];
+      pickupPointName: string;
+      productName: components['schemas']['LocalizedText'];
+      /** Format: date-time */
+      changedAt: string;
+      authorName?: string | null;
+      /** @description null la primera vez */
+      quantityFrom?: number | null;
+      quantityTo: number;
+    };
+    PickupPointSalesDto: {
+      pickupPointId: components['schemas']['Guid'];
+      pickupPointName: string;
+      provinceName: string;
+      ordersQuantity: number;
+      amount: components['schemas']['Money'];
+      products: {
+        productId: components['schemas']['Guid'];
+        productName: components['schemas']['LocalizedText'];
+        quantity: number;
+      }[];
     };
     /** @description Cambia el precio (priceFrom y priceTo) o si se vende (isActiveTo) */
     ProductChangeDto: {
@@ -1665,6 +1781,8 @@ export interface components {
       phone?: string | null;
       openingHours: components['schemas']['OpeningHourDto'][];
       availableProductIds: components['schemas']['Guid'][];
+      /** @description De los que ofrece, los que ahora no se pueden comprar: su cupo se ha acabado o nadie lo ha puesto */
+      soldOutProductIds: components['schemas']['Guid'][];
       latitude?: number | null;
       longitude?: number | null;
     };
@@ -2298,28 +2416,35 @@ export interface components {
       email: string;
       fullName: string;
       /** @enum {string} */
-      role: 'Manager' | 'Administrator';
+      role: 'Manager' | 'Administrator' | 'AdministrativeDirector';
       isActive: boolean;
       /** @description Todavía no ha creado su contraseña */
       isInvitationPending: boolean;
       isTwoFactorEnabled: boolean;
       /** Format: date-time */
       lastLoginAt?: string | null;
+      /** @description El punto que lleva un gestor; null en los demás y en un gestor sin punto, que no ve ningún pedido */
+      pickupPointId?: components['schemas']['Guid'] | null;
+      pickupPointName?: string | null;
     };
     InviteStaffMemberCommand: {
       /** Format: email */
       email: string;
       fullName: string;
       /** @enum {string} */
-      role: 'Manager' | 'Administrator';
+      role: 'Manager' | 'Administrator' | 'AdministrativeDirector';
       languageCode: components['schemas']['LanguageCode'];
+      /** @description Obligatorio en un gestor; sin efecto en los demás */
+      pickupPointId?: components['schemas']['Guid'] | null;
     };
     UpdateStaffMemberCommand: {
       /** Format: email */
       email: string;
       fullName: string;
       /** @enum {string} */
-      role: 'Manager' | 'Administrator';
+      role: 'Manager' | 'Administrator' | 'AdministrativeDirector';
+      /** @description Obligatorio en un gestor; sin efecto en los demás */
+      pickupPointId?: components['schemas']['Guid'] | null;
     };
     ProcessIssueDto: {
       /** @enum {string} */
@@ -3896,6 +4021,106 @@ export interface operations {
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
+    };
+  };
+  getSalesQuotas: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cupos */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SalesQuotaDto'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
+  getSalesQuotaChanges: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cambios */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SalesQuotaChangeDto'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
+  setSalesQuota: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        pickupPointId: components['schemas']['Guid'];
+        productId: components['schemas']['Guid'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetSalesQuotaCommand'];
+      };
+    };
+    responses: {
+      /** @description Guardado */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+    };
+  };
+  getPickupPointSales: {
+    parameters: {
+      query?: {
+        /** @description Solo lo pagado en los últimos días; sin él, todo */
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Ventas por punto */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PickupPointSalesDto'][];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
     };
   };
   getManagedProducts: {

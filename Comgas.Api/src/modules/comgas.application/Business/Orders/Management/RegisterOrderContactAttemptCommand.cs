@@ -32,20 +32,14 @@ public sealed record RegisterOrderContactAttemptCommand : Command<ManagedOrderDe
 
 public sealed class RegisterOrderContactAttemptCommandHandler(
     IUnitOfWork unitOfWork,
-    IOrderRepository orders,
+    ManagedOrderAccess orders,
     IContractRepository contracts,
     ManagedOrderDetailMapper mapper) : CommandHandler<RegisterOrderContactAttemptCommand, ManagedOrderDetailDto>(unitOfWork)
 {
     public override async Task<ManagedOrderDetailDto> Handle(RegisterOrderContactAttemptCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var order = ReservationCode.TryParse(command.ReservationCode, out var code)
-            ? await orders.FindByReservationCode(code, cancellationToken)
-            : null;
-        if (order is null)
-        {
-            throw new NotFoundException("Order", command.ReservationCode);
-        }
+        var order = await orders.Get(command.ReservationCode, cancellationToken);
 
         order.RegisterContactAttempt(new ContactAttempt(command.Channel!.Value, command.Result!.Value), command.Note);
         await UnitOfWork.CommitAsync(cancellationToken);

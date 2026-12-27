@@ -46,6 +46,8 @@ public static class SecurityServiceCollectionExtensions
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.Customer, policy => policy.RequireRole(nameof(UserRole.Customer)))
             .AddPolicy(AuthorizationPolicies.Management, policy => policy.RequireRole(nameof(UserRole.Manager), nameof(UserRole.Administrator)))
+            .AddPolicy(AuthorizationPolicies.OrderReading, policy => policy.RequireRole(nameof(UserRole.Manager), nameof(UserRole.Administrator), nameof(UserRole.AdministrativeDirector)))
+            .AddPolicy(AuthorizationPolicies.Direction, policy => policy.RequireRole(nameof(UserRole.AdministrativeDirector), nameof(UserRole.Administrator)))
             .AddPolicy(AuthorizationPolicies.Administration, policy => policy.RequireRole(nameof(UserRole.Administrator)));
 
         services.AddAntiforgery(options =>

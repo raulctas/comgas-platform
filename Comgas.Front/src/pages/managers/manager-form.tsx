@@ -8,13 +8,14 @@ import { TextField } from 'components/text-field';
 import type { Manager, StaffRole } from 'interfaces/people';
 import { formatLanguage } from 'libs/format';
 import { accountErrorKey } from 'pages/people';
+import { useManagedPickupPoints } from 'queries/managed-pickup-points';
 import { useSaveManager } from 'queries/people';
 
 import styles from '../managed-orders/managed-orders.module.css';
 
-const ROLES: StaffRole[] = ['Manager', 'Administrator'];
+const ROLES: StaffRole[] = ['Manager', 'AdministrativeDirector', 'Administrator'];
 
-/** Los datos de un gestor o administrador; sin `manager`, lo da de alta y le envía la invitación. */
+/** Los datos de alguien del equipo; sin `manager`, lo da de alta y le envía la invitación. */
 export const ManagerForm = ({
   manager,
   isSelf = false,
@@ -29,10 +30,12 @@ export const ManagerForm = ({
 }) => {
   const { t, i18n } = useTranslation();
   const save = useSaveManager(manager?.userId);
+  const points = useManagedPickupPoints();
   const [form, setForm] = useState({
     fullName: manager?.fullName ?? '',
     email: manager?.email ?? '',
     role: manager?.role ?? ('Manager' as StaffRole),
+    pickupPointId: manager?.pickupPoint?.id ?? '',
   });
   const [languageCode, setLanguageCode] = useState('es');
   const set = (field: keyof typeof form) => (event: { target: { value: string } }) =>
@@ -45,7 +48,13 @@ export const ManagerForm = ({
         event.preventDefault();
         const fullName = form.fullName.trim();
         save.mutate(
-          { ...form, fullName, email: form.email.trim(), ...(!manager && { languageCode }) },
+          {
+            ...form,
+            fullName,
+            email: form.email.trim(),
+            pickupPointId: form.role === 'Manager' ? form.pickupPointId : null,
+            ...(!manager && { languageCode }),
+          },
           { onSuccess: () => onSaved(fullName) },
         );
       }}
@@ -76,6 +85,17 @@ export const ManagerForm = ({
           options={ROLES.map((value) => ({ value, label: t(`managers.roles.${value}`) }))}
           value={form.role}
           onChange={set('role')}
+        />
+      )}
+      {form.role === 'Manager' && (
+        <SelectField
+          label={t('managers.point')}
+          hint={t('managers.pointHint')}
+          placeholder={t('managers.choosePoint')}
+          required
+          options={(points.data ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+          value={form.pickupPointId}
+          onChange={set('pickupPointId')}
         />
       )}
       {!manager && (

@@ -113,6 +113,13 @@ public sealed class TestAccountRoles
     [DataRow(AccountRole.Customer, UserRole.Customer)]
     [DataRow(AccountRole.Manager, UserRole.Manager)]
     [DataRow(AccountRole.Administrator, UserRole.Administrator)]
-    public void EachAccountRoleMapsToItsUserRole(AccountRole role, UserRole expected) =>
+    [DataRow(AccountRole.AdministrativeDirector, UserRole.AdministrativeDirector)]
+    public void EachAccountRoleMapsToItsUserRole(AccountRole role, UserRole expected)
+    {
         Assert.AreEqual(expected, role.ToUserRole());
+        if (role != AccountRole.Customer)
+        {
+            Assert.AreEqual(role, expected.ToStaffRole());
+        }
+    }
 }

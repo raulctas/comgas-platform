@@ -31,7 +31,7 @@ public sealed record ChangeOrderStatusCommand : Command<ManagedOrderDetailDto>
 
 public sealed class ChangeOrderStatusCommandHandler(
     IUnitOfWork unitOfWork,
-    IOrderRepository orders,
+    ManagedOrderAccess orders,
     IContractRepository contracts,
     ManagedOrderDetailMapper mapper,
     IDateTimeProvider clock) : CommandHandler<ChangeOrderStatusCommand, ManagedOrderDetailDto>(unitOfWork)
@@ -39,18 +39,7 @@ public sealed class ChangeOrderStatusCommandHandler(
     public override async Task<ManagedOrderDetailDto> Handle(ChangeOrderStatusCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var order = ReservationCode.TryParse(command.ReservationCode, out var code)
-            ? await orders.FindByReservationCode(code, cancellationToken)
-            : null;
-        if (order is null)
-        {
-            throw new NotFoundException("Order", command.ReservationCode);
-        }
-
-        if (order.RowVersion != command.RowVersion)
-        {
-            throw new ConcurrentUpdateException(nameof(Order), order.ReservationCode.Value);
-        }
+        var order = await orders.GetVersion(command.ReservationCode, command.RowVersion, cancellationToken);
 
         order.ChangeStatus(command.TargetStatus!.Value, command.Note, clock.UtcNow);
         await UnitOfWork.CommitAsync(cancellationToken);

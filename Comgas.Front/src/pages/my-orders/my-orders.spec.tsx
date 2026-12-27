@@ -62,6 +62,7 @@ const detail = {
     address: 'Calle Martí 12',
     openingHours: [],
     availableProductIds: [],
+    soldOutProductIds: [],
     isProvisional: false,
   },
   hasPickupCode: false,

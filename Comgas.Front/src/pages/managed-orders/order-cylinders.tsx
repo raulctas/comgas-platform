@@ -101,7 +101,13 @@ const ReplaceForm = ({ order, onDone, onCancel }: ReplaceFormProps) => {
 };
 
 /** Los cilindros de un pedido entregado que el cliente todavía tiene, y cambiar uno que ha salido mal. */
-export const OrderCylinders = ({ order }: { order: ManagedOrder }) => {
+export const OrderCylinders = ({
+  order,
+  canManage,
+}: {
+  order: ManagedOrder;
+  canManage: boolean;
+}) => {
   const { t } = useTranslation();
   const [isReplacing, setIsReplacing] = useState(false);
   const [isDone, setIsDone] = useState(false);
@@ -122,17 +128,19 @@ export const OrderCylinders = ({ order }: { order: ManagedOrder }) => {
           }}
         />
       ) : (
-        <div className={styles.actions}>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setIsDone(false);
-              setIsReplacing(true);
-            }}
-          >
-            {t('managedOrders.cylinders.replace')}
-          </Button>
-        </div>
+        canManage && (
+          <div className={styles.actions}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsDone(false);
+                setIsReplacing(true);
+              }}
+            >
+              {t('managedOrders.cylinders.replace')}
+            </Button>
+          </div>
+        )
       )}
     </section>
   );

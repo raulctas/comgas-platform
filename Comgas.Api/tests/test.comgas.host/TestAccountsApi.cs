@@ -37,7 +37,7 @@ public sealed partial class TestAccountsApi
     {
         using var admin = await SignedIn("Administrator");
         var email = $"gestor-{Guid.CreateVersion7():N}@comgas.example";
-        var invited = await Json(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Gestor Uno", role = "Manager", languageCode = "es" }), HttpStatusCode.Created);
+        var invited = await Json(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Gestor Uno", role = "Manager", languageCode = "es", pickupPointId = "0193e2c0-0003-7000-8000-000000000004" }), HttpStatusCode.Created);
         var userId = invited.GetProperty("userId").GetGuid();
         Assert.AreEqual("Duplicated", await Code(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email, fullName = "Otra vez", role = "Administrator" }), HttpStatusCode.Conflict));
 
@@ -162,7 +162,7 @@ public sealed partial class TestAccountsApi
         Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.PostAsJsonAsync(Relative("management/staff-members"), new { email = "x@comgas.example", fullName = "X", role = "Manager" })).StatusCode);
         using var admin = await SignedIn("Administrator");
         var english = $"manager-{Guid.CreateVersion7():N}@comgas.example";
-        await Json(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email = english, fullName = "English Manager", role = "Manager", languageCode = "en" }), HttpStatusCode.Created);
+        await Json(await admin.PostAsJsonAsync(Relative("management/staff-members"), new { email = english, fullName = "English Manager", role = "Manager", languageCode = "en", pickupPointId = "0193e2c0-0003-7000-8000-000000000004" }), HttpStatusCode.Created);
         Assert.AreEqual(1, await EmailCount(english, EmailTemplateCode.StaffInvite));
         Assert.AreEqual("InvalidCredentials", await Code(await manager.PutAsJsonAsync(Relative("accounts/me/password"), new { currentPassword = "cualquiera", newPassword = "otra contraseña larga" }), HttpStatusCode.BadRequest), "Una cuenta sin contraseña no la cambia así.");
         Assert.AreEqual("Validation", await Code(await anonymous.PostAsJsonAsync(Relative("sessions"), new { email = "x@comgas.example", password = "p", twoFactorCode = "12" }), HttpStatusCode.BadRequest));

@@ -1,0 +1,254 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Comgas.Application.Business.Orders.Management;
+using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.Domain.Orders;
+using Comgas.Infrastructure.Persistence;
+using Comgas.Infrastructure.Persistence.Development;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Comgas.Host.Tests;
+
+/// <summary>Cupos y ventas de la dirección, y lo que ve cada gestor. Cada prueba con su base de datos: cambian cupos y cuentan ventas.</summary>
+[TestClass]
+public sealed class TestSalesApi
+{
+    private const string Cruces = "0193e2c0-0003-7000-8000-000000000004";
+
+    [TestMethod]
+    public async Task TheDirectorSetsWhatIsLeftToSellAndEveryPurchaseTakesItsUnits()
+    {
+        await using var factory = await NewFactory("comgas_host_quotas");
+        using var director = await SignedIn(factory, "AdministrativeDirector");
+        using var client = await factory.CreateCustomerClient();
+        var contact = await ComgasApiFactory.NewContact(client);
+        var cylinder = await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg");
+        var path = Relative($"management/sales-quotas/{Cruces}/{cylinder}");
+
+        async Task<JsonElement> Quota() =>
+            (await Json(await director.GetAsync(Relative("management/sales-quotas")), HttpStatusCode.OK)).EnumerateArray()
+                .Single(item => item.GetProperty("pickupPointId").GetString() == Cruces && item.GetProperty("productId").GetGuid() == cylinder);
+        async Task<HttpResponseMessage> Set(int quantity, int? rowVersion) => await director.PutAsJsonAsync(path, new { AvailableQuantity = quantity, RowVersion = rowVersion });
+        async Task<bool> IsSoldOut() =>
+            (await Json(await client.GetAsync(Relative("pickup-points")), HttpStatusCode.OK)).EnumerateArray()
+                .Single(item => item.GetProperty("pickupPointId").GetString() == Cruces).GetProperty("soldOutProductIds").EnumerateArray().Any(item => item.GetGuid() == cylinder);
+        async Task<HttpResponseMessage> Buy(int quantity) => await client.PostAsJsonAsync(Relative("orders"), TestOrdersApi.Order(contact, cylinder, quantity));
+
+        var before = await Quota();
+        Assert.AreEqual((DevelopmentSalesQuotas.Quantity, 0, 0), Quantities(before));
+        Assert.IsFalse(await IsSoldOut());
+        Assert.AreEqual(HttpStatusCode.NoContent, (await Set(3, Version(before))).StatusCode);
+        Assert.AreEqual("ConcurrentUpdate", (await Json(await Set(9, Version(before)), HttpStatusCode.Conflict)).GetProperty("code").GetString());
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await Set(-1, 0)).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NoContent, (await Set(3, Version(await Quota()))).StatusCode, "Sin cambios no apunta nada.");
+
+        var first = (await Json(await Buy(2), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
+        Assert.AreEqual((1, 2, 0), Quantities(await Quota()));
+        var soldOut = await Json(await Buy(2), HttpStatusCode.Conflict);
+        Assert.AreEqual("ProductSoldOut", soldOut.GetProperty("code").GetString());
+        Assert.AreEqual((1, 2, 0), Quantities(await Quota()), "Un pedido rechazado no descuenta ni queda guardado.");
+
+        // La última unidad, para uno solo.
+        var last = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Buy(1)));
+        CollectionAssert.AreEquivalent(
+            new[] { HttpStatusCode.Created, HttpStatusCode.Conflict, HttpStatusCode.Conflict, HttpStatusCode.Conflict },
+            last.Select(response => response.StatusCode).ToArray());
+        Assert.AreEqual((0, 3, 0), Quantities(await Quota()));
+        Assert.IsTrue(await IsSoldOut());
+
+        // Uno que nadie paga vuelve al cupo; los que ya no están en venta, no.
+        await using var scope = factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
+        var expired = ReservationCode.Parse(first);
+        await context.Set<Order>().Where(order => order.ReservationCode == expired).ExecuteUpdateAsync(change => change.SetProperty(order => order.CreatedAt, DateTime.UtcNow.AddHours(-25)));
+        await scope.ServiceProvider.GetRequiredService<ICommandSender>().Send(new Comgas.Application.Business.Orders.ExpireUnpaidOrdersCommand(), CancellationToken.None);
+        Assert.AreEqual((2, 1, 0), Quantities(await Quota()));
+
+        // Pagado cuenta como vendido; cancelado por el equipo, vuelve.
+        var paid = (await Json(await Buy(1), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
+        await Pay(client, paid);
+        Assert.AreEqual((1, 1, 1), Quantities(await Quota()));
+        using var admin = await SignedIn(factory, "Administrator");
+        var order = await Json(await admin.GetAsync(Relative($"management/orders/{paid}")), HttpStatusCode.OK);
+        await Json(await admin.PostAsJsonAsync(Relative($"management/orders/{paid}/cancellations"), new { Reason = "Error nuestro", RowVersion = Version(order) }), HttpStatusCode.OK);
+        Assert.AreEqual((2, 1, 0), Quantities(await Quota()));
+
+        // Un pedido anterior a los cupos no los devuelve.
+        var old = (await Json(await Buy(1), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
+        var oldCode = ReservationCode.Parse(old);
+        await context.Set<Order>().Where(item => item.ReservationCode == oldCode).ExecuteUpdateAsync(change => change.SetProperty(item => item.HoldsQuota, false));
+        await Pay(client, old);
+        order = await Json(await admin.GetAsync(Relative($"management/orders/{old}")), HttpStatusCode.OK);
+        await Json(await admin.PostAsJsonAsync(Relative($"management/orders/{old}/cancellations"), new { Reason = "Error nuestro", RowVersion = Version(order) }), HttpStatusCode.OK);
+        Assert.AreEqual(1, Quantities(await Quota()).Available);
+
+        var changes = (await Json(await admin.GetAsync(Relative("management/sales-quotas/changes")), HttpStatusCode.OK)).EnumerateArray().ToList();
+        Assert.AreEqual((DevelopmentSalesQuotas.Quantity, 3), (changes[0].GetProperty("quantityFrom").GetInt32(), changes[0].GetProperty("quantityTo").GetInt32()));
+        Assert.AreEqual("Probe", changes[0].GetProperty("authorName").GetString());
+        Assert.AreEqual(JsonValueKind.Null, changes[^1].GetProperty("quantityFrom").ValueKind);
+    }
+
+    [TestMethod]
+    public async Task WithoutAQuotaAProductIsNotSoldAndOnlyWhatThePointOffersHasOne()
+    {
+        await using var factory = await NewFactory("comgas_host_no_quotas");
+        await using var scope = factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
+        await context.Set<Comgas.Domain.Sales.SalesQuotaChange>().IgnoreQueryFilters().ExecuteDeleteAsync();
+        await context.Set<Comgas.Domain.Sales.SalesQuota>().IgnoreQueryFilters().ExecuteDeleteAsync();
+        using var client = await factory.CreateCustomerClient();
+        using var director = await SignedIn(factory, "AdministrativeDirector");
+        var cylinder = await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg");
+        var contact = await ComgasApiFactory.NewContact(client);
+
+        var quota = (await Json(await director.GetAsync(Relative("management/sales-quotas")), HttpStatusCode.OK)).EnumerateArray().First();
+        Assert.AreEqual(JsonValueKind.Null, quota.GetProperty("availableQuantity").ValueKind);
+        Assert.AreEqual("ProductSoldOut", (await Json(await client.PostAsJsonAsync(Relative("orders"), TestOrdersApi.Order(contact, cylinder, 1)), HttpStatusCode.Conflict)).GetProperty("code").GetString());
+        Assert.AreEqual(HttpStatusCode.NoContent, (await director.PutAsJsonAsync(Relative($"management/sales-quotas/{Cruces}/{cylinder}"), new { AvailableQuantity = 1 })).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Created, (await client.PostAsJsonAsync(Relative("orders"), TestOrdersApi.Order(contact, cylinder, 1))).StatusCode);
+
+        await context.Set<Comgas.Domain.PickupPoints.PickupPointProduct>().Where(item => item.PickupPointId == Guid.Parse(Cruces) && item.ProductId == cylinder).ExecuteDeleteAsync();
+        var notOffered = await director.PutAsJsonAsync(Relative($"management/sales-quotas/{Cruces}/{cylinder}"), new { AvailableQuantity = 1 });
+        Assert.AreEqual("ProductNotAvailableAtPickupPoint", (await Json(notOffered, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
+    }
+
+    [TestMethod]
+    public async Task SalesAddUpByPointAndTheDirectorOnlyReadsOrders()
+    {
+        await using var factory = await NewFactory("comgas_host_sales");
+        using var director = await SignedIn(factory, "AdministrativeDirector");
+        using var manager = await SignedIn(factory, "Manager", Cruces);
+        using var client = await factory.CreateCustomerClient();
+        var contact = await ComgasApiFactory.NewContact(client);
+        var cylinder = await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg");
+        async Task<List<JsonElement>> Sales(string query = "") => [.. (await Json(await director.GetAsync(Relative($"management/sales{query}")), HttpStatusCode.OK)).EnumerateArray()];
+
+        Assert.AreEqual(0, (await Sales()).Count);
+        var code = (await Json(await client.PostAsJsonAsync(Relative("orders"), TestOrdersApi.Order(contact, cylinder, 2)), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
+        Assert.AreEqual(0, (await Sales()).Count, "Sin pagar no es una venta.");
+        await Pay(client, code);
+        var point = (await Sales("?days=7")).Single();
+        Assert.AreEqual((Cruces, 1, 210m), (point.GetProperty("pickupPointId").GetString(), point.GetProperty("ordersQuantity").GetInt32(), point.GetProperty("amount").GetProperty("amount").GetDecimal()));
+        Assert.AreEqual(2, point.GetProperty("products").EnumerateArray().Single().GetProperty("quantity").GetInt32());
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
+        await context.Set<Order>().ExecuteUpdateAsync(change => change.SetProperty(order => order.PaidAt, DateTime.UtcNow.AddDays(-8)));
+        Assert.AreEqual(0, (await Sales("?days=7")).Count);
+        Assert.AreEqual(1, (await Sales()).Count);
+        await context.Set<Order>().ExecuteUpdateAsync(change => change.SetProperty(order => order.IsTest, true));
+        Assert.AreEqual(0, (await Sales()).Count, "Los pedidos de prueba no son ventas.");
+
+        // La dirección ve los pedidos de todos los puntos, pero no cambia ninguno.
+        Assert.AreEqual(1, (await Json(await director.GetAsync(Relative($"management/orders?pickupPointId={Cruces}")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32());
+        await Json(await director.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK);
+        foreach (var action in new[] { "status-changes", "deliveries", "cancellations", "refunds", "cylinder-replacements", "contact-attempts", "notes" })
+        {
+            Assert.AreEqual(HttpStatusCode.Forbidden, (await director.PostAsJsonAsync(Relative($"management/orders/{code}/{action}"), new { })).StatusCode, action);
+        }
+
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await director.PostAsJsonAsync(Relative("management/pickup-codes/verifications"), new { })).StatusCode);
+        foreach (var path in new[] { "management/customers", "management/staff-members", "management/products", "management/contracts/CG" })
+        {
+            Assert.AreEqual(HttpStatusCode.Forbidden, (await director.GetAsync(Relative(path))).StatusCode, path);
+        }
+
+        foreach (var path in new[] { "management/sales-quotas", "management/sales-quotas/changes", "management/sales" })
+        {
+            Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.GetAsync(Relative(path))).StatusCode, path);
+        }
+    }
+
+    [TestMethod]
+    public async Task AManagerOnlySeesAndChangesTheOrdersOfTheirPickupPoint()
+    {
+        await using var factory = await NewFactory("comgas_host_manager_point");
+        using var client = await factory.CreateCustomerClient();
+        using var own = await SignedIn(factory, "Manager", Cruces);
+        var points = (await Json(await client.GetAsync(Relative("pickup-points")), HttpStatusCode.OK)).EnumerateArray();
+        using var other = await SignedIn(factory, "Manager", points.Select(point => point.GetProperty("pickupPointId").GetString()!).First(id => id != Cruces));
+        using var unassigned = await SignedIn(factory, "Manager");
+        var form = TestOrdersApi.Order(await ComgasApiFactory.NewContact(client), await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg"), 1);
+        var placed = await Json(await client.PostAsJsonAsync(Relative("orders"), form), HttpStatusCode.Created);
+        var code = placed.GetProperty("reservationCode").GetString()!;
+        var contract = placed.GetProperty("order").GetProperty("contract").GetProperty("contractNumber").GetString()!;
+        await Pay(client, code);
+        var verification = (await Json(await client.GetAsync(Relative($"orders/{code}/pickup-code")), HttpStatusCode.OK)).GetProperty("verificationCode").GetString();
+        var version = Version(await Json(await own.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK));
+
+        async Task<(int Orders, int Counted, int Points, int Customers)> Seen(HttpClient manager) => (
+            (await Json(await manager.GetAsync(Relative("management/orders")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32(),
+            (await Json(await manager.GetAsync(Relative("management/orders/status-counts")), HttpStatusCode.OK)).EnumerateArray().Sum(item => item.GetProperty("ordersQuantity").GetInt32()),
+            (await Json(await manager.GetAsync(Relative("management/orders/pickup-points")), HttpStatusCode.OK)).GetArrayLength(),
+            (await Json(await manager.GetAsync(Relative("management/customers")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32());
+
+        Assert.AreEqual((1, 1, 1, 1), await Seen(own));
+        await Json(await own.GetAsync(Relative($"management/contracts/{contract}")), HttpStatusCode.OK);
+        foreach (var manager in new[] { other, unassigned })
+        {
+            Assert.AreEqual((0, 0, 0, 0), await Seen(manager));
+            Assert.AreEqual(0, (await Json(await manager.GetAsync(Relative($"management/orders?pickupPointId={Cruces}")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32(), "El filtro no se salta el límite.");
+            Assert.AreEqual(HttpStatusCode.NotFound, (await manager.GetAsync(Relative($"management/orders/{code}"))).StatusCode);
+            Assert.AreEqual(HttpStatusCode.NotFound, (await manager.GetAsync(Relative($"management/contracts/{contract}"))).StatusCode);
+            foreach (var (action, body) in new (string, object)[]
+            {
+                ("status-changes", new { TargetStatus = "InWarehouse", RowVersion = version }),
+                ("cancellations", new { Reason = "x", RowVersion = version }),
+                ("contact-attempts", new { Channel = "Phone", Result = "NoAnswer" }),
+                ("notes", new { Note = "x" }),
+                ("cylinder-replacements", new { ReturnedSerialNumber = "A", DeliveredCylinder = new { SerialNumber = "B", GrossWeightKilograms = 20 }, Reason = "x", RowVersion = version }),
+            })
+            {
+                Assert.AreEqual(HttpStatusCode.NotFound, (await manager.PostAsJsonAsync(Relative($"management/orders/{code}/{action}"), body)).StatusCode, action);
+            }
+
+            var elsewhere = await manager.PostAsJsonAsync(Relative("management/pickup-codes/verifications"), new { ReservationCode = code, VerificationCode = verification });
+            Assert.AreEqual("OrderAtAnotherPickupPoint", (await Json(elsewhere, HttpStatusCode.Conflict)).GetProperty("code").GetString());
+        }
+    }
+
+    private static async Task<ComgasApiFactory> NewFactory(string name)
+    {
+        var database = HostDatabase.For(name);
+        await HostAssembly.PrepareDatabase(database);
+        return new ComgasApiFactory(database);
+    }
+
+    private static async Task<HttpClient> SignedIn(ComgasApiFactory factory, string role, string? pickupPointId = null)
+    {
+        var client = factory.CreateHttpsClient();
+        using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}?pickupPointId={pickupPointId}"));
+        signIn.EnsureSuccessStatusCode();
+        await ComgasApiFactory.RefreshToken(client);
+        return client;
+    }
+
+    private static async Task Pay(HttpClient client, string code)
+    {
+        var url = (await Json(await client.PostAsync(Relative($"orders/{code}/payments"), null), HttpStatusCode.Created)).GetProperty("url").GetString()!;
+        var paymentId = url["/test-payment/".Length..url.IndexOf('?', StringComparison.Ordinal)];
+        using var paid = await client.PutAsJsonAsync(Relative($"fake-payments/{paymentId}/result"), new { Succeeded = true });
+        paid.EnsureSuccessStatusCode();
+    }
+
+    private static (int Available, int AwaitingPayment, int Sold) Quantities(JsonElement quota) => (
+        quota.GetProperty("availableQuantity").GetInt32(),
+        quota.GetProperty("awaitingPaymentQuantity").GetInt32(),
+        quota.GetProperty("soldQuantity").GetInt32());
+
+    private static int Version(JsonElement item) => item.GetProperty("rowVersion").GetInt32();
+
+    private static Uri Relative(string path) => new(path, UriKind.Relative);
+
+    private static async Task<JsonElement> Json(HttpResponseMessage response, HttpStatusCode expected)
+    {
+        using (response)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            Assert.AreEqual(expected, response.StatusCode, body);
+            return JsonDocument.Parse(body).RootElement.Clone();
+        }
+    }
+}

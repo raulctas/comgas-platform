@@ -1,6 +1,6 @@
 namespace Comgas.BuildingBlocks.Application.Users;
 
-/// <summary>Los tres roles de la plataforma.</summary>
+/// <summary>Los roles de la plataforma.</summary>
 public enum UserRole
 {
     /// <summary>Pagador con cuenta opcional.</summary>
@@ -11,4 +11,7 @@ public enum UserRole
 
     /// <summary>Administrador: precios, puntos, gestores y procesos.</summary>
     Administrator,
+
+    /// <summary>Directora administrativa: cupos y ventas por punto, y los pedidos solo para consultarlos.</summary>
+    AdministrativeDirector,
 }

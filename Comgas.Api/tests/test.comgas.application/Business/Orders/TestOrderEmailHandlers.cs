@@ -163,7 +163,7 @@ internal static class OrderEmailSamples
             new(WeekDay.Saturday, "08:00", "12:00"),
             new(WeekDay.Sunday, "09:00", "12:00"),
         ],
-        [], null, null);
+        [], [], null, null);
 
     public static (Order Order, PickupPoint Point) OrderAndPoint() => Create("ana@example.com", "es", null, null, 0);
 

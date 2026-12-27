@@ -51,8 +51,15 @@ export const routes = {
   /** La ficha de un contrato (gestores y administradores). */
   accountCustomerContract: (contractNumber: string) =>
     `/account/customers/contracts/${contractNumber}`,
-  /** Gestores (solo administradores). */
+  /** El equipo: gestores, dirección y administradores (solo administradores). */
   accountManagers: '/account/managers',
+  /** Cupos de venta de cada punto (dirección y administradores). */
+  accountQuotas: '/account/quotas',
+  /** Ventas por punto (dirección y administradores). */
+  accountSales: '/account/sales',
+  /** Los pedidos de un punto: abiertos o terminados. */
+  accountOrdersOfPoint: (pickupPointId: string, isOpen: boolean) =>
+    `/account/orders?${isOpen ? '' : 'tab=history&'}point=${pickupPointId}`,
   /** Productos y precios (solo administradores). */
   accountProducts: '/account/products',
   /** Municipios con servicio (solo administradores). */

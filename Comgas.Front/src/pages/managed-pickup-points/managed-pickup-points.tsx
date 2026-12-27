@@ -74,7 +74,7 @@ const PointsList = () => {
 
 /** /account/pickup-points: los puntos de entrega (solo administradores). */
 export const ManagedPickupPoints = () => (
-  <StaffOnly administratorOnly>
+  <StaffOnly roles={['Administrator']}>
     <PointsList />
   </StaffOnly>
 );

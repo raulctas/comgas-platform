@@ -6,25 +6,25 @@ using Microsoft.Extensions.Logging;
 
 namespace Comgas.Application.Business.Orders.Management;
 
-public sealed class GetOrdersByFiltersQueryHandler(IManagedOrderReadRepository orders) : QueryHandler<GetOrdersByFiltersQuery, ManagedOrderSummaryPageDto>
+public sealed class GetOrdersByFiltersQueryHandler(IManagedOrderReadRepository orders, ManagedOrderAccess access) : QueryHandler<GetOrdersByFiltersQuery, ManagedOrderSummaryPageDto>
 {
-    public override Task<ManagedOrderSummaryPageDto> Handle(GetOrdersByFiltersQuery query, CancellationToken cancellationToken)
+    public override async Task<ManagedOrderSummaryPageDto> Handle(GetOrdersByFiltersQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return orders.GetPage(query, cancellationToken);
+        return await orders.GetPage(query, await access.GetPickupPointLimit(cancellationToken), cancellationToken);
     }
 }
 
-public sealed class GetOrderStatusCountsQueryHandler(IManagedOrderReadRepository orders) : QueryHandler<GetOrderStatusCountsQuery, IReadOnlyList<OrderStatusCountDto>>
+public sealed class GetOrderStatusCountsQueryHandler(IManagedOrderReadRepository orders, ManagedOrderAccess access) : QueryHandler<GetOrderStatusCountsQuery, IReadOnlyList<OrderStatusCountDto>>
 {
-    public override Task<IReadOnlyList<OrderStatusCountDto>> Handle(GetOrderStatusCountsQuery query, CancellationToken cancellationToken) =>
-        orders.GetStatusCounts(cancellationToken);
+    public override async Task<IReadOnlyList<OrderStatusCountDto>> Handle(GetOrderStatusCountsQuery query, CancellationToken cancellationToken) =>
+        await orders.GetStatusCounts(await access.GetPickupPointLimit(cancellationToken), cancellationToken);
 }
 
-public sealed class GetOrderPickupPointsQueryHandler(IManagedOrderReadRepository orders) : QueryHandler<GetOrderPickupPointsQuery, IReadOnlyList<OrderPickupPointDto>>
+public sealed class GetOrderPickupPointsQueryHandler(IManagedOrderReadRepository orders, ManagedOrderAccess access) : QueryHandler<GetOrderPickupPointsQuery, IReadOnlyList<OrderPickupPointDto>>
 {
-    public override Task<IReadOnlyList<OrderPickupPointDto>> Handle(GetOrderPickupPointsQuery query, CancellationToken cancellationToken) =>
-        orders.GetPickupPoints(cancellationToken);
+    public override async Task<IReadOnlyList<OrderPickupPointDto>> Handle(GetOrderPickupPointsQuery query, CancellationToken cancellationToken) =>
+        await orders.GetPickupPoints(await access.GetPickupPointLimit(cancellationToken), cancellationToken);
 }
 
 /// <summary>
@@ -32,7 +32,7 @@ public sealed class GetOrderPickupPointsQueryHandler(IManagedOrderReadRepository
 /// hace (lo añade el contexto de registro de la petición).
 /// </summary>
 public sealed partial class GetManagedOrderByReservationCodeQueryHandler(
-    IOrderRepository orders,
+    ManagedOrderAccess orders,
     IContractRepository contracts,
     ManagedOrderDetailMapper mapper,
     ILogger<GetManagedOrderByReservationCodeQueryHandler> logger)
@@ -41,13 +41,7 @@ public sealed partial class GetManagedOrderByReservationCodeQueryHandler(
     public override async Task<ManagedOrderDetailDto> Handle(GetManagedOrderByReservationCodeQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var order = ReservationCode.TryParse(query.ReservationCode, out var code)
-            ? await orders.FindByReservationCode(code, cancellationToken)
-            : null;
-        if (order is null)
-        {
-            throw new NotFoundException("Order", query.ReservationCode);
-        }
+        var order = await orders.Get(query.ReservationCode, cancellationToken);
 
         var contract = await contracts.GetById(order.ContractId, cancellationToken);
 

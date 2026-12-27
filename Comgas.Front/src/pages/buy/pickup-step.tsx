@@ -61,8 +61,12 @@ export const PickupStep = ({
 }: PickupStepProps) => {
   const { t, i18n } = useTranslation();
   const missing = (point: PickupPoint) => productIds.filter((id) => !point.productIds.includes(id));
+  const soldOut = (point: PickupPoint) =>
+    productIds.filter((id) => point.soldOutProductIds.includes(id));
+  const canCollect = (point: PickupPoint) =>
+    missing(point).length === 0 && soldOut(point).length === 0;
   const selected = points.find(({ id }) => id === pickupPointId);
-  const isPointValid = selected !== undefined && missing(selected).length === 0;
+  const isPointValid = selected !== undefined && canCollect(selected);
 
   const places = [...new Set(points.map(placeOf))].sort((a, b) => a.localeCompare(b, 'es'));
   const [place, setPlace] = useState(selected ? placeOf(selected) : '');
@@ -97,7 +101,7 @@ export const PickupStep = ({
   const changePlace = (next: string) => {
     setPlace(next);
     // Si solo hay uno que valga, no hay nada que elegir.
-    const valid = points.filter((point) => placeOf(point) === next && missing(point).length === 0);
+    const valid = points.filter((point) => placeOf(point) === next && canCollect(point));
     onPointChange(valid.length === 1 ? valid[0].id : undefined);
   };
 
@@ -165,7 +169,8 @@ export const PickupStep = ({
             .filter((point) => placeOf(point) === place)
             .map((point) => {
               const lacking = missing(point);
-              const isDisabled = lacking.length > 0;
+              const exhausted = soldOut(point);
+              const isDisabled = !canCollect(point);
               return (
                 <label
                   key={point.id}
@@ -203,7 +208,16 @@ export const PickupStep = ({
                         .join(' · ')}{' '}
                       {t('common.cubaTime')}
                     </span>
-                    {isDisabled && (
+                    {exhausted.length > 0 && (
+                      <span className={styles.pointMissing}>
+                        {t('buyPage.pickup.soldOut', {
+                          services: new Intl.ListFormat(i18n.language).format(
+                            exhausted.map(productName),
+                          ),
+                        })}
+                      </span>
+                    )}
+                    {lacking.length > 0 && (
                       <span className={styles.pointMissing}>
                         {t('buyPage.pickup.missing', {
                           services: new Intl.ListFormat(i18n.language).format(

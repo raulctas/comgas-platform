@@ -858,6 +858,12 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                             Id = (byte)3,
                             Code = "Administrator",
                             Description = "Administrator"
+                        },
+                        new
+                        {
+                            Id = (byte)4,
+                            Code = "AdministrativeDirector",
+                            Description = "Administrative director"
                         });
                 });
 
@@ -3182,6 +3188,10 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("Expected_Returned_Cylinders_Quantity");
 
+                    b.Property<bool>("HoldsQuota")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Holds_Quota");
+
                     b.Property<Guid>("IdempotencyKey")
                         .HasColumnType("binary(16)")
                         .HasColumnName("Idempotency_Key");
@@ -4235,6 +4245,135 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.ToTable("ProductChanges");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Sales.SalesQuota", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Sales_Quota");
+
+                    b.Property<sbyte?>("ActiveUniqueMarker")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tinyint")
+                        .HasColumnName("Active_Unique_Marker")
+                        .HasComputedColumnSql("IF(`Deleted` = 0, 1, NULL)", true);
+
+                    b.Property<int>("AvailableQuantity")
+                        .HasColumnType("int")
+                        .HasColumnName("Available_Quantity");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<Guid>("PickupPointId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Pickup_Point");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Product");
+
+                    b.Property<int>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("Row_Version");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.HasKey("Id")
+                        .HasName("PK_SalesQuotas");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("IDX_SalesQuotas_ID_Product");
+
+                    b.HasIndex("PickupPointId", "ProductId", "ActiveUniqueMarker")
+                        .IsUnique()
+                        .HasDatabaseName("UK_SalesQuotas_ID_Pickup_Point_ID_Product");
+
+                    b.ToTable("SalesQuotas");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Sales.SalesQuotaChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Sales_Quota_Change");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<int?>("QuantityFrom")
+                        .HasColumnType("int")
+                        .HasColumnName("Quantity_From");
+
+                    b.Property<int>("QuantityTo")
+                        .HasColumnType("int")
+                        .HasColumnName("Quantity_To");
+
+                    b.Property<Guid>("SalesQuotaId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Sales_Quota");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.HasKey("Id")
+                        .HasName("PK_SalesQuotaChanges");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IDX_SalesQuotaChanges_Created_At");
+
+                    b.HasIndex("SalesQuotaId")
+                        .HasDatabaseName("IDX_SalesQuotaChanges_ID_Sales_Quota");
+
+                    b.ToTable("SalesQuotaChanges");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4347,6 +4486,10 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)")
                         .HasColumnName("Phone");
 
+                    b.Property<Guid?>("PickupPointId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Pickup_Point");
+
                     b.Property<byte>("Role")
                         .HasColumnType("tinyint unsigned")
                         .HasColumnName("ID_Account_Role");
@@ -4384,6 +4527,9 @@ namespace Comgas.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("PK_Users");
+
+                    b.HasIndex("PickupPointId")
+                        .HasDatabaseName("IDX_Users_ID_Pickup_Point");
 
                     b.HasIndex("Role")
                         .HasDatabaseName("IDX_Users_ID_Account_Role");
@@ -4784,8 +4930,41 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasConstraintName("FK_ProductChanges_Products");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Sales.SalesQuota", b =>
+                {
+                    b.HasOne("Comgas.Domain.PickupPoints.PickupPoint", null)
+                        .WithMany()
+                        .HasForeignKey("PickupPointId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SalesQuotas_PickupPoints");
+
+                    b.HasOne("Comgas.Domain.Products.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SalesQuotas_Products");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Sales.SalesQuotaChange", b =>
+                {
+                    b.HasOne("Comgas.Domain.Sales.SalesQuota", null)
+                        .WithMany("Changes")
+                        .HasForeignKey("SalesQuotaId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SalesQuotaChanges_SalesQuotas");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Users.User", b =>
                 {
+                    b.HasOne("Comgas.Domain.PickupPoints.PickupPoint", null)
+                        .WithMany()
+                        .HasForeignKey("PickupPointId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Users_PickupPoints");
+
                     b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Users.AccountRole>", null)
                         .WithMany()
                         .HasForeignKey("Role")
@@ -4826,6 +5005,11 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Comgas.Domain.Products.Product", b =>
+                {
+                    b.Navigation("Changes");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Sales.SalesQuota", b =>
                 {
                     b.Navigation("Changes");
                 });

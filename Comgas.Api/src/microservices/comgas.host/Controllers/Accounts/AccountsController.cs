@@ -12,7 +12,7 @@ namespace Comgas.Host.Controllers.Accounts;
 /// <summary>Sesión, contraseña y doble factor (HU-13).</summary>
 public sealed class AccountsController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {
-    private const string AnySessionRoles = "Customer,Manager,Administrator," + SecurityServiceCollectionExtensions.TwoFactorSetupPendingRole;
+    private const string AnySessionRoles = "Customer,Manager,Administrator,AdministrativeDirector," + SecurityServiceCollectionExtensions.TwoFactorSetupPendingRole;
 
     /// <summary>Inicia sesión (cookie). Gestores sin doble factor: sesión limitada para configurarlo.</summary>
     [HttpPost("~/sessions")]
@@ -37,12 +37,12 @@ public sealed class AccountsController(ICommandSender commandSender, IQuerySende
 
     /// <summary>Sin código, una clave nueva; con código, activa el doble factor.</summary>
     [HttpPost("~/accounts/me/two-factor")]
-    [Authorize(Roles = "Manager,Administrator," + SecurityServiceCollectionExtensions.TwoFactorSetupPendingRole)]
+    [Authorize(Roles = "Manager,Administrator,AdministrativeDirector," + SecurityServiceCollectionExtensions.TwoFactorSetupPendingRole)]
     public Task<ConfigureTwoFactorResult> ConfigureTwoFactor(ConfigureTwoFactorCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command, cancellationToken);
 
     [HttpPut("~/accounts/me/password")]
-    [Authorize(Roles = "Customer,Manager,Administrator")]
+    [Authorize(Roles = "Customer,Manager,Administrator,AdministrativeDirector")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> ChangePassword(ChangePasswordCommand command, CancellationToken cancellationToken)
     {

@@ -14,7 +14,7 @@ import styles from './managed-orders.module.css';
 const NOTE_MAX_LENGTH = 500;
 
 /** Notas internas del pedido, la más reciente primero, y el formulario para añadir otra. */
-export const OrderNotes = ({ order }: { order: ManagedOrder }) => {
+export const OrderNotes = ({ order, canManage }: { order: ManagedOrder; canManage: boolean }) => {
   const { t, i18n } = useTranslation();
   const [note, setNote] = useState('');
   const [isAdding, setIsAdding] = useState(false);
@@ -36,6 +36,10 @@ export const OrderNotes = ({ order }: { order: ManagedOrder }) => {
     event.preventDefault();
     add.mutate(note.trim(), { onSuccess: close });
   };
+
+  if (!canManage && notes.length === 0) {
+    return null;
+  }
 
   return (
     <section className={styles.card} aria-labelledby="order-notes">
@@ -77,11 +81,13 @@ export const OrderNotes = ({ order }: { order: ManagedOrder }) => {
           </div>
         </form>
       ) : (
-        <div className={styles.actions}>
-          <Button variant="outline" onClick={() => setIsAdding(true)}>
-            {t('managedOrders.notes.add')}
-          </Button>
-        </div>
+        canManage && (
+          <div className={styles.actions}>
+            <Button variant="outline" onClick={() => setIsAdding(true)}>
+              {t('managedOrders.notes.add')}
+            </Button>
+          </div>
+        )
       )}
     </section>
   );

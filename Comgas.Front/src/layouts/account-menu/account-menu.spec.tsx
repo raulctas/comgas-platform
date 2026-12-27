@@ -64,7 +64,7 @@ describe('AccountMenu', () => {
       'href',
       '/account/customers',
     );
-    expect(screen.queryByRole('link', { name: 'Gestores' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Equipo' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Productos y precios' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Puntos de entrega' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Quién recoge' })).not.toBeInTheDocument();
@@ -114,7 +114,7 @@ describe('AccountMenu', () => {
       'href',
       '/account/municipalities',
     );
-    expect(screen.getByRole('link', { name: 'Gestores' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Equipo' })).toHaveAttribute(
       'href',
       '/account/managers',
     );

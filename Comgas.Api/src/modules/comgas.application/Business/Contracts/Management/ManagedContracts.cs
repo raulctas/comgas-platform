@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using Comgas.Application.Business.Orders.Management;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Domain.Persistence;
@@ -45,7 +46,8 @@ public sealed record ManagedContractDto(
 
 public interface IManagedContractReadRepository
 {
-    Task<ManagedContractDto?> Find(ContractNumber number, CancellationToken cancellationToken);
+    /// <summary>Con pickupPointLimit, solo si tiene algún pedido en ese punto, y solo cuenta esos pedidos.</summary>
+    Task<ManagedContractDto?> Find(ContractNumber number, Guid? pickupPointLimit, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -121,26 +123,24 @@ public sealed record ChangeContractStatusCommand : Command<ManagedContractDto>, 
     }
 }
 
-public sealed class GetManagedContractQueryHandler(IManagedContractReadRepository readContracts) : QueryHandler<GetManagedContractQuery, ManagedContractDto>
+public sealed class GetManagedContractQueryHandler(ManagedContractAccess access) : QueryHandler<GetManagedContractQuery, ManagedContractDto>
 {
     public override async Task<ManagedContractDto> Handle(GetManagedContractQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return (ContractNumber.TryParse(query.ContractNumber, out var number) ? await readContracts.Find(number, cancellationToken) : null)
-            ?? throw new NotFoundException(nameof(Contract), query.ContractNumber);
+        return await access.Read(query.ContractNumber, cancellationToken);
     }
 }
 
 public sealed class UpdateContractCommandHandler(
     IUnitOfWork unitOfWork,
-    IContractRepository contracts,
     IMunicipalityRepository municipalities,
-    IManagedContractReadRepository readContracts) : CommandHandler<UpdateContractCommand, ManagedContractDto>(unitOfWork)
+    ManagedContractAccess access) : CommandHandler<UpdateContractCommand, ManagedContractDto>(unitOfWork)
 {
     public override async Task<ManagedContractDto> Handle(UpdateContractCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var contract = await contracts.GetForChange(command.ContractNumber, command.RowVersion!.Value, cancellationToken);
+        var contract = await access.GetForChange(command.ContractNumber, command.RowVersion!.Value, cancellationToken);
         if (command.MunicipalityId is { } municipalityId
             && municipalityId != contract.MunicipalityId
             && !(await municipalities.GetById(municipalityId, cancellationToken)).IsActive)
@@ -158,32 +158,39 @@ public sealed class UpdateContractCommandHandler(
             command.LanguageCode);
         contract.Correct(details, command.Note!);
         await UnitOfWork.CommitAsync(cancellationToken);
-        return (await readContracts.Find(contract.Number, cancellationToken))!;
+        return await access.Read(command.ContractNumber, cancellationToken);
     }
 }
 
 public sealed class ChangeContractStatusCommandHandler(
     IUnitOfWork unitOfWork,
-    IContractRepository contracts,
-    IManagedContractReadRepository readContracts) : CommandHandler<ChangeContractStatusCommand, ManagedContractDto>(unitOfWork)
+    ManagedContractAccess access) : CommandHandler<ChangeContractStatusCommand, ManagedContractDto>(unitOfWork)
 {
     public override async Task<ManagedContractDto> Handle(ChangeContractStatusCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var contract = await contracts.GetForChange(command.ContractNumber, command.RowVersion!.Value, cancellationToken);
+        var contract = await access.GetForChange(command.ContractNumber, command.RowVersion!.Value, cancellationToken);
         contract.ChangeStatus(command.TargetStatus!.Value, command.Reason!);
         await UnitOfWork.CommitAsync(cancellationToken);
-        return (await readContracts.Find(contract.Number, cancellationToken))!;
+        return await access.Read(command.ContractNumber, cancellationToken);
     }
 }
 
-internal static class ContractRepositoryExtensions
+/// <summary>Un gestor solo ve y cambia los contratos con algún pedido en su punto: los demás, 404.</summary>
+public sealed class ManagedContractAccess(IContractRepository contracts, IManagedContractReadRepository readContracts, ManagedOrderAccess orders)
 {
-    /// <summary>404 si no existe; 409 si alguien lo cambió después de abrir la ficha.</summary>
-    public static async Task<Contract> GetForChange(this IContractRepository contracts, string contractNumber, int rowVersion, CancellationToken cancellationToken)
+    public async Task<ManagedContractDto> Read(string contractNumber, CancellationToken cancellationToken) =>
+        (ContractNumber.TryParse(contractNumber, out var number)
+            ? await readContracts.Find(number, await orders.GetPickupPointLimit(cancellationToken), cancellationToken)
+            : null)
+        ?? throw new NotFoundException(nameof(Contract), contractNumber);
+
+    /// <summary>404 si no existe o no lo ve; 409 si alguien lo cambió después de abrir la ficha.</summary>
+    public async Task<Contract> GetForChange(string contractNumber, int rowVersion, CancellationToken cancellationToken)
     {
-        var contract = (ContractNumber.TryParse(contractNumber, out var number) ? await contracts.FindByNumber(number, cancellationToken) : null)
-            ?? throw new NotFoundException(nameof(Contract), contractNumber);
-        return contract.RowVersion == rowVersion ? contract : throw new ConcurrentUpdateException(nameof(Contract), contractNumber);
+        var shown = await Read(contractNumber, cancellationToken);
+        return shown.RowVersion == rowVersion
+            ? (await contracts.FindByNumber(ContractNumber.Parse(shown.ContractNumber), cancellationToken))!
+            : throw new ConcurrentUpdateException(nameof(Contract), contractNumber);
     }
 }

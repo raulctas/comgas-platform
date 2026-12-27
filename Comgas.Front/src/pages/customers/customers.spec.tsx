@@ -68,6 +68,8 @@ const staff = [
     email: 'perucho@comgas.example',
     fullName: 'Perucho Pérez',
     role: 'Manager',
+    pickupPointId: 'pp-1',
+    pickupPointName: 'COMGAS Cruces',
     isActive: true,
     isInvitationPending: false,
     isTwoFactorEnabled: false,
@@ -105,10 +107,19 @@ const staff = [
   },
 ];
 
+const points = ['Cruces', 'Trinidad'].map((name, index) => ({
+  pickupPointId: `pp-${index + 1}`,
+  name: `COMGAS ${name}`,
+  openingHours: [],
+  availableProductIds: [],
+  soldOutProductIds: [],
+}));
+
 const mockApi = (role: string, respond: (url: string, config?: unknown) => unknown) =>
-  vi.spyOn(apiClient, 'get').mockImplementation(async (url: string, config?: unknown) => ({
-    data: url === '/accounts/me' ? account(role) : respond(url, config),
-  }));
+  vi.spyOn(apiClient, 'get').mockImplementation(async (url: string, config?: unknown) => {
+    if (url === '/accounts/me') return { data: account(role) };
+    return { data: url === '/management/pickup-points' ? points : respond(url, config) };
+  });
 
 const page = (items: unknown[], totalPages = 1) => ({
   pageIndex: 0,
@@ -302,7 +313,7 @@ describe('Customers', () => {
 });
 
 describe('Managers', () => {
-  it('el administrador ve los gestores, su estado y su último acceso', async () => {
+  it('el administrador ve el equipo, su estado, su punto y su último acceso', async () => {
     mockApi('Administrator', () => staff);
     const { container } = renderAt('/account/managers');
 
@@ -312,7 +323,8 @@ describe('Managers', () => {
     expect(screen.getAllByText('Activo', { selector: 'span' })).toHaveLength(2);
     expect(screen.getByText('Invitación pendiente', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByText('De baja', { selector: 'span' })).toBeInTheDocument();
-    expect(screen.getByText(/Último acceso: 22 dic 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/COMGAS Cruces · Último acceso: 22 dic 2026/)).toBeInTheDocument();
+    expect(screen.getAllByText('Sin punto de entrega: no ve ningún pedido.')).toHaveLength(2);
     expect(screen.getAllByText(/Todavía no ha entrado/)).toHaveLength(3);
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -325,7 +337,7 @@ describe('Managers', () => {
     await user.type(await screen.findByRole('searchbox'), 'perez{Enter}');
     expect(await screen.findAllByRole('listitem')).toHaveLength(1);
     await user.selectOptions(screen.getByRole('combobox', { name: /estado/i }), 'Inactive');
-    expect(await screen.findByText('No hay gestores con esos filtros.')).toBeInTheDocument();
+    expect(await screen.findByText('No hay nadie con esos filtros.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Quitar los filtros' }));
     expect(await screen.findAllByRole('listitem')).toHaveLength(4);
   });
@@ -338,26 +350,36 @@ describe('Managers', () => {
     const remove = vi.spyOn(apiClient, 'delete').mockResolvedValue({ data: undefined });
     renderAt('/account/managers');
 
-    await user.click(await screen.findByRole('button', { name: 'Añadir un gestor' }));
+    await user.click(await screen.findByRole('button', { name: 'Añadir a una persona' }));
     await user.type(screen.getByRole('textbox', { name: /Nombre/ }), 'Gestor Dos');
     await user.type(screen.getByRole('textbox', { name: /Correo/ }), 'dos@comgas.example');
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /Punto de entrega/ }),
+      'COMGAS Trinidad',
+    );
     await user.click(screen.getByRole('button', { name: 'Añadir y enviar la invitación' }));
     expect(await screen.findByText(/^Gestor Dos: cuenta creada/)).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith('/management/staff-members', {
       fullName: 'Gestor Dos',
       email: 'dos@comgas.example',
       role: 'Manager',
+      pickupPointId: 'pp-2',
       languageCode: 'es',
     });
 
     await user.click(screen.getByRole('button', { name: 'Editar: Nuevo Gestor' }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Rol/ }), 'Administrator');
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /Rol/ }),
+      'AdministrativeDirector',
+    );
+    expect(screen.queryByRole('combobox', { name: /Punto de entrega/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('Nuevo Gestor: datos guardados.')).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith('/management/staff-members/m-2', {
       fullName: 'Nuevo Gestor',
       email: 'nuevo@comgas.example',
-      role: 'Administrator',
+      role: 'AdministrativeDirector',
+      pickupPointId: null,
     });
 
     await user.click(
@@ -390,13 +412,13 @@ describe('Managers', () => {
       throw new ApiError(500);
     });
     const { unmount } = renderAt('/account/managers');
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se han podido cargar');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se ha podido cargar el equipo');
     unmount();
     vi.restoreAllMocks();
 
     mockApi('Administrator', () => []);
     renderAt('/account/managers');
-    expect(await screen.findByText('Todavía no hay gestores.')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no hay nadie en el equipo.')).toBeInTheDocument();
   });
 
   it('un gestor no los ve: va a su inicio', async () => {

@@ -19,6 +19,7 @@ public static class DevelopmentDatabaseServiceCollectionExtensions
         services.AddOptions<DevelopmentDatabaseOptions>().Bind(configuration.GetSection(DevelopmentDatabaseOptions.SectionName));
         services.AddHostedService<DevelopmentDatabaseInitializer>();
         services.AddDevelopmentData<ReferenceDataSeeder>();
+        services.AddDevelopmentData<DevelopmentSalesQuotas>();
         services.AddDevelopmentData<DevelopmentContracts>();
         services.AddDevelopmentData<DevelopmentCustomer>();
         services.AddDevelopmentData<AdministratorInvitation>();

@@ -9,6 +9,7 @@ using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain;
 using Comgas.Domain.Emails;
+using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Users;
 using Microsoft.Extensions.Options;
 
@@ -263,7 +264,7 @@ public sealed class ChangePasswordCommandHandler(
 }
 
 /// <summary>POST ~/management/staff-members: crea el gestor sin contraseña y deja en cola staff.invite (enlace de 48 h).</summary>
-public sealed record InviteStaffMemberCommand : Command<Guid>
+public sealed record InviteStaffMemberCommand : Command<Guid>, IValidatableObject
 {
     [Required, EmailAddress, MaxLength(User.EmailMaxLength)]
     public required string Email { get; init; }
@@ -271,15 +272,42 @@ public sealed record InviteStaffMemberCommand : Command<Guid>
     [Required, MaxLength(User.FullNameMaxLength)]
     public required string FullName { get; init; }
 
+    [AllowedValues(UserRole.Manager, UserRole.Administrator, UserRole.AdministrativeDirector)]
     public required UserRole Role { get; init; }
+
+    /// <summary>El punto que lleva; obligatorio en un gestor y sin efecto en los demás.</summary>
+    public Guid? PickupPointId { get; init; }
 
     [Required, RegularExpression("^(es|en)$")]
     public string LanguageCode { get; init; } = EmailLanguage.Spanish;
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => StaffPickupPoint.Validate(Role, PickupPointId);
+}
+
+/// <summary>El punto de entrega de un gestor, al darlo de alta o cambiar sus datos.</summary>
+internal static class StaffPickupPoint
+{
+    public static IEnumerable<ValidationResult> Validate(UserRole role, Guid? pickupPointId)
+    {
+        if (role == UserRole.Manager && pickupPointId is null)
+        {
+            yield return new ValidationResult("A manager needs a pickup point.", ["PickupPointId"]);
+        }
+    }
+
+    public static async Task Assign(User user, Guid? pickupPointId, IPickupPointRepository pickupPoints, CancellationToken cancellationToken)
+    {
+        if (user.Role == AccountRole.Manager)
+        {
+            user.AssignToPickupPoint((await pickupPoints.GetById(pickupPointId!.Value, cancellationToken)).Id);
+        }
+    }
 }
 
 public sealed class InviteStaffMemberCommandHandler(
     IUnitOfWork unitOfWork,
     IUserRepository users,
+    IPickupPointRepository pickupPoints,
     IOutboxEmailRepository outboxEmails,
     IAccountLinks links,
     IDateTimeProvider clock) : CommandHandler<InviteStaffMemberCommand, Guid>(unitOfWork)
@@ -292,8 +320,8 @@ public sealed class InviteStaffMemberCommandHandler(
             throw new DuplicateEntryException(nameof(User));
         }
 
-        var role = command.Role == UserRole.Administrator ? AccountRole.Administrator : AccountRole.Manager;
-        var user = User.InviteStaff(command.Email, command.FullName, role, command.LanguageCode);
+        var user = User.InviteStaff(command.Email, command.FullName, command.Role.ToStaffRole(), command.LanguageCode);
+        await StaffPickupPoint.Assign(user, command.PickupPointId, pickupPoints, cancellationToken);
         users.Insert(user);
         StaffInvitation.Queue(user, outboxEmails, links, clock);
         await UnitOfWork.CommitAsync(cancellationToken);
@@ -314,11 +342,24 @@ public static class StaffInvitation
         var data = JsonSerializer.Serialize(new Dictionary<string, string>
         {
             ["fullName"] = user.FullName,
-            ["role"] = user.Role == AccountRole.Administrator ? (spanish ? "administrador" : "administrator") : (spanish ? "gestor" : "manager"),
+            ["role"] = DescribeRole(user.Role, spanish),
             ["inviteUrl"] = links.PasswordUrl(user.Email, token, isInvitation: true),
         });
         outboxEmails.Insert(OutboxEmail.Queue(user.Email, EmailTemplateCode.StaffInvite, user.LanguageCode, data));
     }
+
+    private static string DescribeRole(AccountRole role, bool spanish)
+    {
+        var (inSpanish, inEnglish) = RoleNames[role];
+        return spanish ? inSpanish : inEnglish;
+    }
+
+    private static readonly Dictionary<AccountRole, (string Spanish, string English)> RoleNames = new()
+    {
+        [AccountRole.Manager] = ("gestor", "manager"),
+        [AccountRole.AdministrativeDirector] = ("directora administrativa", "administrative director"),
+        [AccountRole.Administrator] = ("administrador", "administrator"),
+    };
 }
 
 /// <summary>GET ~/accounts/me (401 sin sesión).</summary>

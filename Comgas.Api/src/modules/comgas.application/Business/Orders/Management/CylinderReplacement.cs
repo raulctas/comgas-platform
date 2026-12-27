@@ -35,7 +35,7 @@ public sealed record ReplaceDeliveredCylinderCommand : Command<ManagedOrderDetai
 
 public sealed class ReplaceDeliveredCylinderCommandHandler(
     IUnitOfWork unitOfWork,
-    IOrderRepository orders,
+    ManagedOrderAccess orders,
     IContractRepository contracts,
     ICylinderRepository cylinders,
     CylinderRegistry registry,

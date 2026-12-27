@@ -182,6 +182,7 @@ public sealed class TestApi
     [TestMethod]
     [DataRow("Customer", HttpStatusCode.NoContent, HttpStatusCode.Forbidden, HttpStatusCode.Forbidden)]
     [DataRow("Manager", HttpStatusCode.Forbidden, HttpStatusCode.NoContent, HttpStatusCode.Forbidden)]
+    [DataRow("AdministrativeDirector", HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, HttpStatusCode.Forbidden)]
     [DataRow("Administrator", HttpStatusCode.Forbidden, HttpStatusCode.NoContent, HttpStatusCode.NoContent)]
     public async Task PoliciesFollowTheRole(string role, HttpStatusCode customer, HttpStatusCode management, HttpStatusCode administration)
     {

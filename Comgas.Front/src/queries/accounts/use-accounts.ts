@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from 'libs/api/api-client';
 
-export type UserRole = 'Customer' | 'Manager' | 'Administrator';
+export type UserRole = 'Customer' | 'Manager' | 'Administrator' | 'AdministrativeDirector';
 
 export interface CurrentUser {
   userId: string;
@@ -16,11 +16,13 @@ export interface CurrentUser {
   /** Teléfono y país del alta; los gestores no los tienen. */
   phone: string | null;
   countryId: string | null;
+  /** El punto de un gestor; sin él no ve ningún pedido. */
+  pickupPointId?: string | null;
 }
 
-/** Gestores y administradores: no usan la web pública, solo sus pedidos y sus datos. */
+/** El equipo: no usan la web pública, solo sus pedidos y sus datos. */
 export const isStaff = (user: CurrentUser | null | undefined) =>
-  user?.role === 'Manager' || user?.role === 'Administrator';
+  user !== null && user !== undefined && user.role !== 'Customer';
 
 export interface RegisterCustomerInput {
   email: string;

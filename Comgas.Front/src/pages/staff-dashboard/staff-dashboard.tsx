@@ -171,6 +171,11 @@ const Dashboard = () => {
           {t('deliverOrder.title')}
         </ButtonLink>
       </header>
+      {user.data?.role === 'Manager' && !user.data.pickupPointId && (
+        <Alert variant="warning" title={t('staffDashboard.noPointTitle')}>
+          {t('staffDashboard.noPointText')}
+        </Alert>
+      )}
       <Summary hasTestOrders={hasTestOrders} />
       {/* Casi nunca hay: solo sale cuando falta dinero por devolver. */}
       {refunds.data && refunds.data.items.length > 0 && (

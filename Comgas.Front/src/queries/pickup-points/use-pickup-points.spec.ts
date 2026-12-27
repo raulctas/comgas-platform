@@ -26,6 +26,7 @@ describe('puntos de entrega', () => {
         { weekDay: 'Wednesday', opensAt: '08:00', closesAt: '16:00' },
       ],
       availableProductIds: [],
+      soldOutProductIds: [],
       isProvisional: false,
     });
 

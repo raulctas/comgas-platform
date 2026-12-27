@@ -33,7 +33,7 @@ const renderAs = (role: string | null, path: string) => {
       if (!role) throw new ApiError(401);
       return { data: account(role) };
     }
-    if (url === '/management/orders/status-counts') return { data: [] };
+    if (/status-counts|sales-quotas/.test(url)) return { data: [] };
     return url === '/management/orders' || url === '/orders'
       ? { data: emptyPage }
       : original(url, config);
@@ -90,6 +90,30 @@ describe('qué ve cada rol', () => {
       expect(await heading('Mi cuenta')).toBeInTheDocument();
       expect(screen.getAllByText('perucho@comgas.example')[0]).toBeInTheDocument();
     });
+  });
+
+  it('la dirección entra en los cupos y no ve lo que no le toca', async () => {
+    for (const path of [paths.home, paths.accountDashboard, paths.accountProducts]) {
+      const { router, unmount } = renderAs('AdministrativeDirector', path);
+      expect(await heading('Cupos de venta')).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe(paths.accountQuotas);
+      unmount();
+      vi.restoreAllMocks();
+    }
+
+    const user = userEvent.setup();
+    renderAs('AdministrativeDirector', paths.accountOrders);
+    expect(await heading('Pedidos')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Menú de la cuenta de Perucho Pérez' }));
+    const menu = within(screen.getByRole('dialog'));
+    expect(menu.getByText('Directora administrativa')).toBeInTheDocument();
+    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Cupos de venta',
+      'Ventas por punto',
+      'Pedidos abiertos',
+      'Historial de pedidos',
+      'Mis datos',
+    ]);
   });
 
   it('un cliente ve la web completa y, dentro de ella, sus pedidos', async () => {

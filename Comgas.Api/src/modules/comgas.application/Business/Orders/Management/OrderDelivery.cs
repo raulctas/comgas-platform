@@ -138,7 +138,7 @@ public sealed class RegisterOrderDeliveryCommandHandler(
 }
 
 /// <summary>Encuentra el pedido de un código de recogida. Si no coincide, el mismo error exista o no el pedido.</summary>
-public sealed class PickupCodeCheck(IOrderRepository orders, PickupCodes codes)
+public sealed class PickupCodeCheck(IOrderRepository orders, PickupCodes codes, ManagedOrderAccess access)
 {
     public async Task<Order> Find(string? reservationCode, string? pickupCode, string? verificationCode, CancellationToken cancellationToken)
     {
@@ -148,8 +148,12 @@ public sealed class PickupCodeCheck(IOrderRepository orders, PickupCodes codes)
             order.EnsureCanBeDelivered();
         }
 
-        return order is not null && codes.Find(order) is { } expected && expected.Matches(pickupCode, verificationCode)
-            ? order
-            : throw new ConflictException(ComgasErrors.PickupCodeMismatch, "The code is not the one of this order.");
+        if (order is null || codes.Find(order) is not { } expected || !expected.Matches(pickupCode, verificationCode))
+        {
+            throw new ConflictException(ComgasErrors.PickupCodeMismatch, "The code is not the one of this order.");
+        }
+
+        await access.EnsureIsAtOwnPoint(order, cancellationToken);
+        return order;
     }
 }

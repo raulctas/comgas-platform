@@ -96,7 +96,7 @@ public sealed class TestManagedOrdersApi
         var database = HostDatabase.For("comgas_host_samples");
         await HostAssembly.PrepareDatabase(database);
         await using var factory = new ComgasApiFactory(database);
-        using var manager = await SignedIn("Manager", factory);
+        using var manager = await SignedIn("Administrator", factory);
 
         async Task<Dictionary<string, (int Orders, int NotCollected, int Delayed)>> Counts() =>
             (await Json(await manager.GetAsync(Relative("management/orders/status-counts")), HttpStatusCode.OK)).EnumerateArray().ToDictionary(
@@ -164,7 +164,7 @@ public sealed class TestManagedOrdersApi
         await using var factory = new ComgasApiFactory(database);
         await using var scope = factory.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<SampleOrders>().CreateAsync(null, CancellationToken.None);
-        using var manager = await SignedIn("Manager", factory);
+        using var manager = await SignedIn("Administrator", factory);
         await ComgasApiFactory.RefreshToken(manager);
         var page = await Json(await manager.GetAsync(Relative("management/orders?statuses=Paid")), HttpStatusCode.OK);
         var code = page.GetProperty("items")[0].GetProperty("reservationCode").GetString();
@@ -225,7 +225,7 @@ public sealed class TestManagedOrdersApi
         await using var factory = new ComgasApiFactory(database);
         await using var scope = factory.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<SampleOrders>().CreateAsync(null, CancellationToken.None);
-        using var manager = await SignedIn("Manager", factory);
+        using var manager = await SignedIn("Administrator", factory);
         await ComgasApiFactory.RefreshToken(manager);
         var page = await Json(await manager.GetAsync(Relative("management/orders?statuses=Placed")), HttpStatusCode.OK);
         var summary = page.GetProperty("items")[0];
@@ -257,7 +257,7 @@ public sealed class TestManagedOrdersApi
         await using var factory = new ComgasApiFactory(database);
         await using var scope = factory.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<SampleOrders>().CreateAsync(null, CancellationToken.None);
-        using var manager = await SignedIn("Manager", factory);
+        using var manager = await SignedIn("Administrator", factory);
         await ComgasApiFactory.RefreshToken(manager);
         var before = (await Json(await manager.GetAsync(Relative("management/orders?statuses=Paid&isDelayed=true")), HttpStatusCode.OK)).GetProperty("items")[0];
         var code = before.GetProperty("reservationCode").GetString();
@@ -345,7 +345,7 @@ public sealed class TestManagedOrdersApi
     private static async Task<HttpClient> SignedIn(string role, ComgasApiFactory? factory = null)
     {
         var client = (factory ?? Factory).CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
-        using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}"));
+        using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}{(role == "Manager" ? $"?pickupPointId={CrucesPoint}" : null)}"));
         return client;
     }
 

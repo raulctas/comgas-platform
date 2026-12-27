@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import { useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -13,6 +14,7 @@ import { PhoneField } from 'components/phone-field';
 import { TextField } from 'components/text-field';
 import { countryOptions, payerCountry } from 'constants/countries';
 import { withDialingCode } from 'constants/dialing-codes';
+import { queryKeys } from 'constants/query-keys';
 import { routes } from 'constants/routes';
 import { useFirstError } from 'hooks/use-first-error';
 import { ApiError } from 'libs/api/api-error';
@@ -51,6 +53,7 @@ const CHANGED_ERRORS = [
 export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: PayerStepProps) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const client = useQueryClient();
   const placeOrder = usePlaceOrder();
   const pay = usePayOrder();
   // La misma compra lleva siempre la misma clave: repetir el envío no crea dos pedidos.
@@ -94,7 +97,11 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
     let code: string;
     try {
       code = await placeOrder.mutateAsync({ ...order, idempotencyKey: sent.current.key });
-    } catch {
+    } catch (error) {
+      if (ApiError.from(error).code === 'ProductSoldOut') {
+        // Al volver al paso 2 ya se ve dónde se ha agotado.
+        void client.invalidateQueries({ queryKey: queryKeys.pickupPoints.all });
+      }
       return; // El aviso sale del estado de la mutación.
     }
     savePurchase(null);
@@ -180,9 +187,11 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
       {submitError && (
         <Alert variant="error" title={t('buyPage.payer.errorTitle')}>
           {t(
-            CHANGED_ERRORS.includes(submitError.code ?? '')
-              ? 'buyPage.payer.errorChanged'
-              : 'buyPage.payer.errorGeneric',
+            submitError.code === 'ProductSoldOut'
+              ? 'buyPage.payer.errorSoldOut'
+              : CHANGED_ERRORS.includes(submitError.code ?? '')
+                ? 'buyPage.payer.errorChanged'
+                : 'buyPage.payer.errorGeneric',
           )}
         </Alert>
       )}

@@ -72,6 +72,7 @@ const detail = {
     address: 'Calle Martí 12',
     openingHours: [],
     availableProductIds: [],
+    soldOutProductIds: [],
     isProvisional: false,
   },
   hasPickupCode: false,
@@ -208,6 +209,54 @@ describe('ManagedOrders', () => {
     );
   });
 
+  it('un gestor no elige punto, y la dirección lo elige pero no cambia nada desde la lista', async () => {
+    const orders = () =>
+      page([
+        {
+          ...summary('ABCDEFGHJK', 'Paid', 'María Pérez García'),
+          allowedStatuses: ['InWarehouse'],
+        },
+      ]);
+    mockApi(manager, orders);
+    const { unmount } = renderAt('/account/orders');
+    expect(await screen.findByRole('button', { name: /^Pasar a En almacén/ })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Punto de entrega' })).not.toBeInTheDocument();
+    unmount();
+    vi.restoreAllMocks();
+
+    mockApi({ ...manager, role: 'AdministrativeDirector' }, orders);
+    renderAt('/account/orders');
+    const row = await screen.findByRole('link', { name: /^María Pérez García/ });
+    expect(row).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Punto de entrega' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Pasar a|^Avisar de|llamada/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('la dirección ve la ficha completa, sin nada que cambiar', async () => {
+    let order: object = {
+      ...detail,
+      allowedStatuses: ['InWarehouse'],
+      canBeCancelled: true,
+      replaceableCylinders: ['A-1'],
+      contactAttempts: [],
+    };
+    mockApi({ ...manager, role: 'AdministrativeDirector' }, () => order);
+    const { container, unmount } = renderAt('/account/orders/ABCDEFGHJK');
+    expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
+    expect(screen.getByText('Llamado')).toBeInTheDocument();
+    expect(screen.getByText('A-1')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+    unmount();
+
+    order = { ...detail, timeline: [] };
+    renderAt('/account/orders/ABCDEFGHJK');
+    expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Notas internas' })).not.toBeInTheDocument();
+  });
+
   it('pasa de página', async () => {
     const user = userEvent.setup();
     const get = mockApi(manager, () =>
@@ -230,7 +279,7 @@ describe('ManagedOrders', () => {
 
   it('busca y filtra por estado, y quita los filtros', async () => {
     const user = userEvent.setup();
-    const get = mockApi(manager, () => page([]));
+    const get = mockApi({ ...manager, role: 'Administrator' }, () => page([]));
     renderAt('/account/orders?page=2');
     const lastParams = () => (get.mock.lastCall?.[1] as { params: Record<string, unknown> }).params;
 

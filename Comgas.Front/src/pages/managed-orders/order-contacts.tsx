@@ -8,11 +8,17 @@ import { formatDateTime } from 'libs/format';
 import { ContactForm } from './contact-form';
 import styles from './managed-orders.module.css';
 
-/** Intentos de hablar con el titular, el más reciente primero. En un pedido terminado solo se consultan. */
-export const OrderContacts = ({ order }: { order: ManagedOrder }) => {
+/** Intentos de hablar con el titular, el más reciente primero. En un pedido terminado, o para la dirección, solo se consultan. */
+export const OrderContacts = ({
+  order,
+  canManage,
+}: {
+  order: ManagedOrder;
+  canManage: boolean;
+}) => {
   const { t, i18n } = useTranslation();
   const [isAdding, setIsAdding] = useState(false);
-  const isOpen = ORDER_STATUSES_BY_TAB.open.includes(order.status);
+  const isOpen = canManage && ORDER_STATUSES_BY_TAB.open.includes(order.status);
 
   if (!isOpen && order.contacts.length === 0) {
     return null;

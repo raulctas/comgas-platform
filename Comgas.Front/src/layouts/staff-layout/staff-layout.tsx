@@ -5,8 +5,10 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { BrandLogo } from 'components/brand-logo';
 import { LanguageSelector } from 'components/language-selector';
 import { PageLoader } from 'components/page-loader';
+import { staffHome } from 'constants/account-menu';
 import { routes } from 'constants/routes';
 import { AccountMenu } from 'layouts/account-menu';
+import { useCurrentUser } from 'queries/accounts';
 
 import styles from './staff-layout.module.css';
 
@@ -19,6 +21,7 @@ const MAIN_CONTENT_ID = 'main-content';
 export const StaffLayout = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const user = useCurrentUser();
   const year = new Date().getFullYear();
 
   useEffect(() => {
@@ -32,7 +35,10 @@ export const StaffLayout = () => {
       </a>
       <header className={styles.header}>
         <div className={styles.bar}>
-          <BrandLogo tone="dark" to={routes.accountDashboard} />
+          <BrandLogo
+            tone="dark"
+            to={user.data ? staffHome(user.data.role) : routes.accountDashboard}
+          />
           <AccountMenu />
         </div>
       </header>

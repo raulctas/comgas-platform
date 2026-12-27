@@ -52,7 +52,7 @@ const PointPage = () => {
 
 /** /account/pickup-points/new y /account/pickup-points/{id} (solo administradores). */
 export const ManagedPickupPoint = () => (
-  <StaffOnly administratorOnly>
+  <StaffOnly roles={['Administrator']}>
     <PointPage />
   </StaffOnly>
 );

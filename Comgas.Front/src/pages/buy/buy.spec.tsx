@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 
 import { DEMO_CONTACTS } from 'data/demo-customer';
 import { DEMO_ORDER } from 'data/demo-orders';
+import { PRODUCTS } from 'data/products';
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
 import { signInMockCustomer } from 'libs/api/mock/mock-routes';
@@ -240,6 +241,42 @@ describe('Buy', () => {
     await user.click(screen.getByRole('radio', { name: /COMGAS Mal Tiempo/ }));
     await next(user, WHERE);
     isOpen(PAY);
+  });
+
+  /** Agotado en los puntos que se digan. */
+  const withSoldOut = (slug: string, isAt: (name: string) => boolean) => {
+    const { productId } = PRODUCTS.find((product) => product.slug === slug)!;
+    answer('/pickup-points', (points: Schemas['PickupPointDto'][]) =>
+      points.map((point) => ({ ...point, soldOutProductIds: isAt(point.name) ? [productId] : [] })),
+    );
+  };
+
+  it('un punto donde se ha agotado se ve pero no se puede elegir', async () => {
+    const user = userEvent.setup();
+    withSoldOut('cilindro-nuevo-10kg', (name) => name === 'COMGAS Cruces');
+    const { container } = await renderBuy('/buy?product=cilindro-nuevo-10kg');
+    await next(user, WHAT);
+
+    const pickup = within(step(WHERE));
+    await user.selectOptions(
+      pickup.getByRole('combobox', { name: /municipio/ }),
+      'Cruces (Cienfuegos)',
+    );
+    expect(pickup.getByRole('radio', { name: /COMGAS Cruces/ })).toBeDisabled();
+    expect(pickup.getByRole('radio', { name: /COMGAS Mal Tiempo/ })).toBeChecked();
+    expect(pickup.getByText('Agotado aquí por ahora: Cilindro nuevo con gas')).toBeInTheDocument();
+    expect(pickup.queryByText(/No ofrece/)).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('lo agotado en todos los puntos no se puede añadir', async () => {
+    withSoldOut('cilindro-nuevo-10kg', () => true);
+    await renderBuy();
+
+    expect(
+      screen.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }),
+    ).toBeDisabled();
+    expect(step(WHAT)).toHaveTextContent('Agotado por ahora.');
   });
 
   it('recoge otra persona: se guarda en la lista al continuar', async () => {
@@ -532,6 +569,9 @@ describe('Buy', () => {
     post.mockRejectedValueOnce(new ApiError(400, { code: 'PickupPointNotActive' }));
     await user.click(pay);
     expect(await payer.findByText(/ya no está disponible/)).toBeInTheDocument();
+    post.mockRejectedValueOnce(new ApiError(409, { code: 'ProductSoldOut' }));
+    await user.click(pay);
+    expect(await payer.findByText(/se acaba de agotar en ese punto/)).toBeInTheDocument();
     await user.type(payer.getByRole('textbox', { name: /Nombre/ }), ' Pérez');
     await user.click(pay);
 
@@ -541,9 +581,9 @@ describe('Buy', () => {
     const sent = post.mock.calls
       .filter(([url]) => url === '/orders')
       .map(([, body]) => body as Schemas['PlaceOrderCommand']);
-    expect(sent).toHaveLength(3);
+    expect(sent).toHaveLength(4);
     expect(sent[1].idempotencyKey).toBe(sent[0].idempotencyKey);
-    expect(sent[2].idempotencyKey).not.toBe(sent[0].idempotencyKey);
+    expect(sent[3].idempotencyKey).not.toBe(sent[0].idempotencyKey);
     expect(sent[0]).toMatchObject({
       pickupPointId: DEMO_ORDER.pickupPoint.pickupPointId,
       contactId: DEMO_CONTACTS[1].contactId,

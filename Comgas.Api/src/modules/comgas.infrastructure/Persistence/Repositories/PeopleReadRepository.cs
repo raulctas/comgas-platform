@@ -3,6 +3,7 @@ using Comgas.Domain.Contracts;
 using Comgas.Domain.Locations;
 using Comgas.Domain.Orders;
 using Comgas.Domain.Payments;
+using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,12 +15,20 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
     /// <summary>Una lista y no un array: EF no traduce Contains sobre un array (lo toma como ReadOnlySpan).</summary>
     internal static readonly List<OrderStatus> ClosedStatuses = [OrderStatus.Delivered, OrderStatus.Cancelled, OrderStatus.Refunded];
 
-    public async Task<CustomerSummaryPageDto> GetCustomers(GetCustomersQuery filter, CancellationToken cancellationToken)
+    public async Task<CustomerSummaryPageDto> GetCustomers(GetCustomersQuery filter, Guid? pickupPointLimit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
         var contracts = context.Set<Contract>().AsNoTracking();
         var accounts = context.Set<User>().AsNoTracking().Where(user => user.Role == AccountRole.Customer);
         var holders = contracts.Where(contract => contract.OwnerUserId == null);
+
+        var visibleOrders = context.Set<Order>().AsNoTracking().Where(order => pickupPointLimit == null || order.PickupPointId == pickupPointLimit);
+        if (pickupPointLimit is not null)
+        {
+            contracts = contracts.Where(contract => visibleOrders.Any(order => order.ContractId == contract.Id));
+            accounts = accounts.Where(user => contracts.Any(contract => contract.OwnerUserId == user.Id));
+            holders = contracts.Where(contract => contract.OwnerUserId == null);
+        }
 
         var search = filter.Search?.Trim();
         if (!string.IsNullOrEmpty(search))
@@ -69,7 +78,7 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
             orderby contract.CreatedAt
             select new { Contract = contract, MunicipalityName = municipality!.Name }).ToListAsync(cancellationToken);
         var contractIds = owned.Select(item => item.Contract.Id).ToList();
-        var orders = await context.Set<Order>().AsNoTracking()
+        var orders = await visibleOrders
             .Where(order => contractIds.Contains(order.ContractId))
             .GroupBy(order => order.ContractId)
             .Select(group => new { ContractId = group.Key, Total = group.Count(), Open = group.Count(order => !ClosedStatuses.Contains(order.Status)) })
@@ -99,7 +108,7 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
         await context.Set<User>().AsNoTracking()
             .Where(user => user.Role != AccountRole.Customer)
             .OrderBy(user => user.FullName).ThenBy(user => user.Id)
-            .Select(user => new StaffMemberDto(user.Id, user.Email, user.FullName, user.Role, user.IsActive, user.PasswordHash == null, user.IsTwoFactorEnabled, user.LastLoginAt))
+            .Select(user => new StaffMemberDto(user.Id, user.Email, user.FullName, user.Role, user.IsActive, user.PasswordHash == null, user.IsTwoFactorEnabled, user.LastLoginAt, user.PickupPointId, context.Set<PickupPoint>().Where(point => point.Id == user.PickupPointId).Select(point => point.Name).FirstOrDefault()))
             .ToListAsync(cancellationToken);
 
     public async Task<ContractOrdersCount> CountOrders(Guid contractId, CancellationToken cancellationToken)

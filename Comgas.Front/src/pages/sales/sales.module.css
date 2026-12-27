@@ -1,0 +1,115 @@
+/* Cupos de venta y ventas por punto. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: var(--space-8) var(--container-padding) var(--space-12);
+}
+
+.page h1 {
+  font-size: var(--font-size-3xl);
+}
+
+.page h2 {
+  font-size: var(--font-size-xl);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4) var(--space-6);
+}
+
+.filters > * {
+  flex: 0 1 20rem;
+}
+
+.point {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.section {
+  margin-top: var(--space-6);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.quota h3 {
+  flex: 1 1 14rem;
+  font-size: var(--font-size-md);
+}
+
+.figures {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.figures div {
+  min-width: 4.5rem;
+}
+
+.figures dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.figures dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.figures .soldOut {
+  color: var(--color-error);
+}
+
+.form {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--space-3);
+  max-width: 24rem;
+}
+
+.actions,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.amount {
+  color: var(--color-primary);
+  font-size: var(--font-size-lg);
+}
+
+.products {
+  margin: var(--space-2) 0 var(--space-3);
+  padding-left: var(--space-5);
+}

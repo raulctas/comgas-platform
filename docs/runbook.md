@@ -335,6 +335,16 @@ sudo comgas-api-release create-manager test <correo> "Nombre"
   tampoco necesita el doble factor (ver «Doble factor» más abajo).
 - Se niega si ese correo ya es de un administrador, de un gestor dado de baja o de alguien
   que ya tiene contraseña. `deploy` no la puede ejecutar.
+- **Un gestor necesita un punto de entrega:** solo ve los pedidos y los clientes del suyo, y esta orden no se lo
+  asigna. Hasta que un administrador se lo ponga en «Equipo», no ve ninguno. Quien tenga que ver todos los puntos
+  debe ser administrador.
+
+### Cupos de venta
+
+**Sin cupo no se vende.** Cada producto sale como agotado en cada punto hasta que la directora administrativa o un
+administrador dice en «Cupos de venta» cuántas unidades quedan. También ocurre con un producto o un punto nuevos.
+Cada pedido descuenta las suyas al hacerse y las devuelve si se cancela o nadie lo paga en 24 horas. Los pedidos
+de prueba no descuentan. En desarrollo se cargan 1000 de cada uno.
 
 ### Clientes: confirmar el correo a mano
 

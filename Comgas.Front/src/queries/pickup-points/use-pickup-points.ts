@@ -19,5 +19,6 @@ export const useAllPickupPoints = () =>
   useQuery({
     queryKey: queryKeys.pickupPoints.everywhere(),
     queryFn: async () => (await getPickupPoints({})).map(toPickupPoint),
-    staleTime: 5 * 60_000,
+    // Lo agotado cambia con cada compra.
+    staleTime: 30_000,
   });

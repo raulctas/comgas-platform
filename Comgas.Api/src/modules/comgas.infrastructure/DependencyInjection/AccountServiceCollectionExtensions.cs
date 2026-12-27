@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Accounts;
 using Comgas.Application.Business.Accounts.Management;
+using Comgas.Application.Business.Contracts.Management;
 using Comgas.Application.Business.Orders;
 using Comgas.Application.Business.Orders.Events;
 using Comgas.Application.Business.Orders.Management;
@@ -52,6 +53,8 @@ public static class AccountServiceCollectionExtensions
         services.AddScoped<AccountMessages>();
         services.AddSingleton<PickupCodes>();
         services.AddScoped<PickupCodeCheck>();
+        services.AddScoped<ManagedOrderAccess>();
+        services.AddScoped<ManagedContractAccess>();
         services.AddScoped<CylinderRegistry>();
         services.AddScoped<OrderEmails>();
         return services;
