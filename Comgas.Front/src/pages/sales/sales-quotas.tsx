@@ -8,7 +8,7 @@ import { PageLoader } from 'components/page-loader';
 import { SelectField } from 'components/select-field';
 import { usePageTitle } from 'hooks/use-page-title';
 import type { SalesQuota, SalesQuotaChange } from 'interfaces/sales';
-import { formatDateTime, localized } from 'libs/format';
+import { formatDateTime, formatDay, localized } from 'libs/format';
 import { StaffOnly } from 'pages/managed-orders';
 import { useSalesQuotaChanges, useSalesQuotas } from 'queries/sales';
 
@@ -17,7 +17,7 @@ import styles from './sales.module.css';
 
 const ChangeLine = ({ change }: { change: SalesQuotaChange }) => {
   const { t, i18n } = useTranslation();
-  const { from, to } = change;
+  const { from, to, backOnSaleOn } = change;
   return (
     <li>
       <strong>
@@ -27,6 +27,8 @@ const ChangeLine = ({ change }: { change: SalesQuotaChange }) => {
       {from === null
         ? t('sales.quotas.changes.first', { to })
         : t('sales.quotas.changes.line', { from, to })}
+      {backOnSaleOn &&
+        ` · ${t('sales.quotas.backOn', { date: formatDay(backOnSaleOn, i18n.language) })}`}
       <br />
       <span className={styles.muted}>
         {formatDateTime(change.changedAt, i18n.language)}
@@ -63,6 +65,17 @@ const byPoint = (quotas: SalesQuota[]) => {
     points.set(quota.pointId, [...(points.get(quota.pointId) ?? []), quota]);
   });
   return [...points.values()];
+};
+
+/** Si hay algo que no se puede comprar, sin abrir el punto. */
+const PointStatus = ({ quotas }: { quotas: SalesQuota[] }) => {
+  const { t } = useTranslation();
+  const count = quotas.filter(({ available }) => !available).length;
+  return (
+    <span className={count > 0 ? styles.warning : styles.muted}>
+      {count > 0 ? t('sales.quotas.withoutUnits', { count }) : t('sales.quotas.allOnSale')}
+    </span>
+  );
 };
 
 const Quotas = () => {
@@ -112,16 +125,21 @@ const Quotas = () => {
               className={styles.point}
               aria-labelledby={`point-${items[0].pointId}`}
             >
-              <h2 id={`point-${items[0].pointId}`}>{items[0].pointName}</h2>
-              <p className={styles.muted}>
-                {items[0].provinceName}
-                {!items[0].isPointActive && ` · ${t('sales.quotas.closed')}`}
-              </p>
-              <ul className={styles.list}>
-                {items.map((quota) => (
-                  <QuotaRow key={quota.productId} quota={quota} onSaved={setNotice} />
-                ))}
-              </ul>
+              <details open={shown.length === 1 || onlySoldOut}>
+                <summary className={styles.summary}>
+                  <h2 id={`point-${items[0].pointId}`}>{items[0].pointName}</h2>
+                  <span className={styles.muted}>
+                    {items[0].provinceName}
+                    {!items[0].isPointActive && ` · ${t('sales.quotas.closed')}`}
+                  </span>
+                  <PointStatus quotas={items} />
+                </summary>
+                <ul className={styles.list}>
+                  {items.map((quota) => (
+                    <QuotaRow key={quota.productId} quota={quota} onSaved={setNotice} />
+                  ))}
+                </ul>
+              </details>
             </section>
           ))}
           <Changes />

@@ -32,6 +32,11 @@
   color: var(--color-text-muted);
 }
 
+.soldOut {
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}
+
 .name {
   font-size: var(--font-size-lg);
 }

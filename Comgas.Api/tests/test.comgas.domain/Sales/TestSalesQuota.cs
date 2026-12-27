@@ -22,6 +22,25 @@ public sealed class TestSalesQuota
     }
 
     [TestMethod]
+    public void TheDateIsKeptOnlyWhileNothingIsLeft()
+    {
+        var date = new DateOnly(2027, 1, 5);
+        Assert.IsNull(new SalesQuota(Guid.Empty, Guid.Empty, 5, date).BackOnSaleOn);
+        var withoutDate = new SalesQuota(Guid.Empty, Guid.Empty, 0);
+        withoutDate.ChangeTo(0, date);
+        Assert.AreEqual(date, withoutDate.BackOnSaleOn);
+        var quota = new SalesQuota(Guid.Empty, Guid.Empty, 0, date);
+        Assert.AreEqual(date, quota.BackOnSaleOn);
+
+        quota.ChangeTo(0, date);
+        quota.ChangeTo(0, date.AddDays(1));
+        quota.ChangeTo(4, date);
+
+        Assert.IsNull(quota.BackOnSaleOn);
+        CollectionAssert.AreEqual(new DateOnly?[] { date, date.AddDays(1), null }, quota.Changes.Select(change => change.BackOnSaleOn).ToArray());
+    }
+
+    [TestMethod]
     [DataRow(-1)]
     [DataRow(SalesQuota.MaxQuantity + 1)]
     public void TheQuantityHasLimits(int quantity)

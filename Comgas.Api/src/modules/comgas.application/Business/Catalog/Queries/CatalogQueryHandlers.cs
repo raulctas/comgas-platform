@@ -1,5 +1,6 @@
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Exceptions;
+using Comgas.BuildingBlocks.Domain.Time;
 
 namespace Comgas.Application.Business.Catalog.Queries;
 
@@ -39,11 +40,11 @@ public sealed class GetMunicipalitiesByProvinceIdQueryHandler(ICatalogReadReposi
     }
 }
 
-public sealed class GetPickupPointsQueryHandler(ICatalogReadRepository catalog) : QueryHandler<GetPickupPointsQuery, IReadOnlyList<PickupPointDto>>
+public sealed class GetPickupPointsQueryHandler(ICatalogReadRepository catalog, IDateTimeProvider clock) : QueryHandler<GetPickupPointsQuery, IReadOnlyList<PickupPointDto>>
 {
     public override Task<IReadOnlyList<PickupPointDto>> Handle(GetPickupPointsQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return catalog.GetActivePickupPoints(query.ProvinceId, query.MunicipalityId, query.ProductId, cancellationToken);
+        return catalog.GetActivePickupPoints(query.ProvinceId, query.MunicipalityId, query.ProductId, clock.Today, cancellationToken);
     }
 }

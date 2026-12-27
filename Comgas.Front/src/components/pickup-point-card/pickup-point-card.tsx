@@ -11,6 +11,8 @@ interface PickupPointCardProps {
   headingLevel?: 3 | 4;
   /** Nombres de los servicios que ofrece, ya traducidos. */
   services?: string[];
+  /** Disculpas por lo agotado. */
+  soldOut?: string[];
 }
 
 /** Punto de entrega: nombre, lugar, dirección, horario (hora de Cuba) y teléfono. */
@@ -18,6 +20,7 @@ export const PickupPointCard = ({
   pickupPoint,
   headingLevel = 3,
   services,
+  soldOut = [],
 }: PickupPointCardProps) => {
   const { t, i18n } = useTranslation();
   const Heading = `h${headingLevel}` as const;
@@ -89,6 +92,11 @@ export const PickupPointCard = ({
           </div>
         )}
       </dl>
+      {soldOut.map((text) => (
+        <p key={text} className={styles.soldOut}>
+          {text}
+        </p>
+      ))}
       {pickupPoint.isProvisional && (
         <p className={styles.provisionalNote}>{t('pickupPoints.provisionalNote')}</p>
       )}

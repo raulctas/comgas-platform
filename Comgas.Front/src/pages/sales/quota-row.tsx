@@ -6,7 +6,7 @@ import { Button } from 'components/button';
 import { TextField } from 'components/text-field';
 import type { SalesQuota } from 'interfaces/sales';
 import { ApiError } from 'libs/api/api-error';
-import { localized } from 'libs/format';
+import { formatDay, localized, todayInCuba } from 'libs/format';
 import { useSetSalesQuota } from 'queries/sales';
 
 import styles from './sales.module.css';
@@ -24,9 +24,12 @@ export const QuotaRow = ({
 }) => {
   const { t, i18n } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
+  const [units, setUnits] = useState('');
   const [error, setError] = useState<string>();
   const save = useSetSalesQuota(quota);
   const names = { product: localized(quota.productName, i18n.language), point: quota.pointName };
+
+  const isWrongDate = save.isError && ApiError.from(save.error).code === 'InvalidBackOnSaleDate';
 
   const close = () => {
     setIsEditing(false);
@@ -36,18 +39,22 @@ export const QuotaRow = ({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const text = String(new FormData(event.currentTarget).get('quantity')).trim();
+    const text = units.trim();
+    const date = new FormData(event.currentTarget).get('backOnSaleOn');
     if (!/^\d{1,6}$/.test(text) || Number(text) > MAX_QUANTITY) {
       setError(t('sales.quotas.invalid'));
       return;
     }
     setError(undefined);
-    save.mutate(Number(text), {
-      onSuccess: () => {
-        close();
-        onSaved(t('sales.quotas.saved', names));
+    save.mutate(
+      { availableQuantity: Number(text), backOnSaleOn: date ? String(date) : null },
+      {
+        onSuccess: () => {
+          close();
+          onSaved(t('sales.quotas.saved', names));
+        },
       },
-    });
+    );
   };
 
   return (
@@ -61,6 +68,11 @@ export const QuotaRow = ({
               ? t('sales.quotas.notSet')
               : quota.available || t('sales.quotas.soldOut')}
           </dd>
+          {quota.backOnSaleOn && (
+            <dd className={styles.backOn}>
+              {t('sales.quotas.backOn', { date: formatDay(quota.backOnSaleOn, i18n.language) })}
+            </dd>
+          )}
         </div>
         <div>
           <dt>{t('sales.quotas.awaiting')}</dt>
@@ -80,10 +92,22 @@ export const QuotaRow = ({
             autoComplete="off"
             required
             autoFocus
-            defaultValue={quota.available ?? ''}
+            value={units}
+            onChange={({ target }) => setUnits(target.value)}
             error={error}
           />
-          {save.isError && (
+          {/^0+$/.test(units.trim()) && (
+            <TextField
+              label={t('sales.quotas.backOnSaleOn')}
+              hint={t('sales.quotas.backOnSaleHint')}
+              name="backOnSaleOn"
+              type="date"
+              min={todayInCuba()}
+              defaultValue={quota.backOnSaleOn ?? ''}
+              error={isWrongDate ? t('sales.quotas.invalidDate') : undefined}
+            />
+          )}
+          {save.isError && !isWrongDate && (
             <Alert variant="error">
               {t(
                 `sales.quotas.${ApiError.from(save.error).status === 409 ? 'conflict' : 'saveError'}`,
@@ -105,6 +129,7 @@ export const QuotaRow = ({
           aria-label={t('sales.quotas.changeOf', names)}
           onClick={() => {
             onSaved(null);
+            setUnits(String(quota.available ?? ''));
             setIsEditing(true);
           }}
         >

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
@@ -168,9 +168,47 @@ describe('SalesQuotas', () => {
     ).toBeInTheDocument();
     expect(put).toHaveBeenLastCalledWith('/management/sales-quotas/pp-1/p-1', {
       availableQuantity: 60,
+      backOnSaleOn: null,
       rowVersion: 8,
     });
     expect(screen.getByRole('button', open)).toBeInTheDocument();
+  });
+
+  it('de lo agotado se dice cuándo vuelve, y el formulario solo lo pide con 0 unidades', async () => {
+    const user = userEvent.setup();
+    const soldOut = { ...quota, availableQuantity: 0, backOnSaleOn: '2027-01-05' };
+    mockQuotas(() => [soldOut], [{ ...change, quantityTo: 0, backOnSaleOn: '2027-01-05' }]);
+    const put = vi
+      .spyOn(apiClient, 'put')
+      .mockRejectedValueOnce(new ApiError(400, { code: 'InvalidBackOnSaleDate' }))
+      .mockResolvedValue({ data: undefined });
+    const { container } = renderAt('/account/quotas');
+
+    expect(await screen.findByText('Vuelve el 5 ene 2027')).toBeInTheDocument();
+    expect(await screen.findByText(/primer cupo, 0 · Vuelve el 5 ene 2027/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Cambiar el cupo/ }));
+    const date = screen.getByLabelText(/Vuelve a la venta el/);
+    expect(date).toHaveValue('2027-01-05');
+    expect(await axe(container)).toHaveNoViolations();
+
+    fireEvent.change(date, { target: { value: '2020-01-01' } });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/Elige un día entre hoy/)).toBeInTheDocument();
+    expect(screen.queryByText(/No se ha podido guardar/)).not.toBeInTheDocument();
+    fireEvent.change(date, { target: { value: '2027-01-09' } });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/cupo guardado/)).toBeInTheDocument();
+    expect(put).toHaveBeenLastCalledWith('/management/sales-quotas/pp-1/p-1', {
+      availableQuantity: 0,
+      backOnSaleOn: '2027-01-09',
+      rowVersion: 7,
+    });
+
+    await user.click(screen.getByRole('button', { name: /^Cambiar el cupo/ }));
+    const units = screen.getByRole('textbox', { name: /Unidades/ });
+    await user.clear(units);
+    await user.type(units, '20');
+    expect(screen.queryByLabelText(/Vuelve a la venta el/)).not.toBeInTheDocument();
   });
 
   it('pone el primer cupo, y avisa si falla', async () => {
@@ -184,6 +222,7 @@ describe('SalesQuotas', () => {
     expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith('/management/sales-quotas/pp-2/p-1', {
       availableQuantity: 5,
+      backOnSaleOn: null,
       rowVersion: null,
     });
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));

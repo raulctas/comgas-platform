@@ -1,7 +1,6 @@
 import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 
-import { staffHome } from 'constants/account-menu';
 import { routes } from 'constants/routes';
 import { useCurrentUser, type UserRole } from 'queries/accounts';
 
@@ -25,7 +24,7 @@ export const StaffOnly = ({
     return <Navigate to={routes.account} replace />;
   }
   if (!roles.includes(user.data.role)) {
-    return <Navigate to={staffHome(user.data.role)} replace />;
+    return <Navigate to={routes.accountDashboard} replace />;
   }
   return children;
 };

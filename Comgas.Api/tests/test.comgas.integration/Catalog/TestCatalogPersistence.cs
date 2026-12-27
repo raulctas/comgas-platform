@@ -119,11 +119,11 @@ public sealed class TestCatalogPersistence : IntegrationTesterBase
         var refill = await catalog.FindActiveProductBySlug("recarga-10kg", CancellationToken);
         var provinces = await catalog.GetProvinces(CancellationToken);
         var municipalities = await catalog.GetMunicipalities(Cienfuegos, CancellationToken);
-        var all = await catalog.GetActivePickupPoints(null, null, null, CancellationToken);
-        var inCienfuegos = await catalog.GetActivePickupPoints(Cienfuegos, null, null, CancellationToken);
-        var inCruces = await catalog.GetActivePickupPoints(null, Cruces, null, CancellationToken);
-        var withRefill = await catalog.GetActivePickupPoints(null, null, refill!.ProductId, CancellationToken);
-        var withModule = await catalog.GetActivePickupPoints(null, null, module.Id, CancellationToken);
+        var all = await catalog.GetActivePickupPoints(null, null, null, new DateOnly(2026, 12, 27), CancellationToken);
+        var inCienfuegos = await catalog.GetActivePickupPoints(Cienfuegos, null, null, new DateOnly(2026, 12, 27), CancellationToken);
+        var inCruces = await catalog.GetActivePickupPoints(null, Cruces, null, new DateOnly(2026, 12, 27), CancellationToken);
+        var withRefill = await catalog.GetActivePickupPoints(null, null, refill!.ProductId, new DateOnly(2026, 12, 27), CancellationToken);
+        var withModule = await catalog.GetActivePickupPoints(null, null, module.Id, new DateOnly(2026, 12, 27), CancellationToken);
 
         CollectionAssert.AreEqual(new[] { "cilindro-nuevo-10kg", "recarga-10kg" }, products.Select(product => product.Slug).ToArray());
         Assert.AreEqual(39m, refill.Price.Amount);

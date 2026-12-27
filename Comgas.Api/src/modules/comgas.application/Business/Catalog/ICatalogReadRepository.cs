@@ -34,5 +34,6 @@ public interface ICatalogReadRepository : IReadOnlyRepository
     /// <summary>Un punto, activo o no (el de un pedido ya hecho); null si no existe.</summary>
     Task<PickupPointDto?> FindPickupPoint(Guid pickupPointId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, CancellationToken cancellationToken);
+    /// <summary>Las fechas de vuelta de lo agotado anteriores a today no salen.</summary>
+    Task<IReadOnlyList<PickupPointDto>> GetActivePickupPoints(Guid? provinceId, Guid? municipalityId, Guid? productId, DateOnly today, CancellationToken cancellationToken);
 }

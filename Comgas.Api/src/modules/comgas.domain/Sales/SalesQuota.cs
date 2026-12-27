@@ -18,13 +18,14 @@ public sealed class SalesQuota : AggregateRoot, IHasRowVersion
     {
     }
 
-    public SalesQuota(Guid pickupPointId, Guid productId, int availableQuantity)
+    public SalesQuota(Guid pickupPointId, Guid productId, int availableQuantity, DateOnly? backOnSaleOn = null)
     {
         CheckQuantity(availableQuantity);
         PickupPointId = pickupPointId;
         ProductId = productId;
         AvailableQuantity = availableQuantity;
-        _changes.Add(new SalesQuotaChange(Id, null, availableQuantity));
+        BackOnSaleOn = availableQuantity == 0 ? backOnSaleOn : null;
+        _changes.Add(new SalesQuotaChange(Id, null, availableQuantity, BackOnSaleOn));
     }
 
     public Guid PickupPointId { get; private set; }
@@ -33,20 +34,26 @@ public sealed class SalesQuota : AggregateRoot, IHasRowVersion
 
     public int AvailableQuantity { get; private set; }
 
+    /// <summary>Agotado: el día que se prevé volver a venderlo, para decírselo al cliente. No abre la venta: hace falta poner cupo.</summary>
+    public DateOnly? BackOnSaleOn { get; private set; }
+
     public int RowVersion { get; private set; }
 
     public IReadOnlyList<SalesQuotaChange> Changes => _changes;
 
-    public void ChangeTo(int availableQuantity)
+    /// <summary>La fecha solo se guarda si no queda nada: con unidades a la venta no hace falta.</summary>
+    public void ChangeTo(int availableQuantity, DateOnly? backOnSaleOn = null)
     {
         CheckQuantity(availableQuantity);
-        if (availableQuantity == AvailableQuantity)
+        var newDate = availableQuantity == 0 ? backOnSaleOn : null;
+        if (availableQuantity == AvailableQuantity && newDate == BackOnSaleOn)
         {
             return;
         }
 
-        _changes.Add(new SalesQuotaChange(Id, AvailableQuantity, availableQuantity));
+        _changes.Add(new SalesQuotaChange(Id, AvailableQuantity, availableQuantity, newDate));
         AvailableQuantity = availableQuantity;
+        BackOnSaleOn = newDate;
     }
 
     private static void CheckQuantity(int quantity)
@@ -64,11 +71,12 @@ public sealed class SalesQuotaChange : Entity
     {
     }
 
-    internal SalesQuotaChange(Guid salesQuotaId, int? quantityFrom, int quantityTo)
+    internal SalesQuotaChange(Guid salesQuotaId, int? quantityFrom, int quantityTo, DateOnly? backOnSaleOn)
     {
         SalesQuotaId = salesQuotaId;
         QuantityFrom = quantityFrom;
         QuantityTo = quantityTo;
+        BackOnSaleOn = backOnSaleOn;
     }
 
     public Guid SalesQuotaId { get; private set; }
@@ -77,6 +85,9 @@ public sealed class SalesQuotaChange : Entity
     public int? QuantityFrom { get; private set; }
 
     public int QuantityTo { get; private set; }
+
+    /// <summary>La fecha de vuelta que quedó puesta.</summary>
+    public DateOnly? BackOnSaleOn { get; private set; }
 
     protected override bool CanBeDeleted => false;
 }

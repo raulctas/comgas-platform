@@ -12,6 +12,8 @@ export interface SalesQuota {
   available: number | null;
   awaitingPayment: number;
   sold: number;
+  /** Agotado: el día que se prevé volver a venderlo (`yyyy-MM-dd`); null si no se sabe. */
+  backOnSaleOn: string | null;
   rowVersion: number | null;
 }
 
@@ -24,6 +26,7 @@ export interface SalesQuotaChange {
   /** null la primera vez. */
   from: number | null;
   to: number;
+  backOnSaleOn: string | null;
 }
 
 /** Lo vendido en un punto. */

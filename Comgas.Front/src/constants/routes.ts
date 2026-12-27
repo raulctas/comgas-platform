@@ -55,6 +55,7 @@ export const routes = {
   accountManagers: '/account/managers',
   /** Cupos de venta de cada punto (dirección y administradores). */
   accountQuotas: '/account/quotas',
+  accountQuotasOfPoint: (pickupPointId: string) => `/account/quotas?point=${pickupPointId}`,
   /** Ventas por punto (dirección y administradores). */
   accountSales: '/account/sales',
   /** Los pedidos de un punto: abiertos o terminados. */

@@ -22,6 +22,7 @@ public static class ComgasErrors
     public static readonly ComgasErrorType PickupPointNotFound = new(nameof(PickupPointNotFound));
     public static readonly ComgasErrorType ProductNotAvailableAtPickupPoint = new(nameof(ProductNotAvailableAtPickupPoint));
     public static readonly ComgasErrorType ProductSoldOut = new(nameof(ProductSoldOut));
+    public static readonly ComgasErrorType InvalidBackOnSaleDate = new(nameof(InvalidBackOnSaleDate));
     public static readonly ComgasErrorType CylinderLimitExceeded = new(nameof(CylinderLimitExceeded));
     public static readonly ComgasErrorType RefillExceedsHeldCylinders = new(nameof(RefillExceedsHeldCylinders));
     public static readonly ComgasErrorType CylinderHeldByAnotherContract = new(nameof(CylinderHeldByAnotherContract));
