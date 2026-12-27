@@ -14,6 +14,7 @@ import { TextField } from 'components/text-field';
 import { countryOptions, payerCountry } from 'constants/countries';
 import { withDialingCode } from 'constants/dialing-codes';
 import { routes } from 'constants/routes';
+import { useFirstError } from 'hooks/use-first-error';
 import { ApiError } from 'libs/api/api-error';
 import { savePurchase } from 'libs/purchase-storage';
 import { PayerForm, PayerInput, payerSchema, translateError } from 'libs/validation';
@@ -71,8 +72,10 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
       acceptsTerms: false,
     },
     mode: 'onTouched',
+    shouldFocusError: false, // Lo hace useFirstError, sin que lo tape la cabecera.
   });
 
+  const { formRef, goToFirstError } = useFirstError();
   const countryId = watch('countryId');
 
   // El resolver ya entrega la salida del esquema, aunque react-hook-form la tipe como el formulario.
@@ -107,9 +110,10 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
 
   return (
     <form
+      ref={formRef}
       className={styles.payer}
       noValidate
-      onSubmit={(event) => void handleSubmit(onSubmit)(event)}
+      onSubmit={(event) => void handleSubmit(onSubmit, goToFirstError)(event)}
     >
       <p className={styles.muted}>{t('buyPage.payer.lead')}</p>
       <TextField

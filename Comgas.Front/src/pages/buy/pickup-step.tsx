@@ -1,5 +1,5 @@
 import { ArrowRight, Clock, MapPin } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AccountInvite } from 'components/account-invite';
@@ -9,6 +9,7 @@ import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { withDialingCode } from 'constants/dialing-codes';
 import { routes } from 'constants/routes';
+import { useFirstError } from 'hooks/use-first-error';
 import type { PickupPoint, PurchaseOptions } from 'interfaces/catalog';
 import { capitalize, formatOpeningHours, localized } from 'libs/format';
 import type { CurrentUser } from 'queries/accounts';
@@ -67,6 +68,7 @@ export const PickupStep = ({
   const [place, setPlace] = useState(selected ? placeOf(selected) : '');
   const [isAdding, setIsAdding] = useState(contacts.length === 0);
   const [showErrors, setShowErrors] = useState(false);
+  const { formRef, goToFirstError } = useFirstError();
   // Quien vive en Cuba suele recoger su propio pedido: sus datos ya salen puestos.
   const newContact = useContactForm(
     undefined,
@@ -86,6 +88,12 @@ export const PickupStep = ({
     messengers.some((contact) => contact.contactId === messengerContactId);
   const hasContact = isAdding || contacts.some((contact) => contact.contactId === contactId);
 
+  // Guardar a alguien también puede fallar (un carné repetido, por ejemplo).
+  const saveError = newContact.error ?? newMessenger.error;
+  useEffect(() => {
+    if (saveError) goToFirstError();
+  }, [saveError, goToFirstError]);
+
   const changePlace = (next: string) => {
     setPlace(next);
     // Si solo hay uno que valga, no hay nada que elegir.
@@ -103,7 +111,10 @@ export const PickupStep = ({
       !isAdding || newContact.form.trigger(),
       !isAddingMessenger || newMessenger.form.trigger(),
     ]);
-    if (!isPointValid || !hasContact || !isMessengerValid || checks.includes(false)) return;
+    if (!isPointValid || !hasContact || !isMessengerValid || checks.includes(false)) {
+      goToFirstError();
+      return;
+    }
 
     const saveMessenger = () => {
       if (!isAddingMessenger) {
@@ -129,6 +140,7 @@ export const PickupStep = ({
 
   return (
     <form
+      ref={formRef}
       className={styles.stepForm}
       noValidate
       onSubmit={(event) => {
@@ -142,6 +154,7 @@ export const PickupStep = ({
         required
         options={places.map((value) => ({ value, label: value }))}
         value={place}
+        error={showErrors && !place && t('buyPage.pickup.choosePlace')}
         onChange={(event) => changePlace(event.target.value)}
       />
 
@@ -205,8 +218,8 @@ export const PickupStep = ({
             })}
         </fieldset>
       )}
-      {showErrors && !isPointValid && (
-        <p className={styles.stepError} role="alert">
+      {showErrors && place && !isPointValid && (
+        <p className={styles.stepError} role="alert" tabIndex={-1}>
           {t('buyPage.pickup.choose')}
         </p>
       )}
@@ -234,7 +247,7 @@ export const PickupStep = ({
             onAdd={() => setIsAdding(true)}
           />
           {showErrors && !hasContact && (
-            <p className={styles.stepError} role="alert">
+            <p className={styles.stepError} role="alert" tabIndex={-1}>
               {t('buyPage.collector.choose')}
             </p>
           )}
@@ -265,7 +278,7 @@ export const PickupStep = ({
             />
           )}
           {showErrors && !isMessengerValid && (
-            <p className={styles.stepError} role="alert">
+            <p className={styles.stepError} role="alert" tabIndex={-1}>
               {t('buyPage.messenger.choose')}
             </p>
           )}
