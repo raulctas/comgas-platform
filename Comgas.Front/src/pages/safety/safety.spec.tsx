@@ -66,6 +66,20 @@ describe('Safety', () => {
     );
   });
 
+  it('ilustra cada tarjeta y la prueba del agua con jabón', () => {
+    renderWithProviders(<Safety />);
+
+    ['Uso correcto', 'Cómo llevarlo a casa', 'Advertencias', 'Si hueles a gas'].forEach((name) => {
+      const card = screen.getByRole('heading', { level: 3, name }).closest('li')!;
+      expect(within(card).getByRole('img')).toHaveAccessibleName();
+    });
+    const test = within(
+      screen.getByRole('region', { name: 'La prueba de seguridad: agua con jabón' }),
+    );
+    expect(test.getByRole('img', { name: /espuma de jabón/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('img')).toHaveLength(5);
+  });
+
   it('se traduce al inglés', () => {
     renderWithProviders(<Safety />, { language: 'en' });
 
