@@ -74,6 +74,11 @@ check "corte en la subida: la repite y termina bien" "0 2" "$status $(count rsyn
 run COMGAS_SSH_ATTEMPTS=1 FAKE_SSH_FAILS=1
 check "COMGAS_SSH_ATTEMPTS=1: un solo intento" "255 1" "$status $(count ssh)"
 
+rm -f "${work}"/*.count "${work}/calls.log"
+if env PATH="${work}/bin:${PATH}" COMGAS_SSH_RETRY_DELAY=0 FAKE_SSH_FAILS=1 \
+  "$upload" --only-connect --host 192.0.2.10 --environment test >"${work}/out.log" 2>&1; then status=0; else status=$?; fi
+check "--only-connect: reintenta, entra y no sube nada" "0 2 0" "$status $(count ssh) $(count rsync)"
+
 if ((failures > 0)); then
   echo "${failures} prueba(s) fallida(s)"
   exit 1

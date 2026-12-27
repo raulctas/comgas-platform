@@ -14,6 +14,8 @@
 # a releases/<versión>: la activación nunca ve una versión a medias. Si algo falla,
 # la versión activa sigue siendo la anterior.
 #
+# --only-connect: solo comprueba que se puede entrar por SSH; no sube nada.
+#
 # Si no llega a conectar, lo reintenta: COMGAS_SSH_ATTEMPTS intentos (3) con
 # COMGAS_SSH_RETRY_DELAY segundos entre ellos (20).
 set -euo pipefail
@@ -27,6 +29,7 @@ user="deploy"
 port="22"
 key=""
 known_hosts=""
+only_connect=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -39,6 +42,7 @@ while [[ $# -gt 0 ]]; do
     --port) port="$2"; shift 2 ;;
     --key) key="$2"; shift 2 ;;
     --known-hosts) known_hosts="$2"; shift 2 ;;
+    --only-connect) only_connect=true; shift ;;
     -h | --help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Opción desconocida: $1" >&2; exit 2 ;;
   esac
@@ -47,7 +51,7 @@ done
 fail() { echo "upload-release: $*" >&2; exit 1; }
 [[ -n "$host" ]] || fail "falta --host"
 [[ "$environment" == "test" || "$environment" == "production" ]] || fail "--environment debe ser test o production"
-case "$kind" in
+[[ "$only_connect" == "true" ]] || case "$kind" in
   web) [[ -f "${dist}/index.html" ]] || fail "no hay ${dist}/index.html: ¿falta el build?" ;;
   api)
     [[ -x "${dist}/api/Comgas.Host" && -x "${dist}/worker/Comgas.Worker" ]] ||
@@ -97,6 +101,12 @@ with_retries() { # with_retries <qué> <orden...>
     attempt=$((attempt + 1))
   done
 }
+
+if [[ "$only_connect" == "true" ]]; then
+  with_retries "conexión" ssh "${ssh_opts[@]}" "$target" true
+  echo "Conexión con ${host}: bien"
+  exit 0
+fi
 
 echo "Subiendo ${kind} ${release} a ${environment} (${host})"
 with_retries "conexión" ssh "${ssh_opts[@]}" "$target" true

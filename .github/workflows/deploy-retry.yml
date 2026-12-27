@@ -1,0 +1,30 @@
+name: Reintento del despliegue
+
+# A veces el VPS no responde a alguna máquina de GitHub. Si el despliegue falló al conectar,
+# antes de tocar nada, lo relanza desde otra. En producción GitHub vuelve a pedir la aprobación.
+on:
+  workflow_run:
+    workflows: ["Despliegue"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  retry:
+    name: Relanzar si no conectó
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Relanzar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: deploy/ci/retry-deploy.sh

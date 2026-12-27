@@ -185,6 +185,11 @@ en `www.<dominio>`. Solo se despliegan commits que estén en `main`.
 **A mano**: **Actions → Despliegue → Run workflow**, con el entorno y la acción
 `desplegar`.
 
+**Si no conecta**: a veces el VPS no responde a alguna máquina de GitHub. Cuando falla el paso
+«Conectar con el VPS», el flujo «Reintento del despliegue» lo relanza desde otra máquina, hasta
+tres intentos en total. No lo hace si el fallo es otro ni si ya hay un despliegue más nuevo.
+En producción, GitHub vuelve a pedir la aprobación.
+
 Cada despliegue hace `yarn test` y `yarn build`, sube la versión a una carpeta
 temporal, la mueve a `releases/` cuando está completa, cambia el enlace y comprueba que
 la web responde.
@@ -522,7 +527,7 @@ después `systemctl start comgas-health-check.service comgas-health-check.timer`
 | Síntoma                            | Qué mirar                                                                   |
 | ---------------------------------- | --------------------------------------------------------------------------- |
 | El despliegue falla en «Clave SSH» | Faltan `DEPLOY_SSH_KEY` o `DEPLOY_KNOWN_HOSTS`.                             |
-| `Connection timed out` al subir    | Corte de red (ya se reintenta 3 veces). Si sigue: `journalctl -u ssh`.      |
+| Falla en «Conectar con el VPS»     | Corte de red: se relanza solo (ver «Si no conecta»). `journalctl -u ssh`.   |
 | `Host key verification failed`     | El VPS se reinstaló o la huella no es la suya: repite el paso de la huella. |
 | `Permission denied (publickey)`    | La clave pública no está en `/home/deploy/.ssh/authorized_keys`.            |
 | La web da 502/500                  | `sudo nginx -t` y `sudo tail -50 /var/log/nginx/error.log`.                 |
@@ -542,6 +547,7 @@ o los flujos de despliegue. En local, con Linux, Docker y Nginx:
 deploy/test/test-release.sh                              # versiones y vuelta atrás
 deploy/test/test-health-check.sh                         # avisos de caídas, copias, correo, disco...
 deploy/test/test-upload-retry.sh                         # reintentos de la subida si se corta la red
+deploy/test/test-retry-deploy.sh                         # cuándo se relanza un despliegue que no conecta
 deploy/test/test-nginx.sh Comgas.Front/dist              # Nginx real: cabeceras, caché, contraseña, HTTPS
 deploy/test/test-provision.sh Comgas.Front/dist          # VPS simulado: Ubuntu 24.04 limpio en Docker,
                                                          # provisión, subida por SSH y vuelta atrás
