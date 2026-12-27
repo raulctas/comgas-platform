@@ -411,6 +411,11 @@ export const MOCK_ROUTES: MockRoute[] = [
     },
   },
   {
+    method: 'POST',
+    pattern: /^\/complaints$/,
+    handle: () => ({ status: 201, data: { trackingCode: 'K7M2P9QX' } }),
+  },
+  {
     method: 'GET',
     pattern: /^\/pickup-points$/,
     handle: ({ query }) => {

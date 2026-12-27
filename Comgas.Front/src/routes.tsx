@@ -39,6 +39,7 @@ const ConfirmEmail = lazyPage(() => import('pages/confirm-email'), 'ConfirmEmail
 const Account = lazyPage(() => import('pages/account'), 'Account');
 const Customers = lazyPage(() => import('pages/customers'), 'Customers');
 const Managers = lazyPage(() => import('pages/managers'), 'Managers');
+const ManagedComplaints = lazyPage(() => import('pages/managed-complaints'), 'ManagedComplaints');
 const SalesQuotas = lazyPage(() => import('pages/sales'), 'SalesQuotas');
 const SalesStatistics = lazyPage(() => import('pages/sales'), 'SalesStatistics');
 const PickupPointSales = lazyPage(() => import('pages/sales'), 'PickupPointSales');
@@ -133,6 +134,7 @@ export const routes = (
       <Route path={routePaths.accountOrders} element={<ManagedOrders />} />
       <Route path={routePaths.accountCustomers} element={<Customers />} />
       <Route path={routePaths.accountManagers} element={<Managers />} />
+      <Route path={routePaths.accountComplaints} element={<ManagedComplaints />} />
       <Route path={routePaths.accountQuotas} element={<SalesQuotas />} />
       <Route path={routePaths.accountSales} element={<PickupPointSales />} />
       <Route path={routePaths.accountSalesStatistics} element={<SalesStatistics />} />

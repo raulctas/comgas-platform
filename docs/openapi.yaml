@@ -601,33 +601,13 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
 
   # ---------------------------------------------------------------- Contacto y quejas
-  /contact-messages:
-    post:
-      tags: [Complaints]
-      operationId: submitContactMessage
-      summary: Mensaje de contacto (5 por hora e IP)
-      security: [xsrf: []]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/SubmitContactMessageCommand'}
-      responses:
-        '201':
-          description: Mensaje recibido
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/TrackingCodeDto'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '429': {$ref: '#/components/responses/TooManyRequests'}
-
   /complaints:
     post:
       tags: [Complaints]
       operationId: submitComplaint
-      summary: Queja o sugerencia (5 por hora e IP)
-      description: Si se indica reservationCode, exige X-Order-Access-Token de ese pedido.
-      security: [xsrf: [], {orderAccessToken: [], xsrf: []}]
+      summary: Queja o sugerencia, con o sin cuenta (10 por hora e IP)
+      description: Avisa por correo a quien la envía, con su número, y al buzón del equipo. Se responde por correo.
+      security: [xsrf: []]
       requestBody:
         required: true
         content:
@@ -635,7 +615,7 @@ paths:
             schema: {$ref: '#/components/schemas/SubmitComplaintCommand'}
       responses:
         '201':
-          description: Queja recibida
+          description: Queja o sugerencia recibida
           content:
             application/json:
               schema: {$ref: '#/components/schemas/TrackingCodeDto'}
@@ -1140,37 +1120,57 @@ paths:
   /management/complaints:
     get:
       tags: [Management - Complaints]
-      operationId: getComplaintsByFilters
-      description: 'Rol: Manager'
+      operationId: getComplaints
+      description: 'Rol: AdministrativeDirector o Administrator. Las más recientes primero.'
       security: [session: []]
       parameters:
-        - name: statuses
+        - name: pickupPointId
           in: query
-          schema:
-            type: array
-            items: {$ref: '#/components/schemas/ComplaintStatus'}
-        - name: types
+          schema: {$ref: '#/components/schemas/Guid'}
+        - name: status
           in: query
-          schema:
-            type: array
-            items: {$ref: '#/components/schemas/ComplaintType'}
-        - $ref: '#/components/parameters/Search'
+          schema: {$ref: '#/components/schemas/ComplaintStatus'}
         - $ref: '#/components/parameters/PageIndex'
         - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
-          description: Página de quejas
+          description: Página de quejas y sugerencias
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ManagedComplaintPage'}
+              schema: {$ref: '#/components/schemas/ComplaintPageDto'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
 
-  /management/complaints/{complaintId}/answers:
-    post:
+  /management/complaints/statistics:
+    get:
       tags: [Management - Complaints]
-      operationId: answerComplaint
-      description: 'Rol: Manager'
+      operationId: getComplaintStatistics
+      description: 'Rol: AdministrativeDirector o Administrator. Cuántas ha habido de cada punto en las últimas semanas o meses, con el actual. Solo los puntos que tienen alguna.'
+      security: [session: []]
+      parameters:
+        - name: unit
+          in: query
+          schema: {type: string, enum: [Week, Month], default: Week}
+        - name: periods
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 12, default: 12}
+      responses:
+        '200':
+          description: Quejas y sugerencias por punto
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/PickupPointComplaintsDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/complaints/{complaintId}/status:
+    put:
+      tags: [Management - Complaints]
+      operationId: setComplaintStatus
+      description: 'Rol: AdministrativeDirector o Administrator. Apunta que ya se respondió por correo, o la deja otra vez sin responder.'
       security: [{session: [], xsrf: []}]
       parameters:
         - name: complaintId
@@ -1181,13 +1181,9 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/AnswerComplaintCommand'}
+            schema: {$ref: '#/components/schemas/SetComplaintStatusCommand'}
       responses:
-        '200':
-          description: Queja respondida
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ManagedComplaintDto'}
+        '204': {description: Cambiada}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
@@ -2032,10 +2028,10 @@ components:
       enum: [Active, Suspended, Terminated]
     ComplaintType:
       type: string
-      enum: [Contact, Complaint, Suggestion]
+      enum: [Complaint, Suggestion]
     ComplaintStatus:
       type: string
-      enum: [Open, Answered, Closed]
+      enum: [Open, Answered]
     PaymentStatus:
       type: string
       enum: [Pending, Succeeded, Failed]
@@ -2094,7 +2090,6 @@ components:
         - InvoiceIssuerNotConfigured
         - InvalidNationalId
         - InvalidPhoneNumber
-        - ComplaintAlreadyAnswered
         - EmailNotConfirmed
         - EmailAlreadyConfirmed
         - ContractAlreadyLinked
@@ -2726,23 +2721,16 @@ components:
               items: {$ref: '#/components/schemas/OrderSummaryDto'}
 
     # ------------------------------------------------------------ Contacto y quejas
-    SubmitContactMessageCommand:
-      type: object
-      required: [name, message, acceptsPrivacy]
-      description: email o phone obligatorio
-      properties:
-        name: {type: string, minLength: 2, maxLength: 120}
-        email: {type: [string, 'null'], format: email}
-        phone: {type: [string, 'null'], maxLength: 30}
-        message: {type: string, minLength: 10, maxLength: 4000}
-        website: {type: [string, 'null'], maxLength: 0, description: Campo trampa}
-        acceptsPrivacy: {type: boolean, const: true}
     SubmitComplaintCommand:
       type: object
-      required: [type, contractNumber, senderName, senderEmail, message]
+      required: [type, senderName, senderEmail, message]
       properties:
         type: {type: string, enum: [Complaint, Suggestion]}
-        contractNumber: {$ref: '#/components/schemas/ContractNumber'}
+        pickupPointId:
+          description: Sin él, no es sobre un punto de entrega.
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
         reservationCode:
           oneOf:
             - $ref: '#/components/schemas/ReservationCode'
@@ -2750,6 +2738,7 @@ components:
         senderName: {type: string, minLength: 2, maxLength: 120}
         senderEmail: {type: string, format: email}
         message: {type: string, minLength: 10, maxLength: 4000}
+        languageCode: {type: string, enum: [es, en], default: es}
     TrackingCodeDto:
       type: object
       required: [trackingCode]
@@ -3153,31 +3142,28 @@ components:
             isProvisional: {type: boolean}
 
     # ------------------------------------------------------------ Quejas en gestión
-    ManagedComplaintDto:
+    ComplaintDto:
       type: object
-      required: [complaintId, trackingCode, type, status, message, senderName, createdAt]
+      required: [complaintId, trackingCode, type, status, hasOrder, message, senderName, senderEmail, createdAt]
       properties:
         complaintId: {$ref: '#/components/schemas/Guid'}
         trackingCode: {type: string}
         type: {$ref: '#/components/schemas/ComplaintType'}
         status: {$ref: '#/components/schemas/ComplaintStatus'}
-        contractNumber:
-          oneOf:
-            - $ref: '#/components/schemas/ContractNumber'
-            - type: 'null'
+        pickupPointName: {type: [string, 'null']}
         reservationCode:
+          description: El que escribió quien la envía.
           oneOf:
             - $ref: '#/components/schemas/ReservationCode'
             - type: 'null'
+        hasOrder: {type: boolean, description: Si ese código es de un pedido.}
         message: {type: string}
-        reply: {type: [string, 'null']}
         senderName: {type: string}
-        senderEmail: {type: [string, 'null']}
-        senderPhone: {type: [string, 'null']}
+        senderEmail: {type: string}
         createdAt: {type: string, format: date-time}
-        repliedAt: {type: [string, 'null'], format: date-time}
-        repliedByName: {type: [string, 'null']}
-    ManagedComplaintPage:
+        answeredAt: {type: [string, 'null'], format: date-time}
+        answeredByName: {type: [string, 'null']}
+    ComplaintPageDto:
       allOf:
         - $ref: '#/components/schemas/PageBase'
         - type: object
@@ -3185,12 +3171,25 @@ components:
           properties:
             items:
               type: array
-              items: {$ref: '#/components/schemas/ManagedComplaintDto'}
-    AnswerComplaintCommand:
+              items: {$ref: '#/components/schemas/ComplaintDto'}
+    PickupPointComplaintsDto:
       type: object
-      required: [reply]
+      required: [complaintsQuantity, suggestionsQuantity, openQuantity]
       properties:
-        reply: {type: string, minLength: 10, maxLength: 4000}
+        pickupPointId:
+          description: null, las que no son sobre un punto.
+          oneOf:
+            - $ref: '#/components/schemas/Guid'
+            - type: 'null'
+        pickupPointName: {type: [string, 'null']}
+        complaintsQuantity: {type: integer}
+        suggestionsQuantity: {type: integer}
+        openQuantity: {type: integer, description: Sin responder}
+    SetComplaintStatusCommand:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [Open, Answered]}
 
     # ------------------------------------------------------------ Administración
     CreateProductCommand:

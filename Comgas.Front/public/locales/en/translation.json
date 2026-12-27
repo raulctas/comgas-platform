@@ -708,7 +708,7 @@
           {
             "q": "How do I send a complaint or suggestion?",
             "a": [
-              "By email, from the “Complaints and suggestions” page. If it is about an order, include its code. We reply in writing."
+              "From the “Complaints and suggestions” page, with no account needed. If it is about an order, include its code. We reply by email."
             ]
           }
         ]
@@ -740,11 +740,25 @@
     "complaintLink": "Would you like to send us a complaint or a suggestion? Use",
     "complaint": {
       "title": "Complaints and suggestions",
-      "lead": "Tell us what happened or what you would improve. We look into it and reply in writing.",
+      "lead": "Tell us what happened or what you would improve. We look into it and reply by email.",
       "formTitle": "Send us your complaint or suggestion",
-      "text": "If it is about an order, include its code: you will find it in “My orders”. That way we can look into your case.",
-      "subject": "Complaint or suggestion",
-      "body": "Order code (if it is about one):\n\nWhat happened or what you would improve:\n",
+      "type": "What would you like to send us?",
+      "choose": "Choose an option",
+      "point": "Which pickup point is it about?",
+      "noPoint": "It is not about a pickup point",
+      "order": "Order code (optional)",
+      "orderHint": "It has 10 letters and numbers. You will find it in “My orders” and in the emails about the order.",
+      "message": "Tell us about it",
+      "name": "Your name",
+      "email": "Your email",
+      "emailHint": "We will reply to this address.",
+      "submit": "Send",
+      "sentTitle": "We have received it",
+      "sent": "Your number is {{code}}. We have sent an email to {{email}} and will reply there.",
+      "another": "Send another one",
+      "errorTitle": "It has not been sent",
+      "errorText": "Try again in a few minutes or write to us at {{email}}.",
+      "errorTooMany": "Too many messages have been sent in a row. Try again in an hour or write to us at {{email}}.",
       "otherQuestions": "For other questions, write to us from"
     }
   },
@@ -1179,7 +1193,7 @@
       "Customer": "Customer",
       "Manager": "Manager",
       "Administrator": "Administrator",
-      "AdministrativeDirector": "Administrative director"
+      "AdministrativeDirector": "Sales management"
     },
     "close": "Close",
     "soon": "Coming soon",
@@ -1617,11 +1631,11 @@
     "notFound": "Nobody matches those filters.",
     "you": "you",
     "role": "Role",
-    "roleHint": "A manager handles the orders of their points. The administrative director sets the quotas and checks sales and orders. An administrator manages everything.",
+    "roleHint": "A manager handles the orders of their points. Sales management sets the quotas, handles complaints and checks sales and orders. An administrator manages everything.",
     "roles": {
       "Manager": "Manager",
       "Administrator": "Administrator",
-      "AdministrativeDirector": "Administrative director"
+      "AdministrativeDirector": "Sales management"
     },
     "emailHint": "They sign in with it.",
     "twoFactor": "Two-factor authentication on",
@@ -2170,6 +2184,41 @@
       "byProduct": "By product",
       "product": "Product",
       "before": "Before"
+    }
+  },
+  "complaints": {
+    "title": "Complaints and suggestions",
+    "lead": "Reply by email and then mark it as answered.",
+    "types": {
+      "Complaint": "Complaint",
+      "Suggestion": "Suggestion"
+    },
+    "status": {
+      "Open": "Unanswered",
+      "Answered": "Answered"
+    },
+    "allStatuses": "All",
+    "noPoint": "Not about a pickup point",
+    "order": "Order:",
+    "unknownOrder": "{{code}} (does not exist)",
+    "reply": "Reply by email",
+    "replySubject": "Your message to Energy Comgas ({{code}})",
+    "markAnswered": "Mark as answered",
+    "reopen": "Mark as unanswered",
+    "answered": "Answered on {{date}}",
+    "statusError": "It could not be changed. Try again.",
+    "loading": "Loading complaints and suggestions…",
+    "error": "Complaints and suggestions could not be loaded. Try again.",
+    "empty": "There are no complaints or suggestions yet.",
+    "notFound": "None match those filters.",
+    "count_one": "{{count}} message",
+    "count_other": "{{count}} messages",
+    "statistics": {
+      "title": "By pickup point",
+      "complaints": "Complaints",
+      "suggestions": "Suggestions",
+      "open": "Unanswered",
+      "empty": "There were none in this period."
     }
   }
 }

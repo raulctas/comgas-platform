@@ -48,7 +48,7 @@ const SALES: AccountMenuGroup = {
   ],
 };
 
-/** Directora administrativa: su inicio, las ventas y los cupos, y los pedidos y los clientes solo para consultarlos. */
+/** Gerencia comercial: su inicio, las ventas y los cupos, y los pedidos y los clientes solo para consultarlos. */
 const ADMINISTRATIVE_DIRECTOR: AccountMenuGroup[] = [
   { key: 'sales', items: [{ labelKey: 'dashboard', to: routes.accountDashboard }, ...SALES.items] },
   {
@@ -58,7 +58,13 @@ const ADMINISTRATIVE_DIRECTOR: AccountMenuGroup[] = [
       { labelKey: 'orderHistory', to: routes.accountOrdersHistory },
     ],
   },
-  { key: 'customers', items: [{ labelKey: 'allCustomers', to: routes.accountCustomers }] },
+  {
+    key: 'customers',
+    items: [
+      { labelKey: 'allCustomers', to: routes.accountCustomers },
+      { labelKey: 'complaints', to: routes.accountComplaints },
+    ],
+  },
   ACCOUNT,
 ];
 
@@ -78,6 +84,7 @@ const ADMINISTRATOR: AccountMenuGroup[] = [
     key: 'customers',
     items: [
       { labelKey: 'allCustomers', to: routes.accountCustomers },
+      { labelKey: 'complaints', to: routes.accountComplaints },
       { labelKey: 'managers', to: routes.accountManagers },
     ],
   },

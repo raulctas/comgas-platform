@@ -704,7 +704,7 @@
           {
             "q": "¿Cómo presento una queja o una sugerencia?",
             "a": [
-              "Por correo, desde la página «Quejas y sugerencias». Si es sobre un pedido, indica su código. Te respondemos por escrito."
+              "Desde la página «Quejas y sugerencias», sin necesidad de cuenta. Si es sobre un pedido, indica su código. Te respondemos por correo."
             ]
           }
         ]
@@ -736,11 +736,25 @@
     "complaintLink": "¿Quieres enviarnos una queja o una sugerencia? Hazlo en",
     "complaint": {
       "title": "Quejas y sugerencias",
-      "lead": "Cuéntanos qué ha pasado o qué mejorarías. Lo revisamos y te respondemos por escrito.",
+      "lead": "Cuéntanos qué ha pasado o qué mejorarías. Lo revisamos y te respondemos por correo.",
       "formTitle": "Envíanos tu queja o sugerencia",
-      "text": "Si es sobre un pedido, indica su código: lo tienes en «Mis pedidos». Así podemos revisar tu caso.",
-      "subject": "Queja o sugerencia",
-      "body": "Código del pedido (si es sobre uno):\n\nQué ha pasado o qué mejorarías:\n",
+      "type": "¿Qué quieres enviarnos?",
+      "choose": "Elige una opción",
+      "point": "¿Sobre qué punto de entrega?",
+      "noPoint": "No es sobre un punto de entrega",
+      "order": "Código del pedido (opcional)",
+      "orderHint": "Son 10 letras y números. Lo tienes en «Mis pedidos» y en los correos del pedido.",
+      "message": "Cuéntanos",
+      "name": "Tu nombre",
+      "email": "Tu correo",
+      "emailHint": "Te responderemos a esta dirección.",
+      "submit": "Enviar",
+      "sentTitle": "Lo hemos recibido",
+      "sent": "Tu número es {{code}}. Te hemos enviado un correo a {{email}} y te responderemos ahí.",
+      "another": "Enviar otra",
+      "errorTitle": "No se ha enviado",
+      "errorText": "Inténtalo de nuevo en unos minutos o escríbenos a {{email}}.",
+      "errorTooMany": "Se han enviado demasiados mensajes seguidos. Inténtalo dentro de una hora o escríbenos a {{email}}.",
       "otherQuestions": "Para otras dudas, escríbenos desde"
     }
   },
@@ -1175,7 +1189,7 @@
       "Customer": "Cliente",
       "Manager": "Gestor",
       "Administrator": "Administrador",
-      "AdministrativeDirector": "Directora administrativa"
+      "AdministrativeDirector": "Gerencia comercial"
     },
     "close": "Cerrar",
     "soon": "Próximamente",
@@ -1613,11 +1627,11 @@
     "notFound": "No hay nadie con esos filtros.",
     "you": "tú",
     "role": "Rol",
-    "roleHint": "Un gestor lleva los pedidos de sus puntos. La directora administrativa pone los cupos y consulta las ventas y los pedidos. Un administrador lo gestiona todo.",
+    "roleHint": "Un gestor lleva los pedidos de sus puntos. La gerencia comercial pone los cupos, atiende las quejas y consulta las ventas y los pedidos. Un administrador lo gestiona todo.",
     "roles": {
       "Manager": "Gestor",
       "Administrator": "Administrador",
-      "AdministrativeDirector": "Directora administrativa"
+      "AdministrativeDirector": "Gerencia comercial"
     },
     "emailHint": "Es con lo que entra.",
     "twoFactor": "Doble factor activado",
@@ -2166,6 +2180,41 @@
       "byProduct": "Por producto",
       "product": "Producto",
       "before": "Antes"
+    }
+  },
+  "complaints": {
+    "title": "Quejas y sugerencias",
+    "lead": "Responde por correo y, después, márcala como respondida.",
+    "types": {
+      "Complaint": "Queja",
+      "Suggestion": "Sugerencia"
+    },
+    "status": {
+      "Open": "Sin responder",
+      "Answered": "Respondida"
+    },
+    "allStatuses": "Todas",
+    "noPoint": "No es sobre un punto",
+    "order": "Pedido:",
+    "unknownOrder": "{{code}} (no existe)",
+    "reply": "Responder por correo",
+    "replySubject": "Tu mensaje a Energy Comgas ({{code}})",
+    "markAnswered": "Marcar como respondida",
+    "reopen": "Marcar como sin responder",
+    "answered": "Respondida el {{date}}",
+    "statusError": "No se ha podido cambiar. Inténtalo de nuevo.",
+    "loading": "Cargando las quejas y sugerencias…",
+    "error": "No se han podido cargar las quejas y sugerencias. Inténtalo de nuevo.",
+    "empty": "Todavía no hay quejas ni sugerencias.",
+    "notFound": "No hay ninguna con esos filtros.",
+    "count_one": "{{count}} mensaje",
+    "count_other": "{{count}} mensajes",
+    "statistics": {
+      "title": "Por punto de entrega",
+      "complaints": "Quejas",
+      "suggestions": "Sugerencias",
+      "open": "Sin responder",
+      "empty": "No ha habido ninguna en este periodo."
     }
   }
 }
