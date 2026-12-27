@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Accounts.Management;
 using Comgas.Application.Business.Catalog;
+using Comgas.Application.Business.Complaints;
 using Comgas.Application.Business.Contracts;
 using Comgas.Application.Business.Contracts.Management;
 using Comgas.Application.Business.Orders;
@@ -9,6 +10,7 @@ using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Infrastructure.Time;
+using Comgas.Domain.Complaints;
 using Comgas.Domain.Contacts;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Cylinders;
@@ -59,6 +61,8 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ICustomerOrderReadRepository, CustomerOrderReadRepository>();
         services.AddScoped<ISalesQuotaRepository, SalesQuotaRepository>();
         services.AddScoped<ISalesReadRepository, SalesReadRepository>();
+        services.AddScoped<IComplaintRepository, ComplaintRepository>();
+        services.AddScoped<IComplaintReadRepository, ComplaintReadRepository>();
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<IContractRepository, ContractRepository>();
         services.AddScoped<IContactRepository, ContactRepository>();
@@ -69,6 +73,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddOptions<ContractOptions>().Bind(configuration.GetSection(ContractOptions.SectionName));
         services.AddOptions<AccountOptions>().Bind(configuration.GetSection(AccountOptions.SectionName));
         services.AddOptions<CommercialNotificationOptions>().Bind(configuration.GetSection(CommercialNotificationOptions.SectionName));
+        services.AddOptions<ComplaintOptions>().Bind(configuration.GetSection(ComplaintOptions.SectionName));
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
 
         services.AddOptions<BusinessTimeOptions>()

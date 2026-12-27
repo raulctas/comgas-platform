@@ -106,7 +106,7 @@ describe('qué ve cada rol', () => {
     expect(await heading('Pedidos')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Menú de la cuenta de Perucho Pérez' }));
     const menu = within(screen.getByRole('dialog'));
-    expect(menu.getByText('Directora administrativa')).toBeInTheDocument();
+    expect(menu.getByText('Gerencia comercial')).toBeInTheDocument();
     expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Inicio',
       'Cupos de venta',
@@ -115,6 +115,7 @@ describe('qué ve cada rol', () => {
       'Pedidos abiertos',
       'Historial de pedidos',
       'Clientes',
+      'Quejas y sugerencias',
       'Mis datos',
     ]);
   });

@@ -17,7 +17,7 @@ export const routes = {
   rights: '/rights',
   faq: '/faq',
   contact: '/contact',
-  /** Quejas y sugerencias, con número de contrato. */
+  /** Enviar una queja o sugerencia. */
   complaints: '/complaints',
   legal: '/legal',
   privacy: '/privacy',
@@ -62,6 +62,9 @@ export const routes = {
   accountSalesStatistics: '/account/sales/statistics',
   accountSalesStatisticsOfPoint: (pickupPointId: string) =>
     `/account/sales/statistics?point=${pickupPointId}`,
+  /** Quejas y sugerencias recibidas (gerencia comercial y administradores). */
+  accountComplaints: '/account/complaints',
+  accountComplaintsOfPoint: (pickupPointId: string) => `/account/complaints?point=${pickupPointId}`,
   /** Los pedidos de un punto: abiertos o terminados. */
   accountOrdersOfPoint: (pickupPointId: string, isOpen: boolean) =>
     `/account/orders?${isOpen ? '' : 'tab=history&'}point=${pickupPointId}`,

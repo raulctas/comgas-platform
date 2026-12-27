@@ -22,6 +22,9 @@ public sealed class RateLimitingOptions
     public int PublicFormsPermitLimit { get; set; } = 20;
 
     public int WindowSeconds { get; set; } = 60;
+
+    /// <summary>Quejas y sugerencias, por hora: cada una envía correos. En Cuba, muchas personas comparten la misma IP.</summary>
+    public int PublicMessagesPermitLimit { get; set; } = 10;
 }
 
 /// <summary>Nombres de las políticas de [EnableRateLimiting].</summary>
@@ -29,6 +32,7 @@ public static class RateLimitPolicies
 {
     public const string Sessions = nameof(Sessions);
     public const string PublicForms = nameof(PublicForms);
+    public const string PublicMessages = nameof(PublicMessages);
 }
 
 public static class RateLimitingServiceCollectionExtensions
@@ -45,6 +49,7 @@ public static class RateLimitingServiceCollectionExtensions
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(RateLimitPolicies.Sessions, context => PerClient(context, settings.SessionsPermitLimit, settings.WindowSeconds));
             options.AddPolicy(RateLimitPolicies.PublicForms, context => PerClient(context, settings.PublicFormsPermitLimit, settings.WindowSeconds));
+            options.AddPolicy(RateLimitPolicies.PublicMessages, context => PerClient(context, settings.PublicMessagesPermitLimit, 3600));
             options.OnRejected = async (context, cancellationToken) =>
             {
                 _ = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter);

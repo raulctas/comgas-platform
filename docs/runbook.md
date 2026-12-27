@@ -347,7 +347,7 @@ sudo comgas-api-release create-manager test <correo> "Nombre"
 
 ### Cupos de venta
 
-**Sin cupo no se vende.** Cada producto sale como agotado en cada punto hasta que la directora administrativa o un
+**Sin cupo no se vende.** Cada producto sale como agotado en cada punto hasta que la gerencia comercial o un
 administrador dice en «Cupos de venta» cuántas unidades quedan. También ocurre con un producto o un punto nuevos.
 Cada pedido descuenta las suyas al hacerse y las devuelve si se cancela o nadie lo paga en 24 horas. Los pedidos
 de prueba no descuentan. En desarrollo se cargan 1000 de cada uno.
@@ -358,8 +358,15 @@ Con 0 unidades se puede poner la fecha en que vuelve la venta. El cliente la ve 
 En «Estadísticas de ventas» se ve la evolución por semanas o meses, con la hora de Cuba. Solo cuenta lo pagado y sin
 cancelar, y la comparación llega hasta el mismo momento del periodo anterior, porque el actual está a medias.
 
-La directora administrativa consulta además los pedidos, los clientes de cada punto y sus contratos, sin poder
+La gerencia comercial consulta además los pedidos, los clientes de cada punto y sus contratos, sin poder
 cambiarlos. Un cliente sale en todos los puntos donde tiene algún pedido.
+
+### Quejas y sugerencias
+
+Las envía cualquiera desde la web, también sin cuenta (10 por hora desde la misma IP). Quien la envía recibe un correo
+con su número, y el equipo otro con todo lo que cuenta, en el buzón de `Complaints__NotificationAddress` (por defecto,
+`info@energycomgas.com`; vacío, no se avisa). Se ven en «Quejas y sugerencias», para la gerencia comercial y los
+administradores. **La respuesta se escribe por correo**, y después se marca allí como respondida.
 
 ### Clientes: confirmar el correo a mano
 

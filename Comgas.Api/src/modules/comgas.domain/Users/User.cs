@@ -13,7 +13,7 @@ public enum AccountRole : byte
     Manager = 2,
     Administrator = 3,
 
-    /// <summary>Directora administrativa: cupos y ventas por punto, y los pedidos solo para consultarlos.</summary>
+    /// <summary>Gerencia comercial: cupos y ventas por punto, y los pedidos solo para consultarlos.</summary>
     AdministrativeDirector = 4,
 }
 

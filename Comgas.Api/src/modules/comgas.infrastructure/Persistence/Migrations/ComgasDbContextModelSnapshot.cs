@@ -867,6 +867,121 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Complaints.Complaint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Complaint");
+
+                    b.Property<DateTime?>("AnsweredAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Answered_At");
+
+                    b.Property<Guid?>("AnsweredBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Answered_By");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("char(2)")
+                        .HasColumnName("Language_Code")
+                        .IsFixedLength();
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)")
+                        .HasColumnName("Message");
+
+                    b.Property<Guid?>("PickupPointId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Pickup_Point");
+
+                    b.Property<string>("ReservationCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("char(10)")
+                        .HasColumnName("Reservation_Code")
+                        .IsFixedLength();
+
+                    b.Property<string>("SenderEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)")
+                        .HasColumnName("Sender_Email");
+
+                    b.Property<string>("SenderName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("Sender_Name");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Complaint_Status");
+
+                    b.Property<string>("TrackingCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("char(8)")
+                        .HasColumnName("Tracking_Code")
+                        .IsFixedLength();
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("ID_Complaint_Type");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Complaints");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IDX_Complaints_Created_At");
+
+                    b.HasIndex("PickupPointId")
+                        .HasDatabaseName("IDX_Complaints_ID_Pickup_Point");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IDX_Complaints_ID_Complaint_Status");
+
+                    b.HasIndex("TrackingCode")
+                        .IsUnique()
+                        .HasDatabaseName("UK_Complaints_Tracking_Code");
+
+                    b.HasIndex("Type")
+                        .HasDatabaseName("IDX_Complaints_ID_Complaint_Type");
+
+                    b.ToTable("Complaints");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Contacts.Contact", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4693,6 +4808,29 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasName("PK_ContractNumberSequences");
 
                     b.ToTable("ContractNumberSequences", (string)null);
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Complaints.Complaint", b =>
+                {
+                    b.HasOne("Comgas.Domain.PickupPoints.PickupPoint", null)
+                        .WithMany()
+                        .HasForeignKey("PickupPointId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Complaints_PickupPoints");
+
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Complaints.ComplaintStatus>", null)
+                        .WithMany()
+                        .HasForeignKey("Status")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Complaints_ComplaintStatuses");
+
+                    b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Complaints.ComplaintType>", null)
+                        .WithMany()
+                        .HasForeignKey("Type")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Complaints_ComplaintTypes");
                 });
 
             modelBuilder.Entity("Comgas.Domain.Contacts.Contact", b =>

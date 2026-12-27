@@ -16,15 +16,8 @@ import { StaffOnly } from 'pages/managed-orders';
 import { useOrderPickupPoints } from 'queries/managed-orders';
 import { useSalesStatistics } from 'queries/sales';
 
+import { DEFAULT_PERIOD, PERIODS } from './periods';
 import styles from './sales.module.css';
-
-const PERIODS: Record<string, { unit: SalesPeriodUnit; count: number }> = {
-  '4w': { unit: 'Week', count: 4 },
-  '12w': { unit: 'Week', count: 12 },
-  '6m': { unit: 'Month', count: 6 },
-  '12m': { unit: 'Month', count: 12 },
-};
-const DEFAULT_PERIOD = '12w';
 
 const METRICS = ['amount', 'orders', 'units'] as const;
 type Metric = (typeof METRICS)[number];

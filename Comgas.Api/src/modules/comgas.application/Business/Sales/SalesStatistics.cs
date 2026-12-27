@@ -13,6 +13,16 @@ public enum SalesPeriodUnit
     Month,
 }
 
+public static class SalesPeriods
+{
+    /// <summary>El lunes de esa semana o el día 1 de ese mes.</summary>
+    public static DateTime StartOf(this SalesPeriodUnit unit, DateTime local) =>
+        unit == SalesPeriodUnit.Week ? local.Date.AddDays(-(((int)local.DayOfWeek + 6) % 7)) : local.Date.AddDays(1 - local.Day);
+
+    public static DateTime Shift(this SalesPeriodUnit unit, DateTime date, int periods) =>
+        unit == SalesPeriodUnit.Week ? date.AddDays(7 * periods) : date.AddMonths(periods);
+}
+
 /// <summary>
 /// GET ~/management/sales/statistics: la evolución de las ventas en las últimas semanas o meses. El último es el actual,
 /// que está a medias. Pagado y sin cancelar; los pedidos de prueba no cuentan.
@@ -61,12 +71,10 @@ public sealed class GetSalesStatisticsQueryHandler(ISalesReadRepository sales, I
     {
         ArgumentNullException.ThrowIfNull(query);
         var now = clock.ToBusinessTime(clock.UtcNow);
-        var today = now.Date;
-        DateTime Shift(DateTime date, int periods) => query.Unit == SalesPeriodUnit.Week ? date.AddDays(7 * periods) : date.AddMonths(periods);
-        var current = query.Unit == SalesPeriodUnit.Week ? today.AddDays(-(((int)today.DayOfWeek + 6) % 7)) : today.AddDays(1 - today.Day);
-        var starts = Enumerable.Range(1 - query.Periods, query.Periods).Select(periods => Shift(current, periods)).ToList();
-        var previousStart = Shift(starts[0], -query.Periods);
-        var previousEnd = Shift(now, -query.Periods);
+        var current = query.Unit.StartOf(now);
+        var starts = Enumerable.Range(1 - query.Periods, query.Periods).Select(periods => query.Unit.Shift(current, periods)).ToList();
+        var previousStart = query.Unit.Shift(starts[0], -query.Periods);
+        var previousEnd = query.Unit.Shift(now, -query.Periods);
 
         // Un día de margen: el inicio es en la hora de Cuba, y aquí se pide en UTC.
         var hourly = await sales.GetHourlySales(previousStart.AddDays(-1), query.PickupPointId, cancellationToken);

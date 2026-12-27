@@ -508,23 +508,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/contact-messages': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Mensaje de contacto (5 por hora e IP) */
-    post: operations['submitContactMessage'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/complaints': {
     parameters: {
       query?: never;
@@ -535,8 +518,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Queja o sugerencia (5 por hora e IP)
-     * @description Si se indica reservationCode, exige X-Order-Access-Token de ese pedido.
+     * Queja o sugerencia, con o sin cuenta (10 por hora e IP)
+     * @description Avisa por correo a quien la envía, con su número, y al buzón del equipo. Se responde por correo.
      */
     post: operations['submitComplaint'];
     delete?: never;
@@ -927,8 +910,8 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager */
-    get: operations['getComplaintsByFilters'];
+    /** @description Rol: AdministrativeDirector o Administrator. Las más recientes primero. */
+    get: operations['getComplaints'];
     put?: never;
     post?: never;
     delete?: never;
@@ -937,7 +920,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/management/complaints/{complaintId}/answers': {
+  '/management/complaints/statistics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Rol: AdministrativeDirector o Administrator. Cuántas ha habido de cada punto en las últimas semanas o meses, con el actual. Solo los puntos que tienen alguna. */
+    get: operations['getComplaintStatistics'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/management/complaints/{complaintId}/status': {
     parameters: {
       query?: never;
       header?: never;
@@ -945,9 +945,9 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put?: never;
-    /** @description Rol: Manager */
-    post: operations['answerComplaint'];
+    /** @description Rol: AdministrativeDirector o Administrator. Apunta que ya se respondió por correo, o la deja otra vez sin responder. */
+    put: operations['setComplaintStatus'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1465,9 +1465,9 @@ export interface components {
     /** @enum {string} */
     ContractStatus: 'Active' | 'Suspended' | 'Terminated';
     /** @enum {string} */
-    ComplaintType: 'Contact' | 'Complaint' | 'Suggestion';
+    ComplaintType: 'Complaint' | 'Suggestion';
     /** @enum {string} */
-    ComplaintStatus: 'Open' | 'Answered' | 'Closed';
+    ComplaintStatus: 'Open' | 'Answered';
     /** @enum {string} */
     PaymentStatus: 'Pending' | 'Succeeded' | 'Failed';
     /** @enum {string} */
@@ -1523,7 +1523,6 @@ export interface components {
       | 'InvoiceIssuerNotConfigured'
       | 'InvalidNationalId'
       | 'InvalidPhoneNumber'
-      | 'ComplaintAlreadyAnswered'
       | 'EmailNotConfirmed'
       | 'EmailAlreadyConfirmed'
       | 'ContractAlreadyLinked'
@@ -2024,27 +2023,21 @@ export interface components {
     OrderSummaryPage: components['schemas']['PageBase'] & {
       items: components['schemas']['OrderSummaryDto'][];
     };
-    /** @description email o phone obligatorio */
-    SubmitContactMessageCommand: {
-      name: string;
-      /** Format: email */
-      email?: string | null;
-      phone?: string | null;
-      message: string;
-      /** @description Campo trampa */
-      website?: string | null;
-      /** @constant */
-      acceptsPrivacy: true;
-    };
     SubmitComplaintCommand: {
       /** @enum {string} */
       type: 'Complaint' | 'Suggestion';
-      contractNumber: components['schemas']['ContractNumber'];
+      /** @description Sin él, no es sobre un punto de entrega. */
+      pickupPointId?: components['schemas']['Guid'] | null;
       reservationCode?: components['schemas']['ReservationCode'] | null;
       senderName: string;
       /** Format: email */
       senderEmail: string;
       message: string;
+      /**
+       * @default es
+       * @enum {string}
+       */
+      languageCode: 'es' | 'en';
     };
     TrackingCodeDto: {
       trackingCode: string;
@@ -2352,29 +2345,40 @@ export interface components {
     InvoiceIssuerDto: components['schemas']['UpdateInvoiceIssuerCommand'] & {
       isProvisional: boolean;
     };
-    ManagedComplaintDto: {
+    ComplaintDto: {
       complaintId: components['schemas']['Guid'];
       trackingCode: string;
       type: components['schemas']['ComplaintType'];
       status: components['schemas']['ComplaintStatus'];
-      contractNumber?: components['schemas']['ContractNumber'] | null;
+      pickupPointName?: string | null;
+      /** @description El que escribió quien la envía. */
       reservationCode?: components['schemas']['ReservationCode'] | null;
+      /** @description Si ese código es de un pedido. */
+      hasOrder: boolean;
       message: string;
-      reply?: string | null;
       senderName: string;
-      senderEmail?: string | null;
-      senderPhone?: string | null;
+      senderEmail: string;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
-      repliedAt?: string | null;
-      repliedByName?: string | null;
+      answeredAt?: string | null;
+      answeredByName?: string | null;
     };
-    ManagedComplaintPage: components['schemas']['PageBase'] & {
-      items: components['schemas']['ManagedComplaintDto'][];
+    ComplaintPageDto: components['schemas']['PageBase'] & {
+      items: components['schemas']['ComplaintDto'][];
     };
-    AnswerComplaintCommand: {
-      reply: string;
+    PickupPointComplaintsDto: {
+      /** @description null, las que no son sobre un punto. */
+      pickupPointId?: components['schemas']['Guid'] | null;
+      pickupPointName?: string | null;
+      complaintsQuantity: number;
+      suggestionsQuantity: number;
+      /** @description Sin responder */
+      openQuantity: number;
+    };
+    SetComplaintStatusCommand: {
+      /** @enum {string} */
+      status: 'Open' | 'Answered';
     };
     CreateProductCommand: {
       name: string;
@@ -3401,32 +3405,6 @@ export interface operations {
       409: components['responses']['Conflict'];
     };
   };
-  submitContactMessage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SubmitContactMessageCommand'];
-      };
-    };
-    responses: {
-      /** @description Mensaje recibido */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TrackingCodeDto'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
   submitComplaint: {
     parameters: {
       query?: never;
@@ -3440,7 +3418,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Queja recibida */
+      /** @description Queja o sugerencia recibida */
       201: {
         headers: {
           [name: string]: unknown;
@@ -4023,12 +4001,11 @@ export interface operations {
       404: components['responses']['NotFound'];
     };
   };
-  getComplaintsByFilters: {
+  getComplaints: {
     parameters: {
       query?: {
-        statuses?: components['schemas']['ComplaintStatus'][];
-        types?: components['schemas']['ComplaintType'][];
-        search?: components['parameters']['Search'];
+        pickupPointId?: components['schemas']['Guid'];
+        status?: components['schemas']['ComplaintStatus'];
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
       };
@@ -4038,20 +4015,46 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Página de quejas */
+      /** @description Página de quejas y sugerencias */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ManagedComplaintPage'];
+          'application/json': components['schemas']['ComplaintPageDto'];
         };
       };
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
     };
   };
-  answerComplaint: {
+  getComplaintStatistics: {
+    parameters: {
+      query?: {
+        unit?: 'Week' | 'Month';
+        periods?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Quejas y sugerencias por punto */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PickupPointComplaintsDto'][];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+    };
+  };
+  setComplaintStatus: {
     parameters: {
       query?: never;
       header?: never;
@@ -4062,18 +4065,16 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['AnswerComplaintCommand'];
+        'application/json': components['schemas']['SetComplaintStatusCommand'];
       };
     };
     responses: {
-      /** @description Queja respondida */
-      200: {
+      /** @description Cambiada */
+      204: {
         headers: {
           [name: string]: unknown;
         };
-        content: {
-          'application/json': components['schemas']['ManagedComplaintDto'];
-        };
+        content?: never;
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];

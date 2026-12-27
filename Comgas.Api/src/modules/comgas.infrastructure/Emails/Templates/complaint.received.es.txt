@@ -1,8 +1,7 @@
 subject: Hemos recibido tu mensaje ({trackingCode})
 ---
-Hola {senderName}:
+Hola:
 
-Hemos recibido tu mensaje con el número **{trackingCode}**. Te responderemos lo antes posible.
+Hemos recibido tu queja o sugerencia con el número **{trackingCode}**. La revisaremos y te responderemos por correo.
 
-Tu mensaje:
-{message}
+Si no la has enviado tú, no tienes que hacer nada.

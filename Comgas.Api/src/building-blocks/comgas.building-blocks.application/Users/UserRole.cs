@@ -12,6 +12,6 @@ public enum UserRole
     /// <summary>Administrador: precios, puntos, gestores y procesos.</summary>
     Administrator,
 
-    /// <summary>Directora administrativa: cupos y ventas por punto, y los pedidos solo para consultarlos.</summary>
+    /// <summary>Gerencia comercial: cupos y ventas por punto, y los pedidos solo para consultarlos.</summary>
     AdministrativeDirector,
 }

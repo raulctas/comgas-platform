@@ -1,9 +1,12 @@
-subject: Nueva queja ({trackingCode})
-action: Ver la queja | {complaintUrl}
+subject: {type} nueva ({trackingCode})
+action: Ver quejas y sugerencias | {webUrl}/account/complaints
 ---
 - Tipo: {type}
-- Remitente: {sender}
-- Contrato: {contractNumber}
+- Punto de entrega: {pickupPointName}
 - Pedido: {reservationCode}
+- Nombre: {senderName}
+- Correo: {senderEmail}
 
 {message}
+
+Respóndele escribiendo a **{senderEmail}**, no a este correo. Después, márcala como respondida en el panel.

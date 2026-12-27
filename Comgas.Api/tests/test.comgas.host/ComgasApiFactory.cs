@@ -19,6 +19,9 @@ public sealed class ComgasApiFactory(string? connectionString = null) : WebAppli
     /// <summary>Accesos por minuto. Alto por defecto, para que no estorbe a las pruebas que entran varias veces.</summary>
     public string SessionsPermitLimit { get; init; } = "200";
 
+    /// <summary>Quejas y sugerencias por hora.</summary>
+    public string PublicMessagesPermitLimit { get; init; } = "200";
+
     public HttpClient CreateHttpsClient() =>
         CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
 
@@ -70,6 +73,7 @@ public sealed class ComgasApiFactory(string? connectionString = null) : WebAppli
         builder.UseSetting("RateLimiting:SessionsPermitLimit", SessionsPermitLimit);
         // Cada prueba de compra da de alta su cliente y su contrato: el límite de formularios no debe estorbar.
         builder.UseSetting("RateLimiting:PublicFormsPermitLimit", "200");
+        builder.UseSetting("RateLimiting:PublicMessagesPermitLimit", PublicMessagesPermitLimit);
         // La base de datos de los tests ya está migrada (HostAssembly) y no lleva datos de desarrollo.
         builder.UseSetting("DevelopmentDatabase:MigrateOnStartup", "false");
         builder.ConfigureTestServices(services => services.AddControllers().AddApplicationPart(typeof(ProbeController).Assembly));

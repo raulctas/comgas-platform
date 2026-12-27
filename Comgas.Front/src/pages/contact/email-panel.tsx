@@ -13,21 +13,15 @@ interface EmailPanelProps {
   title: string;
   text: string;
   subject: string;
-  /** Texto con el que se abre el correo. */
-  body?: string;
 }
 
 /** Atención al cliente por correo: abre el programa de correo y deja la dirección a la vista. */
-export const EmailPanel = ({ title, text, subject, body }: EmailPanelProps) => {
+export const EmailPanel = ({ title, text, subject }: EmailPanelProps) => {
   const { t } = useTranslation();
   const titleId = useId();
   const address = `mailto:${COMPANY.contactEmail}`;
   // encodeURIComponent y no URLSearchParams: los programas de correo no leen «+» como espacio.
-  const query = [`subject=${encodeURIComponent(subject)}`];
-  if (body) {
-    // En un correo, los saltos de línea son CRLF.
-    query.push(`body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`);
-  }
+  const query = `subject=${encodeURIComponent(subject)}`;
 
   return (
     <section aria-labelledby={titleId} className={styles.panel}>
@@ -38,7 +32,7 @@ export const EmailPanel = ({ title, text, subject, body }: EmailPanelProps) => {
       </a>
       <div>
         <ButtonLink
-          to={`${address}?${query.join('&')}`}
+          to={`${address}?${query}`}
           size="lg"
           iconStart={<Mail aria-hidden="true" size={18} />}
         >

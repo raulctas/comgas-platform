@@ -1,9 +1,12 @@
-subject: New complaint ({trackingCode})
-action: View the complaint | {complaintUrl}
+subject: New message: {type} ({trackingCode})
+action: View complaints and suggestions | {webUrl}/account/complaints
 ---
 - Type: {type}
-- Sender: {sender}
-- Contract: {contractNumber}
+- Pickup point: {pickupPointName}
 - Order: {reservationCode}
+- Name: {senderName}
+- Email: {senderEmail}
 
 {message}
+
+Reply by writing to **{senderEmail}**, not to this email. Then mark it as answered in the panel.

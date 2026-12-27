@@ -366,7 +366,7 @@ public static class StaffInvitation
     private static readonly Dictionary<AccountRole, (string Spanish, string English)> RoleNames = new()
     {
         [AccountRole.Manager] = ("gestor", "manager"),
-        [AccountRole.AdministrativeDirector] = ("directora administrativa", "administrative director"),
+        [AccountRole.AdministrativeDirector] = ("gerencia comercial", "sales management"),
         [AccountRole.Administrator] = ("administrador", "administrator"),
     };
 }
