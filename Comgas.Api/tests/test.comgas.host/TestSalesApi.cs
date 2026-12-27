@@ -162,13 +162,15 @@ public sealed class TestSalesApi
     }
 
     [TestMethod]
-    public async Task AManagerOnlySeesAndChangesTheOrdersOfTheirPickupPoint()
+    public async Task AManagerOnlySeesAndChangesTheOrdersOfTheirPickupPoints()
     {
         await using var factory = await NewFactory("comgas_host_manager_point");
         using var client = await factory.CreateCustomerClient();
         using var own = await SignedIn(factory, "Manager", Cruces);
         var points = (await Json(await client.GetAsync(Relative("pickup-points")), HttpStatusCode.OK)).EnumerateArray();
-        using var other = await SignedIn(factory, "Manager", points.Select(point => point.GetProperty("pickupPointId").GetString()!).First(id => id != Cruces));
+        var elsewhereId = points.Select(point => point.GetProperty("pickupPointId").GetString()!).First(id => id != Cruces);
+        using var other = await SignedIn(factory, "Manager", elsewhereId);
+        using var several = await SignedIn(factory, "Manager", elsewhereId, Cruces);
         using var unassigned = await SignedIn(factory, "Manager");
         var form = TestOrdersApi.Order(await ComgasApiFactory.NewContact(client), await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg"), 1);
         var placed = await Json(await client.PostAsJsonAsync(Relative("orders"), form), HttpStatusCode.Created);
@@ -185,6 +187,8 @@ public sealed class TestSalesApi
             (await Json(await manager.GetAsync(Relative("management/customers")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32());
 
         Assert.AreEqual((1, 1, 1, 1), await Seen(own));
+        Assert.AreEqual((1, 1, 1, 1), await Seen(several), "Un punto puede tener varios gestores, y un gestor varios puntos.");
+        await Json(await several.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK);
         await Json(await own.GetAsync(Relative($"management/contracts/{contract}")), HttpStatusCode.OK);
         foreach (var manager in new[] { other, unassigned })
         {
@@ -216,10 +220,10 @@ public sealed class TestSalesApi
         return new ComgasApiFactory(database);
     }
 
-    private static async Task<HttpClient> SignedIn(ComgasApiFactory factory, string role, string? pickupPointId = null)
+    private static async Task<HttpClient> SignedIn(ComgasApiFactory factory, string role, params string[] pickupPointIds)
     {
         var client = factory.CreateHttpsClient();
-        using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}?pickupPointId={pickupPointId}"));
+        using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}?{string.Join('&', pickupPointIds.Select(id => $"pickupPointId={id}"))}"));
         signIn.EnsureSuccessStatusCode();
         await ComgasApiFactory.RefreshToken(client);
         return client;

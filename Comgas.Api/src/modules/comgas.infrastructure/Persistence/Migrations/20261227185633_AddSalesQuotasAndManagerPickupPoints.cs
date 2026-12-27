@@ -6,23 +6,49 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Comgas.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class AddSalesQuotasAndManagerPickupPoint : Migration
+    public partial class AddSalesQuotasAndManagerPickupPoints : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<Guid>(
-                name: "ID_Pickup_Point",
-                table: "Users",
-                type: "binary(16)",
-                nullable: true);
-
             migrationBuilder.AddColumn<bool>(
                 name: "Holds_Quota",
                 table: "Orders",
                 type: "tinyint(1)",
                 nullable: false,
                 defaultValue: false);
+
+            migrationBuilder.CreateTable(
+                name: "ManagerPickupPoints",
+                columns: table => new
+                {
+                    ID_Manager_Pickup_Point = table.Column<Guid>(type: "binary(16)", nullable: false),
+                    ID_User = table.Column<Guid>(type: "binary(16)", nullable: false),
+                    ID_Pickup_Point = table.Column<Guid>(type: "binary(16)", nullable: false),
+                    Active_Unique_Marker = table.Column<sbyte>(type: "tinyint", nullable: true, computedColumnSql: "IF(`Deleted` = 0, 1, NULL)", stored: true),
+                    Created_At = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    Created_By = table.Column<Guid>(type: "binary(16)", nullable: true),
+                    Updated_At = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    Updated_By = table.Column<Guid>(type: "binary(16)", nullable: true),
+                    Deleted = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    Deleted_At = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    Deleted_By = table.Column<Guid>(type: "binary(16)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ManagerPickupPoints", x => x.ID_Manager_Pickup_Point);
+                    table.ForeignKey(
+                        name: "FK_ManagerPickupPoints_PickupPoints",
+                        column: x => x.ID_Pickup_Point,
+                        principalTable: "PickupPoints",
+                        principalColumn: "ID_Pickup_Point");
+                    table.ForeignKey(
+                        name: "FK_ManagerPickupPoints_Users",
+                        column: x => x.ID_User,
+                        principalTable: "Users",
+                        principalColumn: "ID_User");
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
                 name: "SalesQuotas",
@@ -91,9 +117,15 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                 values: new object[] { (byte)4, "AdministrativeDirector", "Administrative director" });
 
             migrationBuilder.CreateIndex(
-                name: "IDX_Users_ID_Pickup_Point",
-                table: "Users",
+                name: "IDX_ManagerPickupPoints_ID_Pickup_Point",
+                table: "ManagerPickupPoints",
                 column: "ID_Pickup_Point");
+
+            migrationBuilder.CreateIndex(
+                name: "UK_ManagerPickupPoints_ID_User_ID_Pickup_Point",
+                table: "ManagerPickupPoints",
+                columns: new[] { "ID_User", "ID_Pickup_Point", "Active_Unique_Marker" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IDX_SalesQuotaChanges_Created_At",
@@ -115,21 +147,13 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                 table: "SalesQuotas",
                 columns: new[] { "ID_Pickup_Point", "ID_Product", "Active_Unique_Marker" },
                 unique: true);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Users_PickupPoints",
-                table: "Users",
-                column: "ID_Pickup_Point",
-                principalTable: "PickupPoints",
-                principalColumn: "ID_Pickup_Point");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Users_PickupPoints",
-                table: "Users");
+            migrationBuilder.DropTable(
+                name: "ManagerPickupPoints");
 
             migrationBuilder.DropTable(
                 name: "SalesQuotaChanges");
@@ -137,18 +161,10 @@ namespace Comgas.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "SalesQuotas");
 
-            migrationBuilder.DropIndex(
-                name: "IDX_Users_ID_Pickup_Point",
-                table: "Users");
-
             migrationBuilder.DeleteData(
                 table: "AccountRoles",
                 keyColumn: "ID_Account_Role",
                 keyValue: (byte)4);
-
-            migrationBuilder.DropColumn(
-                name: "ID_Pickup_Point",
-                table: "Users");
 
             migrationBuilder.DropColumn(
                 name: "Holds_Quota",

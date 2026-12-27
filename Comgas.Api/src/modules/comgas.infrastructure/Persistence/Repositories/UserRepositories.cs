@@ -6,8 +6,10 @@ namespace Comgas.Infrastructure.Persistence.Repositories;
 
 public sealed class UserRepository(ComgasDbContext context) : EfRepository<User>(context), IUserRepository
 {
+    protected override IQueryable<User> Query => Set.Include("_pickupPoints");
+
     public Task<User?> FindByEmail(string email, CancellationToken cancellationToken) =>
-        Set.FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
+        Query.FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
 
     public Task<bool> AnyAdministrator(CancellationToken cancellationToken) =>
         Set.AnyAsync(user => user.Role == AccountRole.Administrator, cancellationToken);

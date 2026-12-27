@@ -1,4 +1,5 @@
 using Comgas.Application.Business.Accounts.Management;
+using Comgas.Application.Business.Orders.Management;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Locations;
 using Comgas.Domain.Orders;
@@ -15,16 +16,17 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
     /// <summary>Una lista y no un array: EF no traduce Contains sobre un array (lo toma como ReadOnlySpan).</summary>
     internal static readonly List<OrderStatus> ClosedStatuses = [OrderStatus.Delivered, OrderStatus.Cancelled, OrderStatus.Refunded];
 
-    public async Task<CustomerSummaryPageDto> GetCustomers(GetCustomersQuery filter, Guid? pickupPointLimit, CancellationToken cancellationToken)
+    public async Task<CustomerSummaryPageDto> GetCustomers(GetCustomersQuery filter, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
         var contracts = context.Set<Contract>().AsNoTracking();
         var accounts = context.Set<User>().AsNoTracking().Where(user => user.Role == AccountRole.Customer);
         var holders = contracts.Where(contract => contract.OwnerUserId == null);
 
-        var visibleOrders = context.Set<Order>().AsNoTracking().Where(order => pickupPointLimit == null || order.PickupPointId == pickupPointLimit);
+        var visibleOrders = context.Set<Order>().AsNoTracking();
         if (pickupPointLimit is not null)
         {
+            visibleOrders = visibleOrders.Where(order => pickupPointLimit.Contains(order.PickupPointId));
             contracts = contracts.Where(contract => visibleOrders.Any(order => order.ContractId == contract.Id));
             accounts = accounts.Where(user => contracts.Any(contract => contract.OwnerUserId == user.Id));
             holders = contracts.Where(contract => contract.OwnerUserId == null);
@@ -108,7 +110,12 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
         await context.Set<User>().AsNoTracking()
             .Where(user => user.Role != AccountRole.Customer)
             .OrderBy(user => user.FullName).ThenBy(user => user.Id)
-            .Select(user => new StaffMemberDto(user.Id, user.Email, user.FullName, user.Role, user.IsActive, user.PasswordHash == null, user.IsTwoFactorEnabled, user.LastLoginAt, user.PickupPointId, context.Set<PickupPoint>().Where(point => point.Id == user.PickupPointId).Select(point => point.Name).FirstOrDefault()))
+            .Select(user => new StaffMemberDto(user.Id, user.Email, user.FullName, user.Role, user.IsActive, user.PasswordHash == null, user.IsTwoFactorEnabled, user.LastLoginAt,
+                context.Set<PickupPoint>()
+                    .Where(point => context.Set<ManagerPickupPoint>().Any(assigned => assigned.UserId == user.Id && assigned.PickupPointId == point.Id))
+                    .OrderBy(point => point.Name)
+                    .Select(point => new OrderPickupPointDto(point.Id, point.Name))
+                    .ToList()))
             .ToListAsync(cancellationToken);
 
     public async Task<ContractOrdersCount> CountOrders(Guid contractId, CancellationToken cancellationToken)

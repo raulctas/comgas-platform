@@ -86,13 +86,15 @@ public sealed class TestUpdateStaffMember : AccountManagementTesterBase<UpdateSt
         var municipality = new Municipality(Guid.CreateVersion7(), Guid.CreateVersion7(), "Cruces");
         municipality.Activate();
         var point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Monday, new TimeOnly(8, 0), new TimeOnly(12, 0))], [], 1, false));
-        GetMock<IPickupPointRepository>().Setup(points => points.GetById(point.Id, CancellationToken)).ReturnsAsync(point);
+        GetMock<IPickupPointRepository>().Setup(points => points.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync([point]);
 
-        await Sut.Handle(new UpdateStaffMemberCommand { UserId = Manager.Id, Email = Manager.Email, FullName = "Gestora", Role = UserRole.Manager, PickupPointId = point.Id }, CancellationToken);
+        await Sut.Handle(new UpdateStaffMemberCommand { UserId = Manager.Id, Email = Manager.Email, FullName = "Gestora", Role = UserRole.Manager, PickupPointIds = [point.Id] }, CancellationToken);
 
-        Assert.AreEqual(("Gestora", point.Id), (Manager.FullName, Manager.PickupPointId));
+        Assert.AreEqual(("Gestora", point.Id), (Manager.FullName, Manager.PickupPointIds.Single()));
         Assert.AreEqual(0, Emails.Count);
         VerifyRevoked(Manager, Times.Never());
+        await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(
+            new UpdateStaffMemberCommand { UserId = Manager.Id, Email = Manager.Email, FullName = "Gestora", Role = UserRole.Manager, PickupPointIds = [point.Id, Guid.CreateVersion7()] }, CancellationToken));
     }
 
     [TestMethod]

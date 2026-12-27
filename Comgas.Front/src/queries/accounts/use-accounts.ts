@@ -16,8 +16,8 @@ export interface CurrentUser {
   /** Teléfono y país del alta; los gestores no los tienen. */
   phone: string | null;
   countryId: string | null;
-  /** El punto de un gestor; sin él no ve ningún pedido. */
-  pickupPointId?: string | null;
+  /** Los puntos de un gestor; sin ninguno no ve pedidos. */
+  pickupPointIds?: string[];
 }
 
 /** El equipo: no usan la web pública, solo sus pedidos y sus datos. */

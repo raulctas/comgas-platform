@@ -143,13 +143,17 @@ const points = [
 ];
 
 /** Responde /accounts/me con el usuario y el resto con lo que diga el test. */
-const mockApi = (user: unknown, respond: (url: string, config?: unknown) => unknown) =>
+const mockApi = (
+  user: unknown,
+  respond: (url: string, config?: unknown) => unknown,
+  visiblePoints = points,
+) =>
   vi.spyOn(apiClient, 'get').mockImplementation(async (url: string, config?: unknown) => {
     if (url === '/accounts/me') {
       if (!user) throw new ApiError(401);
       return { data: user };
     }
-    if (url === '/management/orders/pickup-points') return { data: points };
+    if (url === '/management/orders/pickup-points') return { data: visiblePoints };
     return { data: await respond(url, config) };
   });
 
@@ -209,7 +213,7 @@ describe('ManagedOrders', () => {
     );
   });
 
-  it('un gestor no elige punto, y la dirección lo elige pero no cambia nada desde la lista', async () => {
+  it('un gestor filtra por punto si lleva varios, y la dirección siempre, pero no cambia nada desde la lista', async () => {
     const orders = () =>
       page([
         {
@@ -217,12 +221,18 @@ describe('ManagedOrders', () => {
           allowedStatuses: ['InWarehouse'],
         },
       ]);
-    mockApi(manager, orders);
-    const { unmount } = renderAt('/account/orders');
-    expect(await screen.findByRole('button', { name: /^Pasar a En almacén/ })).toBeInTheDocument();
-    expect(screen.queryByRole('combobox', { name: 'Punto de entrega' })).not.toBeInTheDocument();
-    unmount();
-    vi.restoreAllMocks();
+    for (const own of [points.slice(0, 1), points]) {
+      mockApi(manager, orders, own);
+      const { unmount } = renderAt('/account/orders');
+      expect(
+        await screen.findByRole('button', { name: /^Pasar a En almacén/ }),
+      ).toBeInTheDocument();
+      expect(screen.queryAllByRole('combobox', { name: 'Punto de entrega' })).toHaveLength(
+        own.length - 1,
+      );
+      unmount();
+      vi.restoreAllMocks();
+    }
 
     mockApi({ ...manager, role: 'AdministrativeDirector' }, orders);
     renderAt('/account/orders');

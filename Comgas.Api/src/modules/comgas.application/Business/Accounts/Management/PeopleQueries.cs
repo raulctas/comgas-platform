@@ -8,7 +8,7 @@ namespace Comgas.Application.Business.Accounts.Management;
 
 /// <summary>
 /// GET ~/management/customers: los clientes por nombre. Un cliente es una cuenta con sus contratos, o el titular de un
-/// contrato que no está en ninguna cuenta. Un gestor solo ve a los que tienen algún pedido en su punto.
+/// contrato que no está en ninguna cuenta. Un gestor solo ve a los que tienen algún pedido en sus puntos.
 /// </summary>
 public sealed record GetCustomersQuery : Query<CustomerSummaryPageDto>
 {
@@ -64,7 +64,7 @@ public sealed record CustomerSummaryDto(
 
 public sealed record CustomerSummaryPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<CustomerSummaryDto> Items);
 
-/// <summary>IsInvitationPending: todavía no ha creado su contraseña. PickupPointId: null si no es gestor, o si no tiene punto y no ve ningún pedido.</summary>
+/// <summary>IsInvitationPending: todavía no ha creado su contraseña. PickupPoints: los de un gestor; sin ninguno no ve pedidos.</summary>
 public sealed record StaffMemberDto(
     Guid UserId,
     string Email,
@@ -74,16 +74,15 @@ public sealed record StaffMemberDto(
     bool IsInvitationPending,
     bool IsTwoFactorEnabled,
     DateTime? LastLoginAt,
-    Guid? PickupPointId,
-    string? PickupPointName);
+    IReadOnlyList<OrderPickupPointDto> PickupPoints);
 
 /// <summary>Los pedidos de un contrato. Pending: los abiertos y los cancelados con dinero por devolver.</summary>
 public sealed record ContractOrdersCount(int Total, int Pending);
 
 public interface IPeopleReadRepository
 {
-    /// <summary>Con pickupPointLimit, solo los que tienen algún pedido en ese punto, y solo cuenta esos pedidos.</summary>
-    Task<CustomerSummaryPageDto> GetCustomers(GetCustomersQuery filter, Guid? pickupPointLimit, CancellationToken cancellationToken);
+    /// <summary>Con pickupPointLimit, solo los que tienen algún pedido en esos puntos, y solo cuenta esos pedidos.</summary>
+    Task<CustomerSummaryPageDto> GetCustomers(GetCustomersQuery filter, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<StaffMemberDto>> GetStaffMembers(CancellationToken cancellationToken);
 

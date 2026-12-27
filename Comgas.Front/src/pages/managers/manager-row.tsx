@@ -57,7 +57,7 @@ export const ManagerRow = ({
           </span>
           <span className={styles.muted}>
             {t(`managers.roles.${manager.role}`)}
-            {manager.pickupPoint && ` · ${manager.pickupPoint.name}`}
+            {manager.pickupPoints.map(({ name: point }) => ` · ${point}`)}
             {' · '}
             {manager.lastLoginAt
               ? t('managers.lastLogin', {
@@ -66,7 +66,7 @@ export const ManagerRow = ({
               : t('managers.neverLoggedIn')}
             {manager.isTwoFactorEnabled && ` · ${t('managers.twoFactor')}`}
           </span>
-          {manager.role === 'Manager' && !manager.pickupPoint && (
+          {manager.role === 'Manager' && manager.pickupPoints.length === 0 && (
             <span className={styles.warning}>{t('managers.withoutPoint')}</span>
           )}
         </div>

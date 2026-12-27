@@ -552,7 +552,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Pedidos por estado, con búsqueda por código de reserva, número de contrato, nombre o teléfono del titular. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Pedidos por estado, con búsqueda por código de reserva, número de contrato, nombre o teléfono del titular. */
     get: operations['getOrdersByFilters'];
     put?: never;
     post?: never;
@@ -569,7 +569,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea. */
     get: operations['getOrderStatusCounts'];
     put?: never;
     post?: never;
@@ -586,7 +586,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Los puntos con algún pedido, también los cerrados, para filtrar el listado. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Los puntos con algún pedido, también los cerrados, para filtrar el listado. */
     get: operations['getOrderPickupPoints'];
     put?: never;
     post?: never;
@@ -654,7 +654,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Trae el carné y el teléfono del titular; cada lectura queda en el registro de la API con el usuario que la hace. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Trae el carné y el teléfono del titular; cada lectura queda en el registro de la API con el usuario que la hace. */
     get: operations['getManagedOrderByReservationCode'];
     put?: never;
     post?: never;
@@ -673,7 +673,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager (solo los de su punto; los demás, 404) o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual). */
+    /** @description Rol: Manager (solo los de sus puntos; los demás, 404) o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual). */
     post: operations['changeOrderStatus'];
     delete?: never;
     options?: never;
@@ -758,7 +758,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager (solo los de su punto; los demás, 404) o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido. */
+    /** @description Rol: Manager (solo los de sus puntos; los demás, 404) o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido. */
     post: operations['registerOrderContactAttempt'];
     delete?: never;
     options?: never;
@@ -775,7 +775,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Rol: Manager (solo los de su punto; los demás, 404) o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS. */
+    /** @description Rol: Manager (solo los de sus puntos; los demás, 404) o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS. */
     post: operations['addOrderNote'];
     delete?: never;
     options?: never;
@@ -1185,7 +1185,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager (solo quienes tienen algún pedido en su punto, y solo cuenta esos pedidos) o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo. */
+    /** @description Rol: Manager (solo quienes tienen algún pedido en sus puntos, y solo cuenta esos pedidos) o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo. */
     get: operations['getCustomers'];
     put?: never;
     /** @description Rol: Administrator. Crea la cuenta sin contraseña y envía account.invite, con un enlace de 48 horas para crearla. Duplicated si el correo ya tiene cuenta. */
@@ -1629,8 +1629,8 @@ export interface components {
       phone?: string | null;
       /** @description País del alta del cliente; los gestores no tienen */
       countryId?: string | null;
-      /** @description El punto de un gestor; null en los demás y en un gestor sin punto */
-      pickupPointId?: components['schemas']['Guid'] | null;
+      /** @description Los puntos de un gestor; vacío en los demás y en un gestor sin puntos */
+      pickupPointIds?: components['schemas']['Guid'][];
     };
     UpdateCustomerProfileCommand: {
       fullName: string;
@@ -2423,9 +2423,8 @@ export interface components {
       isTwoFactorEnabled: boolean;
       /** Format: date-time */
       lastLoginAt?: string | null;
-      /** @description El punto que lleva un gestor; null en los demás y en un gestor sin punto, que no ve ningún pedido */
-      pickupPointId?: components['schemas']['Guid'] | null;
-      pickupPointName?: string | null;
+      /** @description Los puntos que lleva un gestor; vacío en los demás y en un gestor sin puntos, que no ve ningún pedido */
+      pickupPoints: components['schemas']['OrderPickupPointDto'][];
     };
     InviteStaffMemberCommand: {
       /** Format: email */
@@ -2434,8 +2433,8 @@ export interface components {
       /** @enum {string} */
       role: 'Manager' | 'Administrator' | 'AdministrativeDirector';
       languageCode: components['schemas']['LanguageCode'];
-      /** @description Obligatorio en un gestor; sin efecto en los demás */
-      pickupPointId?: components['schemas']['Guid'] | null;
+      /** @description Al menos uno en un gestor; sin efecto en los demás. Un punto puede tener varios gestores */
+      pickupPointIds?: components['schemas']['Guid'][];
     };
     UpdateStaffMemberCommand: {
       /** Format: email */
@@ -2443,8 +2442,8 @@ export interface components {
       fullName: string;
       /** @enum {string} */
       role: 'Manager' | 'Administrator' | 'AdministrativeDirector';
-      /** @description Obligatorio en un gestor; sin efecto en los demás */
-      pickupPointId?: components['schemas']['Guid'] | null;
+      /** @description Al menos uno en un gestor; sin efecto en los demás. Un punto puede tener varios gestores */
+      pickupPointIds?: components['schemas']['Guid'][];
     };
     ProcessIssueDto: {
       /** @enum {string} */

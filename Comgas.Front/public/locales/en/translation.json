@@ -1589,7 +1589,7 @@
     "notFound": "Nobody matches those filters.",
     "you": "you",
     "role": "Role",
-    "roleHint": "A manager handles the orders of their point. The administrative director sets the quotas and checks sales and orders. An administrator manages everything.",
+    "roleHint": "A manager handles the orders of their points. The administrative director sets the quotas and checks sales and orders. An administrator manages everything.",
     "roles": {
       "Manager": "Manager",
       "Administrator": "Administrator",
@@ -1597,9 +1597,10 @@
     },
     "emailHint": "They sign in with it.",
     "twoFactor": "Two-factor authentication on",
-    "point": "Pickup point",
-    "pointHint": "They will only see the orders and customers of this point.",
-    "choosePoint": "Choose a point",
+    "points": "Pickup points",
+    "pointsHint": "They will only see the orders and customers of the points you tick. A point can have several managers.",
+    "pointsError": "We could not load the points. Reload the page.",
+    "choosePoint": "Tick at least one pickup point.",
     "withoutPoint": "No pickup point: they cannot see any order."
   },
   "people": {

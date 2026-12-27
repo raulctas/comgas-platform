@@ -177,10 +177,10 @@ public sealed record UpdateStaffMemberCommand : Command, IValidatableObject
     [AllowedValues(UserRole.Manager, UserRole.Administrator, UserRole.AdministrativeDirector)]
     public required UserRole Role { get; init; }
 
-    /// <summary>El punto que lleva; obligatorio en un gestor y sin efecto en los demás.</summary>
-    public Guid? PickupPointId { get; init; }
+    /// <summary>Los puntos que lleva; al menos uno en un gestor y sin efecto en los demás.</summary>
+    public IReadOnlyList<Guid> PickupPointIds { get; init; } = [];
 
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => StaffPickupPoint.Validate(Role, PickupPointId);
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => StaffPickupPoints.Validate(Role, PickupPointIds);
 }
 
 public sealed class UpdateStaffMemberCommandHandler(
@@ -205,7 +205,7 @@ public sealed class UpdateStaffMemberCommandHandler(
 
         user.Rename(command.FullName);
         user.ChangeRole(command.Role.ToStaffRole());
-        await StaffPickupPoint.Assign(user, command.PickupPointId, pickupPoints, cancellationToken);
+        await StaffPickupPoints.Assign(user, command.PickupPointIds, pickupPoints, cancellationToken);
         var emailChanged = user.Email != User.NormalizeEmail(command.Email);
         if (emailChanged)
         {

@@ -86,7 +86,7 @@ describe('StaffDashboard', () => {
     unmount();
     vi.restoreAllMocks();
 
-    renderDashboard({ ...manager, pickupPointId: 'p-1' }, data);
+    renderDashboard({ ...manager, pickupPointIds: ['p-1'] }, data);
     expect(await screen.findByText('Hola, Perucho')).toBeInTheDocument();
     expect(screen.queryByText('Todavía no tienes un punto de entrega')).not.toBeInTheDocument();
   });

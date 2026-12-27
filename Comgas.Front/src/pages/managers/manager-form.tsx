@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import type { Manager, StaffRole } from 'interfaces/people';
@@ -35,8 +36,9 @@ export const ManagerForm = ({
     fullName: manager?.fullName ?? '',
     email: manager?.email ?? '',
     role: manager?.role ?? ('Manager' as StaffRole),
-    pickupPointId: manager?.pickupPoint?.id ?? '',
   });
+  const [pointIds, setPointIds] = useState(manager?.pickupPoints.map(({ id }) => id) ?? []);
+  const [isPointMissing, setIsPointMissing] = useState(false);
   const [languageCode, setLanguageCode] = useState('es');
   const set = (field: keyof typeof form) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -46,13 +48,17 @@ export const ManagerForm = ({
       className={`${styles.changeForm} ${styles.personForm}`}
       onSubmit={(event) => {
         event.preventDefault();
+        if (form.role === 'Manager' && pointIds.length === 0) {
+          setIsPointMissing(true);
+          return;
+        }
         const fullName = form.fullName.trim();
         save.mutate(
           {
             ...form,
             fullName,
             email: form.email.trim(),
-            pickupPointId: form.role === 'Manager' ? form.pickupPointId : null,
+            pickupPointIds: form.role === 'Manager' ? pointIds : [],
             ...(!manager && { languageCode }),
           },
           { onSuccess: () => onSaved(fullName) },
@@ -88,15 +94,25 @@ export const ManagerForm = ({
         />
       )}
       {form.role === 'Manager' && (
-        <SelectField
-          label={t('managers.point')}
-          hint={t('managers.pointHint')}
-          placeholder={t('managers.choosePoint')}
-          required
-          options={(points.data ?? []).map(({ id, name }) => ({ value: id, label: name }))}
-          value={form.pickupPointId}
-          onChange={set('pickupPointId')}
-        />
+        <fieldset className={styles.points}>
+          <legend>{t('managers.points')}</legend>
+          <p className={styles.muted}>{t('managers.pointsHint')}</p>
+          {points.isError && <Alert variant="error">{t('managers.pointsError')}</Alert>}
+          {(points.data ?? []).map(({ id, name }) => (
+            <CheckboxField
+              key={id}
+              label={name}
+              checked={pointIds.includes(id)}
+              onChange={({ target }) => {
+                setIsPointMissing(false);
+                setPointIds((current) =>
+                  target.checked ? [...current, id] : current.filter((point) => point !== id),
+                );
+              }}
+            />
+          ))}
+          {isPointMissing && <Alert variant="error">{t('managers.choosePoint')}</Alert>}
+        </fieldset>
       )}
       {!manager && (
         <SelectField

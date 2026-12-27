@@ -648,7 +648,7 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getOrdersByFilters
-      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Pedidos por estado, con búsqueda por código de reserva, número de contrato, nombre o teléfono del titular.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Pedidos por estado, con búsqueda por código de reserva, número de contrato, nombre o teléfono del titular.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/Statuses'
@@ -697,7 +697,7 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getOrderStatusCounts
-      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea.'
       security: [session: []]
       responses:
         '200':
@@ -714,7 +714,7 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getOrderPickupPoints
-      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Los puntos con algún pedido, también los cerrados, para filtrar el listado.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Los puntos con algún pedido, también los cerrados, para filtrar el listado.'
       security: [session: []]
       responses:
         '200':
@@ -797,7 +797,7 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getManagedOrderByReservationCode
-      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de su punto. Trae el carné y el teléfono del titular; cada lectura queda en el registro de la API con el usuario que la hace.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Trae el carné y el teléfono del titular; cada lectura queda en el registro de la API con el usuario que la hace.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -815,7 +815,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: changeOrderStatus
-      description: 'Rol: Manager (solo los de su punto; los demás, 404) o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual).'
+      description: 'Rol: Manager (solo los de sus puntos; los demás, 404) o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual).'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -918,7 +918,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: registerOrderContactAttempt
-      description: 'Rol: Manager (solo los de su punto; los demás, 404) o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido.'
+      description: 'Rol: Manager (solo los de sus puntos; los demás, 404) o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -938,7 +938,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: addOrderNote
-      description: 'Rol: Manager (solo los de su punto; los demás, 404) o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS.'
+      description: 'Rol: Manager (solo los de sus puntos; los demás, 404) o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -1522,7 +1522,7 @@ paths:
     get:
       tags: [Management - Customers]
       operationId: getCustomers
-      description: 'Rol: Manager (solo quienes tienen algún pedido en su punto, y solo cuenta esos pedidos) o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo.'
+      description: 'Rol: Manager (solo quienes tienen algún pedido en sus puntos, y solo cuenta esos pedidos) o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/Search'
@@ -2219,9 +2219,10 @@ components:
         isEmailConfirmed: {type: boolean}
         phone: {type: [string, 'null'], description: Del alta del cliente; los gestores no tienen}
         countryId: {type: [string, 'null'], description: País del alta del cliente; los gestores no tienen}
-        pickupPointId:
-          description: El punto de un gestor; null en los demás y en un gestor sin punto
-          oneOf: [{$ref: '#/components/schemas/Guid'}, {type: 'null'}]
+        pickupPointIds:
+          description: Los puntos de un gestor; vacío en los demás y en un gestor sin puntos
+          type: array
+          items: {$ref: '#/components/schemas/Guid'}
     UpdateCustomerProfileCommand:
       type: object
       required: [fullName, countryId, languageCode]
@@ -3233,7 +3234,7 @@ components:
         items: {type: array, items: {$ref: '#/components/schemas/CustomerSummaryDto'}}
     StaffMemberDto:
       type: object
-      required: [userId, email, fullName, role, isActive, isInvitationPending, isTwoFactorEnabled]
+      required: [userId, email, fullName, role, isActive, isInvitationPending, isTwoFactorEnabled, pickupPoints]
       properties:
         userId: {$ref: '#/components/schemas/Guid'}
         email: {type: string}
@@ -3243,10 +3244,10 @@ components:
         isInvitationPending: {type: boolean, description: Todavía no ha creado su contraseña}
         isTwoFactorEnabled: {type: boolean}
         lastLoginAt: {type: [string, 'null'], format: date-time}
-        pickupPointId:
-          description: El punto que lleva un gestor; null en los demás y en un gestor sin punto, que no ve ningún pedido
-          oneOf: [{$ref: '#/components/schemas/Guid'}, {type: 'null'}]
-        pickupPointName: {type: [string, 'null']}
+        pickupPoints:
+          description: Los puntos que lleva un gestor; vacío en los demás y en un gestor sin puntos, que no ve ningún pedido
+          type: array
+          items: {$ref: '#/components/schemas/OrderPickupPointDto'}
     InviteStaffMemberCommand:
       type: object
       required: [email, fullName, role, languageCode]
@@ -3255,9 +3256,10 @@ components:
         fullName: {type: string, minLength: 2, maxLength: 120}
         role: {type: string, enum: [Manager, Administrator, AdministrativeDirector]}
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
-        pickupPointId:
-          description: Obligatorio en un gestor; sin efecto en los demás
-          oneOf: [{$ref: '#/components/schemas/Guid'}, {type: 'null'}]
+        pickupPointIds:
+          description: Al menos uno en un gestor; sin efecto en los demás. Un punto puede tener varios gestores
+          type: array
+          items: {$ref: '#/components/schemas/Guid'}
     UpdateStaffMemberCommand:
       type: object
       required: [email, fullName, role]
@@ -3265,9 +3267,10 @@ components:
         email: {type: string, format: email, maxLength: 254}
         fullName: {type: string, minLength: 2, maxLength: 120}
         role: {type: string, enum: [Manager, Administrator, AdministrativeDirector]}
-        pickupPointId:
-          description: Obligatorio en un gestor; sin efecto en los demás
-          oneOf: [{$ref: '#/components/schemas/Guid'}, {type: 'null'}]
+        pickupPointIds:
+          description: Al menos uno en un gestor; sin efecto en los demás. Un punto puede tener varios gestores
+          type: array
+          items: {$ref: '#/components/schemas/Guid'}
     ProcessIssueDto:
       type: object
       required: [kind, occurredAt, correlationId, canRetry]

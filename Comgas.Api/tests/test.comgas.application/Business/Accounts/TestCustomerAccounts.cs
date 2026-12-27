@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using AutoFixture;
 using Comgas.Application.Business.Accounts;
 using Comgas.Application.Business.Contracts;
@@ -21,7 +20,7 @@ internal static class CustomerAccount
 {
     public static User Create()
     {
-        var user = (User)RuntimeHelpers.GetUninitializedObject(typeof(User));
+        var user = (User)Activator.CreateInstance(typeof(User), nonPublic: true)!;
         Set(user, nameof(User.Id), Guid.CreateVersion7());
         Set(user, nameof(User.Email), "ana@example.com");
         Set(user, nameof(User.FullName), "Ana Payer");

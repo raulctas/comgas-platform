@@ -1536,7 +1536,7 @@
     "refundPendingManagerLead": "Pedidos cancelados que ya estaban pagados. Un administrador tiene que devolver el dinero.",
     "viewRefundPending": "Ver todos los que faltan por devolver",
     "noPointTitle": "Todavía no tienes un punto de entrega",
-    "noPointText": "Verás los pedidos cuando un administrador te asigne el tuyo."
+    "noPointText": "Verás los pedidos cuando un administrador te asigne uno."
   },
   "customers": {
     "mine": "Mis clientes",
@@ -1585,7 +1585,7 @@
     "notFound": "No hay nadie con esos filtros.",
     "you": "tú",
     "role": "Rol",
-    "roleHint": "Un gestor lleva los pedidos de su punto. La directora administrativa pone los cupos y consulta las ventas y los pedidos. Un administrador lo gestiona todo.",
+    "roleHint": "Un gestor lleva los pedidos de sus puntos. La directora administrativa pone los cupos y consulta las ventas y los pedidos. Un administrador lo gestiona todo.",
     "roles": {
       "Manager": "Gestor",
       "Administrator": "Administrador",
@@ -1593,9 +1593,10 @@
     },
     "emailHint": "Es con lo que entra.",
     "twoFactor": "Doble factor activado",
-    "point": "Punto de entrega",
-    "pointHint": "Solo verá los pedidos y los clientes de este punto.",
-    "choosePoint": "Elige un punto",
+    "points": "Puntos de entrega",
+    "pointsHint": "Solo verá los pedidos y los clientes de los puntos que marques. Un punto puede tener varios gestores.",
+    "pointsError": "No hemos podido cargar los puntos. Recarga la página.",
+    "choosePoint": "Marca al menos un punto de entrega.",
     "withoutPoint": "Sin punto de entrega: no ve ningún pedido."
   },
   "people": {

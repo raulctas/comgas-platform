@@ -43,8 +43,8 @@ public interface IAccountLinks
     string EmailConfirmationUrl(Guid userId, string token);
 }
 
-/// <param name="PickupPointId">El punto de un gestor; null en los demás y en un gestor sin punto, que no ve ningún pedido.</param>
-public sealed record CurrentUserDto(Guid UserId, string Email, string FullName, UserRole Role, bool IsTwoFactorEnabled, bool TwoFactorSetupRequired, string LanguageCode, bool IsEmailConfirmed, string? Phone, string? CountryId, Guid? PickupPointId);
+/// <param name="PickupPointIds">Los puntos de un gestor; vacío en los demás y en un gestor sin puntos, que no ve ningún pedido.</param>
+public sealed record CurrentUserDto(Guid UserId, string Email, string FullName, UserRole Role, bool IsTwoFactorEnabled, bool TwoFactorSetupRequired, string LanguageCode, bool IsEmailConfirmed, string? Phone, string? CountryId, IReadOnlyList<Guid> PickupPointIds);
 
 public sealed record TwoFactorSetupDto(string Secret, string ProvisioningUri);
 
@@ -72,5 +72,5 @@ public static class AccountRoles
         };
 
     public static CurrentUserDto ToDto(this User user, bool setupRequired) =>
-        new(user.Id, user.Email, user.FullName, user.Role.ToUserRole(), user.IsTwoFactorEnabled, setupRequired, user.LanguageCode, user.IsEmailConfirmed, user.Phone, user.CountryId, user.PickupPointId);
+        new(user.Id, user.Email, user.FullName, user.Role.ToUserRole(), user.IsTwoFactorEnabled, setupRequired, user.LanguageCode, user.IsEmailConfirmed, user.Phone, user.CountryId, user.PickupPointIds);
 }

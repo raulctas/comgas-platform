@@ -46,8 +46,8 @@ public sealed record ManagedContractDto(
 
 public interface IManagedContractReadRepository
 {
-    /// <summary>Con pickupPointLimit, solo si tiene algún pedido en ese punto, y solo cuenta esos pedidos.</summary>
-    Task<ManagedContractDto?> Find(ContractNumber number, Guid? pickupPointLimit, CancellationToken cancellationToken);
+    /// <summary>Con pickupPointLimit, solo si tiene algún pedido en esos puntos, y solo cuenta esos pedidos.</summary>
+    Task<ManagedContractDto?> Find(ContractNumber number, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -176,7 +176,7 @@ public sealed class ChangeContractStatusCommandHandler(
     }
 }
 
-/// <summary>Un gestor solo ve y cambia los contratos con algún pedido en su punto: los demás, 404.</summary>
+/// <summary>Un gestor solo ve y cambia los contratos con algún pedido en sus puntos: los demás, 404.</summary>
 public sealed class ManagedContractAccess(IContractRepository contracts, IManagedContractReadRepository readContracts, ManagedOrderAccess orders)
 {
     public async Task<ManagedContractDto> Read(string contractNumber, CancellationToken cancellationToken) =>

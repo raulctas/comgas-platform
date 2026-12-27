@@ -4374,6 +4374,67 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                     b.ToTable("SalesQuotaChanges");
                 });
 
+            modelBuilder.Entity("Comgas.Domain.Users.ManagerPickupPoint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Manager_Pickup_Point");
+
+                    b.Property<sbyte?>("ActiveUniqueMarker")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tinyint")
+                        .HasColumnName("Active_Unique_Marker")
+                        .HasComputedColumnSql("IF(`Deleted` = 0, 1, NULL)", true);
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Created_At");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Created_By");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("Deleted");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Deleted_At");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Deleted_By");
+
+                    b.Property<Guid>("PickupPointId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_Pickup_Point");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Updated_At");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("Updated_By");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ID_User");
+
+                    b.HasKey("Id")
+                        .HasName("PK_ManagerPickupPoints");
+
+                    b.HasIndex("PickupPointId")
+                        .HasDatabaseName("IDX_ManagerPickupPoints_ID_Pickup_Point");
+
+                    b.HasIndex("UserId", "PickupPointId", "ActiveUniqueMarker")
+                        .IsUnique()
+                        .HasDatabaseName("UK_ManagerPickupPoints_ID_User_ID_Pickup_Point");
+
+                    b.ToTable("ManagerPickupPoints");
+                });
+
             modelBuilder.Entity("Comgas.Domain.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4486,10 +4547,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)")
                         .HasColumnName("Phone");
 
-                    b.Property<Guid?>("PickupPointId")
-                        .HasColumnType("binary(16)")
-                        .HasColumnName("ID_Pickup_Point");
-
                     b.Property<byte>("Role")
                         .HasColumnType("tinyint unsigned")
                         .HasColumnName("ID_Account_Role");
@@ -4527,9 +4584,6 @@ namespace Comgas.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("PK_Users");
-
-                    b.HasIndex("PickupPointId")
-                        .HasDatabaseName("IDX_Users_ID_Pickup_Point");
 
                     b.HasIndex("Role")
                         .HasDatabaseName("IDX_Users_ID_Account_Role");
@@ -4957,14 +5011,25 @@ namespace Comgas.Infrastructure.Persistence.Migrations
                         .HasConstraintName("FK_SalesQuotaChanges_SalesQuotas");
                 });
 
-            modelBuilder.Entity("Comgas.Domain.Users.User", b =>
+            modelBuilder.Entity("Comgas.Domain.Users.ManagerPickupPoint", b =>
                 {
                     b.HasOne("Comgas.Domain.PickupPoints.PickupPoint", null)
                         .WithMany()
                         .HasForeignKey("PickupPointId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .HasConstraintName("FK_Users_PickupPoints");
+                        .IsRequired()
+                        .HasConstraintName("FK_ManagerPickupPoints_PickupPoints");
 
+                    b.HasOne("Comgas.Domain.Users.User", null)
+                        .WithMany("_pickupPoints")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ManagerPickupPoints_Users");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Users.User", b =>
+                {
                     b.HasOne("Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations.EnumerationRow<Comgas.Domain.Users.AccountRole>", null)
                         .WithMany()
                         .HasForeignKey("Role")
@@ -5012,6 +5077,11 @@ namespace Comgas.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Comgas.Domain.Sales.SalesQuota", b =>
                 {
                     b.Navigation("Changes");
+                });
+
+            modelBuilder.Entity("Comgas.Domain.Users.User", b =>
+                {
+                    b.Navigation("_pickupPoints");
                 });
 #pragma warning restore 612, 618
         }

@@ -29,6 +29,8 @@ public sealed class User : AggregateRoot, IHasRowVersion
     public const int MaxFailedAttempts = 5;
     public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
+    private readonly List<ManagerPickupPoint> _pickupPoints = [];
+
     /// <summary>Para EF Core.</summary>
     private User()
     {
@@ -85,8 +87,8 @@ public sealed class User : AggregateRoot, IHasRowVersion
     /// <summary>Invitado que todavía no ha creado su contraseña.</summary>
     public bool IsInvitationPending => PasswordHash is null;
 
-    /// <summary>El punto de entrega de un gestor: solo ve sus pedidos. null en los demás, y en un gestor al que no se le ha puesto todavía.</summary>
-    public Guid? PickupPointId { get; private set; }
+    /// <summary>Los puntos de entrega de un gestor: solo ve sus pedidos. Vacío en los demás, y en un gestor al que no se le han puesto todavía.</summary>
+    public IReadOnlyList<Guid> PickupPointIds => [.. _pickupPoints.Where(point => !point.Deleted).Select(point => point.PickupPointId)];
 
     public bool IsStaff => Role != AccountRole.Customer;
 
@@ -344,19 +346,36 @@ public sealed class User : AggregateRoot, IHasRowVersion
         Role = role;
         if (role != AccountRole.Manager)
         {
-            PickupPointId = null;
+            SetPickupPoints([]);
         }
     }
 
-    /// <summary>El punto que lleva un gestor.</summary>
-    public void AssignToPickupPoint(Guid pickupPointId)
+    /// <summary>Los puntos que lleva un gestor, uno o varios. Un punto puede tener varios gestores.</summary>
+    public void AssignToPickupPoints(IReadOnlyCollection<Guid> pickupPointIds)
     {
+        ArgumentNullException.ThrowIfNull(pickupPointIds);
         if (Role != AccountRole.Manager)
         {
-            throw new InvalidOperationException("Only managers have a pickup point.");
+            throw new InvalidOperationException("Only managers have pickup points.");
         }
 
-        PickupPointId = pickupPointId;
+        SetPickupPoints([.. pickupPointIds.Distinct()]);
+    }
+
+    protected override IEnumerable<IEntity> GetChildEntities() => _pickupPoints;
+
+    private void SetPickupPoints(IReadOnlyList<Guid> wanted)
+    {
+        foreach (var current in _pickupPoints)
+        {
+            if (!current.Deleted && !wanted.Contains(current.PickupPointId))
+            {
+                current.Delete();
+            }
+        }
+
+        var kept = PickupPointIds;
+        _pickupPoints.AddRange(wanted.Where(id => !kept.Contains(id)).Select(id => new ManagerPickupPoint(Id, id)));
     }
 
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));

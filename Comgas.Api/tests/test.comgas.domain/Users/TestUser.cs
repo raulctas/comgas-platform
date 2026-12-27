@@ -171,15 +171,18 @@ public sealed class TestUser
     public void OnlyStaffRolesChangeAndDeactivationKeepsTheUser()
     {
         var user = Staff();
-        var pointId = Guid.CreateVersion7();
-        user.AssignToPickupPoint(pointId);
+        var (first, second, third) = (Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7());
+        user.AssignToPickupPoints([first, second, first]);
         user.ChangeRole(AccountRole.Manager);
-        Assert.AreEqual(pointId, user.PickupPointId);
+        CollectionAssert.AreEquivalent(new[] { first, second }, user.PickupPointIds.ToArray());
+        user.AssignToPickupPoints([second, third]);
+        user.AssignToPickupPoints([second, third]);
+        CollectionAssert.AreEquivalent(new[] { second, third }, user.PickupPointIds.ToArray());
 
         user.ChangeRole(AccountRole.Administrator);
         user.Deactivate();
-        Assert.IsNull(user.PickupPointId, "Solo los gestores tienen punto.");
-        Assert.ThrowsException<InvalidOperationException>(() => user.AssignToPickupPoint(pointId));
+        Assert.AreEqual(0, user.PickupPointIds.Count, "Solo los gestores tienen puntos.");
+        Assert.ThrowsException<InvalidOperationException>(() => user.AssignToPickupPoints([first]));
 
         Assert.AreEqual(AccountRole.Administrator, user.Role);
         Assert.IsFalse(user.IsActive);

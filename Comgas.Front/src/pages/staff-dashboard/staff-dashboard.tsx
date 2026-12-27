@@ -171,7 +171,7 @@ const Dashboard = () => {
           {t('deliverOrder.title')}
         </ButtonLink>
       </header>
-      {user.data?.role === 'Manager' && !user.data.pickupPointId && (
+      {user.data?.role === 'Manager' && !user.data.pickupPointIds?.length && (
         <Alert variant="warning" title={t('staffDashboard.noPointTitle')}>
           {t('staffDashboard.noPointText')}
         </Alert>

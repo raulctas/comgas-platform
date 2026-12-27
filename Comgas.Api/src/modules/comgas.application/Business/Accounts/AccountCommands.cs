@@ -275,32 +275,41 @@ public sealed record InviteStaffMemberCommand : Command<Guid>, IValidatableObjec
     [AllowedValues(UserRole.Manager, UserRole.Administrator, UserRole.AdministrativeDirector)]
     public required UserRole Role { get; init; }
 
-    /// <summary>El punto que lleva; obligatorio en un gestor y sin efecto en los demás.</summary>
-    public Guid? PickupPointId { get; init; }
+    /// <summary>Los puntos que lleva; al menos uno en un gestor y sin efecto en los demás.</summary>
+    public IReadOnlyList<Guid> PickupPointIds { get; init; } = [];
 
     [Required, RegularExpression("^(es|en)$")]
     public string LanguageCode { get; init; } = EmailLanguage.Spanish;
 
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => StaffPickupPoint.Validate(Role, PickupPointId);
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => StaffPickupPoints.Validate(Role, PickupPointIds);
 }
 
-/// <summary>El punto de entrega de un gestor, al darlo de alta o cambiar sus datos.</summary>
-internal static class StaffPickupPoint
+/// <summary>Los puntos de entrega de un gestor, al darlo de alta o cambiar sus datos.</summary>
+internal static class StaffPickupPoints
 {
-    public static IEnumerable<ValidationResult> Validate(UserRole role, Guid? pickupPointId)
+    public static IEnumerable<ValidationResult> Validate(UserRole role, IReadOnlyList<Guid> pickupPointIds)
     {
-        if (role == UserRole.Manager && pickupPointId is null)
+        if (role == UserRole.Manager && pickupPointIds.Count == 0)
         {
-            yield return new ValidationResult("A manager needs a pickup point.", ["PickupPointId"]);
+            yield return new ValidationResult("A manager needs a pickup point.", ["PickupPointIds"]);
         }
     }
 
-    public static async Task Assign(User user, Guid? pickupPointId, IPickupPointRepository pickupPoints, CancellationToken cancellationToken)
+    /// <summary>NotFoundException si alguno no existe.</summary>
+    public static async Task Assign(User user, IReadOnlyList<Guid> pickupPointIds, IPickupPointRepository pickupPoints, CancellationToken cancellationToken)
     {
-        if (user.Role == AccountRole.Manager)
+        if (user.Role != AccountRole.Manager)
         {
-            user.AssignToPickupPoint((await pickupPoints.GetById(pickupPointId!.Value, cancellationToken)).Id);
+            return;
         }
+
+        var found = (await pickupPoints.GetByIds(pickupPointIds, cancellationToken)).Select(point => point.Id).ToList();
+        if (pickupPointIds.Except(found).ToList() is { Count: > 0 } missing)
+        {
+            throw new NotFoundException(nameof(PickupPoint), missing[0]);
+        }
+
+        user.AssignToPickupPoints(found);
     }
 }
 
@@ -321,7 +330,7 @@ public sealed class InviteStaffMemberCommandHandler(
         }
 
         var user = User.InviteStaff(command.Email, command.FullName, command.Role.ToStaffRole(), command.LanguageCode);
-        await StaffPickupPoint.Assign(user, command.PickupPointId, pickupPoints, cancellationToken);
+        await StaffPickupPoints.Assign(user, command.PickupPointIds, pickupPoints, cancellationToken);
         users.Insert(user);
         StaffInvitation.Queue(user, outboxEmails, links, clock);
         await UnitOfWork.CommitAsync(cancellationToken);

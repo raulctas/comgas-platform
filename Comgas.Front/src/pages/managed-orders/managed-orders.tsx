@@ -150,8 +150,8 @@ const OrdersList = () => {
           }))}
           onChange={(event) => goTo({ filter: event.target.value })}
         />
-        {/* Un gestor solo ve los de su punto. */}
-        {role !== 'Manager' && (
+        {/* Un gestor solo ve los de sus puntos: con uno, no hay nada que filtrar. */}
+        {(role !== 'Manager' || (points.data?.length ?? 0) > 1) && (
           <SelectField
             label={t('managedOrders.filters.point')}
             placeholder={t('managedOrders.filters.allPoints')}

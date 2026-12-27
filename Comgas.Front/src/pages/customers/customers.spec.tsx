@@ -68,8 +68,7 @@ const staff = [
     email: 'perucho@comgas.example',
     fullName: 'Perucho Pérez',
     role: 'Manager',
-    pickupPointId: 'pp-1',
-    pickupPointName: 'COMGAS Cruces',
+    pickupPoints: [{ pickupPointId: 'pp-1', name: 'COMGAS Cruces' }],
     isActive: true,
     isInvitationPending: false,
     isTwoFactorEnabled: false,
@@ -80,6 +79,7 @@ const staff = [
     email: 'nuevo@comgas.example',
     fullName: 'Nuevo Gestor',
     role: 'Manager',
+    pickupPoints: [],
     isActive: true,
     isInvitationPending: true,
     isTwoFactorEnabled: false,
@@ -90,6 +90,7 @@ const staff = [
     email: 'antiguo@comgas.example',
     fullName: 'Antiguo Gestor',
     role: 'Manager',
+    pickupPoints: [],
     isActive: false,
     isInvitationPending: false,
     isTwoFactorEnabled: false,
@@ -100,6 +101,7 @@ const staff = [
     email: 'admin@comgas.example',
     fullName: 'Una Administradora',
     role: 'Administrator',
+    pickupPoints: [],
     isActive: true,
     isInvitationPending: false,
     isTwoFactorEnabled: true,
@@ -353,17 +355,20 @@ describe('Managers', () => {
     await user.click(await screen.findByRole('button', { name: 'Añadir a una persona' }));
     await user.type(screen.getByRole('textbox', { name: /Nombre/ }), 'Gestor Dos');
     await user.type(screen.getByRole('textbox', { name: /Correo/ }), 'dos@comgas.example');
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: /Punto de entrega/ }),
-      'COMGAS Trinidad',
-    );
+    await user.click(screen.getByRole('button', { name: 'Añadir y enviar la invitación' }));
+    expect(screen.getByText('Marca al menos un punto de entrega.')).toBeInTheDocument();
+    expect(post).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole('checkbox', { name: 'COMGAS Cruces' }));
+    await user.click(screen.getByRole('checkbox', { name: 'COMGAS Trinidad' }));
+    await user.click(screen.getByRole('checkbox', { name: 'COMGAS Cruces' }));
+    await user.click(screen.getByRole('checkbox', { name: 'COMGAS Cruces' }));
     await user.click(screen.getByRole('button', { name: 'Añadir y enviar la invitación' }));
     expect(await screen.findByText(/^Gestor Dos: cuenta creada/)).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith('/management/staff-members', {
       fullName: 'Gestor Dos',
       email: 'dos@comgas.example',
       role: 'Manager',
-      pickupPointId: 'pp-2',
+      pickupPointIds: ['pp-2', 'pp-1'],
       languageCode: 'es',
     });
 
@@ -372,14 +377,14 @@ describe('Managers', () => {
       screen.getByRole('combobox', { name: /Rol/ }),
       'AdministrativeDirector',
     );
-    expect(screen.queryByRole('combobox', { name: /Punto de entrega/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Puntos de entrega' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('Nuevo Gestor: datos guardados.')).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith('/management/staff-members/m-2', {
       fullName: 'Nuevo Gestor',
       email: 'nuevo@comgas.example',
       role: 'AdministrativeDirector',
-      pickupPointId: null,
+      pickupPointIds: [],
     });
 
     await user.click(

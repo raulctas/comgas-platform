@@ -53,8 +53,8 @@ export interface Manager {
   email: string;
   role: StaffRole;
   status: ManagerStatus;
-  /** El punto de un gestor; null en los demás y en un gestor que todavía no lo tiene. */
-  pickupPoint: { id: string; name: string } | null;
+  /** Los puntos de un gestor; vacío en los demás y en un gestor que todavía no los tiene. */
+  pickupPoints: { id: string; name: string }[];
   isTwoFactorEnabled: boolean;
   lastLoginAt: string | null;
 }

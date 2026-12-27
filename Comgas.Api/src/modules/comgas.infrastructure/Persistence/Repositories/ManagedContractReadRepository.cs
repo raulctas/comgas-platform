@@ -11,16 +11,17 @@ namespace Comgas.Infrastructure.Persistence.Repositories;
 /// <summary>La ficha de un contrato en el panel, con sus cambios.</summary>
 public sealed class ManagedContractReadRepository(ComgasDbContext context) : IManagedContractReadRepository
 {
-    public async Task<ManagedContractDto?> Find(ContractNumber number, Guid? pickupPointLimit, CancellationToken cancellationToken)
+    public async Task<ManagedContractDto?> Find(ContractNumber number, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
     {
-        var orders = context.Set<Order>().Where(order => pickupPointLimit == null || order.PickupPointId == pickupPointLimit);
+        var seesAll = pickupPointLimit is null;
+        var orders = seesAll ? context.Set<Order>() : context.Set<Order>().Where(order => pickupPointLimit!.Contains(order.PickupPointId));
         var row = await (
             from contract in context.Set<Contract>().AsNoTracking()
             join municipality in context.Set<Municipality>().AsNoTracking() on contract.MunicipalityId equals (Guid?)municipality.Id into municipalities
             from municipality in municipalities.DefaultIfEmpty()
             join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id into provinces
             from province in provinces.DefaultIfEmpty()
-            where contract.Number == number && (pickupPointLimit == null || orders.Any(order => order.ContractId == contract.Id))
+            where contract.Number == number && (seesAll || orders.Any(order => order.ContractId == contract.Id))
             select new
             {
                 Contract = contract,

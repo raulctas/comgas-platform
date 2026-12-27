@@ -7,16 +7,16 @@ using Comgas.Domain.Users;
 namespace Comgas.Application.Business.Orders.Management;
 
 /// <summary>
-/// Qué pedidos ve quien usa el panel: un gestor, solo los de su punto de entrega (ninguno si no tiene punto); los demás,
+/// Qué pedidos ve quien usa el panel: un gestor, solo los de sus puntos de entrega (ninguno si no tiene); los demás,
 /// todos. Todo lo que lee o cambia un pedido desde el panel pasa por aquí. Se mira el punto en cada petición, para que un
 /// cambio valga al momento.
 /// </summary>
 public sealed class ManagedOrderAccess(IOrderRepository orders, IUserRepository users, IUserContextProvider currentUser)
 {
-    /// <summary>El único punto que ve; null si los ve todos.</summary>
-    public async Task<Guid?> GetPickupPointLimit(CancellationToken cancellationToken) =>
+    /// <summary>Los puntos que ve; null si los ve todos.</summary>
+    public async Task<IReadOnlyCollection<Guid>?> GetPickupPointLimit(CancellationToken cancellationToken) =>
         currentUser.Role == UserRole.Manager
-            ? (await users.GetById(currentUser.GetRequiredUserId(), cancellationToken)).PickupPointId ?? Guid.Empty
+            ? (await users.GetById(currentUser.GetRequiredUserId(), cancellationToken)).PickupPointIds
             : null;
 
     /// <summary>NotFoundException si no existe o es de otro punto.</summary>
@@ -24,7 +24,7 @@ public sealed class ManagedOrderAccess(IOrderRepository orders, IUserRepository 
     {
         var order = ReservationCode.TryParse(reservationCode, out var code) ? await orders.FindByReservationCode(code, cancellationToken) : null;
         var limit = await GetPickupPointLimit(cancellationToken);
-        if (order is null || (limit is { } point && point != order.PickupPointId))
+        if (order is null || (limit is not null && !limit.Contains(order.PickupPointId)))
         {
             throw new NotFoundException(nameof(Order), reservationCode ?? string.Empty);
         }
@@ -43,7 +43,7 @@ public sealed class ManagedOrderAccess(IOrderRepository orders, IUserRepository 
     public async Task EnsureIsAtOwnPoint(Order order, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(order);
-        if (await GetPickupPointLimit(cancellationToken) is { } limit && limit != order.PickupPointId)
+        if (await GetPickupPointLimit(cancellationToken) is { } limit && !limit.Contains(order.PickupPointId))
         {
             throw new ConflictException(ComgasErrors.OrderAtAnotherPickupPoint, "The order is collected at another pickup point.");
         }
