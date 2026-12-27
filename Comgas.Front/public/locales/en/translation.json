@@ -313,6 +313,51 @@
   "safetyPage": {
     "title": "Gas cylinder safety",
     "lead": "Connecting an LPG cylinder to your stove is simple, but it needs care because it is a pressurised fuel. Your priority must be to avoid leaks and keep the room ventilated. Follow this step-by-step guide.",
+    "summary": {
+      "call": "Call the fire service in Cuba: {{phone}}",
+      "title": "The essentials at a glance",
+      "cards": {
+        "use": {
+          "title": "Correct use",
+          "items": [
+            "Always upright, on a flat, firm floor.",
+            "In a ventilated place, never in a basement.",
+            "With the regulator properly fitted and the soapy water test done."
+          ],
+          "link": "Where to place the cylinder"
+        },
+        "transport": {
+          "title": "Taking it home",
+          "items": [
+            "Upright and well secured, so it doesn't roll or fall.",
+            "With the valve closed and its cap on.",
+            "By hand, on a hand truck or between two people: it is heavy.",
+            "By car, also upright and secured, and with the windows open.",
+            "Don't drag it or knock it."
+          ]
+        },
+        "warnings": {
+          "title": "Warnings",
+          "items": [
+            "Don't smoke or light a fire nearby.",
+            "Don't leave it in the sun or near heat sources.",
+            "Don't use tools that could cause sparks.",
+            "Keep it out of children's reach."
+          ],
+          "link": "What you must never do"
+        },
+        "emergency": {
+          "title": "If you smell gas",
+          "items": [
+            "Don't switch anything on or touch light switches.",
+            "Close the regulator tap and open doors and windows.",
+            "Don't look for the leak with a flame.",
+            "Go outside and call the fire service from there."
+          ],
+          "link": "What to do, step by step"
+        }
+      }
+    },
     "sections": {
       "location": {
         "title": "Before you start: check the location",
@@ -411,7 +456,7 @@
           },
           {
             "label": "Get help:",
-            "text": "do not try to repair the leak yourself. Contact the Energy Comgas emergency line (the number will be published here) or the emergency services."
+            "text": "do not try to repair the leak yourself. Contact the Energy Comgas emergency line (the number will be published here) or the fire service, on 105."
           }
         ]
       },
