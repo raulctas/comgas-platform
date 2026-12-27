@@ -13,6 +13,17 @@ const READ_EVERY_MS = 200;
 /** Ancho al que se analiza la imagen: de sobra para el QR y rápido en un móvil. */
 const FRAME_WIDTH = 640;
 
+/** El aviso de cada fallo de la cámara, por su nombre en el navegador. Otro cualquiera, `other`. */
+const CAMERA_ERRORS = {
+  NotAllowedError: 'denied',
+  NotFoundError: 'missing',
+  NotReadableError: 'busy',
+} as const;
+type CameraError = (typeof CAMERA_ERRORS)[keyof typeof CAMERA_ERRORS] | 'other';
+
+const cameraErrorOf = (error: unknown): CameraError =>
+  CAMERA_ERRORS[(error as Error | null)?.name as keyof typeof CAMERA_ERRORS] ?? 'other';
+
 /** Lee códigos con la cámara hasta encontrar el de un pedido. Devuelve cómo apagarla. */
 const scan = (video: HTMLVideoElement, onRead: (content: string) => void) => {
   let stream: MediaStream | null = null;
@@ -64,7 +75,7 @@ type QrScannerProps = {
 export const QrScanner = ({ onRead }: QrScannerProps) => {
   const { t } = useTranslation();
   const [isOn, setIsOn] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
+  const [error, setError] = useState<CameraError | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const read = useRef(onRead);
   read.current = onRead;
@@ -76,10 +87,10 @@ export const QrScanner = ({ onRead }: QrScannerProps) => {
       read.current(content);
     });
     let isCurrent = true;
-    reading.started.catch(() => {
+    reading.started.catch((reason: unknown) => {
       reading.stop();
       if (isCurrent) {
-        setHasFailed(true);
+        setError(cameraErrorOf(reason));
         setIsOn(false);
       }
     });
@@ -91,7 +102,7 @@ export const QrScanner = ({ onRead }: QrScannerProps) => {
 
   return (
     <div className={styles.scanner}>
-      {hasFailed && <Alert variant="error">{t('deliverOrder.cameraError')}</Alert>}
+      {error && <Alert variant="error">{t(`deliverOrder.cameraErrors.${error}`)}</Alert>}
       {isOn ? (
         <>
           <video
@@ -115,7 +126,7 @@ export const QrScanner = ({ onRead }: QrScannerProps) => {
           size="lg"
           iconStart={<Camera aria-hidden="true" />}
           onClick={() => {
-            setHasFailed(false);
+            setError(null);
             setIsOn(true);
           }}
         >

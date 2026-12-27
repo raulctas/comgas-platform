@@ -94,6 +94,20 @@ public sealed class TestDelivery
     }
 
     [TestMethod]
+    public void ATestOrderIsDeliveredWithoutWaitingOnceItIsReady()
+    {
+        typeof(Order).GetProperty(nameof(Order.PaidAt))!.SetValue(_order, At);
+        _order.MarkAsTest();
+
+        typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(_order, OrderStatus.InWarehouse);
+        Assert.AreEqual(ComgasErrors.PickupNotYetAvailable, Error(() => _order.Deliver([(Full("A"), 22.5m)], [_empty], At)));
+
+        typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(_order, OrderStatus.ReadyForPickup);
+        _order.Deliver([(Full("A"), 22.5m)], [_empty], At);
+        Assert.AreEqual(OrderStatus.Delivered, _order.Status);
+    }
+
+    [TestMethod]
     public void TheLongestDeliveryFitsInTheHistoryAndAModuleMovesNoCylinder()
     {
         var many = Place(ProductType.Refill, 10);

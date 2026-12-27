@@ -356,13 +356,19 @@ describe('DeliverOrder', () => {
       expect(screen.getByRole('button', { name: 'Abrir la cámara' })).toBeInTheDocument();
     });
 
-    it('sin permiso, propone escribir los códigos', async () => {
+    it.each([
+      ['sin permiso', 'NotAllowedError', /no tiene permiso para usar la cámara/],
+      ['sin cámara', 'NotFoundError', /Este equipo no tiene cámara/],
+      ['con la cámara ocupada', 'NotReadableError', /otro programa/],
+      ['con otro fallo', 'AbortError', /No hemos podido usar la cámara/],
+    ])('%s, dice qué pasa y propone escribir los códigos', async (_, name, message) => {
       const user = userEvent.setup();
-      getUserMedia.mockRejectedValue(new Error('NotAllowedError'));
+      getUserMedia.mockRejectedValue(new DOMException('', name));
       renderPage();
       await user.click(await screen.findByRole('button', { name: 'Abrir la cámara' }));
 
-      expect(await screen.findByText(/No hemos podido usar la cámara/)).toBeInTheDocument();
+      const notice = await screen.findByText(message);
+      expect(notice).toHaveTextContent(/escrib(e|ir) los códigos/);
     });
   });
 });

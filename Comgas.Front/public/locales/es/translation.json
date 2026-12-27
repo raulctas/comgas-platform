@@ -1866,7 +1866,12 @@
     "stopScan": "Cerrar la cámara",
     "camera": "Imagen de la cámara",
     "scanning": "Pon el QR dentro de la imagen.",
-    "cameraError": "No hemos podido usar la cámara. Da permiso en el navegador o escribe los códigos.",
+    "cameraErrors": {
+      "denied": "El navegador no tiene permiso para usar la cámara. Pulsa el icono que hay junto a la dirección de la web, permite la cámara y recarga la página. También puedes escribir los códigos.",
+      "missing": "Este equipo no tiene cámara. Usa un móvil o escribe los códigos.",
+      "busy": "No se puede encender la cámara: puede que la esté usando otro programa. Ciérralo y vuelve a probar, o escribe los códigos.",
+      "other": "No hemos podido usar la cámara. Vuelve a probar o escribe los códigos."
+    },
     "typeTitle": "O escribe los códigos",
     "reservationCode": "Código del pedido",
     "verificationCode": "Código de recogida",

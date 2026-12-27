@@ -481,7 +481,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     /// <summary>
     /// Solo se entrega un pedido listo para recoger, y una vez. Tampoco en las 24 horas siguientes al pago, aunque ya esté
-    /// listo: hasta entonces el cliente puede cancelarlo y recuperar su dinero.
+    /// listo: hasta entonces el cliente puede cancelarlo y recuperar su dinero. Los de prueba no esperan: no se ha cobrado nada.
     /// </summary>
     public void EnsureCanBeDelivered(DateTime at)
     {
@@ -495,7 +495,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
             throw new ConflictException(ComgasErrors.PickupNotYetAvailable, "The order is not ready for pickup.");
         }
 
-        if (at < PaidAt + PickupWindow.PreparationTime)
+        if (!IsTest && at < PaidAt + PickupWindow.PreparationTime)
         {
             throw new ConflictException(ComgasErrors.PickupNotYetAvailable, "The order was paid less than 24 hours ago.");
         }
