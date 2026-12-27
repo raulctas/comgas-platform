@@ -273,7 +273,10 @@ public sealed class SampleOrders(
         if (order.PaidAt is not null)
         {
             Set(nameof(Order.ProtectedPickupCode), pickupCodes.Issue(order.ReservationCode));
-            Set(nameof(Order.PickupAvailableFrom), placedAt.AddHours(24));
+            if (order.PickupAvailableFrom is null)
+            {
+                Set(nameof(Order.PickupAvailableFrom), placedAt + PickupWindow.PreparationTime);
+            }
         }
 
         if (sample.IsNotCollected)

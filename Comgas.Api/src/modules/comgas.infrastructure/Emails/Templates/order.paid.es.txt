@@ -5,7 +5,7 @@ Hola {recipientName}:
 
 Hemos recibido el pago de {amount} USD del pedido **{reservationCode}**, del contrato {contractNumber}.
 
-Se recoge en {pickupPointName} ({pickupPointAddress}), a partir del {pickupFrom} (hora de Cuba). Te avisaremos por correo cuando ya esté allí: si llega antes, puedes recogerlo antes.
+Se recoge en {pickupPointName} ({pickupPointAddress}). Puede tardar hasta 72 horas en estar listo: como muy tarde, el {pickupFrom} (hora de Cuba). Te avisaremos por correo en cuanto se pueda recoger.
 
 Horario: {openingHours}.
 

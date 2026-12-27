@@ -159,7 +159,7 @@ const statusEvent = (status: Schemas['OrderStatus']) => ({
   note: null,
 });
 
-const inOneDay = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+const inDays = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
 
 const toOrderPerson = (contact: ContactDto): Schemas['OrderPickupPersonDto'] => ({
   contactId: contact.contactId,
@@ -215,7 +215,7 @@ const placeMockOrder = (body: unknown): MockResponse => {
       .reduce((sum, { itemsQuantity }) => sum + itemsQuantity, 0),
     timeline: [statusEvent('Placed')],
     canRetryPayment: true,
-    paymentDueAt: inOneDay(),
+    paymentDueAt: inDays(1),
   };
   saveMockOrder(order);
   const placed: Schemas['PlacedOrderDto'] = {
@@ -256,7 +256,7 @@ const completeMockPayment = (code: string, body: unknown): MockResponse => {
       timeline: [...order.timeline, statusEvent('Paid')],
       canRetryPayment: false,
       paymentDueAt: null,
-      pickupAvailableFrom: inOneDay(),
+      pickupAvailableFrom: inDays(3),
       hasPickupCode: true,
     });
   }

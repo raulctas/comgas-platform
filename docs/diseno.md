@@ -37,7 +37,7 @@ espacios están en `Comgas.Front/src/styles/design-tokens.css`.
 
 - De tú, con frases cortas y palabras de todos los días.
 - El precio, claro y con su moneda: «39 US$».
-- Decimos qué pasa después: «Recoges en tu punto a partir de las 24 horas del pago».
+- Decimos qué pasa después: «Está listo en un máximo de 72 horas desde el pago».
 - «Gas licuado» mejor que «GLP» con los clientes.
 
 ## Imágenes de los productos

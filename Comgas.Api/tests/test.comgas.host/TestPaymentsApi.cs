@@ -92,7 +92,7 @@ public sealed class TestPaymentsApi
         StringAssert.StartsWith(pickup.GetProperty("qrSvg").GetString(), "<svg");
         var verificationCode = pickup.GetProperty("verificationCode").GetString()!;
         Assert.AreEqual(6, verificationCode.Length);
-        Assert.IsTrue(pickup.GetProperty("pickupAvailableFrom").GetDateTime() >= order.GetProperty("paidAt").GetDateTime().AddHours(24));
+        Assert.IsTrue(pickup.GetProperty("pickupAvailableFrom").GetDateTime() >= order.GetProperty("paidAt").GetDateTime().AddHours(72));
         using var other = await Factory.CreateCustomerClient();
         using var foreign = await other.GetAsync(url);
         Assert.AreEqual(HttpStatusCode.NotFound, foreign.StatusCode);

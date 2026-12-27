@@ -196,7 +196,7 @@ describe('MyOrder', () => {
     [{ status: 'Paid' }, 'Lo estamos preparando', 'Pagado'],
     [
       { status: 'InWarehouse', pickupAvailableFrom: '2026-12-21T13:00:00Z' },
-      /si llega antes, podrás recogerlo antes/,
+      /Como muy tarde, estará el 21 dic 2026/,
       'En almacén',
     ],
     [{ status: 'ReadyForPickup' }, 'Ya puedes recogerlo', 'Listo para recoger'],
@@ -317,7 +317,8 @@ describe('MyOrder', () => {
       expect(text).toContain('Hola, María Pérez García.');
       expect(text).toContain('COMGAS Cruces, Calle Martí 12');
       expect(text).toContain('di estos dos códigos: ABCDEFGHJK y ABC234');
-      expect(text).toMatch(/Desde: 21 dic 2026, 13:05/);
+      expect(text).toMatch(/como muy tarde el 21 dic 2026, 13:05/);
+      expect(text).toContain('una vez entregado no se devuelve');
       expect(text).toContain('Horario: Lunes, de 08:00 a 16:00');
       expect(text).toContain('2 cilindros vacíos');
       // Sin imagen (no se ha podido crear) queda solo el mensaje.
@@ -342,7 +343,7 @@ describe('MyOrder', () => {
       renderAt('/account/my-orders/ABCDEFGHJK');
 
       const text = (await whatsApp()).url.searchParams.get('text')!;
-      expect(text).not.toMatch(/Dónde|Desde|Horario|cilindro/);
+      expect(text).not.toMatch(/Dónde|muy tarde|Horario|cilindro/);
     });
 
     it('en el móvil comparte la imagen; si se cierra el menú no pasa nada', async () => {

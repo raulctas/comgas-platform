@@ -164,6 +164,10 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
         {...register('countryId')}
       />
 
+      <Alert variant="info" title={t('buyPage.payer.checkTitle')}>
+        {t('buyPage.payer.checkText')}
+      </Alert>
+
       <CheckboxField
         label={
           <Trans

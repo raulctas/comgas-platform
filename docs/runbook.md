@@ -420,7 +420,7 @@ PaymentGateway__Provider=Fake
 
 - Para quitarlos, deja el valor vacío (`PaymentGateway__Provider=`) y ejecuta `sudo systemctl restart comgas-api@test`. Si borras la línea, `provision-api.sh` la vuelve a poner.
 - Al aprobar un pago, el pedido recibe su código QR de recogida. Va cifrado en la base de datos con las claves de `/var/lib/comgas/<entorno>/keys`: si se pierden, los QR de los pedidos sin entregar dejan de poder leerse.
-- Un pedido se puede entregar en cuanto está en «Listo para recoger», aunque no hayan pasado 24 horas del pago. El cliente no puede cancelar una compra pagada. El equipo sí puede cancelar un pedido sin entregar desde su ficha, por ejemplo si no se puede servir; el dinero lo devuelve después un administrador.
+- Un pedido se puede entregar en cuanto está en «Listo para recoger», aunque no hayan pasado 72 horas del pago, que es lo más que se promete. El cliente no puede cancelar una compra pagada. El equipo sí puede cancelar un pedido sin entregar desde su ficha, por ejemplo si no se puede servir; el dinero lo devuelve después un administrador.
 - Un pedido que nadie paga en 24 horas se cancela solo (lo revisa `comgas-worker` cada 10 minutos) y se avisa por correo a quien lo hizo.
 - En producción no hay pasarela y «Pagar» sale desactivado. La API ignora `PaymentGateway__Provider=Fake` con la base de datos `comgas_production`.
 
