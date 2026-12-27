@@ -736,6 +736,7 @@
       "rules": "It can be collected from 24 hours after payment, with the QR code and the ID card of the person collecting. If it hasn’t been collected 72 hours later, we will contact you.",
       "missing": "Doesn’t offer: {{services}}",
       "choose": "Choose a pickup point to continue.",
+      "choosePlace": "Choose the municipality where the order will be collected.",
       "place": "In which municipality?",
       "placePlaceholder": "Choose the municipality",
       "point": "Pickup point",

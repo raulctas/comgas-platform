@@ -732,6 +732,7 @@
       "rules": "Se podrá recoger a partir de 24 horas después del pago, con el código QR y el carné de quien lo recoge. Si 72 horas después no se ha recogido, te contactaremos.",
       "missing": "No ofrece: {{services}}",
       "choose": "Elige un punto de entrega para continuar.",
+      "choosePlace": "Elige el municipio donde se recogerá el pedido.",
       "place": "¿En qué municipio?",
       "placePlaceholder": "Elige el municipio",
       "point": "Punto de entrega",

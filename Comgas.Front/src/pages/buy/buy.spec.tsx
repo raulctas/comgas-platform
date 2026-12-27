@@ -360,6 +360,7 @@ describe('Buy', () => {
     await fill(person, 'Pedro Gómez', '90010154321');
     await next(user, WHERE);
     expect(await messenger.findAllByText('Este campo es obligatorio.')).toHaveLength(3);
+    await waitFor(() => expect(messenger.getByRole('textbox', { name: /Nombre/ })).toHaveFocus());
     expect(post).not.toHaveBeenCalled();
 
     // El mismo carné no vale para los dos.
@@ -384,6 +385,13 @@ describe('Buy', () => {
   });
 
   it('primera compra desde Cuba: hay que elegir el municipio y sus datos ya salen puestos', async () => {
+    const scrolled = vi.fn();
+    // jsdom no lo tiene.
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      value: scrolled,
+      configurable: true,
+    });
+    onTestFinished(() => void Reflect.deleteProperty(Element.prototype, 'scrollIntoView'));
     const user = userEvent.setup();
     sessionStorage.setItem('comgas.mock-contacts', '[]');
     withOptions({ hasContract: false, suggestedContactId: null, suggestedPickupPointId: null });
@@ -404,7 +412,11 @@ describe('Buy', () => {
     expect(pickup.getByRole('textbox', { name: /Teléfono/ })).toHaveValue('51234567');
     await user.type(pickup.getByRole('textbox', { name: /Carné/ }), '90010154321');
     await next(user, WHERE);
-    expect(pickup.getByRole('alert')).toBeInTheDocument();
+    // El aviso está arriba y «Continuar» abajo: se va hasta él.
+    const place = pickup.getByRole('combobox', { name: /municipio/ });
+    await waitFor(() => expect(place).toHaveFocus());
+    expect(place).toHaveAccessibleDescription('Elige el municipio donde se recogerá el pedido.');
+    expect(scrolled).toHaveBeenLastCalledWith({ block: 'center' });
     isOpen(WHERE);
     await user.selectOptions(
       pickup.getByRole('combobox', { name: /municipio/ }),
@@ -563,6 +575,10 @@ describe('Buy', () => {
     expect(
       await payer.findByText('Escribe un correo válido, por ejemplo nombre@correo.com.'),
     ).toBeInTheDocument();
+
+    // Al pagar, se va al primer campo con aviso.
+    await user.click(payer.getByRole('button', { name: /Pagar/ }));
+    await waitFor(() => expect(payer.getByRole('textbox', { name: /Correo/ })).toHaveFocus());
   });
 
   it('la compra en curso sobrevive a una recarga, sin datos del pagador', async () => {
