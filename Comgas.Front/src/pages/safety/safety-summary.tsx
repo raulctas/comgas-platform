@@ -12,6 +12,9 @@ interface SummaryCard {
   link?: string;
 }
 
+/** Bomberos en Cuba. */
+const FIRE_SERVICE_PHONE = '105';
+
 const CARDS = [
   { id: 'use', icon: Cylinder, section: 'location' },
   { id: 'transport', icon: Truck, section: null },
@@ -43,6 +46,11 @@ export const SafetySummary = () => {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              {id === 'emergency' && (
+                <a href={`tel:${FIRE_SERVICE_PHONE}`}>
+                  {t('safetyPage.summary.call', { phone: FIRE_SERVICE_PHONE })}
+                </a>
+              )}
               {section && <a href={`#${section}`}>{card.link}</a>}
             </li>
           );

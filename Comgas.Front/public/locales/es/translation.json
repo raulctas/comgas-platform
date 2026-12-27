@@ -312,6 +312,7 @@
     "title": "Seguridad con los cilindros de gas",
     "lead": "Conectar un cilindro de gas licuado al fogón es sencillo, pero exige cuidado porque es un combustible a presión. Tu prioridad debe ser evitar fugas y asegurar la ventilación. Sigue esta guía paso a paso.",
     "summary": {
+      "call": "Llamar a los bomberos en Cuba: {{phone}}",
       "title": "Lo esencial, de un vistazo",
       "cards": {
         "use": {
@@ -328,7 +329,8 @@
           "items": [
             "De pie y bien sujeto, para que no ruede ni se caiga.",
             "Con la válvula cerrada y su tapón puesto.",
-            "En una carretilla o entre dos personas: pesa mucho.",
+            "A mano, en una carretilla o entre dos personas: pesa mucho.",
+            "En coche, también de pie y sujeto, y con las ventanillas abiertas.",
             "No lo arrastres ni lo golpees."
           ]
         },
@@ -348,7 +350,7 @@
             "No enciendas nada ni toques interruptores.",
             "Cierra la llave del regulador y abre puertas y ventanas.",
             "No busques la fuga con fuego.",
-            "Sal y llama desde fuera a los servicios de emergencia."
+            "Sal y llama desde fuera a los bomberos."
           ],
           "link": "Qué hacer, paso a paso"
         }
@@ -452,7 +454,7 @@
           },
           {
             "label": "Pide ayuda:",
-            "text": "no intentes reparar la fuga. Avisa al servicio de averías de Energy Comgas (el teléfono se publicará aquí) o a los servicios de emergencia."
+            "text": "no intentes reparar la fuga. Avisa al servicio de averías de Energy Comgas (el teléfono se publicará aquí) o a los bomberos, en el 105."
           }
         ]
       },

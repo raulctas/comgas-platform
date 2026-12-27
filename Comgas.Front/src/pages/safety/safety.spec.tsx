@@ -60,8 +60,10 @@ describe('Safety', () => {
       const id = screen.getAllByRole('link', { name })[0].getAttribute('href')!.slice(1);
       expect(document.getElementById(id)).toBeInTheDocument();
     });
-    // El teléfono de emergencias está sin confirmar.
-    expect(document.body).not.toHaveTextContent(/\b105\b/);
+    expect(screen.getByRole('link', { name: /bomberos en Cuba: 105/ })).toHaveAttribute(
+      'href',
+      'tel:105',
+    );
   });
 
   it('se traduce al inglés', () => {
