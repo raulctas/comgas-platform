@@ -311,6 +311,49 @@
   "safetyPage": {
     "title": "Seguridad con los cilindros de gas",
     "lead": "Conectar un cilindro de gas licuado al fogón es sencillo, pero exige cuidado porque es un combustible a presión. Tu prioridad debe ser evitar fugas y asegurar la ventilación. Sigue esta guía paso a paso.",
+    "summary": {
+      "title": "Lo esencial, de un vistazo",
+      "cards": {
+        "use": {
+          "title": "Uso correcto",
+          "items": [
+            "Siempre de pie, sobre un suelo plano y firme.",
+            "En un lugar ventilado, nunca en un sótano.",
+            "Con el regulador bien encajado y la prueba del agua con jabón hecha."
+          ],
+          "link": "Cómo colocar el cilindro"
+        },
+        "transport": {
+          "title": "Cómo llevarlo a casa",
+          "items": [
+            "De pie y bien sujeto, para que no ruede ni se caiga.",
+            "Con la válvula cerrada y su tapón puesto.",
+            "En una carretilla o entre dos personas: pesa mucho.",
+            "No lo arrastres ni lo golpees."
+          ]
+        },
+        "warnings": {
+          "title": "Advertencias",
+          "items": [
+            "No fumes ni enciendas fuego cerca.",
+            "No lo dejes al sol ni junto a fuentes de calor.",
+            "No uses herramientas que puedan hacer chispas.",
+            "Fuera del alcance de los niños."
+          ],
+          "link": "Lo que nunca debes hacer"
+        },
+        "emergency": {
+          "title": "Si hueles a gas",
+          "items": [
+            "No enciendas nada ni toques interruptores.",
+            "Cierra la llave del regulador y abre puertas y ventanas.",
+            "No busques la fuga con fuego.",
+            "Sal y llama desde fuera a los servicios de emergencia."
+          ],
+          "link": "Qué hacer, paso a paso"
+        }
+      }
+    },
     "sections": {
       "location": {
         "title": "Antes de empezar: revisa la ubicación",

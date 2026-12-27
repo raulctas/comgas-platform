@@ -42,6 +42,28 @@ describe('Safety', () => {
     expect(document.body).not.toHaveTextContent(/bombona/i);
   });
 
+  it('empieza por cuatro tarjetas con lo esencial, que llevan a su apartado', () => {
+    renderWithProviders(<Safety />);
+
+    expect(
+      screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent),
+    ).toEqual(['Uso correcto', 'Cómo llevarlo a casa', 'Advertencias', 'Si hueles a gas']);
+    const links = [
+      'Cómo colocar el cilindro',
+      'Lo que nunca debes hacer',
+      'Qué hacer, paso a paso',
+    ];
+    expect(
+      links.map((name) => screen.getAllByRole('link', { name })[0].getAttribute('href')),
+    ).toEqual(['#location', '#limits', '#emergency']);
+    links.forEach((name) => {
+      const id = screen.getAllByRole('link', { name })[0].getAttribute('href')!.slice(1);
+      expect(document.getElementById(id)).toBeInTheDocument();
+    });
+    // El teléfono de emergencias está sin confirmar.
+    expect(document.body).not.toHaveTextContent(/\b105\b/);
+  });
+
   it('se traduce al inglés', () => {
     renderWithProviders(<Safety />, { language: 'en' });
 

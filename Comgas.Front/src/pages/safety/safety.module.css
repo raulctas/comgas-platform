@@ -30,3 +30,83 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-error-strong);
 }
+
+/* Resumen en tarjetas: verde, usar; azul, llevar; naranja, cuidado; rojo, emergencia. */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  --tone: var(--color-info);
+  --tone-bg: var(--color-info-bg);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: var(--control-border-width) solid var(--color-border);
+  border-top: var(--space-1) solid var(--tone);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.use {
+  --tone: var(--color-success);
+  --tone-bg: var(--color-success-bg);
+}
+
+.warnings {
+  --tone: var(--color-warning);
+  --tone-bg: var(--color-warning-bg);
+}
+
+.emergency {
+  --tone: var(--color-error-strong);
+  --tone-bg: var(--color-error-bg);
+}
+
+.card h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-lg);
+}
+
+.cardIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-full);
+  color: var(--tone);
+  background-color: var(--tone-bg);
+}
+
+.cardItems {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+}
+
+.cardItems li::marker {
+  color: var(--tone);
+}
+
+.card a {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--control-height-md);
+  font-weight: var(--font-weight-medium);
+}

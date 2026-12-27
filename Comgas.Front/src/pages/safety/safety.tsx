@@ -4,6 +4,7 @@ import { ContentSection, ContentSectionText } from 'components/content-section';
 import { useContent } from 'hooks/use-content';
 import { ContentPage } from 'layouts/content-page';
 
+import { SafetySummary } from './safety-summary';
 import styles from './safety.module.css';
 
 /** Guía de seguridad del cliente; el índice sigue el orden de las secciones y destaca las de aviso. */
@@ -26,6 +27,7 @@ export const Safety = () => {
 
   return (
     <ContentPage title={t('safetyPage.title')} lead={t('safetyPage.lead')}>
+      <SafetySummary />
       <nav aria-labelledby="safety-index" className={styles.index}>
         <h2 id="safety-index">{t('safetyPage.index')}</h2>
         <ol>
