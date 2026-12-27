@@ -1,66 +1,31 @@
-/* Cupos de venta y ventas por punto. */
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  width: 100%;
-  max-width: var(--container-max-width);
-  margin: 0 auto;
-  padding: var(--space-8) var(--container-padding) var(--space-12);
-}
-
-.page h1 {
-  font-size: var(--font-size-3xl);
-}
-
-.page h2 {
-  font-size: var(--font-size-xl);
-}
-
-.muted {
-  color: var(--color-text-muted);
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-4) var(--space-6);
-}
-
-.filters > * {
-  flex: 0 1 20rem;
-}
-
-.point {
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-}
-
+/* Cupos: cada punto se abre y enseña sus productos. */
 .summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  list-style: none;
   cursor: pointer;
 }
 
-.summary h2 {
-  display: inline;
+.summary::-webkit-details-marker {
+  display: none;
 }
 
-.summary span {
-  display: block;
+.summary > div {
+  flex: 1;
 }
 
-.warning {
-  color: var(--color-error);
-  font-weight: var(--font-weight-semibold);
+.chevron {
+  flex: none;
+  color: var(--color-primary);
+  transition: transform var(--transition-fast);
 }
 
-.section {
-  margin-top: var(--space-6);
+details[open] .chevron {
+  transform: rotate(180deg);
 }
 
-.list {
+.quotas {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -100,6 +65,9 @@
 
 .figures dd {
   margin: 0;
+}
+
+.figures dt + dd {
   font-weight: var(--font-weight-bold);
 }
 
@@ -107,88 +75,11 @@
   color: var(--color-error);
 }
 
-.backOn {
-  font-size: var(--font-size-sm);
-}
-
 .form {
-  display: grid;
   flex-basis: 100%;
-  gap: var(--space-3);
-  max-width: 24rem;
 }
 
-.actions,
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-6);
-}
-
-.amount {
-  color: var(--color-primary);
-  font-size: var(--font-size-lg);
-}
-
-.products {
-  margin: var(--space-2) 0 var(--space-3);
-  padding-left: var(--space-5);
-}
-
-/* Estadísticas. */
-.totals {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--space-4);
-  margin: 0 0 var(--space-3);
-}
-
-.totals div {
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.totals dd {
-  margin: 0;
-}
-
-.total {
-  color: var(--color-primary);
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
-}
-
-.table {
-  width: 100%;
-  margin-top: var(--space-4);
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.table th,
-.table td {
-  padding: var(--space-2) 0 var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-  text-align: right;
-  vertical-align: top;
-}
-
-.table thead th {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.table tbody th {
-  font-weight: var(--font-weight-regular);
-}
-
-.table th:first-child {
-  width: 50%;
-  padding-left: 0;
-  text-align: left;
-}
-
+/* Estadísticas: la barra debajo del nombre de cada fila. */
 .track {
   display: block;
   height: 0.625rem;

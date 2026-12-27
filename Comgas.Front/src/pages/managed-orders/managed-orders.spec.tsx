@@ -256,7 +256,7 @@ describe('ManagedOrders', () => {
     mockApi({ ...manager, role: 'AdministrativeDirector' }, () => order);
     const { container, unmount } = renderAt('/account/orders/ABCDEFGHJK');
     expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
-    expect(screen.getByText('Llamado')).toBeInTheDocument();
+    expect(await screen.findByText('Llamado')).toBeInTheDocument();
     expect(screen.getByText('A-1')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
@@ -435,7 +435,7 @@ describe('ManagedOrders', () => {
     });
     const { container } = renderAt('/account/orders');
 
-    const add = { name: 'Apuntar llamada: María Pérez García' };
+    const add = { name: 'Apuntar una llamada: María Pérez García' };
     await user.click(await screen.findByRole('button', add));
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     await user.click(screen.getByRole('button', add));
@@ -443,7 +443,7 @@ describe('ManagedOrders', () => {
     expect(result).toHaveFocus();
     await user.selectOptions(result, 'Viene a recogerlo');
     expect(await axe(container)).toHaveNoViolations();
-    await user.click(screen.getByRole('button', { name: 'Guardar el contacto' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(
       await screen.findByText('Llamada apuntada en el pedido de María Pérez García.'),
@@ -484,7 +484,7 @@ describe('ManagedOrders', () => {
     });
     renderAt('/account/orders');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se han podido cargar');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No hemos podido cargar');
   });
 
   it('sin sesión va al acceso y un cliente va a Mi cuenta', async () => {
@@ -517,7 +517,7 @@ describe('ManagedOrder', () => {
 
     expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('/management/orders/ABCDEFGHJK');
-    expect(screen.getByText('María Pérez García')).toBeInTheDocument();
+    expect(await screen.findByText('María Pérez García')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '+34 600 111 222' })).toBeInTheDocument();
     expect(screen.getByText('ana@example.com')).toBeInTheDocument();
     expect(screen.getByText('España')).toBeInTheDocument();
@@ -529,10 +529,10 @@ describe('ManagedOrder', () => {
       'tel:+5351234567',
     );
     expect(screen.getByText('COMGAS Cruces')).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: 'Cilindro nuevo con gas' })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: 'Cilindro nuevo con gas' })).toBeInTheDocument();
     // La nota sale en su apartado, no en el historial.
     expect(screen.getByText('Llamado').closest('section')).toHaveAccessibleName('Notas internas');
-    expect(screen.getByText(/por Perucho Pérez/)).toBeInTheDocument();
+    expect(screen.getByText(/· Perucho Pérez$/)).toBeInTheDocument();
     expect(screen.getByText(/Este pedido está pendiente de pago/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Cambiar el estado' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a los pedidos' })).toHaveAttribute(
@@ -575,7 +575,7 @@ describe('ManagedOrder', () => {
 
   it.each([
     [409, 'El pedido ha cambiado mientras lo mirabas'],
-    [500, 'No se ha podido cambiar el estado'],
+    [500, 'No hemos podido cambiar el estado'],
   ])('si el cambio falla con %i, lo explica', async (status, message) => {
     const user = userEvent.setup();
     mockApi(manager, () => ({ ...detail, status: 'Paid', allowedStatuses: ['InWarehouse'] }));
@@ -629,11 +629,11 @@ describe('ManagedOrder', () => {
     await user.click(add);
     const field = screen.getByRole('textbox', { name: 'Nueva nota' });
     expect(field).toHaveFocus();
-    const save = screen.getByRole('button', { name: 'Guardar la nota' });
+    const save = screen.getByRole('button', { name: 'Guardar' });
     expect(save).toBeDisabled();
     await user.type(field, ' No contesta ');
     await user.click(save);
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se ha podido guardar la nota');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No hemos podido guardar la nota');
     expect(field).toHaveValue(' No contesta ');
 
     await user.click(save);
@@ -687,12 +687,12 @@ describe('ManagedOrder', () => {
 
     const contacts = within(await screen.findByRole('region', { name: 'Llamadas y contactos' }));
     expect(screen.getByText('Atascado')).toBeInTheDocument();
-    expect(contacts.getByText(/por Perucho Pérez/)).toBeInTheDocument();
+    expect(contacts.getByText(/· Perucho Pérez$/)).toBeInTheDocument();
     expect(screen.getByText('Más de 72 horas sin recoger')).toBeInTheDocument();
     expect(screen.queryByText('Novedad')).not.toBeInTheDocument();
 
-    await user.click(contacts.getByRole('button', { name: 'Apuntar llamada' }));
-    const save = contacts.getByRole('button', { name: 'Guardar el contacto' });
+    await user.click(contacts.getByRole('button', { name: 'Apuntar una llamada' }));
+    const save = contacts.getByRole('button', { name: 'Guardar' });
     expect(save).toBeDisabled();
     await user.selectOptions(contacts.getByRole('combobox', { name: 'Cómo' }), 'WhatsApp');
     await user.selectOptions(
@@ -702,7 +702,7 @@ describe('ManagedOrder', () => {
     const note = contacts.getByRole('textbox', { name: 'Nota (opcional)' });
     await user.type(note, ' Mañana ');
     await user.click(save);
-    expect(await contacts.findByRole('alert')).toHaveTextContent('No se ha podido guardar');
+    expect(await contacts.findByRole('alert')).toHaveTextContent('No hemos podido guardar');
     expect(note).toHaveValue(' Mañana ');
 
     await user.click(save);
@@ -714,7 +714,7 @@ describe('ManagedOrder', () => {
     });
     expect(
       contacts.getAllByRole('listitem').map((item) => item.querySelector('p')?.textContent),
-    ).toEqual(['Viene a recogerlo — Mañana', 'No contesta']);
+    ).toEqual(['Viene a recogerlo (WhatsApp): Mañana', 'No contesta (Teléfono)']);
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -723,7 +723,7 @@ describe('ManagedOrder', () => {
     mockApi(manager, () => ({ ...detail, status: 'Delivered', contactAttempts: [contact] }));
     const { unmount } = renderAt('/account/orders/ABCDEFGHJK');
     expect(await screen.findByText('He hablado con quien recoge')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Apuntar llamada' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apuntar una llamada' })).not.toBeInTheDocument();
     unmount();
     vi.restoreAllMocks();
 
@@ -843,7 +843,7 @@ describe('ManagedOrder', () => {
       reason: 'Se arrepintió',
       rowVersion: 1,
     });
-    expect(screen.queryByRole('button', { name: 'Devolver dinero' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Devolver el dinero' })).not.toBeInTheDocument();
   });
 
   it('el administrador devuelve el dinero de un pedido cancelado', async () => {
@@ -856,7 +856,7 @@ describe('ManagedOrder', () => {
     mockApi({ ...manager, role: 'Administrator' }, () => cancelled);
     const post = vi.spyOn(apiClient, 'post');
     const { container } = renderAt('/account/orders/ABCDEFGHJK');
-    await user.click(await screen.findByRole('button', { name: 'Devolver dinero' }));
+    await user.click(await screen.findByRole('button', { name: 'Devolver el dinero' }));
     const amount = screen.getByLabelText(/Importe/);
     expect(amount).toHaveValue('105');
     const save = screen.getByRole('button', { name: 'Devolver' });
@@ -917,8 +917,8 @@ describe('ManagedOrder', () => {
       ],
     }));
     renderAt('/account/orders/ABCDEFGHJK');
-    expect(await screen.findByText('Dinero devuelto — 5.00 USD. Descuento')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Devolver dinero' }));
+    expect(await screen.findByText('Dinero devuelto: 5.00 USD. Descuento')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Devolver el dinero' }));
     expect(screen.getByLabelText(/Importe/)).toHaveValue('');
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.queryByLabelText(/Importe/)).not.toBeInTheDocument();
@@ -976,7 +976,7 @@ describe('ManagedOrder', () => {
     });
     await user.click(save);
     expect(await screen.findByText(/^Cilindro cambiado\. Aparta/)).toBeInTheDocument();
-    expect(screen.getByText('Cilindro cambiado — MALO-1 por BUENO-1. Fuga')).toBeInTheDocument();
+    expect(screen.getByText('Cilindro cambiado: MALO-1 por BUENO-1. Fuga')).toBeInTheDocument();
     expect(post).toHaveBeenLastCalledWith('/management/orders/ABCDEFGHJK/cylinder-replacements', {
       returnedSerialNumber: 'MALO-1',
       deliveredCylinder: {

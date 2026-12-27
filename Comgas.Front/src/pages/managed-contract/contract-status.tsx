@@ -3,11 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 import { TextareaField } from 'components/textarea-field';
 import { ApiError } from 'libs/api/api-error';
 import { type ManagedContract, useChangeContractStatus } from 'queries/managed-contracts';
-
-import styles from '../managed-orders/managed-orders.module.css';
 
 /** Cómo está y, si se puede cambiar, suspender o reactivar con el motivo. Uno de baja ya no cambia. */
 export const ContractStatus = ({
@@ -47,7 +46,7 @@ export const ContractStatus = ({
     <>
       <p>{t(`managedContract.status.${contract.status}`)}</p>
       {canChange && !isOpen && (
-        <div className={styles.actions}>
+        <div className={panelStyles.actions}>
           <Button
             variant="outline"
             onClick={() => {
@@ -61,7 +60,7 @@ export const ContractStatus = ({
         </div>
       )}
       {isOpen && (
-        <form className={styles.changeForm} noValidate onSubmit={submit}>
+        <form className={panelStyles.form} noValidate onSubmit={submit}>
           <p>{t(`managedContract.status.${action}Confirm`)}</p>
           <TextareaField
             label={t('managedContract.status.reason')}
@@ -78,7 +77,7 @@ export const ContractStatus = ({
               )}
             </Alert>
           )}
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <Button type="submit" isLoading={change.isPending}>
               {t(`managedContract.status.${action}`)}
             </Button>

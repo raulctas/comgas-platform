@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { PhoneField } from 'components/phone-field';
 import { TextField } from 'components/text-field';
@@ -10,8 +11,6 @@ import { residenceOptions } from 'constants/countries';
 import { withDialingCode } from 'constants/dialing-codes';
 import { formatLanguage } from 'libs/format';
 import { CurrentUser, useUpdateProfile } from 'queries/accounts';
-
-import styles from './account.module.css';
 
 /** El cliente corrige sus datos. El correo no: es con lo que entra y está confirmado. */
 export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () => void }) => {
@@ -28,6 +27,7 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
 
   return (
     <form
+      className={panelStyles.form}
       onSubmit={(event) => {
         event.preventDefault();
         update.mutate(
@@ -73,11 +73,11 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
         onChange={set('languageCode')}
       />
       {update.isError && <Alert variant="error">{t('accountPage.details.saveError')}</Alert>}
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={update.isPending}>
           {t('accountPage.details.save')}
         </Button>
-        <Button variant="outline" onClick={onClose} disabled={update.isPending}>
+        <Button variant="ghost" onClick={onClose} disabled={update.isPending}>
           {t('accountPage.details.cancel')}
         </Button>
       </div>

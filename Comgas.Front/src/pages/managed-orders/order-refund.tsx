@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { PanelSection, panelStyles } from 'components/panel';
 import { TextField } from 'components/text-field';
 import { TextareaField } from 'components/textarea-field';
 import type { ManagedOrder } from 'interfaces/managed-orders';
@@ -10,8 +11,6 @@ import { ApiError } from 'libs/api/api-error';
 import { formatMoney } from 'libs/format';
 import { useCurrentUser } from 'queries/accounts';
 import { useRefundOrder } from 'queries/managed-orders';
-
-import styles from './managed-orders.module.css';
 
 /** El límite de la API. */
 const REASON_MAX_LENGTH = 500;
@@ -58,7 +57,7 @@ const RefundForm = ({ order, onDone, onCancel }: RefundFormProps) => {
   };
 
   return (
-    <form className={styles.changeForm} onSubmit={submit} noValidate>
+    <form className={panelStyles.form} onSubmit={submit} noValidate>
       <TextField
         label={t('managedOrders.refund.amount')}
         hint={t('managedOrders.refund.amountHint', { amount: max })}
@@ -86,7 +85,7 @@ const RefundForm = ({ order, onDone, onCancel }: RefundFormProps) => {
           {t(`managedOrders.refund.errors.${errorKey(ApiError.from(refund.error))}`)}
         </Alert>
       )}
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={refund.isPending}>
           {t('managedOrders.refund.confirm')}
         </Button>
@@ -110,8 +109,7 @@ export const OrderRefund = ({ order }: { order: ManagedOrder }) => {
   if (order.refunded.amount === 0 && !canRefund && !isPending) return null;
 
   return (
-    <section className={styles.card} aria-labelledby="order-refund">
-      <h2 id="order-refund">{t('managedOrders.refund.title')}</h2>
+    <PanelSection title={t('managedOrders.refund.title')}>
       {order.refunded.amount > 0 && (
         <p>
           {t('managedOrders.refund.refunded')}: {formatMoney(order.refunded, i18n.language)}
@@ -136,7 +134,7 @@ export const OrderRefund = ({ order }: { order: ManagedOrder }) => {
         />
       )}
       {canRefund && !isOpen && (
-        <div className={styles.actions}>
+        <div className={panelStyles.actions}>
           <Button
             variant={isPending ? 'primary' : 'outline'}
             onClick={() => {
@@ -148,6 +146,6 @@ export const OrderRefund = ({ order }: { order: ManagedOrder }) => {
           </Button>
         </div>
       )}
-    </section>
+    </PanelSection>
   );
 };

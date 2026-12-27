@@ -17,9 +17,6 @@ public interface IRepository<TAggregate, in TId>
     void Insert(TAggregate aggregate);
 
     void Update(TAggregate aggregate);
-
-    /// <summary>Borrado lógico: llama a Delete() del agregado.</summary>
-    Task DeleteById(TId id, CancellationToken cancellationToken);
 }
 
 /// <summary>Repositorio de un agregado con Id Guid.</summary>

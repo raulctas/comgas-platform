@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { PageLoader } from 'components/page-loader';
+import { Badge, PanelLog, PanelPage, PanelSection, panelStyles } from 'components/panel';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { ApiError } from 'libs/api/api-error';
-import { formatDateTime } from 'libs/format';
 import { StaffOnly } from 'pages/managed-orders';
 import { useCurrentUser } from 'queries/accounts';
 import {
@@ -21,38 +20,30 @@ import { ContractData } from './contract-data';
 import { ContractForm } from './contract-form';
 import { ContractStatus } from './contract-status';
 
-import styles from '../managed-orders/managed-orders.module.css';
-
-const TONE = { Active: styles.ready, Suspended: styles.problem, Terminated: styles.closed };
+const TONES = { Active: 'success', Suspended: 'error', Terminated: 'neutral' } as const;
 
 const Changes = ({ changes }: { changes: ManagedContractDto['changes'] }) => {
   const { t, i18n } = useTranslation();
   if (changes.length === 0) {
-    return <p className={styles.muted}>{t('managedContract.noChanges')}</p>;
+    return <p className={panelStyles.meta}>{t('managedContract.noChanges')}</p>;
   }
   return (
-    <ol className={styles.timeline}>
-      {changes.map((change) => (
-        <li key={change.contractChangeId}>
-          <time dateTime={change.changedAt}>{formatDateTime(change.changedAt, i18n.language)}</time>
-          <span>
-            {change.statusTo
-              ? t(`managedContract.changedTo.${change.statusTo}`)
-              : t('managedContract.corrected', {
-                  fields: new Intl.ListFormat(i18n.language).format(
-                    change.changedFields.map((field) => t(`managedContract.fields.${field}`)),
-                  ),
-                })}
-            {` — ${change.note}`}
-          </span>
-          {change.authorName && (
-            <span className={styles.author}>
-              {t('managedOrders.detail.by', { name: change.authorName })}
-            </span>
-          )}
-        </li>
-      ))}
-    </ol>
+    <PanelLog
+      entries={changes.map((change) => ({
+        id: String(change.contractChangeId),
+        at: change.changedAt,
+        author: change.authorName,
+        text: `${
+          change.statusTo
+            ? t(`managedContract.changedTo.${change.statusTo}`)
+            : t('managedContract.corrected', {
+                fields: new Intl.ListFormat(i18n.language).format(
+                  change.changedFields.map((field) => t(`managedContract.fields.${field}`)),
+                ),
+              })
+        }: ${change.note}`,
+      }))}
+    />
   );
 };
 
@@ -67,11 +58,15 @@ const ContractDetail = ({ contractNumber }: { contractNumber: string }) => {
   const [isSaved, setIsSaved] = useState(false);
 
   return (
-    <div className={styles.page}>
-      <Link to={routes.accountCustomers} className={styles.back}>
-        <ArrowLeft aria-hidden="true" />
-        {t('managedContract.back')}
-      </Link>
+    <PanelPage
+      title={title}
+      back={{ to: routes.accountCustomers, label: t('managedContract.back') }}
+      badges={
+        contract && (
+          <Badge tone={TONES[contract.status]}>{t(`contractStatus.${contract.status}`)}</Badge>
+        )
+      }
+    >
       {isPending && <PageLoader label={t('managedContract.loading')} />}
       {!contract && error && (
         <Alert variant="error">
@@ -80,22 +75,14 @@ const ContractDetail = ({ contractNumber }: { contractNumber: string }) => {
       )}
       {contract && (
         <>
-          <header className={styles.detailHeader}>
-            <h1>{title}</h1>
-            <span className={`${styles.status} ${TONE[contract.status]}`}>
-              {t(`contractStatus.${contract.status}`)}
-            </span>
-          </header>
-          <div className={styles.layout}>
-            <div className={styles.statusArea}>
-              <section className={styles.card} aria-labelledby="contract-status">
-                <h2 id="contract-status">{t('managedContract.status.title')}</h2>
+          <div className={panelStyles.layout}>
+            <div className={panelStyles.statusArea}>
+              <PanelSection title={t('managedContract.status.title')}>
                 <ContractStatus contract={contract} canChange={canChange} />
-              </section>
+              </PanelSection>
             </div>
-            <div className={styles.main}>
-              <section className={styles.card} aria-labelledby="contract-data">
-                <h2 id="contract-data">{t('managedContract.data')}</h2>
+            <div className={panelStyles.main}>
+              <PanelSection title={t('managedContract.data')}>
                 {isSaved && <Alert variant="success">{t('managedContract.saved')}</Alert>}
                 {isEditing ? (
                   <ContractForm
@@ -110,7 +97,7 @@ const ContractDetail = ({ contractNumber }: { contractNumber: string }) => {
                   <>
                     <ContractData contract={contract} />
                     {canChange && contract.status !== 'Terminated' && (
-                      <div className={styles.actions}>
+                      <div className={panelStyles.actions}>
                         <Button
                           variant="outline"
                           onClick={() => {
@@ -124,16 +111,15 @@ const ContractDetail = ({ contractNumber }: { contractNumber: string }) => {
                     )}
                   </>
                 )}
-              </section>
-              <section className={styles.card} aria-labelledby="contract-changes">
-                <h2 id="contract-changes">{t('managedContract.changes')}</h2>
+              </PanelSection>
+              <PanelSection title={t('managedContract.changes')}>
                 <Changes changes={contract.changes} />
-              </section>
+              </PanelSection>
             </div>
           </div>
         </>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

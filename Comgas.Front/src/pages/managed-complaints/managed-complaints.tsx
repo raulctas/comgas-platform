@@ -3,26 +3,31 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
-import { Button } from 'components/button';
-import { EmptyState } from 'components/empty-state';
 import { PageLoader } from 'components/page-loader';
+import {
+  Pager,
+  PanelCount,
+  PanelEmpty,
+  PanelFilters,
+  PanelPage,
+  PanelSection,
+  panelStyles,
+} from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { COMPLAINT_STATUSES, type PointComplaints } from 'interfaces/complaints';
-import { Pager, StaffOnly } from 'pages/managed-orders';
+import { StaffOnly } from 'pages/managed-orders';
 import { DEFAULT_PERIOD, PERIODS } from 'pages/sales/periods';
 import { useComplaints, useComplaintStatistics } from 'queries/complaints';
 import { useAllPickupPoints } from 'queries/pickup-points';
 
-import styles from '../managed-orders/managed-orders.module.css';
-import salesStyles from '../sales/sales.module.css';
 import { ComplaintRow } from './complaint-row';
 
 const PointsTable = ({ points }: { points: PointComplaints[] }) => {
   const { t } = useTranslation();
   return (
-    <table className={salesStyles.table}>
+    <table className={panelStyles.table}>
       <thead>
         <tr>
           <th scope="col">{t('managedOrders.filters.point')}</th>
@@ -80,12 +85,10 @@ const ComplaintsPage = () => {
   };
 
   return (
-    <div className={styles.page}>
-      <h1>{t('complaints.title')}</h1>
-      <p className={styles.muted}>{t('complaints.lead')}</p>
-      <section aria-labelledby="complaints-by-point" className={salesStyles.point}>
-        <div className={salesStyles.filters}>
-          <h2 id="complaints-by-point">{t('complaints.statistics.title')}</h2>
+    <PanelPage title={t('complaints.title')} lead={t('complaints.lead')}>
+      <PanelSection
+        title={t('complaints.statistics.title')}
+        control={
           <SelectField
             label={t('sales.points.period')}
             value={period}
@@ -95,23 +98,17 @@ const ComplaintsPage = () => {
             }))}
             onChange={({ target }) => goTo({ period: target.value })}
           />
-        </div>
+        }
+      >
         {statistics.isError && <Alert variant="error">{t('sales.statistics.error')}</Alert>}
         {statistics.data &&
           (statistics.data.length > 0 ? (
             <PointsTable points={statistics.data} />
           ) : (
-            <p>{t('complaints.statistics.empty')}</p>
+            <p className={panelStyles.meta}>{t('complaints.statistics.empty')}</p>
           ))}
-      </section>
-      <div className={salesStyles.filters}>
-        <SelectField
-          label={t('managedOrders.filters.point')}
-          placeholder={t('managedOrders.filters.allPoints')}
-          value={point}
-          options={[...points].map(([value, label]) => ({ value, label }))}
-          onChange={({ target }) => goTo({ point: target.value })}
-        />
+      </PanelSection>
+      <PanelFilters>
         <SelectField
           label={t('managedOrders.filters.status')}
           placeholder={t('complaints.allStatuses')}
@@ -122,28 +119,27 @@ const ComplaintsPage = () => {
           }))}
           onChange={({ target }) => goTo({ status: target.value })}
         />
-      </div>
+        <SelectField
+          label={t('managedOrders.filters.point')}
+          placeholder={t('managedOrders.filters.allPoints')}
+          value={point}
+          options={[...points].map(([value, label]) => ({ value, label }))}
+          onChange={({ target }) => goTo({ point: target.value })}
+        />
+      </PanelFilters>
       {complaints.isPending && <PageLoader label={t('complaints.loading')} />}
       {complaints.isError && <Alert variant="error">{t('complaints.error')}</Alert>}
       {complaints.data?.items.length === 0 && (
-        <EmptyState
+        <PanelEmpty
           icon={<MessageSquare />}
           title={t(point || status ? 'complaints.notFound' : 'complaints.empty')}
-          action={
-            (point || status) && (
-              <Button variant="outline" onClick={() => goTo({ point: '', status: '' })}>
-                {t('managedOrders.filters.clear')}
-              </Button>
-            )
-          }
+          onClear={point || status ? () => goTo({ point: '', status: '' }) : undefined}
         />
       )}
       {complaints.data && complaints.data.items.length > 0 && (
         <>
-          <h2 className={styles.count}>
-            {t('complaints.count', { count: complaints.data.totalCount })}
-          </h2>
-          <ul className={styles.list}>
+          <PanelCount>{t('complaints.count', { count: complaints.data.totalCount })}</PanelCount>
+          <ul className={panelStyles.list}>
             {complaints.data.items.map((complaint) => (
               <ComplaintRow key={complaint.id} complaint={complaint} />
             ))}
@@ -155,7 +151,7 @@ const ComplaintsPage = () => {
           />
         </>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

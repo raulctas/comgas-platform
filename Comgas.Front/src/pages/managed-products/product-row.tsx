@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { Badge, PanelItem, panelStyles } from 'components/panel';
 import { TextField } from 'components/text-field';
 import type { ManagedProduct } from 'interfaces/managed-products';
 import { ApiError } from 'libs/api/api-error';
@@ -11,7 +12,6 @@ import { useDeleteProduct, useUpdateProduct } from 'queries/managed-products';
 
 import { parsePrice } from './parse-price';
 import { EditProductForm } from './product-form';
-import styles from '../managed-orders/managed-orders.module.css';
 
 type Change = { price: number; isActive: boolean };
 
@@ -80,23 +80,21 @@ export const ProductRow = ({
   };
 
   return (
-    <li className={`${styles.row} ${styles.product}`}>
-      <div className={styles.person}>
-        <div className={styles.rowMain}>
-          <h2 className={styles.holder}>{name}</h2>
-          <span className={styles.total}>{money(product.price.amount)}</span>
-        </div>
-        <span className={`${styles.status} ${product.isActive ? styles.ready : styles.closed}`}>
+    <PanelItem
+      title={name}
+      details={<span className={panelStyles.total}>{money(product.price.amount)}</span>}
+      aside={
+        <Badge tone={product.isActive ? 'success' : 'neutral'}>
           {t(`managedProducts.${product.isActive ? 'onSale' : 'notOnSale'}`)}
-        </span>
-      </div>
-
+        </Badge>
+      }
+    >
       {notice && <Alert variant={notice.variant}>{notice.text}</Alert>}
 
       {change && (
-        <div className={styles.changeForm}>
+        <div className={panelStyles.form}>
           <p>{confirmText(change)}</p>
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <Button isLoading={update.isPending} onClick={() => void save(change)}>
               {t('managedProducts.confirm.submit')}
             </Button>
@@ -108,7 +106,7 @@ export const ProductRow = ({
       )}
 
       {isEditing && (
-        <form className={styles.changeForm} noValidate onSubmit={review}>
+        <form className={panelStyles.form} noValidate onSubmit={review}>
           <TextField
             label={t('managedProducts.newPrice', { currency: product.price.currency })}
             name="price"
@@ -117,7 +115,7 @@ export const ProductRow = ({
             required
             error={error}
           />
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <Button type="submit">{t('managedProducts.continue')}</Button>
             <Button variant="ghost" onClick={close}>
               {t('managedProducts.cancel')}
@@ -138,10 +136,10 @@ export const ProductRow = ({
       )}
 
       {mode === 'delete' && (
-        <div className={styles.changeForm}>
+        <div className={panelStyles.form}>
           <p>{t('managedProducts.confirm.delete', { name })}</p>
           {remove.isError && <Alert variant="error">{t('managedProducts.saveError')}</Alert>}
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <Button
               variant="danger"
               isLoading={remove.isPending}
@@ -157,7 +155,7 @@ export const ProductRow = ({
       )}
 
       {!isEditing && !change && !mode && (
-        <div className={styles.actions}>
+        <div className={panelStyles.actions}>
           <Button
             variant="outline"
             aria-label={t('managedProducts.changePriceOf', { name })}
@@ -169,7 +167,7 @@ export const ProductRow = ({
             {t('managedProducts.changePrice')}
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             aria-label={t('people.editOf', { name })}
             onClick={() => {
               setNotice(null);
@@ -201,6 +199,6 @@ export const ProductRow = ({
           </Button>
         </div>
       )}
-    </li>
+    </PanelItem>
   );
 };

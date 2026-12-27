@@ -91,7 +91,7 @@ test.describe('compra', () => {
       .click();
     const cells = main.getByRole('row').nth(1).getByRole('cell');
     const product = await cells.nth(0).innerText();
-    await main.getByRole('link', { name: /Repetir pedido/ }).click();
+    await main.getByRole('link', { name: /Repetir el pedido/ }).click();
 
     // Si todo sigue igual, directo a pagar; si no, empieza por los productos. En los dos casos, ya puestos.
     await expect(main.getByRole('region', { name: /Qué necesitas/ })).toContainText(product);

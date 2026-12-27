@@ -25,8 +25,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             price.Property(money => money.Amount).HasColumnName("Price_Amount").IsAmount();
             price.Property(money => money.CurrencyId).HasColumnName("ID_Currency").IsCurrency();
         });
-        builder.Ignore(product => product.IncludesCylinder);
-        builder.Ignore(product => product.RequiresReturnedCylinder);
         builder.HasActiveUniqueIndex(product => product.Slug);
         builder.HasMany(product => product.Changes).WithOne().HasForeignKey(change => change.ProductId);
         builder.Navigation(product => product.Changes).HasField("_changes").UsePropertyAccessMode(PropertyAccessMode.Field);

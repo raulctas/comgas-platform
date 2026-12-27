@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Orders.Management;
+using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Orders;
@@ -12,7 +13,7 @@ namespace Comgas.Infrastructure.Persistence.Repositories;
 /// <summary>Listado de pedidos del panel: filtra, ordena y pagina en la base de datos.</summary>
 public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTimeProvider clock) : IManagedOrderReadRepository
 {
-    public async Task<ManagedOrderSummaryPageDto> GetPage(GetOrdersByFiltersQuery filter, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
+    public async Task<PageDto<ManagedOrderSummaryDto>> GetPage(GetOrdersByFiltersQuery filter, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
         var now = clock.UtcNow;
@@ -120,7 +121,7 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
             row.Order.AllowedStatuses,
             row.Order.IsTest,
             row.Order.RowVersion)).ToList();
-        return new ManagedOrderSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
+        return new PageDto<ManagedOrderSummaryDto>(filter.PageIndex, filter.PageSize, totalCount, items);
     }
 
     public async Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)

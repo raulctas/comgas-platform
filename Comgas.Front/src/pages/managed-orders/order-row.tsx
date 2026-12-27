@@ -2,11 +2,11 @@ import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { Badge, panelStyles } from 'components/panel';
 import { routes } from 'constants/routes';
 import type { ManagedOrderSummary } from 'interfaces/managed-orders';
 import { formatDateTime, formatMoney } from 'libs/format';
 
-import styles from './managed-orders.module.css';
 import { OrderStatusBadge } from './order-status-badge';
 
 /** Un pedido en una lista del panel; lleva a su ficha. La acción, si hay, va debajo del enlace. */
@@ -17,28 +17,32 @@ export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action
   const link = (
     <Link
       to={routes.accountOrder(order.reservationCode)}
-      className={action ? styles.rowLink : `${styles.rowLink} ${styles.row}`}
+      className={
+        action
+          ? panelStyles.itemHead
+          : `${panelStyles.item} ${panelStyles.clickable} ${panelStyles.itemHead}`
+      }
     >
-      <span className={styles.rowMain}>
-        <span className={styles.holder}>{order.holderFullName}</span>
-        <span className={styles.meta}>
+      <span className={panelStyles.itemMain}>
+        <span className={panelStyles.itemTitle}>{order.holderFullName}</span>
+        <span className={panelStyles.meta}>
           {order.reservationCode} · {order.contractNumber}
         </span>
-        <span className={styles.meta}>{order.productsSummary}</span>
-        <span className={styles.meta}>
+        <span className={panelStyles.meta}>{order.productsSummary}</span>
+        <span className={panelStyles.meta}>
           {/* Con acciones, el teléfono es el botón de llamar. */}
           {t('managedOrders.collects', { name: order.pickupFullName })}
           {!action && ` · ${order.pickupPhone}`} · {order.pickupPointName}
         </span>
         {isReady && order.pickupAvailableFrom && (
-          <span className={styles.meta}>
+          <span className={panelStyles.meta}>
             {t('managedOrders.pickupFrom', {
               date: formatDateTime(order.pickupAvailableFrom, i18n.language),
             })}
           </span>
         )}
         {order.isDelayed && (
-          <span className={styles.warning}>
+          <span className={panelStyles.warning}>
             {t('managedOrders.delayedSince', {
               status: t(`orderStatus.${order.status}`),
               date: formatDateTime(order.statusSince, i18n.language),
@@ -46,14 +50,14 @@ export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action
           </span>
         )}
         {order.pendingRefund && (
-          <span className={styles.warning}>
+          <span className={panelStyles.warning}>
             {t('managedOrders.refund.pending', {
               amount: formatMoney(order.pendingRefund, i18n.language),
             })}
           </span>
         )}
         {order.lastContact ? (
-          <span className={styles.meta}>
+          <span className={panelStyles.meta}>
             {t('managedOrders.lastContact', {
               result: t(`managedOrders.contacts.results.${order.lastContact.result}`),
               date: formatDateTime(order.lastContact.occurredAt, i18n.language),
@@ -62,24 +66,22 @@ export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action
         ) : (
           isReady &&
           order.isNotCollected && (
-            <span className={styles.warning}>{t('managedOrders.notContacted')}</span>
+            <span className={panelStyles.warning}>{t('managedOrders.notContacted')}</span>
           )
         )}
       </span>
-      <span className={styles.rowSide}>
-        {order.isTest && (
-          <span className={`${styles.status} ${styles.test}`}>{t('managedOrders.test.badge')}</span>
-        )}
+      <span className={panelStyles.itemAside}>
+        {order.isTest && <Badge tone="test">{t('managedOrders.test.badge')}</Badge>}
         {/* «Sin recoger» y «Atascado» sustituyen a la etiqueta del estado: ya se lee en la fila. */}
         {order.isDelayed || (isReady && order.isNotCollected) ? (
-          <span className={`${styles.status} ${styles.problem}`}>
+          <Badge tone="error">
             {t(order.isDelayed ? 'managedOrders.delayed' : 'managedOrders.notCollected')}
-          </span>
+          </Badge>
         ) : (
           <OrderStatusBadge status={order.status} />
         )}
-        <span className={styles.total}>{formatMoney(order.total, i18n.language)}</span>
-        <time className={styles.meta} dateTime={order.createdAt}>
+        <span className={panelStyles.total}>{formatMoney(order.total, i18n.language)}</span>
+        <time className={panelStyles.meta} dateTime={order.createdAt}>
           {formatDateTime(order.createdAt, i18n.language)}
         </time>
       </span>
@@ -87,9 +89,9 @@ export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action
   );
 
   return action ? (
-    <div className={styles.row}>
+    <div className={`${panelStyles.item} ${panelStyles.clickable}`}>
       {link}
-      <div className={styles.rowAction}>{action}</div>
+      {action}
     </div>
   ) : (
     link

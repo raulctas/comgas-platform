@@ -140,15 +140,15 @@ describe('StaffDashboard', () => {
     expect(summary.getByText('Pedidos abiertos').nextSibling).toHaveTextContent('11');
     expect(summary.getByText('Pedidos en total').nextSibling).toHaveTextContent('14');
     expect(summary.getAllByRole('link').map((link) => link.textContent)).toEqual([
-      '2Pendiente de pago',
-      '2Pagado',
-      '3En almacén',
-      '4Listo para recoger',
-      '0Incidencia',
-      '3Entregados',
-      '1Sin recoger',
-      '3Atascados',
-      '0Por devolver',
+      'Pendiente de pago 2',
+      'Pagado 2',
+      'En almacén 3',
+      'Listo para recoger 4',
+      'Incidencia 0',
+      'Entregados 3',
+      'Sin recoger 1',
+      'Atascados 3',
+      'Por devolver 0',
     ]);
     expect(summary.getByRole('link', { name: /Sin recoger/ })).toHaveAttribute(
       'href',
@@ -212,7 +212,7 @@ describe('StaffDashboard', () => {
     const refunds = within(await screen.findByRole('region', { name: 'Por devolver' }));
     expect(refunds.getByText(lead)).toBeInTheDocument();
     expect(refunds.getByText('Faltan por devolver 39 US$.')).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: /^1 ?Por devolver$/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Por devolver 1$/ })).toHaveAttribute(
       'href',
       '/account/orders?tab=history&status=RefundPending',
     );
@@ -245,7 +245,7 @@ describe('StaffDashboard', () => {
     vi.restoreAllMocks();
 
     renderDashboard(manager, null);
-    expect(await screen.findByText(/No se ha podido cargar el resumen/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido cargar el resumen/)).toBeInTheDocument();
   });
 
   it('un cliente no lo ve', async () => {

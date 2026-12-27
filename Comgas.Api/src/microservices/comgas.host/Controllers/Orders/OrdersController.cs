@@ -24,7 +24,7 @@ public sealed class OrdersController(ICommandSender commandSender, IQuerySender 
 
     [HttpGet("~/orders")]
     [Authorize(Roles = "Customer")]
-    public Task<OrderSummaryPageDto> GetByCustomer([FromQuery] GetOrdersByCustomerQuery query, CancellationToken cancellationToken) =>
+    public Task<PageDto<OrderSummaryDto>> GetByCustomer([FromQuery] GetOrdersByCustomerQuery query, CancellationToken cancellationToken) =>
         QuerySender.Send(query, cancellationToken);
 
     /// <summary>Con la sesión de quien lo compró o con el token de acceso del pedido (cabecera X-Order-Access-Token).</summary>

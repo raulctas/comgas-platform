@@ -1,4 +1,5 @@
 using Comgas.Application.Business.Complaints;
+using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.Domain.Complaints;
 using Comgas.Domain.Orders;
@@ -13,7 +14,7 @@ public sealed class ComplaintRepository(ComgasDbContext context) : EfRepository<
 /// <summary>Quejas y sugerencias para la dirección, sin seguimiento de cambios.</summary>
 public sealed class ComplaintReadRepository(ComgasDbContext context) : IComplaintReadRepository
 {
-    public async Task<ComplaintPageDto> GetPage(GetComplaintsQuery filter, CancellationToken cancellationToken)
+    public async Task<PageDto<ComplaintDto>> GetPage(GetComplaintsQuery filter, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
         var filtered = context.Set<Complaint>().AsNoTracking().Where(complaint =>
@@ -38,7 +39,7 @@ public sealed class ComplaintReadRepository(ComgasDbContext context) : IComplain
                 AnsweredByName = user!.FullName,
                 HasOrder = context.Set<Order>().Any(order => order.ReservationCode == complaint.ReservationCode),
             }).IgnoreQueryFilters().ToListAsync(cancellationToken);
-        return new ComplaintPageDto(filter.PageIndex, totalCount, (int)Math.Ceiling(totalCount / (double)filter.PageSize), [.. rows.Select(row => new ComplaintDto(
+        return new PageDto<ComplaintDto>(filter.PageIndex, filter.PageSize, totalCount, [.. rows.Select(row => new ComplaintDto(
             row.Complaint.Id,
             row.Complaint.TrackingCode,
             row.Complaint.Type,

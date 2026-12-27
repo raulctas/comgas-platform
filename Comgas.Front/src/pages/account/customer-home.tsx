@@ -1,8 +1,9 @@
-import { ArrowRight, Package, ShoppingCart } from 'lucide-react';
+import { ArrowRight, ShoppingCart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { ButtonLink } from 'components/button';
+import { panelStyles, PanelSection } from 'components/panel';
 import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
 import { useCustomerOrder, useCustomerOrders } from 'queries/customer-orders';
@@ -11,7 +12,6 @@ import { localized } from 'libs/format';
 import { OrderStatusBadge } from '../managed-orders/order-status-badge';
 import { OrderNext } from '../my-orders/order-next';
 import { RepeatOrderLink } from '../my-orders/repeat-order-link';
-import styles from './account.module.css';
 
 const LastOrder = ({ reservationCode }: { reservationCode: string }) => {
   const { t, i18n } = useTranslation();
@@ -25,17 +25,17 @@ const LastOrder = ({ reservationCode }: { reservationCode: string }) => {
   }
   return (
     <>
-      <p className={styles.orderTitle}>
+      <p className={panelStyles.actions}>
         <strong>{t('managedOrders.detail.title', { code: reservationCode })}</strong>
         <OrderStatusBadge status={order.data.status} />
       </p>
       <p>
         {order.data.lines
-          .map(({ name, quantity }) => `${localized(name, i18n.language)} × ${quantity}`)
+          .map(({ name, quantity }) => `${quantity} × ${localized(name, i18n.language)}`)
           .join(' · ')}
       </p>
       <OrderNext order={order.data} />
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <ButtonLink
           to={routes.myOrder(reservationCode)}
           iconEnd={<ArrowRight aria-hidden="true" size={18} />}
@@ -62,23 +62,19 @@ export const CustomerHome = () => {
   }
 
   return (
-    <section className={`${styles.card} ${styles.home}`} aria-labelledby="account-home">
-      <h2 id="account-home">
-        <Package aria-hidden="true" size={22} />
-        {t(last ? 'accountPage.home.lastOrder' : 'accountPage.home.start')}
-      </h2>
+    <PanelSection title={t(last ? 'accountPage.home.lastOrder' : 'accountPage.home.start')}>
       {orders.isError && <Alert variant="error">{t('managedOrders.error')}</Alert>}
       {last && <LastOrder reservationCode={last.reservationCode} />}
       {orders.data && !last && (
         <>
           <p>{t('accountPage.home.noOrders')}</p>
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <ButtonLink to={routes.buy} iconStart={<ShoppingCart aria-hidden="true" size={18} />}>
               {t('myOrders.buy')}
             </ButtonLink>
           </div>
         </>
       )}
-    </section>
+    </PanelSection>
   );
 };

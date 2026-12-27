@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from 'components/button';
 
-import styles from './managed-orders.module.css';
+import styles from './panel.module.css';
 
 type PagerProps = {
   pageIndex: number;

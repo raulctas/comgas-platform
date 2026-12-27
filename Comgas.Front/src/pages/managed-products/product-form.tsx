@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { TextareaField } from 'components/textarea-field';
@@ -11,7 +12,6 @@ import { ApiError } from 'libs/api/api-error';
 import type { Schemas } from 'libs/api/schemas';
 import { useCreateProduct, useUpdateProductTexts } from 'queries/managed-products';
 
-import styles from '../managed-orders/managed-orders.module.css';
 import { parsePrice } from './parse-price';
 
 const TYPES: Schemas['ProductType'][] = ['InstallationModule', 'NewCylinderWithGas', 'Refill'];
@@ -91,7 +91,7 @@ const FormShell = ({
   const { t } = useTranslation();
   return (
     <form
-      className={`${styles.changeForm} ${styles.personForm}`}
+      className={panelStyles.form}
       onSubmit={(event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         onSubmit(new FormData(event.currentTarget));
@@ -99,7 +99,7 @@ const FormShell = ({
     >
       {children}
       {error && <Alert variant="error">{error}</Alert>}
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={isPending}>
           {submitLabel}
         </Button>

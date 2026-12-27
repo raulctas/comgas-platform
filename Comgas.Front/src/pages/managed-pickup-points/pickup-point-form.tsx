@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert } from 'components/alert';
 import { Button, ButtonLink } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
+import { panelStyles } from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import { TextareaField } from 'components/textarea-field';
@@ -133,7 +134,7 @@ export const PickupPointForm = ({ point, municipalities, products }: PickupPoint
   };
 
   return (
-    <form className={styles.form} noValidate onSubmit={submit}>
+    <form className={panelStyles.form} noValidate onSubmit={submit}>
       {point ? (
         <p>
           {point.municipalityName}, {point.provinceName}
@@ -186,9 +187,9 @@ export const PickupPointForm = ({ point, municipalities, products }: PickupPoint
         error={errors.phone}
       />
 
-      <fieldset className={styles.group}>
+      <fieldset className={panelStyles.group}>
         <legend>{t('managedPoints.hours')}</legend>
-        <p className={styles.hint}>{t('managedPoints.hoursHint')}</p>
+        <p className={panelStyles.meta}>{t('managedPoints.hoursHint')}</p>
         {errors.hours && <Alert variant="error">{errors.hours}</Alert>}
         {WEEK.map((weekDay) => {
           const day = hours.find((hour) => hour.weekDay === weekDay);
@@ -219,14 +220,14 @@ export const PickupPointForm = ({ point, municipalities, products }: PickupPoint
                   />
                 </div>
               ) : (
-                <span className={styles.hint}>{t('managedPoints.dayClosed')}</span>
+                <span className={panelStyles.meta}>{t('managedPoints.dayClosed')}</span>
               )}
             </div>
           );
         })}
       </fieldset>
 
-      <fieldset className={styles.group}>
+      <fieldset className={panelStyles.group}>
         <legend>{t('managedPoints.products')}</legend>
         {errors.products && <Alert variant="error">{errors.products}</Alert>}
         {products.map((product) => (
@@ -263,7 +264,7 @@ export const PickupPointForm = ({ point, municipalities, products }: PickupPoint
           )}
         </Alert>
       )}
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={isPending}>
           {t(`managedPoints.${point ? 'save' : 'create'}`)}
         </Button>

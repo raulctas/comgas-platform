@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 import { PhoneField } from 'components/phone-field';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
@@ -12,8 +13,6 @@ import type { Customer } from 'interfaces/people';
 import { formatLanguage } from 'libs/format';
 import { accountErrorKey } from 'pages/people';
 import { type CustomerInput, useSaveCustomer } from 'queries/people';
-
-import styles from '../managed-orders/managed-orders.module.css';
 
 /** Los datos de la cuenta de un cliente; sin `customer`, lo da de alta y le envía la invitación. */
 export const CustomerForm = ({
@@ -39,7 +38,7 @@ export const CustomerForm = ({
 
   return (
     <form
-      className={`${styles.changeForm} ${styles.personForm}`}
+      className={panelStyles.form}
       onSubmit={(event) => {
         event.preventDefault();
         const fullName = form.fullName.trim();
@@ -100,10 +99,10 @@ export const CustomerForm = ({
         onChange={set('languageCode')}
       />
       {customer && customer.contracts.length > 0 && (
-        <p className={styles.muted}>{t('customers.contractHint')}</p>
+        <p className={panelStyles.meta}>{t('customers.contractHint')}</p>
       )}
       {save.isError && <Alert variant="error">{t(accountErrorKey(save.error))}</Alert>}
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={save.isPending}>
           {t(customer ? 'people.save' : 'people.invite')}
         </Button>

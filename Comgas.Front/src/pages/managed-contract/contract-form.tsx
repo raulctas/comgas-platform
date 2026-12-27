@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { PhoneField } from 'components/phone-field';
 import { TextField } from 'components/text-field';
@@ -21,8 +22,6 @@ import {
   type ManagedContract,
   useUpdateContract,
 } from 'queries/managed-contracts';
-
-import styles from '../managed-orders/managed-orders.module.css';
 
 /** Los errores de la API que la persona puede arreglar. */
 const KNOWN_ERRORS = ['InvalidPhoneNumber', 'InvalidNationalId', 'MunicipalityNotActive'];
@@ -108,11 +107,11 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
 
   return (
     <form
-      className={styles.changeForm}
+      className={panelStyles.form}
       noValidate
       onSubmit={(event) => void handleSubmit(save)(event)}
     >
-      <p className={styles.muted}>{t('managedContract.formHint')}</p>
+      <p className={panelStyles.meta}>{t('managedContract.formHint')}</p>
       <TextField
         label={t('contacts.fullName')}
         required
@@ -174,7 +173,7 @@ export const ContractForm = ({ contract, onSaved, onCancel }: ContractFormProps)
         {...register('note')}
       />
       {failure && <Alert variant="error">{failureText()}</Alert>}
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={update.isPending}>
           {t('managedPoints.save')}
         </Button>

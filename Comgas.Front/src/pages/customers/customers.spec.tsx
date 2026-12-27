@@ -342,7 +342,7 @@ describe('Customers', () => {
       throw new ApiError(500);
     });
     const { unmount } = renderAt('/account/customers');
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se han podido cargar');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No hemos podido cargar');
     unmount();
     vi.restoreAllMocks();
 
@@ -363,7 +363,9 @@ describe('Managers', () => {
     expect(screen.getAllByText('Activo', { selector: 'span' })).toHaveLength(2);
     expect(screen.getByText('Invitación pendiente', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByText('De baja', { selector: 'span' })).toBeInTheDocument();
-    expect(screen.getByText(/COMGAS Cruces · Último acceso: 22 dic 2026/)).toBeInTheDocument();
+    expect(screen.getByText('Gestor · COMGAS Cruces')).toBeInTheDocument();
+    expect(screen.getByText(/^Último acceso: 22 dic 2026/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('4 personas');
     expect(screen.getAllByText('Sin punto de entrega: no ve ningún pedido.')).toHaveLength(2);
     expect(screen.getAllByText(/Todavía no ha entrado/)).toHaveLength(3);
     expect(await axe(container)).toHaveNoViolations();
@@ -455,7 +457,7 @@ describe('Managers', () => {
       throw new ApiError(500);
     });
     const { unmount } = renderAt('/account/managers');
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se ha podido cargar el equipo');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No hemos podido cargar el equipo');
     unmount();
     vi.restoreAllMocks();
 

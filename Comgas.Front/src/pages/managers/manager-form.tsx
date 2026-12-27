@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
+import { panelStyles } from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import type { Manager, StaffRole } from 'interfaces/people';
@@ -11,8 +12,6 @@ import { formatLanguage } from 'libs/format';
 import { accountErrorKey } from 'pages/people';
 import { useManagedPickupPoints } from 'queries/managed-pickup-points';
 import { useSaveManager } from 'queries/people';
-
-import styles from '../managed-orders/managed-orders.module.css';
 
 const ROLES: StaffRole[] = ['Manager', 'AdministrativeDirector', 'Administrator'];
 
@@ -45,7 +44,7 @@ export const ManagerForm = ({
 
   return (
     <form
-      className={`${styles.changeForm} ${styles.personForm}`}
+      className={panelStyles.form}
       onSubmit={(event) => {
         event.preventDefault();
         if (form.role === 'Manager' && pointIds.length === 0) {
@@ -94,9 +93,9 @@ export const ManagerForm = ({
         />
       )}
       {form.role === 'Manager' && (
-        <fieldset className={styles.points}>
+        <fieldset className={panelStyles.group}>
           <legend>{t('managers.points')}</legend>
-          <p className={styles.muted}>{t('managers.pointsHint')}</p>
+          <p className={panelStyles.meta}>{t('managers.pointsHint')}</p>
           {points.isError && <Alert variant="error">{t('managers.pointsError')}</Alert>}
           {(points.data ?? []).map(({ id, name }) => (
             <CheckboxField
@@ -126,7 +125,7 @@ export const ManagerForm = ({
         />
       )}
       {save.isError && <Alert variant="error">{t(accountErrorKey(save.error))}</Alert>}
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={save.isPending}>
           {t(manager ? 'people.save' : 'people.invite')}
         </Button>

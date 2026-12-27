@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { PageLoader } from 'components/page-loader';
+import { PanelSection, PanelStat, PanelStats, panelStyles } from 'components/panel';
 import { routes } from 'constants/routes';
 import { ORDER_STATUSES_BY_TAB, type OrderStatus } from 'interfaces/managed-orders';
 import { OrderRow } from 'pages/managed-orders';
@@ -70,8 +71,7 @@ export const Summary = ({ hasTestOrders }: { hasTestOrders: boolean }) => {
   ];
 
   return (
-    <section aria-labelledby="dashboard-status" className={styles.section}>
-      <h2 id="dashboard-status">{t('staffDashboard.status')}</h2>
+    <PanelSection title={t('staffDashboard.status')}>
       <dl className={styles.totals}>
         <div>
           <dt>{t('staffDashboard.open')}</dt>
@@ -82,26 +82,23 @@ export const Summary = ({ hasTestOrders }: { hasTestOrders: boolean }) => {
           <dd>{sum(counts.data)}</dd>
         </div>
       </dl>
-      {hasTestOrders && <p className={styles.lead}>{t('staffDashboard.testOrders')}</p>}
-      <ul className={styles.cards}>
+      {hasTestOrders && <p className={panelStyles.meta}>{t('staffDashboard.testOrders')}</p>}
+      <PanelStats>
         {cards.map(({ key, link, label, value, isProblem }) => (
-          <li key={key}>
-            <Link
-              to={link}
-              className={`${styles.card} ${isProblem && value > 0 ? styles.problem : ''}`}
-            >
-              <span className={styles.value}>{value}</span>
-              <span>{label}</span>
-            </Link>
-          </li>
+          <PanelStat
+            key={key}
+            to={link}
+            label={label}
+            value={value}
+            isProblem={isProblem && value > 0}
+          />
         ))}
-      </ul>
-    </section>
+      </PanelStats>
+    </PanelSection>
   );
 };
 
 type OrdersSectionProps = {
-  id: string;
   title: string;
   lead?: string;
   /** Qué decir si no hay ninguno; sin él, la sección no se muestra vacía. */
@@ -112,7 +109,6 @@ type OrdersSectionProps = {
 };
 
 export const OrdersSection = ({
-  id,
   title,
   lead,
   empty,
@@ -122,15 +118,14 @@ export const OrdersSection = ({
 }: OrdersSectionProps) => {
   const { t } = useTranslation();
   return (
-    <section aria-labelledby={id} className={styles.section}>
-      <h2 id={id}>{title}</h2>
-      {lead && <p className={styles.lead}>{lead}</p>}
+    <PanelSection title={title}>
+      {lead && <p className={panelStyles.meta}>{lead}</p>}
       {orders.isPending && <PageLoader label={t('managedOrders.loading')} />}
       {orders.isError && <Alert variant="error">{t('managedOrders.error')}</Alert>}
-      {orders.data?.items.length === 0 && <p className={styles.empty}>{empty}</p>}
+      {orders.data?.items.length === 0 && <p className={panelStyles.meta}>{empty}</p>}
       {orders.data && orders.data.items.length > 0 && (
         <>
-          <ul className={styles.orders}>
+          <ul className={panelStyles.list}>
             {orders.data.items.map((order) => (
               <li key={order.reservationCode}>
                 <OrderRow order={order} />
@@ -142,6 +137,6 @@ export const OrdersSection = ({
           </Link>
         </>
       )}
-    </section>
+    </PanelSection>
   );
 };

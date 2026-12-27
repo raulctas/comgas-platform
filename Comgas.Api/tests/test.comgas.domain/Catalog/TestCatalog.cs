@@ -41,17 +41,10 @@ public sealed class TestCatalog
     }
 
     [TestMethod]
-    public void ProductKnowsWhatItIncludes()
+    public void ProductKeepsItsData()
     {
-        var cylinder = Product.Create("cilindro-nuevo-10kg", new("Cilindro", "Cilindro", string.Empty, string.Empty), ProductType.NewCylinderWithGas, 10, Money.Dollars(105), 1);
-        var refill = Product.Create("recarga-10kg", new("Recarga", "Recarga", string.Empty, string.Empty), ProductType.Refill, 10, Money.Dollars(39), 2);
         var module = Product.Create("modulo-instalacion", new("Módulo", "Módulo", string.Empty, string.Empty), ProductType.InstallationModule, null, Money.Dollars(20), 3);
 
-        Assert.IsTrue(cylinder.IncludesCylinder);
-        Assert.IsFalse(cylinder.RequiresReturnedCylinder);
-        Assert.IsTrue(refill.RequiresReturnedCylinder);
-        Assert.IsFalse(refill.IncludesCylinder);
-        Assert.IsFalse(module.IncludesCylinder || module.RequiresReturnedCylinder);
         Assert.IsNull(module.WeightKilograms);
         Assert.IsTrue(module.IsActive);
         Assert.AreEqual(3, module.SortOrder);

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { MapPin, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { PageLoader } from 'components/page-loader';
+import { PanelCount, PanelEmpty, PanelFilters, PanelPage, panelStyles } from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
@@ -14,8 +15,6 @@ import { StaffOnly } from 'pages/managed-orders';
 import { useManagedMunicipalities } from 'queries/managed-pickup-points';
 
 import { MunicipalityRow } from './municipality-row';
-
-import styles from '../managed-orders/managed-orders.module.css';
 
 /** El primero es el que sale al entrar. */
 const FILTERS: Record<string, (municipality: ManagedMunicipality) => boolean> = {
@@ -49,24 +48,25 @@ const MunicipalitiesList = () => {
   usePageTitle(t('managedMunicipalities.title'));
 
   return (
-    <div className={styles.page}>
-      <div className={styles.titleRow}>
-        <h1>{t('managedMunicipalities.title')}</h1>
-        {status !== 'withoutService' && (
+    <PanelPage
+      title={t('managedMunicipalities.title')}
+      lead={t('managedMunicipalities.lead')}
+      action={
+        status !== 'withoutService' && (
           <Button
             iconStart={<Plus aria-hidden="true" />}
             onClick={() => filter({ status: 'withoutService' })}
           >
             {t('managedMunicipalities.addTitle')}
           </Button>
-        )}
-      </div>
-      <p className={styles.productsLead}>{t('managedMunicipalities.lead')}</p>
+        )
+      }
+    >
       {municipalities.isPending && <PageLoader label={t('managedMunicipalities.loading')} />}
       {municipalities.isError && <Alert variant="error">{t('managedMunicipalities.error')}</Alert>}
       {municipalities.data && (
         <>
-          <div className={`${styles.filters} ${styles.halves}`}>
+          <PanelFilters>
             <SelectField
               label={t('managedOrders.filters.status')}
               value={status}
@@ -83,12 +83,20 @@ const MunicipalitiesList = () => {
               options={provinces.map(([value, label]) => ({ value, label }))}
               onChange={({ target }) => filter({ province: target.value })}
             />
-          </div>
-          <p className={styles.count} role="status">
-            {t(`managedMunicipalities.${status === 'withService' ? 'count' : 'countFound'}`, {
-              count: found.length,
-            })}
-          </p>
+          </PanelFilters>
+          {found.length === 0 ? (
+            <PanelEmpty
+              icon={<MapPin />}
+              title={t('managedOrders.filters.none')}
+              onClear={params.size > 0 ? () => filter({ status: '', province: '' }) : undefined}
+            />
+          ) : (
+            <PanelCount>
+              {t(`managedMunicipalities.${status === 'withService' ? 'count' : 'countFound'}`, {
+                count: found.length,
+              })}
+            </PanelCount>
+          )}
           {added && (
             <Alert variant="success">
               {t(`managedMunicipalities.${added.openPoints > 0 ? 'added' : 'addedWithoutPoint'}`, {
@@ -101,7 +109,7 @@ const MunicipalitiesList = () => {
               )}
             </Alert>
           )}
-          <ul className={styles.list}>
+          <ul className={panelStyles.list}>
             {found.map((municipality) => (
               <MunicipalityRow
                 key={municipality.id}
@@ -112,7 +120,7 @@ const MunicipalitiesList = () => {
           </ul>
         </>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Catalog;
 using Comgas.Application.Business.Orders;
+using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.Domain.Orders;
 using Comgas.Domain.PickupPoints;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +10,7 @@ namespace Comgas.Infrastructure.Persistence.Repositories;
 /// <summary>«Mis pedidos»: los pedidos de una cuenta, filtrados y paginados en la base de datos.</summary>
 public sealed class CustomerOrderReadRepository(ComgasDbContext context) : ICustomerOrderReadRepository
 {
-    public async Task<OrderSummaryPageDto> GetPage(Guid userId, GetOrdersByCustomerQuery query, CancellationToken cancellationToken)
+    public async Task<PageDto<OrderSummaryDto>> GetPage(Guid userId, GetOrdersByCustomerQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
         var rows =
@@ -44,6 +45,6 @@ public sealed class CustomerOrderReadRepository(ComgasDbContext context) : ICust
             row.Order.Pickup.FullName,
             new MoneyDto(row.Order.Total.Amount, row.Order.Total.CurrencyId),
             quantities.GetValueOrDefault(row.Order.Id))).ToList();
-        return new OrderSummaryPageDto(query.PageIndex, totalCount, (totalCount + query.PageSize - 1) / query.PageSize, items);
+        return new PageDto<OrderSummaryDto>(query.PageIndex, query.PageSize, totalCount, items);
     }
 }

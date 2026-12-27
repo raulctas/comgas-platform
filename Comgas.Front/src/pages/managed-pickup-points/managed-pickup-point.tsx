@@ -3,14 +3,14 @@ import { useParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { PageLoader } from 'components/page-loader';
+import { PanelPage, PanelSection } from 'components/panel';
+import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { StaffOnly } from 'pages/managed-orders';
 import { useManagedMunicipalities, useManagedPickupPoints } from 'queries/managed-pickup-points';
 import { useManagedProducts } from 'queries/managed-products';
 
 import { PickupPointForm } from './pickup-point-form';
-
-import styles from '../managed-orders/managed-orders.module.css';
 
 const PointPage = () => {
   const { t } = useTranslation();
@@ -31,22 +31,26 @@ const PointPage = () => {
   const isReady = products.data && isLoaded;
 
   return (
-    <div className={styles.page}>
-      <h1>{title}</h1>
+    <PanelPage
+      title={title}
+      back={{ to: routes.accountPickupPoints, label: t('managedPoints.back') }}
+    >
       {isError && <Alert variant="error">{t('managedPoints.error')}</Alert>}
       {!isError && !isReady && <PageLoader label={t('managedPoints.loading')} />}
       {!isError && isReady && !isNew && !point && (
         <Alert variant="error">{t('managedPoints.notFound')}</Alert>
       )}
       {!isError && isReady && (isNew || point) && (
-        <PickupPointForm
-          key={point?.id}
-          point={point}
-          municipalities={municipalities.data?.filter(({ isActive }) => isActive) ?? []}
-          products={products.data ?? []}
-        />
+        <PanelSection title={t('managedPoints.data')}>
+          <PickupPointForm
+            key={point?.id}
+            point={point}
+            municipalities={municipalities.data?.filter(({ isActive }) => isActive) ?? []}
+            products={products.data ?? []}
+          />
+        </PanelSection>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

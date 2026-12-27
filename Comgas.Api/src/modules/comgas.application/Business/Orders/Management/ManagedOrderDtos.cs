@@ -1,4 +1,5 @@
 using Comgas.Application.Business.Catalog;
+using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.Domain.Orders;
 
 namespace Comgas.Application.Business.Orders.Management;
@@ -30,8 +31,6 @@ public sealed record ManagedOrderSummaryDto(
 public sealed record LastContactDto(DateTime OccurredAt, ContactResult Result);
 
 public sealed record ContactAttemptDto(DateTime OccurredAt, ContactChannel Channel, ContactResult Result, string? Note, string? CreatedByName);
-
-public sealed record ManagedOrderSummaryPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<ManagedOrderSummaryDto> Items);
 
 /// <summary>Cuántos pedidos hay en un estado, cuántos llevan más de 72 horas sin recoger, cuántos están atascados y cuántos tienen dinero por devolver. Sin los de prueba.</summary>
 public sealed record OrderStatusCountDto(OrderStatus Status, int OrdersQuantity, int NotCollectedQuantity, int DelayedQuantity, int RefundPendingQuantity);

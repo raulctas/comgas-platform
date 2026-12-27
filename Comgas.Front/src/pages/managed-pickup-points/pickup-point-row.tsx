@@ -3,13 +3,12 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button, ButtonLink } from 'components/button';
+import { Badge, PanelItem, panelStyles } from 'components/panel';
 import { routes } from 'constants/routes';
 import type { ManagedPickupPoint } from 'interfaces/managed-pickup-points';
 import { ApiError } from 'libs/api/api-error';
-import { capitalize, formatOpeningHours } from 'libs/format';
+import { capitalize, formatOpeningHours, phoneHref } from 'libs/format';
 import { useUpdatePickupPoint } from 'queries/managed-pickup-points';
-
-import styles from '../managed-orders/managed-orders.module.css';
 
 /** Un punto con sus datos; desde aquí se ven sus pedidos y, salvo un gestor, se edita, se cierra y se vuelve a abrir. */
 export const PickupPointRow = ({
@@ -34,17 +33,21 @@ export const PickupPointRow = ({
   };
 
   return (
-    <li className={`${styles.row} ${styles.product}`}>
-      <div className={styles.person}>
-        <div className={styles.rowMain}>
-          <h2 className={styles.holder}>{point.name}</h2>
+    <PanelItem
+      title={point.name}
+      details={
+        <>
           <span>
             {point.municipalityName}, {point.provinceName}
           </span>
           <span>{point.address}</span>
           {point.directions && <span>{point.directions}</span>}
-          {point.phone && <span>{point.phone}</span>}
-          <span className={styles.muted}>
+          {point.phone && (
+            <span className={panelStyles.links}>
+              <a href={phoneHref(point.phone)}>{point.phone}</a>
+            </span>
+          )}
+          <span className={panelStyles.meta}>
             {formatOpeningHours(point.openingHours, i18n.language)
               .map((line) =>
                 t('pickupPoints.hoursLine', {
@@ -56,28 +59,24 @@ export const PickupPointRow = ({
               .join(' · ')}
           </span>
           {point.openOrders > 0 && (
-            <span className={styles.muted}>
+            <span className={panelStyles.meta}>
               {t('managedPoints.openOrders', { count: point.openOrders })}
             </span>
           )}
-        </div>
-        <div className={styles.badges}>
-          <span className={`${styles.status} ${point.isActive ? styles.ready : styles.closed}`}>
+        </>
+      }
+      aside={
+        <>
+          <Badge tone={point.isActive ? 'success' : 'neutral'}>
             {t(`managedPoints.${point.isActive ? 'isOpen' : 'isClosed'}`)}
-          </span>
+          </Badge>
           {point.isActive && !point.isMunicipalityActive && (
-            <span className={`${styles.status} ${styles.pending}`}>
-              {t('managedPoints.noService')}
-            </span>
+            <Badge tone="warning">{t('managedPoints.noService')}</Badge>
           )}
-          {point.isProvisional && (
-            <span className={`${styles.status} ${styles.pending}`}>
-              {t('pickupPoints.provisional')}
-            </span>
-          )}
-        </div>
-      </div>
-
+          {point.isProvisional && <Badge tone="warning">{t('pickupPoints.provisional')}</Badge>}
+        </>
+      }
+    >
       {update.isError && (
         <Alert variant="error">
           {t(
@@ -87,14 +86,14 @@ export const PickupPointRow = ({
       )}
 
       {isConfirming ? (
-        <div className={styles.changeForm}>
+        <div className={panelStyles.form}>
           <p>
             {t(`managedPoints.confirm.${action}`, { name: point.name })}
             {point.isActive &&
               point.openOrders > 0 &&
               ` ${t('managedPoints.confirm.pending', { count: point.openOrders })}`}
           </p>
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <Button isLoading={update.isPending} onClick={() => void toggle()}>
               {t('managedPoints.confirm.submit')}
             </Button>
@@ -108,7 +107,16 @@ export const PickupPointRow = ({
           </div>
         </div>
       ) : (
-        <div className={styles.actions}>
+        <div className={panelStyles.actions}>
+          {!isReadOnly && (
+            <ButtonLink
+              variant="outline"
+              to={routes.accountPickupPoint(point.id)}
+              aria-label={t('managedPoints.editOf', { name: point.name })}
+            >
+              {t('managedPoints.edit')}
+            </ButtonLink>
+          )}
           <ButtonLink
             variant={isReadOnly ? 'outline' : 'ghost'}
             to={`${routes.accountOrders}?point=${point.id}`}
@@ -117,28 +125,19 @@ export const PickupPointRow = ({
             {t('managedPoints.orders')}
           </ButtonLink>
           {!isReadOnly && (
-            <>
-              <ButtonLink
-                variant="outline"
-                to={routes.accountPickupPoint(point.id)}
-                aria-label={t('managedPoints.editOf', { name: point.name })}
-              >
-                {t('managedPoints.edit')}
-              </ButtonLink>
-              <Button
-                variant="ghost"
-                aria-label={t(`managedPoints.${action}Of`, { name: point.name })}
-                onClick={() => {
-                  update.reset();
-                  setIsConfirming(true);
-                }}
-              >
-                {t(`managedPoints.${action}`)}
-              </Button>
-            </>
+            <Button
+              variant="ghost"
+              aria-label={t(`managedPoints.${action}Of`, { name: point.name })}
+              onClick={() => {
+                update.reset();
+                setIsConfirming(true);
+              }}
+            >
+              {t(`managedPoints.${action}`)}
+            </Button>
           )}
         </div>
       )}
-    </li>
+    </PanelItem>
   );
 };

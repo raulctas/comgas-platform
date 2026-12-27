@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { type BadgeTone, Badge, PanelItem, panelStyles } from 'components/panel';
 import type { AccountAction, Manager, ManagerStatus } from 'interfaces/people';
 import { formatDateTime } from 'libs/format';
 import { AccountActions } from 'pages/people';
 
-import styles from '../managed-orders/managed-orders.module.css';
 import { ManagerForm } from './manager-form';
 
-const STATUS_STYLES: Record<ManagerStatus, string> = {
-  Active: styles.ready,
-  Invited: styles.active,
-  Inactive: styles.closed,
+const TONES: Record<ManagerStatus, BadgeTone> = {
+  Active: 'success',
+  Invited: 'info',
+  Inactive: 'neutral',
 };
 
 /** Con la propia cuenta solo se corrigen los datos: así siempre queda un administrador. */
@@ -45,20 +45,18 @@ export const ManagerRow = ({
   const { status, fullName: name } = manager;
 
   return (
-    <li className={`${styles.row} ${styles.product}`}>
-      <div className={styles.person}>
-        <div className={styles.rowMain}>
-          <strong className={styles.holder}>
-            {name}
-            {isSelf && ` (${t('managers.you')})`}
-          </strong>
-          <span className={styles.contact}>
+    <PanelItem
+      title={isSelf ? `${name} (${t('managers.you')})` : name}
+      details={
+        <>
+          <span className={panelStyles.links}>
             <a href={`mailto:${manager.email}`}>{manager.email}</a>
           </span>
-          <span className={styles.muted}>
+          <span className={panelStyles.meta}>
             {t(`managers.roles.${manager.role}`)}
             {manager.pickupPoints.map(({ name: point }) => ` · ${point}`)}
-            {' · '}
+          </span>
+          <span className={panelStyles.meta}>
             {manager.lastLoginAt
               ? t('managers.lastLogin', {
                   date: formatDateTime(manager.lastLoginAt, i18n.language),
@@ -67,13 +65,12 @@ export const ManagerRow = ({
             {manager.isTwoFactorEnabled && ` · ${t('managers.twoFactor')}`}
           </span>
           {manager.role === 'Manager' && manager.pickupPoints.length === 0 && (
-            <span className={styles.warning}>{t('managers.withoutPoint')}</span>
+            <span className={panelStyles.warning}>{t('managers.withoutPoint')}</span>
           )}
-        </div>
-        <span className={`${styles.status} ${STATUS_STYLES[status]}`}>
-          {t(`managers.status.${status}`)}
-        </span>
-      </div>
+        </>
+      }
+      aside={<Badge tone={TONES[status]}>{t(`managers.status.${status}`)}</Badge>}
+    >
       {isEditing ? (
         <ManagerForm
           manager={manager}
@@ -98,6 +95,6 @@ export const ManagerRow = ({
           onDone={(action) => onNotice(t(`people.done.${action}`, { name }))}
         />
       )}
-    </li>
+    </PanelItem>
   );
 };

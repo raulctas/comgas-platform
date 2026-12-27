@@ -1,0 +1,446 @@
+/* Piezas comunes de las páginas de la cuenta: cliente, gestor, gerencia comercial y administrador. */
+
+/* Página */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: var(--space-8) var(--container-padding) var(--space-12);
+}
+
+.narrow {
+  max-width: 44rem;
+}
+
+.header,
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.header {
+  justify-content: space-between;
+}
+
+.heading h1 {
+  font-size: var(--font-size-3xl);
+}
+
+.lead {
+  max-width: 64ch;
+  color: var(--color-text-muted);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Filtros: el buscador ocupa lo que sobra y cada lista, siempre el mismo ancho. */
+.filters,
+.search {
+  display: grid;
+  gap: var(--space-3) var(--space-4);
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Listas */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.clickable:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.itemHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.itemMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.itemAside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.itemTitle {
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-snug);
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.warning {
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.total {
+  font-weight: var(--font-weight-bold);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.links a,
+.meta a,
+.data a {
+  color: var(--color-primary);
+}
+
+/* Estados */
+.badge {
+  display: inline-flex;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.warningTone {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.infoTone {
+  background-color: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+.successTone {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.errorTone {
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.neutralTone {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.testTone {
+  border: 1px dashed currentcolor;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* Bloques con título */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.sectionHead h2 {
+  font-size: var(--font-size-xl);
+}
+
+.section h3 {
+  font-size: var(--font-size-md);
+}
+
+/* Ficha: los datos y, al lado, lo que se puede hacer. En móvil, el estado va antes. */
+.layout,
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.statusArea,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Un pedido terminado no tiene estado que cambiar. */
+.statusArea:empty {
+  display: none;
+}
+
+.data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.data div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.data dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: inherit;
+}
+
+.data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Lo que ha pasado: historial, cambios, llamadas y notas. */
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-accent);
+}
+
+.log p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* Cifras */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+
+.statValue {
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.statProblem,
+.statProblem .statValue {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* Tablas: la primera columna, el nombre; las demás, números a la derecha. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: right;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.table tbody th {
+  font-weight: var(--font-weight-regular);
+}
+
+.table tfoot th,
+.table tfoot td {
+  border-bottom: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.table th:first-child {
+  width: 50%;
+  padding-left: 0;
+  text-align: left;
+}
+
+.table a {
+  color: var(--color-primary);
+}
+
+/* Formularios y botones */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 36rem;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.group legend {
+  padding: 0 var(--space-2);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+@media (width >= 768px) {
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .filters > * {
+    flex: 0 0 16rem;
+  }
+
+  .filters > .search {
+    flex: 1 1 22rem;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .itemHead {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .itemAside {
+    flex: none;
+    flex-flow: column nowrap;
+    align-items: flex-end;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1024px) {
+  .layout {
+    grid-template: auto 1fr / minmax(0, 1fr) 20rem;
+  }
+
+  .main {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    align-content: start;
+  }
+
+  .statusArea,
+  .side {
+    grid-column: 2;
+  }
+}

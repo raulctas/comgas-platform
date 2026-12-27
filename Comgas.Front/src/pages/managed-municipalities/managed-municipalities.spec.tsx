@@ -82,7 +82,7 @@ describe('ManagedMunicipalities', () => {
 
     const [cruces, lajas, ...others] = await screen.findAllByRole('listitem');
     expect(others).toHaveLength(0);
-    expect(within(cruces).getByText('Se puede contratar')).toBeInTheDocument();
+    expect(within(cruces).getByText('Se puede comprar')).toBeInTheDocument();
     expect(within(cruces).getByText('1 punto abierto · 3 contratos')).toBeInTheDocument();
     expect(within(lajas).getByText('Falta un punto abierto')).toBeInTheDocument();
     expect(within(lajas).getByRole('link', { name: 'Añadir un punto en Lajas' })).toHaveAttribute(
@@ -109,7 +109,7 @@ describe('ManagedMunicipalities', () => {
 
     await serve(user, 'Rodas');
     expect(
-      await screen.findByText('Rodas ya tiene servicio y se puede contratar.'),
+      await screen.findByText('Rodas ya tiene servicio y se puede comprar.'),
     ).toBeInTheDocument();
   });
 
@@ -123,17 +123,14 @@ describe('ManagedMunicipalities', () => {
     expect(within(status).getByRole('option', { name: 'Con servicio (2)' })).toBeInTheDocument();
     await user.selectOptions(status, 'Con servicio, falta un punto (1)');
     expect(names()).toEqual([expect.stringContaining('Lajas')]);
-    await user.selectOptions(status, 'Todos (4)');
+    await user.selectOptions(status, 'Todos los estados (4)');
     expect(screen.getByText('4 municipios')).toBeInTheDocument();
     await user.selectOptions(status, 'Sin servicio (2)');
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Filtrar por provincia' }),
-      'Pinar del Río',
-    );
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Provincia' }), 'Pinar del Río');
     expect(names()).toEqual([expect.stringMatching(/Viñales.*Sin servicio/)]);
 
     await user.click(screen.getByRole('button', { name: 'Dar servicio en Viñales' }));
-    expect(await screen.findByText('0 municipios')).toBeInTheDocument();
+    expect(await screen.findByText('No hay nada con esos filtros.')).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith('/management/municipalities/p-1/coverage', { isActive: true });
   });
 
@@ -143,7 +140,7 @@ describe('ManagedMunicipalities', () => {
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: 'Quitar el servicio en Cruces' }));
-    expect(screen.getByText(/En Cruces no se podrá contratar/)).toBeInTheDocument();
+    expect(screen.getByText(/En Cruces no se podrá comprar/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(put).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Quitar el servicio en Cruces' }));
@@ -163,15 +160,15 @@ describe('ManagedMunicipalities', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Quitar el servicio en Cruces' }));
     await user.click(screen.getByRole('button', { name: 'Confirmar' }));
-    expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido guardar/)).toBeInTheDocument();
     await serve(user, 'Viñales');
-    expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido guardar/)).toBeInTheDocument();
   });
 
   it('avisa si no se pueden cargar', async () => {
     mockApi({ fails: true });
     renderPage();
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se han podido cargar');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No hemos podido cargar');
   });
 
   it('un gestor no entra: va a su inicio', async () => {

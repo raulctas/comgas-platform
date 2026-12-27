@@ -1,11 +1,12 @@
-import { ArrowLeft, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { OrderLinesTable } from 'components/order-lines-table';
 import { PageLoader } from 'components/page-loader';
+import { PanelLog, PanelPage, PanelSection, panelStyles } from 'components/panel';
 import { PickupPointCard } from 'components/pickup-point-card';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
@@ -16,9 +17,8 @@ import { CustomerOrder, useCustomerOrder } from 'queries/customer-orders';
 import { usePayOrder } from 'queries/payments';
 
 import { CustomerOnly } from '../account/customer-only';
-import styles from '../managed-orders/managed-orders.module.css';
 import { OrderStatusBadge } from '../managed-orders/order-status-badge';
-import orderStyles from './my-order.module.css';
+import styles from './my-order.module.css';
 import { OrderNext } from './order-next';
 import { OrderProgress } from './order-progress';
 import { PickupCodeCard } from './pickup-code-card';
@@ -40,9 +40,8 @@ const WhatToBring = ({ order }: { order: CustomerOrder }) => {
   const { pickupPerson, messenger, emptyCylinders, reservationCode, hasPickupCode } = order;
 
   return (
-    <section className={styles.card}>
-      <h2>{t('myOrders.bring.title')}</h2>
-      <ul className={orderStyles.bring}>
+    <PanelSection title={t('myOrders.bring.title')}>
+      <ul className={styles.bring}>
         {messenger ? (
           <li>{t('myOrders.bring.messengerId', { name: messenger.fullName })}</li>
         ) : (
@@ -57,7 +56,7 @@ const WhatToBring = ({ order }: { order: CustomerOrder }) => {
       </ul>
       {!messenger && <p>{t('myOrders.bring.other', { name: pickupPerson.fullName })}</p>}
       <p>{t('myOrders.bring.check')}</p>
-    </section>
+    </PanelSection>
   );
 };
 
@@ -116,23 +115,18 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const date = (iso: string | null) => (iso ? formatDateTime(iso, i18n.language) : null);
 
   return (
-    <div className={styles.page}>
-      <Link to={routes.myOrders} className={styles.back}>
-        <ArrowLeft aria-hidden="true" />
-        {t('myOrders.back')}
-      </Link>
+    <PanelPage
+      title={t('managedOrders.detail.title', { code: reservationCode })}
+      back={{ to: routes.myOrders, label: t('myOrders.back') }}
+      badges={order.data && <OrderStatusBadge status={order.data.status} />}
+    >
       {order.isPending && <PageLoader label={t('managedOrders.loading')} />}
       {order.isError && <Alert variant="error">{t('managedOrders.detail.notFound')}</Alert>}
       {order.data && (
         <>
-          <header className={styles.detailHeader}>
-            <h1>{t('managedOrders.detail.title', { code: order.data.reservationCode })}</h1>
-            <OrderStatusBadge status={order.data.status} />
-          </header>
-
           <OrderNews order={order.data} />
           <OrderProgress status={order.data.status} />
-          <div className={orderStyles.actions}>
+          <div className={panelStyles.actions}>
             {order.data.canPay && <PayOrder order={order.data} />}
             <RepeatOrderLink order={order.data} />
           </div>
@@ -149,14 +143,12 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             )}
             {TO_COLLECT.includes(order.data.status) && <WhatToBring order={order.data} />}
 
-            <section className={`${styles.card} ${styles.wide}`}>
-              <h2>{t('managedOrders.detail.products')}</h2>
+            <PanelSection title={t('managedOrders.detail.products')} className={styles.wide}>
               <OrderLinesTable lines={order.data.lines} total={order.data.total} />
-            </section>
+            </PanelSection>
 
-            <section className={`${styles.card} ${styles.wide}`}>
-              <h2>{t('managedOrders.detail.order')}</h2>
-              <dl className={styles.details}>
+            <PanelSection title={t('managedOrders.detail.order')} className={styles.wide}>
+              <dl className={panelStyles.data}>
                 <Row
                   label={t('managedOrders.detail.createdAt')}
                   value={date(order.data.createdAt)}
@@ -197,27 +189,23 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                   }
                 />
               </dl>
-            </section>
+            </PanelSection>
 
-            <section className={`${styles.card} ${styles.wide}`}>
-              <h2>{t('managedOrders.detail.timeline')}</h2>
-              <ol className={styles.timeline}>
-                {order.data.timeline.map((event) => (
-                  <li key={`${event.occurredAt}-${event.status ?? ''}`}>
-                    <time dateTime={event.occurredAt}>{date(event.occurredAt)}</time>
-                    <span>
-                      {event.status
-                        ? t(`orderStatus.${event.status}`)
-                        : t('managedOrders.detail.event')}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <PanelSection title={t('managedOrders.detail.timeline')} className={styles.wide}>
+              <PanelLog
+                entries={order.data.timeline.map((event) => ({
+                  id: `${event.occurredAt}-${event.status ?? ''}`,
+                  at: event.occurredAt,
+                  text: event.status
+                    ? t(`orderStatus.${event.status}`)
+                    : t('managedOrders.detail.event'),
+                }))}
+              />
+            </PanelSection>
           </div>
         </>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

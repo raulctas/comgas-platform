@@ -91,7 +91,7 @@ describe('DirectorDashboard', () => {
 
   it('avisa si no se cargan las ventas o los cupos', async () => {
     renderHome(null);
-    expect(await screen.findByText(/No se han podido cargar las ventas/)).toBeInTheDocument();
-    expect(await screen.findByText(/No se han podido cargar los cupos/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido cargar las ventas/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido cargar los cupos/)).toBeInTheDocument();
   });
 });

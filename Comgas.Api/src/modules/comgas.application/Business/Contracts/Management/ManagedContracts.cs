@@ -44,7 +44,7 @@ public sealed record ManagedContractDto(
     IReadOnlyList<ContractChangeDto> Changes,
     int RowVersion);
 
-public interface IManagedContractReadRepository
+public interface IManagedContractReadRepository : IReadOnlyRepository
 {
     /// <summary>Con pickupPointLimit, solo si tiene algún pedido en esos puntos, y solo cuenta esos pedidos.</summary>
     Task<ManagedContractDto?> Find(ContractNumber number, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken);

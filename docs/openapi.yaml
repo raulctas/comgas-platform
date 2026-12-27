@@ -2137,9 +2137,10 @@ components:
           additionalProperties: true
     PageBase:
       type: object
-      required: [pageIndex, totalCount, totalPages]
+      required: [pageIndex, pageSize, totalCount, totalPages]
       properties:
         pageIndex: {type: integer}
+        pageSize: {type: integer}
         totalCount: {type: integer}
         totalPages: {type: integer}
 
@@ -3297,9 +3298,10 @@ components:
         contracts: {type: array, items: {$ref: '#/components/schemas/CustomerContractDto'}}
     CustomerSummaryPageDto:
       type: object
-      required: [pageIndex, totalCount, totalPages, items]
+      required: [pageIndex, pageSize, totalCount, totalPages, items]
       properties:
         pageIndex: {type: integer}
+        pageSize: {type: integer}
         totalCount: {type: integer}
         totalPages: {type: integer}
         items: {type: array, items: {$ref: '#/components/schemas/CustomerSummaryDto'}}
