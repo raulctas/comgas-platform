@@ -824,7 +824,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager. Se busca en ~/management/customers. */
+    /** @description Rol: Manager o AdministrativeDirector (solo consulta). Se busca en ~/management/customers. */
     get: operations['getManagedContractByNumber'];
     /** @description Rol: Manager. Corrige los datos con una nota; el tipo de contrato no cambia y los pedidos ya hechos conservan los suyos. */
     put: operations['updateContract'];
@@ -1185,7 +1185,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager (solo quienes tienen algún pedido en sus puntos, y solo cuenta esos pedidos) o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo. */
+    /** @description Rol: Manager (solo quienes tienen algún pedido en sus puntos, y solo cuenta esos pedidos), Administrator o AdministrativeDirector (solo consulta). Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo. */
     get: operations['getCustomers'];
     put?: never;
     /** @description Rol: Administrator. Crea la cuenta sin contraseña y envía account.invite, con un enlace de 48 horas para crearla. Duplicated si el correo ya tiene cuenta. */
@@ -4465,6 +4465,8 @@ export interface operations {
         search?: components['parameters']['Search'];
         /** @description Sin él, todos */
         status?: components['schemas']['CustomerStatus'];
+        /** @description Solo quienes tienen algún pedido en este punto, y solo cuenta esos pedidos. */
+        pickupPointId?: components['schemas']['Guid'];
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
       };

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,6 +15,8 @@ interface SearchFiltersProps {
   status: string;
   statusOptions: SelectOption[];
   onChange: (next: { search?: string; status?: string }) => void;
+  /** Un tercer filtro. */
+  children?: ReactNode;
 }
 
 /** Buscar por texto y filtrar por estado. */
@@ -24,6 +27,7 @@ export const SearchFilters = ({
   status,
   statusOptions,
   onChange,
+  children,
 }: SearchFiltersProps) => {
   const { t } = useTranslation();
   return (
@@ -31,7 +35,7 @@ export const SearchFilters = ({
       // Al limpiar los filtros o volver atrás, el campo muestra otra vez lo que dice la dirección.
       key={search}
       role="search"
-      className={`${styles.filters} ${styles.twoFilters}`}
+      className={children ? styles.filters : `${styles.filters} ${styles.twoFilters}`}
       onSubmit={(event) => {
         event.preventDefault();
         onChange({ search: String(new FormData(event.currentTarget).get('search')).trim() });
@@ -56,6 +60,7 @@ export const SearchFilters = ({
         options={statusOptions}
         onChange={(event) => onChange({ status: event.target.value })}
       />
+      {children}
     </form>
   );
 };

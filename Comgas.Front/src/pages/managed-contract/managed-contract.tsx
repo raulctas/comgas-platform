@@ -11,6 +11,7 @@ import { usePageTitle } from 'hooks/use-page-title';
 import { ApiError } from 'libs/api/api-error';
 import { formatDateTime } from 'libs/format';
 import { StaffOnly } from 'pages/managed-orders';
+import { useCurrentUser } from 'queries/accounts';
 import {
   type ManagedContract as ManagedContractDto,
   useManagedContract,
@@ -60,6 +61,8 @@ const ContractDetail = ({ contractNumber }: { contractNumber: string }) => {
   const title = t('managedContract.title', { number: contractNumber });
   usePageTitle(title);
   const { data: contract, isPending, error } = useManagedContract(contractNumber);
+  /** La dirección solo la consulta. */
+  const canChange = useCurrentUser().data?.role !== 'AdministrativeDirector';
   const [isEditing, setIsEditing] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
 
@@ -87,7 +90,7 @@ const ContractDetail = ({ contractNumber }: { contractNumber: string }) => {
             <div className={styles.statusArea}>
               <section className={styles.card} aria-labelledby="contract-status">
                 <h2 id="contract-status">{t('managedContract.status.title')}</h2>
-                <ContractStatus contract={contract} />
+                <ContractStatus contract={contract} canChange={canChange} />
               </section>
             </div>
             <div className={styles.main}>
@@ -106,7 +109,7 @@ const ContractDetail = ({ contractNumber }: { contractNumber: string }) => {
                 ) : (
                   <>
                     <ContractData contract={contract} />
-                    {contract.status !== 'Terminated' && (
+                    {canChange && contract.status !== 'Terminated' && (
                       <div className={styles.actions}>
                         <Button
                           variant="outline"
@@ -134,11 +137,11 @@ const ContractDetail = ({ contractNumber }: { contractNumber: string }) => {
   );
 };
 
-/** /account/customers/contracts/{number}: la ficha de un contrato (gestores y administradores). */
+/** /account/customers/contracts/{number}: la ficha de un contrato (la dirección solo la consulta). */
 export const ManagedContract = () => {
   const { contractNumber = '' } = useParams();
   return (
-    <StaffOnly>
+    <StaffOnly roles={['Manager', 'Administrator', 'AdministrativeDirector']}>
       <ContractDetail contractNumber={contractNumber} />
     </StaffOnly>
   );

@@ -44,11 +44,11 @@ export const routes = {
   /** Los cancelados con dinero por devolver, en el historial. */
   accountOrdersPendingRefund: '/account/orders?tab=history&status=RefundPending',
   /** Los pedidos de un contrato, en la pestaña de los abiertos o en la del historial. */
-  accountOrdersOfContract: (contractNumber: string, isOpen: boolean) =>
-    `/account/orders?${isOpen ? '' : 'tab=history&'}search=${contractNumber}`,
-  /** Clientes: los del gestor o, para el administrador, todos. */
+  accountOrdersOfContract: (contractNumber: string, isOpen: boolean, pickupPointId = '') =>
+    `/account/orders?${isOpen ? '' : 'tab=history&'}search=${contractNumber}${pickupPointId && `&point=${pickupPointId}`}`,
+  /** Clientes: los del gestor o, para el administrador y la dirección, todos. */
   accountCustomers: '/account/customers',
-  /** La ficha de un contrato (gestores y administradores). */
+  /** La ficha de un contrato (la dirección solo la consulta). */
   accountCustomerContract: (contractNumber: string) =>
     `/account/customers/contracts/${contractNumber}`,
   /** El equipo: gestores, dirección y administradores (solo administradores). */

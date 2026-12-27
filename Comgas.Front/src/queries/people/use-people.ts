@@ -15,19 +15,27 @@ const CUSTOMERS_PAGE_SIZE = 20;
 export const useCustomers = ({
   search,
   status,
+  pickupPointId,
   pageIndex,
 }: {
   search: string;
   status?: CustomerStatus;
+  pickupPointId: string;
   pageIndex: number;
 }) =>
   useQuery({
-    queryKey: ['management', 'customers', search, status, pageIndex],
+    queryKey: ['management', 'customers', search, status, pickupPointId, pageIndex],
     queryFn: async () => {
       const { data } = await apiClient.get<Schemas['CustomerSummaryPageDto']>(
         '/management/customers',
         {
-          params: { search: search || undefined, status, pageIndex, pageSize: CUSTOMERS_PAGE_SIZE },
+          params: {
+            search: search || undefined,
+            status,
+            pickupPointId: pickupPointId || undefined,
+            pageIndex,
+            pageSize: CUSTOMERS_PAGE_SIZE,
+          },
         },
       );
       return toCustomerPage(data);

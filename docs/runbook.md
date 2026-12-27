@@ -355,6 +355,9 @@ de prueba no descuentan. En desarrollo se cargan 1000 de cada uno.
 Con 0 unidades se puede poner la fecha en que vuelve la venta. El cliente la ve con una disculpa en la compra y en
 «Puntos de entrega» hasta ese día. **La venta no se abre sola:** hay que volver a poner unidades.
 
+La directora administrativa consulta además los pedidos, los clientes de cada punto y sus contratos, sin poder
+cambiarlos. Un cliente sale en todos los puntos donde tiene algún pedido.
+
 ### Clientes: confirmar el correo a mano
 
 Un cliente se da de alta en la web (`/signup`) y entra con su contraseña al momento, con el correo sin

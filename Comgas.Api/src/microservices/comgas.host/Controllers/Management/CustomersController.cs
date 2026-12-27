@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Comgas.Host.Controllers.Management;
 
-/// <summary>Clientes en el panel: los ven gestores y administradores; los gestionan solo los administradores.</summary>
-[Authorize(Policy = AuthorizationPolicies.Management)]
+/// <summary>Clientes en el panel: los ven gestores, administradores y la dirección; los gestionan solo los administradores.</summary>
+[Authorize(Policy = AuthorizationPolicies.OrderReading)]
 public sealed class CustomersController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {
     [HttpGet("~/management/customers")]

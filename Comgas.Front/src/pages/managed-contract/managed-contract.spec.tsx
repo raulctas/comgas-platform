@@ -96,6 +96,14 @@ const openForm = async (user: ReturnType<typeof userEvent.setup>) => {
 describe('ManagedContract', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('la dirección la consulta, sin corregirla ni suspenderla', async () => {
+    mockApi({ role: 'AdministrativeDirector' });
+    renderPage();
+
+    expect(await screen.findByText('85010112345')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it.each(['Manager', 'Administrator'])('%s ve los datos y los cambios', async (role) => {
     mockApi({
       role,
