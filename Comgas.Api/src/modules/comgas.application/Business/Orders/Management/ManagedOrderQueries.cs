@@ -18,7 +18,7 @@ public enum SortDirection
 }
 
 /// <summary>GET ~/management/orders: pedidos filtrados y paginados.</summary>
-public sealed record GetOrdersByFiltersQuery : Query<ManagedOrderSummaryPageDto>
+public sealed record GetOrdersByFiltersQuery : Query<PageDto<ManagedOrderSummaryDto>>
 {
     public IReadOnlyList<OrderStatus>? Statuses { get; init; }
 

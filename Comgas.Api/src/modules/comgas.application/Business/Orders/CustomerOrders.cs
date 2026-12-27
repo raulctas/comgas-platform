@@ -18,16 +18,14 @@ public sealed record OrderSummaryDto(
     MoneyDto Total,
     int ItemsQuantity);
 
-public sealed record OrderSummaryPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<OrderSummaryDto> Items);
-
 /// <summary>Lecturas de los pedidos de un cliente, con proyecciones y sin seguimiento de cambios.</summary>
 public interface ICustomerOrderReadRepository : IReadOnlyRepository
 {
-    Task<OrderSummaryPageDto> GetPage(Guid userId, GetOrdersByCustomerQuery query, CancellationToken cancellationToken);
+    Task<PageDto<OrderSummaryDto>> GetPage(Guid userId, GetOrdersByCustomerQuery query, CancellationToken cancellationToken);
 }
 
 /// <summary>GET ~/orders: los pedidos hechos con la cuenta del cliente, del más reciente al más antiguo.</summary>
-public sealed record GetOrdersByCustomerQuery : Query<OrderSummaryPageDto>
+public sealed record GetOrdersByCustomerQuery : Query<PageDto<OrderSummaryDto>>
 {
     public OrderStatus? Status { get; init; }
 
@@ -39,9 +37,9 @@ public sealed record GetOrdersByCustomerQuery : Query<OrderSummaryPageDto>
 }
 
 public sealed class GetOrdersByCustomerQueryHandler(ICustomerOrderReadRepository orders, IUserContextProvider users)
-    : QueryHandler<GetOrdersByCustomerQuery, OrderSummaryPageDto>
+    : QueryHandler<GetOrdersByCustomerQuery, PageDto<OrderSummaryDto>>
 {
-    public override Task<OrderSummaryPageDto> Handle(GetOrdersByCustomerQuery query, CancellationToken cancellationToken)
+    public override Task<PageDto<OrderSummaryDto>> Handle(GetOrdersByCustomerQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
         return orders.GetPage(users.GetRequiredUserId(), query, cancellationToken);

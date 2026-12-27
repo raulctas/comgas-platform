@@ -21,7 +21,7 @@ public sealed class ComplaintsController(ICommandSender commandSender, IQuerySen
         StatusCode(StatusCodes.Status201Created, await CommandSender.Send(command, cancellationToken));
 
     [HttpGet("~/management/complaints")]
-    public Task<ComplaintPageDto> GetAll([FromQuery] GetComplaintsQuery query, CancellationToken cancellationToken) =>
+    public Task<PageDto<ComplaintDto>> GetAll([FromQuery] GetComplaintsQuery query, CancellationToken cancellationToken) =>
         QuerySender.Send(query, cancellationToken);
 
     [HttpGet("~/management/complaints/statistics")]

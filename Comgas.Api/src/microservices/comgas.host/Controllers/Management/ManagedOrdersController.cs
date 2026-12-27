@@ -14,7 +14,7 @@ namespace Comgas.Host.Controllers.Management;
 public sealed class ManagedOrdersController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {
     [HttpGet("~/management/orders")]
-    public Task<ManagedOrderSummaryPageDto> GetByFilters([FromQuery] GetOrdersByFiltersQuery query, CancellationToken cancellationToken) =>
+    public Task<PageDto<ManagedOrderSummaryDto>> GetByFilters([FromQuery] GetOrdersByFiltersQuery query, CancellationToken cancellationToken) =>
         QuerySender.Send(query, cancellationToken);
 
     [HttpGet("~/management/orders/status-counts")]

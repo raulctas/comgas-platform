@@ -1566,6 +1566,7 @@ export interface components {
     };
     PageBase: {
       pageIndex: number;
+      pageSize: number;
       totalCount: number;
       totalPages: number;
     };
@@ -2470,6 +2471,7 @@ export interface components {
     };
     CustomerSummaryPageDto: {
       pageIndex: number;
+      pageSize: number;
       totalCount: number;
       totalPages: number;
       items: components['schemas']['CustomerSummaryDto'][];

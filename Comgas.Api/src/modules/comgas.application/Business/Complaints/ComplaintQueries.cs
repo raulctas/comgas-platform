@@ -1,13 +1,14 @@
 using System.ComponentModel.DataAnnotations;
 using Comgas.Application.Business.Sales;
 using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Complaints;
 
 namespace Comgas.Application.Business.Complaints;
 
 /// <summary>GET ~/management/complaints: las quejas y sugerencias, las más recientes primero.</summary>
-public sealed record GetComplaintsQuery : Query<ComplaintPageDto>
+public sealed record GetComplaintsQuery : Query<PageDto<ComplaintDto>>
 {
     /// <summary>Sin él, las de todos los puntos y las que no son de ninguno.</summary>
     public Guid? PickupPointId { get; init; }
@@ -50,8 +51,6 @@ public sealed record ComplaintDto(
     DateTime? AnsweredAt,
     string? AnsweredByName);
 
-public sealed record ComplaintPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<ComplaintDto> Items);
-
 /// <summary>GET ~/management/complaints/statistics: cuántas ha habido de cada punto en las últimas semanas o meses, con el actual.</summary>
 public sealed record GetComplaintStatisticsQuery : Query<IReadOnlyList<PickupPointComplaintsDto>>
 {
@@ -72,16 +71,16 @@ public sealed record PickupPointComplaintsDto(Guid? PickupPointId, string? Picku
 /// <summary>Lo justo de cada una para contarlas.</summary>
 public sealed record ComplaintSummary(DateTime CreatedAt, ComplaintType Type, ComplaintStatus Status, Guid? PickupPointId, string? PickupPointName);
 
-public interface IComplaintReadRepository
+public interface IComplaintReadRepository : IReadOnlyRepository
 {
-    Task<ComplaintPageDto> GetPage(GetComplaintsQuery filter, CancellationToken cancellationToken);
+    Task<PageDto<ComplaintDto>> GetPage(GetComplaintsQuery filter, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ComplaintSummary>> GetSince(DateTime since, CancellationToken cancellationToken);
 }
 
-public sealed class GetComplaintsQueryHandler(IComplaintReadRepository complaints) : QueryHandler<GetComplaintsQuery, ComplaintPageDto>
+public sealed class GetComplaintsQueryHandler(IComplaintReadRepository complaints) : QueryHandler<GetComplaintsQuery, PageDto<ComplaintDto>>
 {
-    public override Task<ComplaintPageDto> Handle(GetComplaintsQuery query, CancellationToken cancellationToken) =>
+    public override Task<PageDto<ComplaintDto>> Handle(GetComplaintsQuery query, CancellationToken cancellationToken) =>
         complaints.GetPage(query, cancellationToken);
 }
 

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Comgas.Application.Business.Orders.Management;
 using Comgas.BuildingBlocks.Application.Messaging;
+using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Users;
 
@@ -10,7 +11,7 @@ namespace Comgas.Application.Business.Accounts.Management;
 /// GET ~/management/customers: los clientes por nombre. Un cliente es una cuenta con sus contratos, o el titular de un
 /// contrato que no está en ninguna cuenta. Un gestor solo ve a los que tienen algún pedido en sus puntos.
 /// </summary>
-public sealed record GetCustomersQuery : Query<CustomerSummaryPageDto>
+public sealed record GetCustomersQuery : Query<PageDto<CustomerSummaryDto>>
 {
     /// <summary>Nombre, correo, teléfono o número de contrato completo.</summary>
     [StringLength(60)]
@@ -65,8 +66,6 @@ public sealed record CustomerSummaryDto(
     string LanguageCode,
     IReadOnlyList<CustomerContractDto> Contracts);
 
-public sealed record CustomerSummaryPageDto(int PageIndex, int TotalCount, int TotalPages, IReadOnlyList<CustomerSummaryDto> Items);
-
 /// <summary>IsInvitationPending: todavía no ha creado su contraseña. PickupPoints: los de un gestor; sin ninguno no ve pedidos.</summary>
 public sealed record StaffMemberDto(
     Guid UserId,
@@ -82,19 +81,19 @@ public sealed record StaffMemberDto(
 /// <summary>Los pedidos de un contrato. Pending: los abiertos y los cancelados con dinero por devolver.</summary>
 public sealed record ContractOrdersCount(int Total, int Pending);
 
-public interface IPeopleReadRepository
+public interface IPeopleReadRepository : IReadOnlyRepository
 {
     /// <summary>Con pickupPointLimit, solo los que tienen algún pedido en esos puntos, y solo cuenta esos pedidos.</summary>
-    Task<CustomerSummaryPageDto> GetCustomers(GetCustomersQuery filter, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken);
+    Task<PageDto<CustomerSummaryDto>> GetCustomers(GetCustomersQuery filter, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<StaffMemberDto>> GetStaffMembers(CancellationToken cancellationToken);
 
     Task<ContractOrdersCount> CountOrders(Guid contractId, CancellationToken cancellationToken);
 }
 
-public sealed class GetCustomersQueryHandler(IPeopleReadRepository people, ManagedOrderAccess access) : QueryHandler<GetCustomersQuery, CustomerSummaryPageDto>
+public sealed class GetCustomersQueryHandler(IPeopleReadRepository people, ManagedOrderAccess access) : QueryHandler<GetCustomersQuery, PageDto<CustomerSummaryDto>>
 {
-    public override async Task<CustomerSummaryPageDto> Handle(GetCustomersQuery query, CancellationToken cancellationToken)
+    public override async Task<PageDto<CustomerSummaryDto>> Handle(GetCustomersQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
         var limit = await access.GetPickupPointLimit(cancellationToken);

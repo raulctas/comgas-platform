@@ -40,6 +40,4 @@ public sealed class CommercialNotificationOptions
     public const string SectionName = "CommercialNotifications";
 
     public IList<string> CommercialAddresses { get; init; } = [];
-
-    public IList<string> AccountingAddresses { get; init; } = [];
 }

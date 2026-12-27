@@ -40,8 +40,6 @@ public abstract class EfRepository<TAggregate, TId>(ComgasDbContextBase context)
         }
     }
 
-    public async Task DeleteById(TId id, CancellationToken cancellationToken) => (await GetById(id, cancellationToken)).Delete();
-
     /// <summary>aggregate => aggregate.Id == id, con el id como parámetro de la consulta.</summary>
     private static Expression<Func<TAggregate, bool>> HasId(TId id)
     {

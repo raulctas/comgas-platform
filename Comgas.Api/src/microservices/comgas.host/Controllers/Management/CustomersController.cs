@@ -12,7 +12,7 @@ namespace Comgas.Host.Controllers.Management;
 public sealed class CustomersController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {
     [HttpGet("~/management/customers")]
-    public Task<CustomerSummaryPageDto> GetByFilters([FromQuery] GetCustomersQuery query, CancellationToken cancellationToken) =>
+    public Task<PageDto<CustomerSummaryDto>> GetByFilters([FromQuery] GetCustomersQuery query, CancellationToken cancellationToken) =>
         QuerySender.Send(query, cancellationToken);
 
     /// <summary>Crea la cuenta y le envía la invitación (account.invite).</summary>

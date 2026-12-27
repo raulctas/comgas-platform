@@ -1,6 +1,4 @@
-using System.Linq.Expressions;
 using Comgas.BuildingBlocks.Domain.Exceptions;
-using Comgas.BuildingBlocks.Domain.Paging;
 using Microsoft.EntityFrameworkCore;
 
 namespace Comgas.Integration.Tests.Samples;
@@ -41,7 +39,7 @@ public sealed class TestRepositories : SampleTesterBase
         var deleted = await Save(Order());
         await using (var context = NewContext())
         {
-            await new SampleOrderRepository(context).DeleteById(deleted.Id, CancellationToken);
+            (await new SampleOrderRepository(context).GetById(deleted.Id, CancellationToken)).Delete();
             await NewUnitOfWork(context).CommitAsync(CancellationToken);
         }
 
@@ -127,66 +125,6 @@ public sealed class TestRepositories : SampleTesterBase
 
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => repository.GetByIds(null!, CancellationToken));
         Assert.ThrowsException<ArgumentNullException>(() => repository.Update(null!));
-    }
-
-    [TestMethod]
-    public async Task ReadOnlyRepositoryDoesNotTrack()
-    {
-        await Save(Order());
-        await using var context = NewContext();
-        var repository = new SampleOrderReadRepository(context);
-
-        var orders = await repository.GetAll(CancellationToken);
-
-        Assert.IsTrue(orders.Count > 0);
-        Assert.IsFalse(orders.Any(order => repository.IsTracked(context, order)));
-    }
-
-    [TestMethod]
-    public async Task ToPagedEnumerableSortsPagesAndCounts()
-    {
-        var prefix = UniqueCode()[..10];
-        foreach (var (suffix, amount) in new[] { ("b", 39m), ("a", 105m), ("c", 20m) })
-        {
-            await Save(new SampleOrder($"{prefix}{suffix}", suffix, amount));
-        }
-
-        await using var context = NewContext();
-        var repository = new SampleOrderReadRepository(context);
-
-        var byCode = await repository.Search(new SampleOrderFilters { CodePrefix = prefix, PageSize = 2 }, CancellationToken);
-        var byAmountDescending = await repository.Search(
-            new SampleOrderFilters { CodePrefix = prefix, SortBy = "AMOUNT", SortDirection = SortDirection.Descending, PageIndex = 1, PageSize = 2 },
-            CancellationToken);
-
-        CollectionAssert.AreEqual(new[] { "a", "b" }, byCode.Select(order => order.Title).ToArray());
-        Assert.AreEqual(3, byCode.TotalCount);
-        Assert.AreEqual(2, byCode.TotalPages);
-        CollectionAssert.AreEqual(new[] { "c" }, byAmountDescending.Select(order => order.Title).ToArray());
-        Assert.AreEqual(1, byAmountDescending.PageIndex);
-    }
-
-    [TestMethod]
-    public async Task ToPagedEnumerableRejectsUnknownOrMissingSortFields()
-    {
-        await using var context = NewContext();
-        var repository = new SampleOrderReadRepository(context);
-
-        await Assert.ThrowsExceptionAsync<ArgumentException>(
-            () => repository.Search(new SampleOrderFilters { SortBy = "nationalId" }, CancellationToken));
-        await Assert.ThrowsExceptionAsync<ArgumentException>(
-            () => repository.SearchWith(new SampleOrderFilters(), new Dictionary<string, Expression<Func<SampleOrder, object?>>>(), CancellationToken));
-    }
-
-    [TestMethod]
-    [DataRow(0)]
-    [DataRow(1)]
-    [DataRow(2)]
-    public async Task ToPagedEnumerableRejectsNullArguments(int which)
-    {
-        await using var context = NewContext();
-
-        await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => new SampleOrderReadRepository(context).SearchWithNulls(which, CancellationToken));
     }
 
     private static SampleOrder Order(int lines = 0)

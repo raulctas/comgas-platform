@@ -1,5 +1,6 @@
 using Comgas.Application.Business.Accounts.Management;
 using Comgas.Application.Business.Orders.Management;
+using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Locations;
 using Comgas.Domain.Orders;
@@ -16,7 +17,7 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
     /// <summary>Una lista y no un array: EF no traduce Contains sobre un array (lo toma como ReadOnlySpan).</summary>
     internal static readonly List<OrderStatus> ClosedStatuses = [OrderStatus.Delivered, OrderStatus.Cancelled, OrderStatus.Refunded];
 
-    public async Task<CustomerSummaryPageDto> GetCustomers(GetCustomersQuery filter, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
+    public async Task<PageDto<CustomerSummaryDto>> GetCustomers(GetCustomersQuery filter, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
         var contracts = context.Set<Contract>().AsNoTracking();
@@ -103,7 +104,7 @@ public sealed class PeopleReadRepository(ComgasDbContext context) : IPeopleReadR
             var user = users[row.Id];
             return new CustomerSummaryDto(row.Id, StatusOf(user), user.FullName, user.Email, user.Phone ?? ofCustomer.FirstOrDefault()?.Contract.Phone?.Value, user.CountryId, user.LanguageCode, summaries);
         }).ToList();
-        return new CustomerSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
+        return new PageDto<CustomerSummaryDto>(filter.PageIndex, filter.PageSize, totalCount, items);
     }
 
     public async Task<IReadOnlyList<StaffMemberDto>> GetStaffMembers(CancellationToken cancellationToken) =>

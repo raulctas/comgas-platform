@@ -53,12 +53,6 @@ public sealed class Product : AggregateRoot, IHasRowVersion
 
     public int RowVersion { get; private set; }
 
-    /// <summary>El pedido entrega un cilindro nuevo al titular.</summary>
-    public bool IncludesCylinder => Type == ProductType.NewCylinderWithGas;
-
-    /// <summary>El titular tiene que entregar un cilindro vacío a cambio.</summary>
-    public bool RequiresReturnedCylinder => Type == ProductType.Refill;
-
     /// <summary>Sin id, uno nuevo; los datos de arranque llevan el suyo fijo.</summary>
     public static Product Create(string slug, ProductTexts texts, ProductType type, decimal? weightKilograms, Money price, int sortOrder, Guid? id = null)
     {

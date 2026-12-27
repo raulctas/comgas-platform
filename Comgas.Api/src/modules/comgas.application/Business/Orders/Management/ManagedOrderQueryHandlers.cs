@@ -6,9 +6,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Comgas.Application.Business.Orders.Management;
 
-public sealed class GetOrdersByFiltersQueryHandler(IManagedOrderReadRepository orders, ManagedOrderAccess access) : QueryHandler<GetOrdersByFiltersQuery, ManagedOrderSummaryPageDto>
+public sealed class GetOrdersByFiltersQueryHandler(IManagedOrderReadRepository orders, ManagedOrderAccess access) : QueryHandler<GetOrdersByFiltersQuery, PageDto<ManagedOrderSummaryDto>>
 {
-    public override async Task<ManagedOrderSummaryPageDto> Handle(GetOrdersByFiltersQuery query, CancellationToken cancellationToken)
+    public override async Task<PageDto<ManagedOrderSummaryDto>> Handle(GetOrdersByFiltersQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
         return await orders.GetPage(query, await access.GetPickupPointLimit(cancellationToken), cancellationToken);

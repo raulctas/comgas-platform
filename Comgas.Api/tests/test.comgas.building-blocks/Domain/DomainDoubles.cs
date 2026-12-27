@@ -1,8 +1,5 @@
-using System.Linq.Expressions;
 using Comgas.BuildingBlocks.Domain.Entities;
 using Comgas.BuildingBlocks.Domain.Events;
-using Comgas.BuildingBlocks.Domain.Paging;
-using Comgas.BuildingBlocks.Domain.Specifications;
 using Comgas.BuildingBlocks.Domain.ValueObjects;
 
 namespace Comgas.BuildingBlocks.Tests.Domain;
@@ -100,27 +97,3 @@ internal sealed class OtherValueObject(decimal amount, string currency) : ValueO
         yield return currency;
     }
 }
-
-internal sealed class IsEven : Specification<int>
-{
-    public int Evaluations { get; private set; }
-
-    public override Expression<Func<int, bool>> ToExpression()
-    {
-        Evaluations++;
-        return number => number % 2 == 0;
-    }
-}
-
-internal sealed class IsPositive : Specification<int>
-{
-    public override Expression<Func<int, bool>> ToExpression() => value => value > 0;
-}
-
-/// <summary>Con una lambda interior: su parámetro no es el de la especificación y no se debe sustituir.</summary>
-internal sealed class HasDivisorIn(int[] divisors) : Specification<int>
-{
-    public override Expression<Func<int, bool>> ToExpression() => number => divisors.Any(divisor => number % divisor == 0);
-}
-
-internal sealed record SampleFilters : PagingFilters;
