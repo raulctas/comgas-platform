@@ -42,6 +42,9 @@ jobs:
       - name: Reintentos de la subida (upload-release.sh)
         run: deploy/test/test-upload-retry.sh
 
+      - name: Relanzar el despliegue si no conecta (retry-deploy.sh)
+        run: deploy/test/test-retry-deploy.sh
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22

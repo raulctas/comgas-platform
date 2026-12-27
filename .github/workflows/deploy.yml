@@ -169,6 +169,13 @@ jobs:
           printf '%s\n' "$KEY" >~/.ssh/comgas_deploy && chmod 600 ~/.ssh/comgas_deploy
           printf '%s\n' "$KNOWN_HOSTS" >~/.ssh/comgas_known_hosts
 
+      # Antes de tocar nada. Si falla, deploy-retry.yml relanza el despliegue desde otra
+      # máquina: busca este paso por su nombre.
+      - name: Conectar con el VPS
+        run: |
+          deploy/ci/upload-release.sh --only-connect --host "$HOST" --port "$PORT" --environment "$ENVIRONMENT" \
+            --key ~/.ssh/comgas_deploy --known-hosts ~/.ssh/comgas_known_hosts
+
       - uses: actions/download-artifact@v4
         if: needs.plan.outputs.action == 'desplegar'
         with:
