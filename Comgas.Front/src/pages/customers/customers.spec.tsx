@@ -121,6 +121,9 @@ const points = ['Cruces', 'Trinidad'].map((name, index) => ({
 const mockApi = (role: string, respond: (url: string, config?: unknown) => unknown) =>
   vi.spyOn(apiClient, 'get').mockImplementation(async (url: string, config?: unknown) => {
     if (url === '/accounts/me') return { data: account(role) };
+    if (url === '/management/orders/pickup-points') {
+      return { data: role === 'Manager' ? points.slice(0, 1) : points };
+    }
     return { data: url === '/management/pickup-points' ? points : respond(url, config) };
   });
 
@@ -211,6 +214,40 @@ describe('Customers', () => {
         pageIndex: 0,
       }),
     );
+  });
+
+  it('la dirección los filtra por punto y solo los consulta', async () => {
+    const user = userEvent.setup();
+    const get = mockApi('AdministrativeDirector', () => page(customers));
+    const { container } = renderAt('/account/customers');
+
+    expect(await screen.findByRole('heading', { name: 'Clientes' })).toBeInTheDocument();
+    expect(await screen.findByText('Ana López')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Añadir|Editar|Eliminar/ }),
+    ).not.toBeInTheDocument();
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /Punto/ }),
+      await screen.findByRole('option', { name: 'COMGAS Trinidad' }),
+    );
+    expect(get).toHaveBeenCalledWith('/management/customers', {
+      params: expect.objectContaining({ pickupPointId: 'pp-2', pageIndex: 0 }),
+    });
+    // Los pedidos que se cuentan son los de ese punto, y el enlace también.
+    expect(await screen.findByRole('link', { name: '3 pedidos (1 abierto)' })).toHaveAttribute(
+      'href',
+      '/account/orders?search=CG-2026-000001-1&point=pp-2',
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('un gestor con un solo punto no tiene ese filtro', async () => {
+    mockApi('Manager', () => page(customers));
+    renderAt('/account/customers');
+
+    expect(await screen.findByText('Ana López')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: /Punto/ })).not.toBeInTheDocument();
   });
 
   it('el administrador añade un cliente, y le explica si el correo ya existe', async () => {

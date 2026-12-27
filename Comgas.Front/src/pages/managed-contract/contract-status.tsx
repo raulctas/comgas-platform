@@ -9,8 +9,14 @@ import { type ManagedContract, useChangeContractStatus } from 'queries/managed-c
 
 import styles from '../managed-orders/managed-orders.module.css';
 
-/** Suspender o reactivar, con el motivo. Uno de baja ya no cambia. */
-export const ContractStatus = ({ contract }: { contract: ManagedContract }) => {
+/** Cómo está y, si se puede cambiar, suspender o reactivar con el motivo. Uno de baja ya no cambia. */
+export const ContractStatus = ({
+  contract,
+  canChange,
+}: {
+  contract: ManagedContract;
+  canChange: boolean;
+}) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [missingReason, setMissingReason] = useState(false);
@@ -40,7 +46,7 @@ export const ContractStatus = ({ contract }: { contract: ManagedContract }) => {
   return (
     <>
       <p>{t(`managedContract.status.${contract.status}`)}</p>
-      {!isOpen && (
+      {canChange && !isOpen && (
         <div className={styles.actions}>
           <Button
             variant="outline"

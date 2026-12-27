@@ -1000,7 +1000,7 @@ paths:
     get:
       tags: [Management - Contracts]
       operationId: getManagedContractByNumber
-      description: 'Rol: Manager. Se busca en ~/management/customers.'
+      description: 'Rol: Manager o AdministrativeDirector (solo consulta). Se busca en ~/management/customers.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/ContractNumber'
@@ -1522,7 +1522,7 @@ paths:
     get:
       tags: [Management - Customers]
       operationId: getCustomers
-      description: 'Rol: Manager (solo quienes tienen algún pedido en sus puntos, y solo cuenta esos pedidos) o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo.'
+      description: 'Rol: Manager (solo quienes tienen algún pedido en sus puntos, y solo cuenta esos pedidos), Administrator o AdministrativeDirector (solo consulta). Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/Search'
@@ -1530,6 +1530,10 @@ paths:
           in: query
           description: Sin él, todos
           schema: {$ref: '#/components/schemas/CustomerStatus'}
+        - name: pickupPointId
+          in: query
+          description: Solo quienes tienen algún pedido en este punto, y solo cuenta esos pedidos.
+          schema: {$ref: '#/components/schemas/Guid'}
         - $ref: '#/components/parameters/PageIndex'
         - $ref: '#/components/parameters/PageSize'
       responses:

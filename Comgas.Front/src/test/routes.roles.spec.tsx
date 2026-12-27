@@ -113,6 +113,7 @@ describe('qué ve cada rol', () => {
       'Ventas por punto',
       'Pedidos abiertos',
       'Historial de pedidos',
+      'Clientes',
       'Mis datos',
     ]);
   });

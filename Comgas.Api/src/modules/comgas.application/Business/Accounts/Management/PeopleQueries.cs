@@ -20,6 +20,9 @@ public sealed record GetCustomersQuery : Query<CustomerSummaryPageDto>
     [EnumDataType(typeof(CustomerStatus))]
     public CustomerStatus? Status { get; init; }
 
+    /// <summary>Solo los que tienen algún pedido en este punto, y solo cuenta esos pedidos.</summary>
+    public Guid? PickupPointId { get; init; }
+
     [Range(0, int.MaxValue)]
     public int PageIndex { get; init; }
 
@@ -94,7 +97,14 @@ public sealed class GetCustomersQueryHandler(IPeopleReadRepository people, Manag
     public override async Task<CustomerSummaryPageDto> Handle(GetCustomersQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return await people.GetCustomers(query, await access.GetPickupPointLimit(cancellationToken), cancellationToken);
+        var limit = await access.GetPickupPointLimit(cancellationToken);
+        if (query.PickupPointId is { } pickupPointId)
+        {
+            // El filtro no se salta el límite del gestor.
+            limit = limit is null || limit.Contains(pickupPointId) ? [pickupPointId] : [];
+        }
+
+        return await people.GetCustomers(query, limit, cancellationToken);
     }
 }
 

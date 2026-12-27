@@ -27,7 +27,13 @@ const ACTIONS: Record<CustomerStatus, AccountAction[]> = {
 };
 
 /** Un contrato y sus pedidos; el enlace los abre en la pestaña donde están. */
-const ContractLine = ({ contract }: { contract: CustomerContract }) => {
+const ContractLine = ({
+  contract,
+  pickupPointId,
+}: {
+  contract: CustomerContract;
+  pickupPointId: string;
+}) => {
   const { t } = useTranslation();
   return (
     <li>
@@ -38,7 +44,13 @@ const ContractLine = ({ contract }: { contract: CustomerContract }) => {
       {!contract.isActive && ` · ${t('customers.inactiveContract')}`}
       {' · '}
       {contract.orders > 0 ? (
-        <Link to={routes.accountOrdersOfContract(contract.contractNumber, contract.openOrders > 0)}>
+        <Link
+          to={routes.accountOrdersOfContract(
+            contract.contractNumber,
+            contract.openOrders > 0,
+            pickupPointId,
+          )}
+        >
           {t('customers.orders', { count: contract.orders })}
           {contract.openOrders > 0 &&
             ` (${t('customers.openOrders', { count: contract.openOrders })})`}
@@ -54,10 +66,13 @@ const ContractLine = ({ contract }: { contract: CustomerContract }) => {
 export const CustomerRow = ({
   customer,
   canManage,
+  pickupPointId,
   onNotice,
 }: {
   customer: Customer;
   canManage: boolean;
+  /** El punto por el que se filtra: solo se cuentan los pedidos de ahí. */
+  pickupPointId: string;
   onNotice: (text: string | null) => void;
 }) => {
   const { t } = useTranslation();
@@ -76,7 +91,11 @@ export const CustomerRow = ({
           {customer.contracts.length > 0 ? (
             <ul className={styles.contracts}>
               {customer.contracts.map((contract) => (
-                <ContractLine key={contract.contractNumber} contract={contract} />
+                <ContractLine
+                  key={contract.contractNumber}
+                  contract={contract}
+                  pickupPointId={pickupPointId}
+                />
               ))}
             </ul>
           ) : (

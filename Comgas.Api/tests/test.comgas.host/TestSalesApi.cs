@@ -197,9 +197,31 @@ public sealed class TestSalesApi
         }
 
         Assert.AreEqual(HttpStatusCode.Forbidden, (await director.PostAsJsonAsync(Relative("management/pickup-codes/verifications"), new { })).StatusCode);
-        foreach (var path in new[] { "management/customers", "management/pickup-points", "management/staff-members", "management/products", "management/contracts/CG" })
+        foreach (var path in new[] { "management/pickup-points", "management/staff-members", "management/products" })
         {
             Assert.AreEqual(HttpStatusCode.Forbidden, (await director.GetAsync(Relative(path))).StatusCode, path);
+        }
+
+        // Ni a los clientes ni sus contratos, que filtra por punto.
+        async Task<JsonElement> Customers(string pointId) => await Json(await director.GetAsync(Relative($"management/customers?pickupPointId={pointId}")), HttpStatusCode.OK);
+        Assert.AreEqual(0, (await Customers(Guid.NewGuid().ToString())).GetProperty("totalCount").GetInt32());
+        var customer = (await Customers(Cruces)).GetProperty("items").EnumerateArray().Single();
+        var bought = customer.GetProperty("contracts").EnumerateArray().Single();
+        Assert.AreEqual(1, bought.GetProperty("ordersQuantity").GetInt32());
+        var contract = $"management/contracts/{bought.GetProperty("contractNumber").GetString()}";
+        await Json(await director.GetAsync(Relative(contract)), HttpStatusCode.OK);
+        var account = $"management/customers/{customer.GetProperty("customerId").GetGuid()}";
+        foreach (var response in new[]
+        {
+            await director.PutAsJsonAsync(Relative(contract), new { }),
+            await director.PostAsJsonAsync(Relative($"{contract}/status-changes"), new { }),
+            await director.PostAsJsonAsync(Relative("management/customers"), new { }),
+            await director.PutAsJsonAsync(Relative(account), new { }),
+            await director.PutAsJsonAsync(Relative($"{account}/access"), new { }),
+            await director.DeleteAsync(Relative(account)),
+        })
+        {
+            Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode, response.RequestMessage!.RequestUri!.ToString());
         }
 
         foreach (var path in new[] { "management/sales-quotas", "management/sales-quotas/changes", "management/sales" })
@@ -241,12 +263,15 @@ public sealed class TestSalesApi
             CollectionAssert.AreEquivalent(ids, seen.Select(point => point.GetProperty("pickupPointId").GetString()).ToArray(), "Solo sus puntos.");
         }
 
+        Assert.AreEqual(1, (await Json(await several.GetAsync(Relative($"management/customers?pickupPointId={Cruces}")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32());
+        Assert.AreEqual(0, (await Json(await several.GetAsync(Relative($"management/customers?pickupPointId={elsewhereId}")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32());
         await Json(await several.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK);
         await Json(await own.GetAsync(Relative($"management/contracts/{contract}")), HttpStatusCode.OK);
         foreach (var (manager, pointCount) in new[] { (other, 1), (unassigned, 0) })
         {
             Assert.AreEqual((0, 0, pointCount, 0), await Seen(manager));
             Assert.AreEqual(0, (await Json(await manager.GetAsync(Relative($"management/orders?pickupPointId={Cruces}")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32(), "El filtro no se salta el límite.");
+            Assert.AreEqual(0, (await Json(await manager.GetAsync(Relative($"management/customers?pickupPointId={Cruces}")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32(), "El filtro no se salta el límite.");
             Assert.AreEqual(HttpStatusCode.NotFound, (await manager.GetAsync(Relative($"management/orders/{code}"))).StatusCode);
             Assert.AreEqual(HttpStatusCode.NotFound, (await manager.GetAsync(Relative($"management/contracts/{contract}"))).StatusCode);
             foreach (var (action, body) in new (string, object)[]
