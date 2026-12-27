@@ -707,7 +707,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Gestores y administradores. El pedido tiene que estar listo para recoger y haber pasado 24 horas del pago. Errores: CollectorNotAuthorized, PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
+    /** @description Gestores y administradores. El pedido tiene que estar listo para recoger y haber pasado 24 horas del pago, salvo en los pedidos de prueba. Errores: CollectorNotAuthorized, PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
     post: operations['registerOrderDelivery'];
     delete?: never;
     options?: never;

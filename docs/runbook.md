@@ -418,6 +418,7 @@ PaymentGateway__TestAccountEmail=<correo de la cuenta>
 
 - La cuenta tiene que tener el correo confirmado y la sesión abierta. Quien entre en ella puede conseguir un QR sin pagar: usa una contraseña larga y única.
 - Solo se pagan así los pedidos hechos con la cuenta ya configurada. Salen con la etiqueta «Prueba» en el panel y no cuentan en las cifras de «Inicio».
+- Se pueden entregar sin esperar las 24 horas, en cuanto están en «Listo para recoger». Los correos y la web siguen diciendo la fecha que vería un cliente.
 - **Al terminar**, borra la línea, reinicia la API y borra los pedidos. También borra sus pagos y los cilindros que se registraron al entregarlos:
 
 ```bash
