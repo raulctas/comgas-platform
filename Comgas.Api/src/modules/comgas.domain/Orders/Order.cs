@@ -377,7 +377,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         Status = target;
         if (target == OrderStatus.ReadyForPickup)
         {
-            // Ya está en el punto: se puede recoger, aunque no hayan pasado las 24 horas.
+            // Ya está en el punto: se puede recoger, aunque no hayan pasado las 72 horas.
             PickupAvailableFrom = at;
             NotCollectedAt = null;
         }

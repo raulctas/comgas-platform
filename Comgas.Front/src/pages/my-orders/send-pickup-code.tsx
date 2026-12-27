@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from 'components/button';
 import { capitalize, formatDateTime, formatOpeningHours } from 'libs/format';
+import { isPreparing } from 'libs/order-status';
 import { toPngFile } from 'libs/qr-image';
 import type { CustomerOrder, PickupCode } from 'queries/customer-orders';
 
@@ -22,7 +23,8 @@ const useMessage = (order: CustomerOrder, verificationCode: string) => {
     pickupPoint &&
       t('myOrders.send.where', { point: pickupPoint.name, address: pickupPoint.address }),
     pickupAvailableFrom &&
-      t('myOrders.send.from', { date: formatDateTime(pickupAvailableFrom, i18n.language) }),
+      isPreparing(order.status) &&
+      t('myOrders.send.readyBy', { date: formatDateTime(pickupAvailableFrom, i18n.language) }),
     pickupPoint &&
       pickupPoint.openingHours.length > 0 &&
       t('myOrders.send.hours', {
@@ -40,6 +42,7 @@ const useMessage = (order: CustomerOrder, verificationCode: string) => {
     messenger && t('myOrders.send.onBehalfOf', { name: pickupPerson.fullName }),
     t('myOrders.send.id'),
     emptyCylinders > 0 && t('myOrders.send.cylinders', { count: emptyCylinders }),
+    t('myOrders.send.check'),
   ]
     .filter(Boolean)
     .join('\n');

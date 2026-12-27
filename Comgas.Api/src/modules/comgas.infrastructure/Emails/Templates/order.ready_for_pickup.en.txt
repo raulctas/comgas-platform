@@ -19,6 +19,8 @@ It will be collected by {collectedBy}, with their ID card and this QR code, on t
 
 ?emptyCylinders {emptyCylinders} empty cylinder(s) must be returned.
 
+**Before leaving the point:** the product is checked at the pickup point, before taking it away: once handed over, it cannot be returned. If the cylinder leaks, is faulty or is underweight, we replace it free of charge.
+
 ?verificationCode [image:qr]
 
 ?verificationCode Verification code, in case the QR cannot be read: **{verificationCode}**.

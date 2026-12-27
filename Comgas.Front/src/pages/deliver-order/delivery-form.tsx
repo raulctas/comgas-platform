@@ -158,6 +158,7 @@ export const DeliveryForm = ({
       )}
 
       <section className={styles.card}>
+        <p>{t('deliverOrder.reminder')}</p>
         <CheckboxField
           label={t(cylinders.length > 0 ? 'deliverOrder.checks' : 'deliverOrder.checksId')}
           checked={isChecked}

@@ -19,6 +19,8 @@ Lo recoge {collectedBy}, con su carné de identidad y este código QR, en el mó
 
 ?emptyCylinders Hay que entregar {emptyCylinders} cilindro(s) vacío(s).
 
+**Antes de salir del punto:** el producto se revisa en el punto de entrega, antes de llevárselo: una vez entregado no se devuelve. Si el cilindro tiene una fuga, un defecto o falta de peso, te lo cambiamos sin coste.
+
 ?verificationCode [image:qr]
 
 ?verificationCode Código de verificación, por si el QR no se lee: **{verificationCode}**.

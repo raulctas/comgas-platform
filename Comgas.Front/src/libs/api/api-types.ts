@@ -690,7 +690,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Gestores y administradores, con el límite de los formularios. Confronta el QR presentado, o el código del pedido y el corto, con el generado al pagar; no cambia nada. Errores: PickupCodeMismatch, OrderAtAnotherPickupPoint (un gestor con un pedido de otro punto), OrderAlreadyDelivered, PickupNotYetAvailable (está listo, pero no han pasado 24 horas del pago). */
+    /** @description Gestores y administradores, con el límite de los formularios. Confronta el QR presentado, o el código del pedido y el corto, con el generado al pagar; no cambia nada. Errores: PickupCodeMismatch, OrderAtAnotherPickupPoint (un gestor con un pedido de otro punto), OrderAlreadyDelivered, PickupNotYetAvailable (no está listo para recoger). */
     post: operations['verifyPickupCode'];
     delete?: never;
     options?: never;
@@ -707,7 +707,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Gestores y administradores. El pedido tiene que estar listo para recoger, aunque no hayan pasado 24 horas del pago. Entregado, ya no se puede cancelar. Errores: CollectorNotAuthorized, PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
+    /** @description Gestores y administradores. El pedido tiene que estar listo para recoger, aunque no hayan pasado 72 horas del pago. Entregado, ya no se puede cancelar. Errores: CollectorNotAuthorized, PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
     post: operations['registerOrderDelivery'];
     delete?: never;
     options?: never;

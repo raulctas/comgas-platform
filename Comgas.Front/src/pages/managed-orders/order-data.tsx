@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { routes } from 'constants/routes';
 import type { ManagedOrder } from 'interfaces/managed-orders';
 import { formatDateTime, phoneHref } from 'libs/format';
+import { isPreparing } from 'libs/order-status';
 
 import styles from './managed-orders.module.css';
 
@@ -85,7 +86,7 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
             </>
           )}
           <Row
-            label={t('managedOrders.detail.from')}
+            label={t(`managedOrders.detail.${isPreparing(order.status) ? 'readyBy' : 'from'}`)}
             value={
               order.pickupAvailableFrom && formatDateTime(order.pickupAvailableFrom, i18n.language)
             }

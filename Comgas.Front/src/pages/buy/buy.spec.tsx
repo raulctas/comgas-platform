@@ -601,6 +601,7 @@ describe('Buy', () => {
     const pay = payer.getByRole('button', { name: /Pagar 39/ });
     expect(pay).toBeDisabled();
     expect(pay).toHaveAccessibleDescription('El pago en línea estará disponible próximamente');
+    expect(payer.getByText(/una vez entregado no se devuelve/)).toBeInTheDocument();
   });
 
   it('el pagador sale relleno con la cuenta y se valida al salir de cada campo', async () => {
