@@ -49,11 +49,13 @@ public sealed class ProbeController(IUserContextProvider user) : ControllerBase
 
     [HttpGet("sign-in/{role}")]
     [AllowAnonymous]
-    public async Task<IActionResult> SignIn(UserRole role, [FromServices] IUserRepository users, [FromServices] IUnitOfWork unitOfWork)
+    public async Task<IActionResult> SignIn(UserRole role, [FromQuery] Guid[]? pickupPointId, [FromServices] IUserRepository users, [FromServices] IUnitOfWork unitOfWork)
     {
         // Las sesiones van a UserSessions, con FK a Users: hace falta un usuario de verdad. El rol sale del claim, no
         // del usuario (aún no se pueden crear clientes).
         var standIn = Comgas.Domain.Users.User.InviteStaff($"probe-{Guid.CreateVersion7():N}@example.com", "Probe", AccountRole.Manager, "es");
+        standIn.AssignToPickupPoints(pickupPointId ?? []);
+
         users.Insert(standIn);
         await unitOfWork.CommitAsync(HttpContext.RequestAborted);
         var identity = new ClaimsIdentity(

@@ -6,6 +6,7 @@ using Comgas.Domain.Locations;
 using Comgas.Domain.Orders;
 using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Products;
+using Comgas.Domain.Sales;
 using Comgas.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -194,6 +195,10 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
             .Join(ActiveProducts(), offered => offered.ProductId, product => product.Id, (offered, product) => new { offered.PickupPointId, offered.ProductId, product.SortOrder })
             .OrderBy(offered => offered.SortOrder)
             .ToListAsync(cancellationToken);
+        var onSale = (await context.Set<SalesQuota>().AsNoTracking()
+            .Where(quota => ids.Contains(quota.PickupPointId) && quota.AvailableQuantity > 0)
+            .Select(quota => new { quota.PickupPointId, quota.ProductId })
+            .ToListAsync(cancellationToken)).Select(quota => (quota.PickupPointId, quota.ProductId)).ToHashSet();
 
         return [.. rows
             .Select(row => new PickupPointDto(
@@ -208,6 +213,7 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
                 row.Phone,
                 [.. hours.Where(day => day.PickupPointId == row.Id).Select(day => new OpeningHourDto(day.WeekDay, Time(day.OpensAt), Time(day.ClosesAt)))],
                 [.. products.Where(product => product.PickupPointId == row.Id).Select(product => product.ProductId)],
+                [.. products.Where(product => product.PickupPointId == row.Id && !onSale.Contains((row.Id, product.ProductId))).Select(product => product.ProductId)],
                 row.Latitude,
                 row.Longitude))
             .Where(point => productId is null || point.AvailableProductIds.Contains(productId.Value))];

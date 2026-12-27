@@ -2,6 +2,9 @@ using Comgas.BuildingBlocks.Domain.Events;
 
 namespace Comgas.Domain.Orders;
 
+/// <summary>Un pedido nuevo que descuenta del cupo de su punto.</summary>
+public sealed record PlacedOrderDomainEvent(Guid OrderId, DateTime OccurredAt) : DomainEvent(OccurredAt);
+
 /// <summary>El gestor ha pasado el pedido a otro estado: se avisa al cliente por correo.</summary>
 public sealed record ChangedOrderStatusDomainEvent(Guid OrderId, OrderStatus Status, DateTime OccurredAt) : DomainEvent(OccurredAt);
 

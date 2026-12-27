@@ -46,13 +46,15 @@ export const MANAGER_STATUSES: ManagerStatus[] = ['Active', 'Invited', 'Inactive
 
 export type StaffRole = Schemas['StaffMemberDto']['role'];
 
-/** Un gestor o un administrador. */
+/** Alguien del equipo. */
 export interface Manager {
   userId: string;
   fullName: string;
   email: string;
   role: StaffRole;
   status: ManagerStatus;
+  /** Los puntos de un gestor; vacío en los demás y en un gestor que todavía no los tiene. */
+  pickupPoints: { id: string; name: string }[];
   isTwoFactorEnabled: boolean;
   lastLoginAt: string | null;
 }

@@ -15,6 +15,7 @@ import {
   ORDER_FILTERS_BY_TAB,
   type OrdersTab,
 } from 'interfaces/managed-orders';
+import { useCurrentUser } from 'queries/accounts';
 import { useManagedOrders, useOrderPickupPoints } from 'queries/managed-orders';
 
 import styles from './managed-orders.module.css';
@@ -37,6 +38,7 @@ const OrdersList = () => {
   const search = (params.get('search') ?? '').trim().slice(0, SEARCH_MAX_LENGTH);
   const pickupPointId = params.get('point') ?? '';
   const isFiltered = Boolean(filter || search || pickupPointId);
+  const role = useCurrentUser().data?.role;
   const points = useOrderPickupPoints();
   const orders = useManagedOrders({ tab, filter, search, pickupPointId, pageIndex });
   usePageTitle(t(`managedOrders.tabs.${tab}`));
@@ -148,16 +150,19 @@ const OrdersList = () => {
           }))}
           onChange={(event) => goTo({ filter: event.target.value })}
         />
-        <SelectField
-          label={t('managedOrders.filters.point')}
-          placeholder={t('managedOrders.filters.allPoints')}
-          value={pickupPointId}
-          options={(points.data ?? []).map((point) => ({
-            value: point.pickupPointId,
-            label: point.name,
-          }))}
-          onChange={(event) => goTo({ point: event.target.value })}
-        />
+        {/* Un gestor solo ve los de sus puntos: con uno, no hay nada que filtrar. */}
+        {(role !== 'Manager' || (points.data?.length ?? 0) > 1) && (
+          <SelectField
+            label={t('managedOrders.filters.point')}
+            placeholder={t('managedOrders.filters.allPoints')}
+            value={pickupPointId}
+            options={(points.data ?? []).map((point) => ({
+              value: point.pickupPointId,
+              label: point.name,
+            }))}
+            onChange={(event) => goTo({ point: event.target.value })}
+          />
+        )}
       </form>
 
       {notice && <Alert variant={notice.variant}>{notice.text}</Alert>}
@@ -189,7 +194,10 @@ const OrdersList = () => {
             <ul className={styles.list}>
               {orders.data.items.map((order) => (
                 <li key={order.reservationCode}>
-                  <OrderRow order={order} action={tab === 'open' && actions(order)} />
+                  <OrderRow
+                    order={order}
+                    action={tab === 'open' && role !== 'AdministrativeDirector' && actions(order)}
+                  />
                 </li>
               ))}
             </ul>
@@ -205,9 +213,9 @@ const OrdersList = () => {
   );
 };
 
-/** /account/orders: pedidos abiertos e historial, los más recientes primero (gestores). */
+/** /account/orders: pedidos abiertos e historial, los más recientes primero. La dirección solo consulta. */
 export const ManagedOrders = () => (
-  <StaffOnly>
+  <StaffOnly roles={['Manager', 'Administrator', 'AdministrativeDirector']}>
     <OrdersList />
   </StaffOnly>
 );

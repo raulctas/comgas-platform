@@ -141,7 +141,7 @@ const ProductsList = () => {
 
 /** /account/products: altas, textos, precios y qué se vende (solo administradores). */
 export const ManagedProducts = () => (
-  <StaffOnly administratorOnly>
+  <StaffOnly roles={['Administrator']}>
     <ProductsList />
   </StaffOnly>
 );

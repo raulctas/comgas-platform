@@ -17,6 +17,8 @@ interface ServicesStepProps {
   isGuest: boolean;
   options: PurchaseOptions;
   lines: Record<string, number>;
+  /** Los agotados en todos los puntos. */
+  soldOutIds: string[];
   onChange: (productId: string, quantity: number) => void;
   onContinue: () => void;
 }
@@ -30,6 +32,7 @@ export const ServicesStep = ({
   isGuest,
   options,
   lines,
+  soldOutIds,
   onChange,
   onContinue,
 }: ServicesStepProps) => {
@@ -85,7 +88,11 @@ export const ServicesStep = ({
                       }}
                     />
                   ) : !available ? (
-                    t(unavailableKey(option))
+                    t(
+                      soldOutIds.includes(option.productId)
+                        ? 'buyPage.services.soldOut'
+                        : unavailableKey(option),
+                    )
                   ) : option.type === 'newCylinder' ? (
                     t('buyPage.services.newCylinderHint', { limit: option.maxQuantity })
                   ) : option.type === 'refill' ? (

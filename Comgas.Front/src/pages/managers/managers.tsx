@@ -123,7 +123,7 @@ const ManagersList = () => {
 
 /** /account/managers: gestores y administradores (solo administradores). */
 export const Managers = () => (
-  <StaffOnly administratorOnly>
+  <StaffOnly roles={['Administrator']}>
     <ManagersList />
   </StaffOnly>
 );

@@ -72,6 +72,7 @@ const detail = {
     address: 'Calle Martí 12',
     openingHours: [],
     availableProductIds: [],
+    soldOutProductIds: [],
     isProvisional: false,
   },
   hasPickupCode: false,
@@ -142,13 +143,17 @@ const points = [
 ];
 
 /** Responde /accounts/me con el usuario y el resto con lo que diga el test. */
-const mockApi = (user: unknown, respond: (url: string, config?: unknown) => unknown) =>
+const mockApi = (
+  user: unknown,
+  respond: (url: string, config?: unknown) => unknown,
+  visiblePoints = points,
+) =>
   vi.spyOn(apiClient, 'get').mockImplementation(async (url: string, config?: unknown) => {
     if (url === '/accounts/me') {
       if (!user) throw new ApiError(401);
       return { data: user };
     }
-    if (url === '/management/orders/pickup-points') return { data: points };
+    if (url === '/management/orders/pickup-points') return { data: visiblePoints };
     return { data: await respond(url, config) };
   });
 
@@ -208,6 +213,60 @@ describe('ManagedOrders', () => {
     );
   });
 
+  it('un gestor filtra por punto si lleva varios, y la dirección siempre, pero no cambia nada desde la lista', async () => {
+    const orders = () =>
+      page([
+        {
+          ...summary('ABCDEFGHJK', 'Paid', 'María Pérez García'),
+          allowedStatuses: ['InWarehouse'],
+        },
+      ]);
+    for (const own of [points.slice(0, 1), points]) {
+      mockApi(manager, orders, own);
+      const { unmount } = renderAt('/account/orders');
+      expect(
+        await screen.findByRole('button', { name: /^Pasar a En almacén/ }),
+      ).toBeInTheDocument();
+      expect(screen.queryAllByRole('combobox', { name: 'Punto de entrega' })).toHaveLength(
+        own.length - 1,
+      );
+      unmount();
+      vi.restoreAllMocks();
+    }
+
+    mockApi({ ...manager, role: 'AdministrativeDirector' }, orders);
+    renderAt('/account/orders');
+    const row = await screen.findByRole('link', { name: /^María Pérez García/ });
+    expect(row).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Punto de entrega' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Pasar a|^Avisar de|llamada/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('la dirección ve la ficha completa, sin nada que cambiar', async () => {
+    let order: object = {
+      ...detail,
+      allowedStatuses: ['InWarehouse'],
+      canBeCancelled: true,
+      replaceableCylinders: ['A-1'],
+      contactAttempts: [],
+    };
+    mockApi({ ...manager, role: 'AdministrativeDirector' }, () => order);
+    const { container, unmount } = renderAt('/account/orders/ABCDEFGHJK');
+    expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
+    expect(screen.getByText('Llamado')).toBeInTheDocument();
+    expect(screen.getByText('A-1')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+    unmount();
+
+    order = { ...detail, timeline: [] };
+    renderAt('/account/orders/ABCDEFGHJK');
+    expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Notas internas' })).not.toBeInTheDocument();
+  });
+
   it('pasa de página', async () => {
     const user = userEvent.setup();
     const get = mockApi(manager, () =>
@@ -230,7 +289,7 @@ describe('ManagedOrders', () => {
 
   it('busca y filtra por estado, y quita los filtros', async () => {
     const user = userEvent.setup();
-    const get = mockApi(manager, () => page([]));
+    const get = mockApi({ ...manager, role: 'Administrator' }, () => page([]));
     renderAt('/account/orders?page=2');
     const lastParams = () => (get.mock.lastCall?.[1] as { params: Record<string, unknown> }).params;
 

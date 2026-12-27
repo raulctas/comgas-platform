@@ -648,7 +648,7 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getOrdersByFilters
-      description: 'Rol: Manager o Administrator. Pedidos por estado, con búsqueda por código de reserva, número de contrato, nombre o teléfono del titular.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Pedidos por estado, con búsqueda por código de reserva, número de contrato, nombre o teléfono del titular.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/Statuses'
@@ -697,7 +697,7 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getOrderStatusCounts
-      description: 'Rol: Manager o Administrator. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Solo los estados con pedidos. Los filtros de lugar y fecha se añadirán con su tarea.'
       security: [session: []]
       responses:
         '200':
@@ -714,7 +714,7 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getOrderPickupPoints
-      description: 'Rol: Manager o Administrator. Los puntos con algún pedido, también los cerrados, para filtrar el listado.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Los puntos con algún pedido, también los cerrados, para filtrar el listado.'
       security: [session: []]
       responses:
         '200':
@@ -797,7 +797,7 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getManagedOrderByReservationCode
-      description: 'Rol: Manager o Administrator. Trae el carné y el teléfono del titular; cada lectura queda en el registro de la API con el usuario que la hace.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Trae el carné y el teléfono del titular; cada lectura queda en el registro de la API con el usuario que la hace.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -815,7 +815,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: changeOrderStatus
-      description: 'Rol: Manager o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual).'
+      description: 'Rol: Manager (solo los de sus puntos; los demás, 404) o Administrator. Errores: OrderInvalidStatusTransition (409), NoteRequired (400), ConcurrentUpdate (409, si rowVersion ya no es la actual).'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -835,7 +835,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: verifyPickupCode
-      description: 'Gestores y administradores, con el límite de los formularios. Confronta el QR presentado, o el código del pedido y el corto, con el generado al pagar; no cambia nada. Errores: PickupCodeMismatch, OrderAlreadyDelivered, PickupNotYetAvailable (está listo, pero no han pasado 24 horas del pago).'
+      description: 'Gestores y administradores, con el límite de los formularios. Confronta el QR presentado, o el código del pedido y el corto, con el generado al pagar; no cambia nada. Errores: PickupCodeMismatch, OrderAtAnotherPickupPoint (un gestor con un pedido de otro punto), OrderAlreadyDelivered, PickupNotYetAvailable (está listo, pero no han pasado 24 horas del pago).'
       security: [{session: [], xsrf: []}]
       requestBody:
         required: true
@@ -918,7 +918,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: registerOrderContactAttempt
-      description: 'Rol: Manager o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido.'
+      description: 'Rol: Manager (solo los de sus puntos; los demás, 404) o Administrator. Intento de hablar con el titular, en cualquier estado: no cambia el pedido.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -938,7 +938,7 @@ paths:
     post:
       tags: [Management - Orders]
       operationId: addOrderNote
-      description: 'Rol: Manager o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS.'
+      description: 'Rol: Manager (solo los de sus puntos; los demás, 404) o Administrator. Nota interna, en cualquier estado: no cambia el pedido y solo la ve el equipo de COMGAS.'
       security: [{session: [], xsrf: []}]
       parameters:
         - $ref: '#/components/parameters/ReservationCode'
@@ -1194,6 +1194,76 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
 
   # ---------------------------------------------------------------- Administración
+  /management/sales-quotas:
+    get:
+      tags: [Administration]
+      operationId: getSalesQuotas
+      description: 'Rol: AdministrativeDirector o Administrator. Cada producto en venta de cada punto, también de los cerrados. Cada pedido descuenta sus unidades al hacerse y las devuelve si se cancela; sin cupo puesto no se vende.'
+      security: [session: []]
+      responses:
+        '200':
+          description: Cupos
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/SalesQuotaDto'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/sales-quotas/changes:
+    get:
+      tags: [Administration]
+      operationId: getSalesQuotaChanges
+      description: 'Rol: AdministrativeDirector o Administrator. Los últimos 50 cambios hechos a mano, del más reciente al más antiguo.'
+      security: [session: []]
+      responses:
+        '200':
+          description: Cambios
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/SalesQuotaChangeDto'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /management/sales-quotas/{pickupPointId}/{productId}:
+    put:
+      tags: [Administration]
+      operationId: setSalesQuota
+      description: 'Rol: AdministrativeDirector o Administrator. Cuántas unidades quedan a la venta. 409 (ConcurrentUpdate) si alguien lo cambió o compró después de leer rowVersion. ProductNotAvailableAtPickupPoint si el punto no lo ofrece.'
+      security: [session: []]
+      parameters:
+        - {name: pickupPointId, in: path, required: true, schema: {$ref: '#/components/schemas/Guid'}}
+        - {name: productId, in: path, required: true, schema: {$ref: '#/components/schemas/Guid'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SetSalesQuotaCommand'}
+      responses:
+        '204': {description: Guardado}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+  /management/sales:
+    get:
+      tags: [Administration]
+      operationId: getPickupPointSales
+      description: 'Rol: AdministrativeDirector o Administrator. Lo pagado y sin cancelar en cada punto, de más a menos importe. Los pedidos de prueba no cuentan.'
+      security: [session: []]
+      parameters:
+        - {name: days, in: query, description: 'Solo lo pagado en los últimos días; sin él, todo', schema: {type: integer, minimum: 1, maximum: 366}}
+      responses:
+        '200':
+          description: Ventas por punto
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/PickupPointSalesDto'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
   /management/products:
     get:
       tags: [Administration]
@@ -1452,7 +1522,7 @@ paths:
     get:
       tags: [Management - Customers]
       operationId: getCustomers
-      description: 'Rol: Manager o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo.'
+      description: 'Rol: Manager (solo quienes tienen algún pedido en sus puntos, y solo cuenta esos pedidos) o Administrator. Cuentas de cliente con sus contratos y titulares de contratos sin cuenta, por nombre. Busca por nombre, correo, teléfono o número de contrato completo.'
       security: [session: []]
       parameters:
         - $ref: '#/components/parameters/Search'
@@ -1915,7 +1985,7 @@ components:
       enum: [es, en]
     UserRole:
       type: string
-      enum: [Customer, Manager, Admin]
+      enum: [Customer, Manager, Administrator, AdministrativeDirector]
     OrderStatus:
       type: string
       enum:
@@ -1975,6 +2045,8 @@ components:
         - PickupPointNotActive
         - ProductNotAvailableAtPickupPoint
         - PickupCodeMismatch
+        - OrderAtAnotherPickupPoint
+        - ProductSoldOut
         - PickupNotYetAvailable
         - PickupAtAnotherPoint
         - OrderAlreadyDelivered
@@ -2147,6 +2219,10 @@ components:
         isEmailConfirmed: {type: boolean}
         phone: {type: [string, 'null'], description: Del alta del cliente; los gestores no tienen}
         countryId: {type: [string, 'null'], description: País del alta del cliente; los gestores no tienen}
+        pickupPointIds:
+          description: Los puntos de un gestor; vacío en los demás y en un gestor sin puntos
+          type: array
+          items: {$ref: '#/components/schemas/Guid'}
     UpdateCustomerProfileCommand:
       type: object
       required: [fullName, countryId, languageCode]
@@ -2218,6 +2294,55 @@ components:
         price: {$ref: '#/components/schemas/Money'}
         isActive: {type: boolean, description: 'false: no se vende, pero no se borra'}
         rowVersion: {type: integer}
+    SalesQuotaDto:
+      type: object
+      required: [pickupPointId, pickupPointName, provinceName, isPickupPointActive, productId, productName, awaitingPaymentQuantity, soldQuantity]
+      properties:
+        pickupPointId: {$ref: '#/components/schemas/Guid'}
+        pickupPointName: {type: string}
+        provinceName: {type: string}
+        isPickupPointActive: {type: boolean}
+        productId: {$ref: '#/components/schemas/Guid'}
+        productName: {$ref: '#/components/schemas/LocalizedText'}
+        availableQuantity: {type: [integer, 'null'], description: 'Lo que queda a la venta; null si nadie ha puesto el cupo: no se vende'}
+        awaitingPaymentQuantity: {type: integer, description: Reservado por pedidos sin pagar; ya no está en availableQuantity}
+        soldQuantity: {type: integer, description: Pagado y sin cancelar}
+        rowVersion: {type: [integer, 'null'], description: null si nadie ha puesto el cupo}
+    SetSalesQuotaCommand:
+      type: object
+      required: [availableQuantity]
+      properties:
+        availableQuantity: {type: integer, minimum: 0, maximum: 100000}
+        rowVersion: {type: [integer, 'null'], description: 'La del listado; null si no había cupo'}
+    SalesQuotaChangeDto:
+      type: object
+      required: [salesQuotaChangeId, pickupPointName, productName, changedAt, quantityTo]
+      properties:
+        salesQuotaChangeId: {$ref: '#/components/schemas/Guid'}
+        pickupPointName: {type: string}
+        productName: {$ref: '#/components/schemas/LocalizedText'}
+        changedAt: {type: string, format: date-time}
+        authorName: {type: [string, 'null']}
+        quantityFrom: {type: [integer, 'null'], description: null la primera vez}
+        quantityTo: {type: integer}
+    PickupPointSalesDto:
+      type: object
+      required: [pickupPointId, pickupPointName, provinceName, ordersQuantity, amount, products]
+      properties:
+        pickupPointId: {$ref: '#/components/schemas/Guid'}
+        pickupPointName: {type: string}
+        provinceName: {type: string}
+        ordersQuantity: {type: integer}
+        amount: {$ref: '#/components/schemas/Money'}
+        products:
+          type: array
+          items:
+            type: object
+            required: [productId, productName, quantity]
+            properties:
+              productId: {$ref: '#/components/schemas/Guid'}
+              productName: {$ref: '#/components/schemas/LocalizedText'}
+              quantity: {type: integer}
     ProductChangeDto:
       type: object
       description: Cambia el precio (priceFrom y priceTo) o si se vende (isActiveTo)
@@ -2272,7 +2397,7 @@ components:
       description: Hora de Cuba; un día ausente = cerrado
     PickupPointDto:
       type: object
-      required: [pickupPointId, code, name, municipalityName, provinceName, address, openingHours, availableProductIds, isProvisional]
+      required: [pickupPointId, code, name, municipalityName, provinceName, address, openingHours, availableProductIds, soldOutProductIds, isProvisional]
       properties:
         pickupPointId: {$ref: '#/components/schemas/Guid'}
         code: {type: string}
@@ -2289,6 +2414,7 @@ components:
         availableProductIds:
           type: array
           items: {$ref: '#/components/schemas/Guid'}
+        soldOutProductIds: {type: array, items: {$ref: '#/components/schemas/Guid'}, description: 'De los que ofrece, los que ahora no se pueden comprar: su cupo se ha acabado o nadie lo ha puesto'}
         latitude: {type: [number, 'null']}
         longitude: {type: [number, 'null']}
     ManagedPickupPointDto:
@@ -3108,31 +3234,43 @@ components:
         items: {type: array, items: {$ref: '#/components/schemas/CustomerSummaryDto'}}
     StaffMemberDto:
       type: object
-      required: [userId, email, fullName, role, isActive, isInvitationPending, isTwoFactorEnabled]
+      required: [userId, email, fullName, role, isActive, isInvitationPending, isTwoFactorEnabled, pickupPoints]
       properties:
         userId: {$ref: '#/components/schemas/Guid'}
         email: {type: string}
         fullName: {type: string}
-        role: {type: string, enum: [Manager, Administrator]}
+        role: {type: string, enum: [Manager, Administrator, AdministrativeDirector]}
         isActive: {type: boolean}
         isInvitationPending: {type: boolean, description: Todavía no ha creado su contraseña}
         isTwoFactorEnabled: {type: boolean}
         lastLoginAt: {type: [string, 'null'], format: date-time}
+        pickupPoints:
+          description: Los puntos que lleva un gestor; vacío en los demás y en un gestor sin puntos, que no ve ningún pedido
+          type: array
+          items: {$ref: '#/components/schemas/OrderPickupPointDto'}
     InviteStaffMemberCommand:
       type: object
       required: [email, fullName, role, languageCode]
       properties:
         email: {type: string, format: email}
         fullName: {type: string, minLength: 2, maxLength: 120}
-        role: {type: string, enum: [Manager, Administrator]}
+        role: {type: string, enum: [Manager, Administrator, AdministrativeDirector]}
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
+        pickupPointIds:
+          description: Al menos uno en un gestor; sin efecto en los demás. Un punto puede tener varios gestores
+          type: array
+          items: {$ref: '#/components/schemas/Guid'}
     UpdateStaffMemberCommand:
       type: object
       required: [email, fullName, role]
       properties:
         email: {type: string, format: email, maxLength: 254}
         fullName: {type: string, minLength: 2, maxLength: 120}
-        role: {type: string, enum: [Manager, Administrator]}
+        role: {type: string, enum: [Manager, Administrator, AdministrativeDirector]}
+        pickupPointIds:
+          description: Al menos uno en un gestor; sin efecto en los demás. Un punto puede tener varios gestores
+          type: array
+          items: {$ref: '#/components/schemas/Guid'}
     ProcessIssueDto:
       type: object
       required: [kind, occurredAt, correlationId, canRetry]

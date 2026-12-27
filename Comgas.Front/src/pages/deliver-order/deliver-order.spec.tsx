@@ -273,6 +273,10 @@ describe('DeliverOrder', () => {
     await user.click(screen.getByRole('button', { name: 'Comprobar' }));
     expect(await screen.findByText(/No hemos podido comprobar el código/)).toBeInTheDocument();
 
+    post.mockRejectedValueOnce(new ApiError(409, { code: 'OrderAtAnotherPickupPoint' }));
+    await user.click(screen.getByRole('button', { name: 'Comprobar' }));
+    expect(await screen.findByText(/se recoge en otro punto de entrega/)).toBeInTheDocument();
+
     post.mockRejectedValueOnce(new ApiError(409, { code: 'PickupNotYetAvailable' }));
     await user.click(screen.getByRole('button', { name: 'Comprobar' }));
     expect(await screen.findByText(/no está en «Listo para recoger»/)).toBeInTheDocument();

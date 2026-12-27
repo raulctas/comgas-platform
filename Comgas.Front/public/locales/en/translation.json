@@ -777,7 +777,8 @@
       "chooseOne": "Choose at least one product to continue.",
       "partialRepeat": "Not everything in that order can be bought now. We have added what can: check it before you continue.",
       "guestRefill": "Already have cylinders? <login>Sign in</login> to refill them.",
-      "newCylinderHint": "The cylinder becomes yours. You can buy up to {{limit}} per order."
+      "newCylinderHint": "The cylinder becomes yours. You can buy up to {{limit}} per order.",
+      "soldOut": "Sold out for now."
     },
     "pickup": {
       "rules": "It can be collected from 24 hours after payment, or earlier if it is ready, with the QR code and the ID card of the person collecting. If it hasn’t been collected 72 hours later, we will contact you.",
@@ -787,7 +788,8 @@
       "place": "In which municipality?",
       "placePlaceholder": "Choose the municipality",
       "point": "Pickup point",
-      "last": "Same as last time"
+      "last": "Same as last time",
+      "soldOut": "Sold out here for now: {{services}}"
     },
     "payer": {
       "lead": "Check the payer’s details. They can be outside Cuba.",
@@ -804,7 +806,8 @@
       "unconfirmedText": "Open the link we sent you when you created the account. Until then, orders cannot be placed.",
       "name": "Name",
       "email": "Email",
-      "phone": "Phone"
+      "phone": "Phone",
+      "errorSoldOut": "One of the products has just sold out at that point. You have not been charged. Go back to step 2 and choose another point, or to step 1 and change the quantity."
     },
     "collector": {
       "title": "Who collects it?",
@@ -1165,7 +1168,8 @@
     "roles": {
       "Customer": "Customer",
       "Manager": "Manager",
-      "Administrator": "Administrator"
+      "Administrator": "Administrator",
+      "AdministrativeDirector": "Administrative director"
     },
     "close": "Close",
     "soon": "Coming soon",
@@ -1175,7 +1179,8 @@
       "account": "My account",
       "help": "Need help?",
       "customers": "People",
-      "catalog": "Catalogue"
+      "catalog": "Catalogue",
+      "sales": "Sales"
     },
     "items": {
       "profile": "My details",
@@ -1189,11 +1194,13 @@
       "dashboard": "Home",
       "myCustomers": "My customers",
       "allCustomers": "Customers",
-      "managers": "Managers",
+      "managers": "Team",
       "products": "Products and prices",
       "pickupPoints": "Pickup points",
       "municipalities": "Municipalities with service",
-      "deliver": "Hand over an order"
+      "deliver": "Hand over an order",
+      "quotas": "Sales quotas",
+      "sales": "Sales by point"
     }
   },
   "accountPage": {
@@ -1531,7 +1538,9 @@
     "refundPending": "To be refunded",
     "refundPendingLead": "Cancelled orders that were already paid. Open each one to refund the money.",
     "refundPendingManagerLead": "Cancelled orders that were already paid. An administrator has to refund the money.",
-    "viewRefundPending": "See all orders to be refunded"
+    "viewRefundPending": "See all orders to be refunded",
+    "noPointTitle": "You do not have a pickup point yet",
+    "noPointText": "You will see the orders once an administrator assigns you one."
   },
   "customers": {
     "mine": "My customers",
@@ -1563,10 +1572,10 @@
     }
   },
   "managers": {
-    "title": "Managers",
-    "loading": "Loading the managers…",
-    "error": "We couldn't load the managers. Please try again.",
-    "empty": "There are no managers yet.",
+    "title": "Team",
+    "loading": "Loading the team…",
+    "error": "The team could not be loaded. Please try again.",
+    "empty": "There is nobody in the team yet.",
     "lastLogin": "Last sign-in: {{date}}",
     "neverLoggedIn": "Hasn't signed in yet",
     "status": {
@@ -1574,19 +1583,25 @@
       "Invited": "Invitation pending",
       "Inactive": "Deactivated"
     },
-    "add": "Add a manager",
-    "new": "New manager",
+    "add": "Add a person",
+    "new": "New person",
     "search": "Search by name or email",
-    "notFound": "No managers match those filters.",
+    "notFound": "Nobody matches those filters.",
     "you": "you",
     "role": "Role",
-    "roleHint": "An administrator also manages prices, pickup points, customers and managers.",
+    "roleHint": "A manager handles the orders of their points. The administrative director sets the quotas and checks sales and orders. An administrator manages everything.",
     "roles": {
       "Manager": "Manager",
-      "Administrator": "Administrator"
+      "Administrator": "Administrator",
+      "AdministrativeDirector": "Administrative director"
     },
     "emailHint": "They sign in with it.",
-    "twoFactor": "Two-factor authentication on"
+    "twoFactor": "Two-factor authentication on",
+    "points": "Pickup points",
+    "pointsHint": "They will only see the orders and customers of the points you tick. A point can have several managers.",
+    "pointsError": "We could not load the points. Reload the page.",
+    "choosePoint": "Tick at least one pickup point.",
+    "withoutPoint": "No pickup point: they cannot see any order."
   },
   "people": {
     "edit": "Edit",
@@ -1674,7 +1689,7 @@
     "continue": "Continue",
     "add": "Add a product",
     "new": "New product",
-    "newLead": "It will be on the website in a few minutes and can be bought at every pickup point. You can remove it from any of them in “Pickup points”.",
+    "newLead": "It will appear on the website in a few minutes, at every pickup point, but as sold out until it has a quota in “Sales quotas”. You can remove it from any of them in “Pickup points”.",
     "created": "{{name}}: product added.",
     "deleted": "{{name}}: product deleted.",
     "count_one": "{{count}} product",
@@ -1975,7 +1990,8 @@
       "DeliveredCylinderMismatch": "You can't repeat the same cylinder.",
       "ReturnedCylinderMismatch": "The empty cylinders are not the ones of this contract.",
       "outdated": "The order has changed in the meantime. Check the code again.",
-      "general": "We couldn't save the handover. Please try again."
+      "general": "We couldn't save the handover. Please try again.",
+      "OrderAtAnotherPickupPoint": "The code is right, but this order is collected at another pickup point."
     }
   },
   "contractFields": {
@@ -2027,5 +2043,60 @@
     "other": "Other country",
     "cubaHint": "8 digits, for example 5 123 4567.",
     "otherHint": "Enter the country code and the number, for example 81 90 1234 5678."
+  },
+  "sales": {
+    "quotas": {
+      "title": "Sales quotas",
+      "lead": "How many units can still be sold at each point. Each order takes its units when it is placed and returns them if it is cancelled or nobody pays it within 24 hours. Without a quota, nothing is sold.",
+      "loading": "Loading the quotas…",
+      "error": "The quotas could not be loaded. Please try again.",
+      "empty": "No products are on sale at any point.",
+      "point": "Pickup point",
+      "allPoints": "All points",
+      "soldOutOnly": "Only sold out or without a quota",
+      "noneFound": "Nothing is sold out or without a quota.",
+      "closed": "Closed point",
+      "left": "Left",
+      "awaiting": "Unpaid",
+      "sold": "Sold",
+      "soldOut": "Sold out",
+      "notSet": "No quota",
+      "change": "Change",
+      "changeOf": "Change the quota of {{product}} at {{point}}",
+      "newQuantity": "Units left to sell",
+      "invalid": "Enter a whole number between 0 and 100000.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "{{product}} at {{point}}: quota saved.",
+      "conflict": "Someone bought or changed this quota first. You can see how it is now; please set it again.",
+      "saveError": "It could not be saved. Please try again.",
+      "changes": {
+        "title": "Change log",
+        "empty": "There are no changes yet.",
+        "error": "The change log could not be loaded.",
+        "line": "from {{from}} to {{to}}",
+        "first": "first quota, {{to}}"
+      }
+    },
+    "points": {
+      "title": "Sales by point",
+      "lead": "Orders paid and not cancelled. Test orders do not count.",
+      "loading": "Loading the sales…",
+      "error": "The sales could not be loaded. Please try again.",
+      "empty": "There are no sales in this period.",
+      "period": "Period",
+      "periods": {
+        "7": "Last 7 days",
+        "30": "Last 30 days",
+        "all": "From the beginning"
+      },
+      "total": "Total",
+      "orders_one": "{{count}} order",
+      "orders_other": "{{count}} orders",
+      "openOrders": "Open orders",
+      "history": "History",
+      "openOrdersOf": "Open orders of {{point}}",
+      "historyOf": "History of {{point}}"
+    }
   }
 }

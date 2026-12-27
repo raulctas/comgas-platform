@@ -18,6 +18,7 @@ public sealed record MunicipalityDto(Guid MunicipalityId, string Name, bool HasC
 /// <summary>Horas en hora de Cuba, HH:mm.</summary>
 public sealed record OpeningHourDto(WeekDay WeekDay, string OpensAt, string ClosesAt);
 
+/// <param name="SoldOutProductIds">De los que ofrece, los que ahora no se pueden comprar: su cupo se ha acabado o nadie lo ha puesto.</param>
 public sealed record PickupPointDto(
     Guid PickupPointId,
     string Code,
@@ -30,6 +31,7 @@ public sealed record PickupPointDto(
     string? Phone,
     IReadOnlyList<OpeningHourDto> OpeningHours,
     IReadOnlyList<Guid> AvailableProductIds,
+    IReadOnlyList<Guid> SoldOutProductIds,
     decimal? Latitude,
     decimal? Longitude);
 

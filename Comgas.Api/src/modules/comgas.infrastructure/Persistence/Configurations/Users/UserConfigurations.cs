@@ -1,5 +1,6 @@
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Infrastructure.Persistence.Enumerations;
+using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -21,8 +22,20 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.Phone).HasMaxLength(User.PhoneMaxLength);
         builder.Property(user => user.CountryId).HasMaxLength(2).IsFixedLength();
         builder.Property(user => user.TermsVersion).HasMaxLength(20);
+        builder.HasMany<ManagerPickupPoint>("_pickupPoints").WithOne().HasForeignKey(point => point.UserId);
+        builder.Ignore(user => user.PickupPointIds);
         builder.Ignore(user => user.IsStaff);
         builder.HasActiveUniqueIndex(user => user.Email);
+    }
+}
+
+internal sealed class ManagerPickupPointConfiguration : IEntityTypeConfiguration<ManagerPickupPoint>
+{
+    public void Configure(EntityTypeBuilder<ManagerPickupPoint> builder)
+    {
+        builder.Property(point => point.Id).ValueGeneratedNever();
+        builder.HasOne<PickupPoint>().WithMany().HasForeignKey(point => point.PickupPointId);
+        builder.HasActiveUniqueIndex(point => point.UserId, point => point.PickupPointId).HasDatabaseName("UK_ManagerPickupPoints_ID_User_ID_Pickup_Point");
     }
 }
 

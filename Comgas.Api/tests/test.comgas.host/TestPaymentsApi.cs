@@ -116,7 +116,7 @@ public sealed class TestPaymentsApi
     {
         using var client = await Factory.CreateCustomerClient();
         using var manager = Factory.CreateHttpsClient();
-        using var signIn = await manager.GetAsync(Relative("probe/sign-in/Manager"));
+        using var signIn = await manager.GetAsync(Relative("probe/sign-in/Manager?pickupPointId=0193e2c0-0003-7000-8000-000000000004"));
         await ComgasApiFactory.RefreshToken(manager);
         var contact = await ComgasApiFactory.NewContact(client);
         var serial = $"T-{Guid.CreateVersion7():N}"[..20].ToUpperInvariant();
@@ -198,7 +198,7 @@ public sealed class TestPaymentsApi
     {
         using var client = await Factory.CreateCustomerClient();
         using var manager = Factory.CreateHttpsClient();
-        using var signInManager = await manager.GetAsync(Relative("probe/sign-in/Manager"));
+        using var signInManager = await manager.GetAsync(Relative("probe/sign-in/Manager?pickupPointId=0193e2c0-0003-7000-8000-000000000004"));
         await ComgasApiFactory.RefreshToken(manager);
         using var admin = Factory.CreateHttpsClient();
         using var signInAdmin = await admin.GetAsync(Relative("probe/sign-in/Administrator"));
@@ -359,7 +359,7 @@ public sealed class TestPaymentsApi
 
         // En el panel sale marcado; la ficha también.
         using var manager = closed.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
-        using var signedIn = await manager.GetAsync(Relative("probe/sign-in/Manager"));
+        using var signedIn = await manager.GetAsync(Relative("probe/sign-in/Manager?pickupPointId=0193e2c0-0003-7000-8000-000000000004"));
         var row = (await Json(await manager.GetAsync(Relative($"management/orders?search={code}")), HttpStatusCode.OK)).GetProperty("items").EnumerateArray().Single();
         Assert.IsTrue(row.GetProperty("isTest").GetBoolean());
         Assert.IsTrue((await Json(await manager.GetAsync(Relative($"management/orders/{code}")), HttpStatusCode.OK)).GetProperty("isTest").GetBoolean());

@@ -12,12 +12,12 @@ namespace Comgas.Infrastructure.Persistence.Repositories;
 /// <summary>Listado de pedidos del panel: filtra, ordena y pagina en la base de datos.</summary>
 public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTimeProvider clock) : IManagedOrderReadRepository
 {
-    public async Task<ManagedOrderSummaryPageDto> GetPage(GetOrdersByFiltersQuery filter, CancellationToken cancellationToken)
+    public async Task<ManagedOrderSummaryPageDto> GetPage(GetOrdersByFiltersQuery filter, IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
         var now = clock.UtcNow;
         var rows =
-            from order in context.Set<Order>().AsNoTracking()
+            from order in Visible(pickupPointLimit)
             join contract in context.Set<Contract>().AsNoTracking() on order.ContractId equals contract.Id
             join point in context.Set<PickupPoint>().AsNoTracking() on order.PickupPointId equals point.Id
             select new { Order = order, contract.Number, PointName = point.Name };
@@ -123,21 +123,21 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
         return new ManagedOrderSummaryPageDto(filter.PageIndex, totalCount, (totalCount + filter.PageSize - 1) / filter.PageSize, items);
     }
 
-    public async Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
     {
-        var counts = await context.Set<Order>().AsNoTracking()
-            .Where(order => !order.IsTest)
+        var visible = Visible(pickupPointLimit).Where(order => !order.IsTest);
+        var counts = await visible
             .GroupBy(order => order.Status)
             .OrderBy(group => group.Key)
             .Select(group => new { Status = group.Key, Orders = group.Count(), NotCollected = group.Count(order => order.NotCollectedAt != null) })
             .ToListAsync(cancellationToken);
         var delayed = await Delayed(clock.UtcNow)
-            .Where(order => !order.IsTest)
+            .Where(order => visible.Any(item => item.Id == order.Id))
             .GroupBy(order => order.Status)
             .Select(group => new { Status = group.Key, Orders = group.Count() })
             .ToDictionaryAsync(item => item.Status, item => item.Orders, cancellationToken);
         var refundPending = await PendingRefunds()
-            .Where(charge => !context.Set<Order>().Any(order => order.Id == charge.OrderId && order.IsTest))
+            .Where(charge => visible.Any(order => order.Id == charge.OrderId))
             .Select(charge => charge.OrderId).Distinct().CountAsync(cancellationToken);
         return
         [
@@ -150,12 +150,20 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
         ];
     }
 
-    public async Task<IReadOnlyList<OrderPickupPointDto>> GetPickupPoints(CancellationToken cancellationToken) =>
-        await context.Set<PickupPoint>().AsNoTracking()
-            .Where(point => context.Set<Order>().Any(order => order.PickupPointId == point.Id))
+    public async Task<IReadOnlyList<OrderPickupPointDto>> GetPickupPoints(IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
+    {
+        var visible = Visible(pickupPointLimit);
+        return await context.Set<PickupPoint>().AsNoTracking()
+            .Where(point => visible.Any(order => order.PickupPointId == point.Id))
             .OrderBy(point => point.Name)
             .Select(point => new OrderPickupPointDto(point.Id, point.Name))
             .ToListAsync(cancellationToken);
+    }
+
+    private IQueryable<Order> Visible(IReadOnlyCollection<Guid>? pickupPointLimit) =>
+        pickupPointLimit is null
+            ? context.Set<Order>().AsNoTracking()
+            : context.Set<Order>().AsNoTracking().Where(order => pickupPointLimit.Contains(order.PickupPointId));
 
     /// <summary>Los cobros de pedidos cancelados a los que les queda algo por devolver.</summary>
     private IQueryable<Payment> PendingRefunds() =>

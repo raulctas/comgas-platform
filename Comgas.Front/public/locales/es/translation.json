@@ -773,7 +773,8 @@
       "chooseOne": "Elige al menos un producto para continuar.",
       "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar.",
       "guestRefill": "¿Ya tienes cilindros? <login>Inicia sesión</login> para recargarlos.",
-      "newCylinderHint": "El cilindro pasa a ser tuyo. Puedes comprar hasta {{limit}} por pedido."
+      "newCylinderHint": "El cilindro pasa a ser tuyo. Puedes comprar hasta {{limit}} por pedido.",
+      "soldOut": "Agotado por ahora."
     },
     "pickup": {
       "rules": "Se podrá recoger a partir de 24 horas después del pago, o antes si ya está listo, con el código QR y el carné de quien lo recoge. Si 72 horas después no se ha recogido, te contactaremos.",
@@ -783,7 +784,8 @@
       "place": "¿En qué municipio?",
       "placePlaceholder": "Elige el municipio",
       "point": "Punto de entrega",
-      "last": "El de la última vez"
+      "last": "El de la última vez",
+      "soldOut": "Agotado aquí por ahora: {{services}}"
     },
     "payer": {
       "lead": "Revisa los datos de quien paga. Puede estar fuera de Cuba.",
@@ -800,7 +802,8 @@
       "unconfirmedText": "Abre el enlace que te enviamos al crear la cuenta. Hasta entonces no se pueden hacer pedidos.",
       "name": "Nombre",
       "email": "Correo electrónico",
-      "phone": "Teléfono"
+      "phone": "Teléfono",
+      "errorSoldOut": "Alguno de los productos se acaba de agotar en ese punto. No se ha cobrado nada. Vuelve al paso 2 y elige otro punto, o al 1 y cambia la cantidad."
     },
     "collector": {
       "title": "¿Quién lo recoge?",
@@ -1161,7 +1164,8 @@
     "roles": {
       "Customer": "Cliente",
       "Manager": "Gestor",
-      "Administrator": "Administrador"
+      "Administrator": "Administrador",
+      "AdministrativeDirector": "Directora administrativa"
     },
     "close": "Cerrar",
     "soon": "Próximamente",
@@ -1171,7 +1175,8 @@
       "account": "Mi cuenta",
       "help": "¿Necesitas ayuda?",
       "customers": "Personas",
-      "catalog": "Catálogo"
+      "catalog": "Catálogo",
+      "sales": "Ventas"
     },
     "items": {
       "profile": "Mis datos",
@@ -1185,11 +1190,13 @@
       "dashboard": "Inicio",
       "myCustomers": "Mis clientes",
       "allCustomers": "Clientes",
-      "managers": "Gestores",
+      "managers": "Equipo",
       "products": "Productos y precios",
       "pickupPoints": "Puntos de entrega",
       "municipalities": "Municipios con servicio",
-      "deliver": "Entregar un pedido"
+      "deliver": "Entregar un pedido",
+      "quotas": "Cupos de venta",
+      "sales": "Ventas por punto"
     }
   },
   "accountPage": {
@@ -1527,7 +1534,9 @@
     "refundPending": "Por devolver",
     "refundPendingLead": "Pedidos cancelados que ya estaban pagados. Abre cada uno para devolver el dinero.",
     "refundPendingManagerLead": "Pedidos cancelados que ya estaban pagados. Un administrador tiene que devolver el dinero.",
-    "viewRefundPending": "Ver todos los que faltan por devolver"
+    "viewRefundPending": "Ver todos los que faltan por devolver",
+    "noPointTitle": "Todavía no tienes un punto de entrega",
+    "noPointText": "Verás los pedidos cuando un administrador te asigne uno."
   },
   "customers": {
     "mine": "Mis clientes",
@@ -1559,10 +1568,10 @@
     }
   },
   "managers": {
-    "title": "Gestores",
-    "loading": "Cargando los gestores…",
-    "error": "No se han podido cargar los gestores. Inténtalo de nuevo.",
-    "empty": "Todavía no hay gestores.",
+    "title": "Equipo",
+    "loading": "Cargando el equipo…",
+    "error": "No se ha podido cargar el equipo. Inténtalo de nuevo.",
+    "empty": "Todavía no hay nadie en el equipo.",
     "lastLogin": "Último acceso: {{date}}",
     "neverLoggedIn": "Todavía no ha entrado",
     "status": {
@@ -1570,19 +1579,25 @@
       "Invited": "Invitación pendiente",
       "Inactive": "De baja"
     },
-    "add": "Añadir un gestor",
-    "new": "Gestor nuevo",
+    "add": "Añadir a una persona",
+    "new": "Persona nueva",
     "search": "Buscar por nombre o correo",
-    "notFound": "No hay gestores con esos filtros.",
+    "notFound": "No hay nadie con esos filtros.",
     "you": "tú",
     "role": "Rol",
-    "roleHint": "Un administrador también gestiona precios, puntos de entrega, clientes y gestores.",
+    "roleHint": "Un gestor lleva los pedidos de sus puntos. La directora administrativa pone los cupos y consulta las ventas y los pedidos. Un administrador lo gestiona todo.",
     "roles": {
       "Manager": "Gestor",
-      "Administrator": "Administrador"
+      "Administrator": "Administrador",
+      "AdministrativeDirector": "Directora administrativa"
     },
     "emailHint": "Es con lo que entra.",
-    "twoFactor": "Doble factor activado"
+    "twoFactor": "Doble factor activado",
+    "points": "Puntos de entrega",
+    "pointsHint": "Solo verá los pedidos y los clientes de los puntos que marques. Un punto puede tener varios gestores.",
+    "pointsError": "No hemos podido cargar los puntos. Recarga la página.",
+    "choosePoint": "Marca al menos un punto de entrega.",
+    "withoutPoint": "Sin punto de entrega: no ve ningún pedido."
   },
   "people": {
     "edit": "Editar",
@@ -1670,7 +1685,7 @@
     "continue": "Continuar",
     "add": "Añadir un producto",
     "new": "Producto nuevo",
-    "newLead": "Se verá en la web en unos minutos y se podrá comprar en todos los puntos de entrega. Puedes quitarlo de alguno desde «Puntos de entrega».",
+    "newLead": "Se verá en la web en unos minutos, en todos los puntos de entrega, pero saldrá agotado hasta que tenga cupo en «Cupos de venta». Puedes quitarlo de alguno desde «Puntos de entrega».",
     "created": "{{name}}: producto añadido.",
     "deleted": "{{name}}: producto eliminado.",
     "count_one": "{{count}} producto",
@@ -1971,7 +1986,8 @@
       "DeliveredCylinderMismatch": "No puedes repetir el mismo cilindro.",
       "ReturnedCylinderMismatch": "Los cilindros vacíos no son los de este contrato.",
       "outdated": "El pedido ha cambiado mientras tanto. Vuelve a comprobar el código.",
-      "general": "No hemos podido guardar la entrega. Inténtalo otra vez."
+      "general": "No hemos podido guardar la entrega. Inténtalo otra vez.",
+      "OrderAtAnotherPickupPoint": "El código es bueno, pero este pedido se recoge en otro punto de entrega."
     }
   },
   "contractFields": {
@@ -2023,5 +2039,60 @@
     "other": "Otro país",
     "cubaHint": "8 dígitos, por ejemplo 5 123 4567.",
     "otherHint": "Escribe el prefijo del país y el número, por ejemplo 81 90 1234 5678."
+  },
+  "sales": {
+    "quotas": {
+      "title": "Cupos de venta",
+      "lead": "Cuántas unidades se pueden vender todavía en cada punto. Cada pedido descuenta las suyas al hacerse y las devuelve si se cancela o nadie lo paga en 24 horas. Sin cupo, no se vende.",
+      "loading": "Cargando los cupos…",
+      "error": "No se han podido cargar los cupos. Inténtalo de nuevo.",
+      "empty": "No hay productos en venta en ningún punto.",
+      "point": "Punto de entrega",
+      "allPoints": "Todos los puntos",
+      "soldOutOnly": "Solo lo agotado o sin cupo",
+      "noneFound": "No hay nada agotado ni sin cupo.",
+      "closed": "Punto cerrado",
+      "left": "Quedan",
+      "awaiting": "Sin pagar",
+      "sold": "Vendidos",
+      "soldOut": "Agotado",
+      "notSet": "Sin cupo",
+      "change": "Cambiar",
+      "changeOf": "Cambiar el cupo de {{product}} en {{point}}",
+      "newQuantity": "Unidades que quedan a la venta",
+      "invalid": "Escribe un número entero entre 0 y 100000.",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "saved": "{{product}} en {{point}}: cupo guardado.",
+      "conflict": "Alguien ha comprado o ha cambiado este cupo antes. Ya ves cómo está ahora; vuelve a ponerlo.",
+      "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+      "changes": {
+        "title": "Registro de cambios",
+        "empty": "Todavía no hay cambios.",
+        "error": "No se ha podido cargar el registro de cambios.",
+        "line": "de {{from}} a {{to}}",
+        "first": "primer cupo, {{to}}"
+      }
+    },
+    "points": {
+      "title": "Ventas por punto",
+      "lead": "Pedidos pagados y sin cancelar. Los de prueba no cuentan.",
+      "loading": "Cargando las ventas…",
+      "error": "No se han podido cargar las ventas. Inténtalo de nuevo.",
+      "empty": "No hay ventas en este periodo.",
+      "period": "Periodo",
+      "periods": {
+        "7": "Últimos 7 días",
+        "30": "Últimos 30 días",
+        "all": "Desde el principio"
+      },
+      "total": "Total",
+      "orders_one": "{{count}} pedido",
+      "orders_other": "{{count}} pedidos",
+      "openOrders": "Pedidos abiertos",
+      "history": "Historial",
+      "openOrdersOf": "Pedidos abiertos de {{point}}",
+      "historyOf": "Historial de {{point}}"
+    }
   }
 }

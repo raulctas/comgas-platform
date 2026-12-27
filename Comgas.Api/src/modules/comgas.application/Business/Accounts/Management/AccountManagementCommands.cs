@@ -10,6 +10,7 @@ using Comgas.Domain;
 using Comgas.Domain.Contacts;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Emails;
+using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Users;
 
 namespace Comgas.Application.Business.Accounts.Management;
@@ -162,7 +163,7 @@ public sealed class DeleteCustomerCommandHandler(
 /// PUT ~/management/staff-members/{userId}: corrige nombre, correo y rol. Nadie cambia su propio rol, así que siempre queda
 /// un administrador. Si cambia el correo o el rol de otra persona, cierra sus sesiones.
 /// </summary>
-public sealed record UpdateStaffMemberCommand : Command
+public sealed record UpdateStaffMemberCommand : Command, IValidatableObject
 {
     [JsonIgnore]
     public Guid UserId { get; init; }
@@ -173,13 +174,19 @@ public sealed record UpdateStaffMemberCommand : Command
     [Required, StringLength(120, MinimumLength = 2)]
     public required string FullName { get; init; }
 
-    [AllowedValues(UserRole.Manager, UserRole.Administrator)]
+    [AllowedValues(UserRole.Manager, UserRole.Administrator, UserRole.AdministrativeDirector)]
     public required UserRole Role { get; init; }
+
+    /// <summary>Los puntos que lleva; al menos uno en un gestor y sin efecto en los demás.</summary>
+    public IReadOnlyList<Guid> PickupPointIds { get; init; } = [];
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => StaffPickupPoints.Validate(Role, PickupPointIds);
 }
 
 public sealed class UpdateStaffMemberCommandHandler(
     IUnitOfWork unitOfWork,
     IUserRepository users,
+    IPickupPointRepository pickupPoints,
     IUserContextProvider currentUser,
     AccountMessages messages,
     ISessionManager sessions) : CommandHandler<UpdateStaffMemberCommand>(unitOfWork)
@@ -197,7 +204,8 @@ public sealed class UpdateStaffMemberCommandHandler(
         }
 
         user.Rename(command.FullName);
-        user.ChangeRole(command.Role == UserRole.Administrator ? AccountRole.Administrator : AccountRole.Manager);
+        user.ChangeRole(command.Role.ToStaffRole());
+        await StaffPickupPoints.Assign(user, command.PickupPointIds, pickupPoints, cancellationToken);
         var emailChanged = user.Email != User.NormalizeEmail(command.Email);
         if (emailChanged)
         {

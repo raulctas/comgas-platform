@@ -12,6 +12,9 @@ public enum AccountRole : byte
     Customer = 1,
     Manager = 2,
     Administrator = 3,
+
+    /// <summary>Directora administrativa: cupos y ventas por punto, y los pedidos solo para consultarlos.</summary>
+    AdministrativeDirector = 4,
 }
 
 /// <summary>
@@ -25,6 +28,8 @@ public sealed class User : AggregateRoot, IHasRowVersion
     public const int PhoneMaxLength = 30;
     public const int MaxFailedAttempts = 5;
     public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
+
+    private readonly List<ManagerPickupPoint> _pickupPoints = [];
 
     /// <summary>Para EF Core.</summary>
     private User()
@@ -82,7 +87,10 @@ public sealed class User : AggregateRoot, IHasRowVersion
     /// <summary>Invitado que todavía no ha creado su contraseña.</summary>
     public bool IsInvitationPending => PasswordHash is null;
 
-    public bool IsStaff => Role == AccountRole.Manager || Role == AccountRole.Administrator;
+    /// <summary>Los puntos de entrega de un gestor: solo ve sus pedidos. Vacío en los demás, y en un gestor al que no se le han puesto todavía.</summary>
+    public IReadOnlyList<Guid> PickupPointIds => [.. _pickupPoints.Where(point => !point.Deleted).Select(point => point.PickupPointId)];
+
+    public bool IsStaff => Role != AccountRole.Customer;
 
     /// <summary>
     /// Si el doble factor es obligatorio para los administradores (Accounts:AdministratorsRequireTwoFactor), un
@@ -97,13 +105,13 @@ public sealed class User : AggregateRoot, IHasRowVersion
         return email.Trim().ToLowerInvariant();
     }
 
-    /// <summary>Gestor o administrador invitado: sin contraseña hasta que use el enlace de la invitación.</summary>
+    /// <summary>Alguien del equipo, invitado: sin contraseña hasta que use el enlace de la invitación.</summary>
     public static User InviteStaff(string email, string fullName, AccountRole role, string languageCode)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
         if (role == AccountRole.Customer)
         {
-            throw new ArgumentOutOfRangeException(nameof(role), "Staff members are managers or administrators.");
+            throw new ArgumentOutOfRangeException(nameof(role), "Customers are not staff members.");
         }
 
         return new User
@@ -336,6 +344,38 @@ public sealed class User : AggregateRoot, IHasRowVersion
         }
 
         Role = role;
+        if (role != AccountRole.Manager)
+        {
+            SetPickupPoints([]);
+        }
+    }
+
+    /// <summary>Los puntos que lleva un gestor, uno o varios. Un punto puede tener varios gestores.</summary>
+    public void AssignToPickupPoints(IReadOnlyCollection<Guid> pickupPointIds)
+    {
+        ArgumentNullException.ThrowIfNull(pickupPointIds);
+        if (Role != AccountRole.Manager)
+        {
+            throw new InvalidOperationException("Only managers have pickup points.");
+        }
+
+        SetPickupPoints([.. pickupPointIds.Distinct()]);
+    }
+
+    protected override IEnumerable<IEntity> GetChildEntities() => _pickupPoints;
+
+    private void SetPickupPoints(IReadOnlyList<Guid> wanted)
+    {
+        foreach (var current in _pickupPoints)
+        {
+            if (!current.Deleted && !wanted.Contains(current.PickupPointId))
+            {
+                current.Delete();
+            }
+        }
+
+        var kept = PickupPointIds;
+        _pickupPoints.AddRange(wanted.Where(id => !kept.Contains(id)).Select(id => new ManagerPickupPoint(Id, id)));
     }
 
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));

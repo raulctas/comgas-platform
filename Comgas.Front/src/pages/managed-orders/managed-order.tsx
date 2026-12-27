@@ -11,6 +11,7 @@ import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import type { ManagedOrder as ManagedOrderData } from 'interfaces/managed-orders';
 import { formatDateTime } from 'libs/format';
+import { useCurrentUser } from 'queries/accounts';
 import { useManagedOrder } from 'queries/managed-orders';
 
 import { ChangeStatusForm } from './change-status';
@@ -37,6 +38,8 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
   const { t, i18n } = useTranslation();
   usePageTitle(t('managedOrders.detail.title', { code: reservationCode }));
   const order = useManagedOrder(reservationCode);
+  /** La dirección solo consulta. */
+  const canManage = useCurrentUser().data?.role !== 'AdministrativeDirector';
   const [conflict, setConflict] = useState(false);
   const date = (iso: string | null) => (iso ? formatDateTime(iso, i18n.language) : null);
   // Las notas y los contactos tienen su propio apartado.
@@ -90,7 +93,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
                 <Alert variant="error">{t('managedOrders.changeStatus.conflict')}</Alert>
               )}
               {isCancelled && <OrderRefund order={order.data} />}
-              {order.data.allowedStatuses.length > 0 && (
+              {canManage && order.data.allowedStatuses.length > 0 && (
                 <section className={styles.card} aria-labelledby="change-status">
                   <h2 id="change-status">{t('managedOrders.changeStatus.title')}</h2>
                   {order.data.status === 'ReadyForPickup' && (
@@ -142,11 +145,11 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
             </div>
 
             <div className={styles.side}>
-              <OrderCylinders order={order.data} />
-              <OrderContacts order={order.data} />
-              <OrderNotes order={order.data} />
+              <OrderCylinders order={order.data} canManage={canManage} />
+              <OrderContacts order={order.data} canManage={canManage} />
+              <OrderNotes order={order.data} canManage={canManage} />
               {!isCancelled && <OrderRefund order={order.data} />}
-              {order.data.canBeCancelled && <CancelOrder order={order.data} />}
+              {canManage && order.data.canBeCancelled && <CancelOrder order={order.data} />}
             </div>
           </div>
         </>
@@ -159,7 +162,7 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
 export const ManagedOrder = () => {
   const { reservationCode = '' } = useParams();
   return (
-    <StaffOnly>
+    <StaffOnly roles={['Manager', 'Administrator', 'AdministrativeDirector']}>
       <OrderDetail reservationCode={reservationCode} />
     </StaffOnly>
   );

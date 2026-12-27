@@ -30,7 +30,7 @@ public sealed record CancelOrderCommand : Command<ManagedOrderDetailDto>
 
 public sealed class CancelOrderCommandHandler(
     IUnitOfWork unitOfWork,
-    IOrderRepository orders,
+    ManagedOrderAccess orders,
     IContractRepository contracts,
     ManagedOrderDetailMapper mapper,
     IDateTimeProvider clock) : CommandHandler<CancelOrderCommand, ManagedOrderDetailDto>(unitOfWork)
@@ -70,7 +70,7 @@ public sealed record RefundOrderCommand : Command<ManagedOrderDetailDto>
 /// </summary>
 public sealed class RefundOrderCommandHandler(
     IUnitOfWork unitOfWork,
-    IOrderRepository orders,
+    ManagedOrderAccess orders,
     IContractRepository contracts,
     IPaymentRepository payments,
     IPaymentGateway gateway,
@@ -137,16 +137,5 @@ public sealed class RefundOrderCommandHandler(
         }
 
         return refunds;
-    }
-}
-
-internal static class OrderVersions
-{
-    /// <summary>El pedido, si sigue como estaba en la ficha: 404 si no existe y 409 (ConcurrentUpdate) si cambió después.</summary>
-    public static async Task<Order> GetVersion(this IOrderRepository orders, string reservationCode, int? rowVersion, CancellationToken cancellationToken)
-    {
-        var order = (ReservationCode.TryParse(reservationCode, out var code) ? await orders.FindByReservationCode(code, cancellationToken) : null)
-            ?? throw new NotFoundException(nameof(Order), reservationCode);
-        return order.RowVersion == rowVersion ? order : throw new ConcurrentUpdateException(nameof(Order), order.ReservationCode.Value);
     }
 }

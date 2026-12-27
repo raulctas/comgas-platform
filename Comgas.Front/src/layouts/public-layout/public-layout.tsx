@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 import { Spinner } from 'components/spinner';
-import { routes } from 'constants/routes';
+import { staffHome } from 'constants/account-menu';
 import { isStaff, useCurrentUser } from 'queries/accounts';
 
 import styles from './public-layout.module.css';
@@ -31,8 +31,8 @@ export const PublicLayout = () => {
     }
   }, [pathname, hash]);
 
-  if (isStaff(user.data)) {
-    return <Navigate to={routes.accountDashboard} replace />;
+  if (user.data && isStaff(user.data)) {
+    return <Navigate to={staffHome(user.data.role)} replace />;
   }
 
   return (

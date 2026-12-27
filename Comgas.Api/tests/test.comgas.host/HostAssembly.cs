@@ -4,6 +4,7 @@ using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.BuildingBlocks.Infrastructure.Persistence;
 using Comgas.BuildingBlocks.Testing;
 using Comgas.Infrastructure.Persistence;
+using Comgas.Infrastructure.Persistence.Development;
 using Comgas.Infrastructure.Persistence.Repositories;
 using Comgas.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,7 @@ public sealed class HostAssembly
             new MunicipalityRepository(database),
             new PickupPointRepository(database),
             NullLogger<ReferenceDataSeeder>.Instance).LoadAsync(CancellationToken.None);
+        await new DevelopmentSalesQuotas(unitOfWork, new PickupPointRepository(database), new SalesQuotaRepository(database)).LoadAsync(CancellationToken.None);
     }
 
     [AssemblyCleanup]

@@ -3,18 +3,20 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import type { Manager, StaffRole } from 'interfaces/people';
 import { formatLanguage } from 'libs/format';
 import { accountErrorKey } from 'pages/people';
+import { useManagedPickupPoints } from 'queries/managed-pickup-points';
 import { useSaveManager } from 'queries/people';
 
 import styles from '../managed-orders/managed-orders.module.css';
 
-const ROLES: StaffRole[] = ['Manager', 'Administrator'];
+const ROLES: StaffRole[] = ['Manager', 'AdministrativeDirector', 'Administrator'];
 
-/** Los datos de un gestor o administrador; sin `manager`, lo da de alta y le envía la invitación. */
+/** Los datos de alguien del equipo; sin `manager`, lo da de alta y le envía la invitación. */
 export const ManagerForm = ({
   manager,
   isSelf = false,
@@ -29,11 +31,14 @@ export const ManagerForm = ({
 }) => {
   const { t, i18n } = useTranslation();
   const save = useSaveManager(manager?.userId);
+  const points = useManagedPickupPoints();
   const [form, setForm] = useState({
     fullName: manager?.fullName ?? '',
     email: manager?.email ?? '',
     role: manager?.role ?? ('Manager' as StaffRole),
   });
+  const [pointIds, setPointIds] = useState(manager?.pickupPoints.map(({ id }) => id) ?? []);
+  const [isPointMissing, setIsPointMissing] = useState(false);
   const [languageCode, setLanguageCode] = useState('es');
   const set = (field: keyof typeof form) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -43,9 +48,19 @@ export const ManagerForm = ({
       className={`${styles.changeForm} ${styles.personForm}`}
       onSubmit={(event) => {
         event.preventDefault();
+        if (form.role === 'Manager' && pointIds.length === 0) {
+          setIsPointMissing(true);
+          return;
+        }
         const fullName = form.fullName.trim();
         save.mutate(
-          { ...form, fullName, email: form.email.trim(), ...(!manager && { languageCode }) },
+          {
+            ...form,
+            fullName,
+            email: form.email.trim(),
+            pickupPointIds: form.role === 'Manager' ? pointIds : [],
+            ...(!manager && { languageCode }),
+          },
           { onSuccess: () => onSaved(fullName) },
         );
       }}
@@ -77,6 +92,27 @@ export const ManagerForm = ({
           value={form.role}
           onChange={set('role')}
         />
+      )}
+      {form.role === 'Manager' && (
+        <fieldset className={styles.points}>
+          <legend>{t('managers.points')}</legend>
+          <p className={styles.muted}>{t('managers.pointsHint')}</p>
+          {points.isError && <Alert variant="error">{t('managers.pointsError')}</Alert>}
+          {(points.data ?? []).map(({ id, name }) => (
+            <CheckboxField
+              key={id}
+              label={name}
+              checked={pointIds.includes(id)}
+              onChange={({ target }) => {
+                setIsPointMissing(false);
+                setPointIds((current) =>
+                  target.checked ? [...current, id] : current.filter((point) => point !== id),
+                );
+              }}
+            />
+          ))}
+          {isPointMissing && <Alert variant="error">{t('managers.choosePoint')}</Alert>}
+        </fieldset>
       )}
       {!manager && (
         <SelectField

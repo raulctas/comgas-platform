@@ -30,7 +30,7 @@ const actionsOf = (manager: Manager, isSelf: boolean): AccountAction[] => {
   ];
 };
 
-/** Un gestor o un administrador, con lo que se puede hacer con su cuenta. */
+/** Alguien del equipo, con lo que se puede hacer con su cuenta. */
 export const ManagerRow = ({
   manager,
   isSelf,
@@ -57,6 +57,7 @@ export const ManagerRow = ({
           </span>
           <span className={styles.muted}>
             {t(`managers.roles.${manager.role}`)}
+            {manager.pickupPoints.map(({ name: point }) => ` · ${point}`)}
             {' · '}
             {manager.lastLoginAt
               ? t('managers.lastLogin', {
@@ -65,6 +66,9 @@ export const ManagerRow = ({
               : t('managers.neverLoggedIn')}
             {manager.isTwoFactorEnabled && ` · ${t('managers.twoFactor')}`}
           </span>
+          {manager.role === 'Manager' && manager.pickupPoints.length === 0 && (
+            <span className={styles.warning}>{t('managers.withoutPoint')}</span>
+          )}
         </div>
         <span className={`${styles.status} ${STATUS_STYLES[status]}`}>
           {t(`managers.status.${status}`)}

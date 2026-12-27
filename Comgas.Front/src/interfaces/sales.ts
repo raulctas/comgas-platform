@@ -1,0 +1,37 @@
+import type { LocalizedText, Money } from './catalog';
+
+/** Lo que queda a la venta de un producto en un punto. */
+export interface SalesQuota {
+  pointId: string;
+  pointName: string;
+  provinceName: string;
+  isPointActive: boolean;
+  productId: string;
+  productName: LocalizedText;
+  /** null si nadie ha puesto el cupo: no se vende. */
+  available: number | null;
+  awaitingPayment: number;
+  sold: number;
+  rowVersion: number | null;
+}
+
+export interface SalesQuotaChange {
+  id: string;
+  pointName: string;
+  productName: LocalizedText;
+  changedAt: string;
+  authorName: string | null;
+  /** null la primera vez. */
+  from: number | null;
+  to: number;
+}
+
+/** Lo vendido en un punto. */
+export interface PointSales {
+  pointId: string;
+  pointName: string;
+  provinceName: string;
+  orders: number;
+  amount: Money;
+  products: { productId: string; name: LocalizedText; quantity: number }[];
+}

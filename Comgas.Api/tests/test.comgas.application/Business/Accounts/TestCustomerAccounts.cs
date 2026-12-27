@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using AutoFixture;
 using Comgas.Application.Business.Accounts;
 using Comgas.Application.Business.Contracts;
@@ -21,7 +20,7 @@ internal static class CustomerAccount
 {
     public static User Create()
     {
-        var user = (User)RuntimeHelpers.GetUninitializedObject(typeof(User));
+        var user = (User)Activator.CreateInstance(typeof(User), nonPublic: true)!;
         Set(user, nameof(User.Id), Guid.CreateVersion7());
         Set(user, nameof(User.Email), "ana@example.com");
         Set(user, nameof(User.FullName), "Ana Payer");
@@ -113,6 +112,13 @@ public sealed class TestAccountRoles
     [DataRow(AccountRole.Customer, UserRole.Customer)]
     [DataRow(AccountRole.Manager, UserRole.Manager)]
     [DataRow(AccountRole.Administrator, UserRole.Administrator)]
-    public void EachAccountRoleMapsToItsUserRole(AccountRole role, UserRole expected) =>
+    [DataRow(AccountRole.AdministrativeDirector, UserRole.AdministrativeDirector)]
+    public void EachAccountRoleMapsToItsUserRole(AccountRole role, UserRole expected)
+    {
         Assert.AreEqual(expected, role.ToUserRole());
+        if (role != AccountRole.Customer)
+        {
+            Assert.AreEqual(role, expected.ToStaffRole());
+        }
+    }
 }

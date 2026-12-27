@@ -136,6 +136,7 @@ export const PICKUP_POINTS: MockPickupPoint[] = PROVISIONAL_POINTS.map(
       longitude: null,
       openingHours: openOn(weekDays),
       availableProductIds: productIds ?? ALL_PRODUCTS,
+      soldOutProductIds: [],
       isProvisional: true,
     };
   },

@@ -10,6 +10,8 @@ using Comgas.BuildingBlocks.Testing;
 using Comgas.Domain.Contacts;
 using Comgas.Domain.Contracts;
 using Comgas.Domain.Emails;
+using Comgas.Domain.Locations;
+using Comgas.Domain.PickupPoints;
 using Comgas.Domain.Users;
 using Moq;
 
@@ -81,12 +83,18 @@ public sealed class TestUpdateStaffMember : AccountManagementTesterBase<UpdateSt
     public async Task WithTheSameEmailAndRoleNothingElseChanges()
     {
         GetMock<IUserContextProvider>().SetupGet(context => context.UserId).Returns((Guid?)null);
+        var municipality = new Municipality(Guid.CreateVersion7(), Guid.CreateVersion7(), "Cruces");
+        municipality.Activate();
+        var point = PickupPoint.Create("CFG-CRU", municipality, new PickupPointData("COMGAS Cruces", "Calle 1", null, null, [new OpeningHours(WeekDay.Monday, new TimeOnly(8, 0), new TimeOnly(12, 0))], [], 1, false));
+        GetMock<IPickupPointRepository>().Setup(points => points.GetByIds(It.IsAny<IReadOnlyCollection<Guid>>(), CancellationToken)).ReturnsAsync([point]);
 
-        await Sut.Handle(new UpdateStaffMemberCommand { UserId = Manager.Id, Email = Manager.Email, FullName = "Gestora", Role = UserRole.Manager }, CancellationToken);
+        await Sut.Handle(new UpdateStaffMemberCommand { UserId = Manager.Id, Email = Manager.Email, FullName = "Gestora", Role = UserRole.Manager, PickupPointIds = [point.Id] }, CancellationToken);
 
-        Assert.AreEqual("Gestora", Manager.FullName);
+        Assert.AreEqual(("Gestora", point.Id), (Manager.FullName, Manager.PickupPointIds.Single()));
         Assert.AreEqual(0, Emails.Count);
         VerifyRevoked(Manager, Times.Never());
+        await Assert.ThrowsExceptionAsync<NotFoundException>(() => Sut.Handle(
+            new UpdateStaffMemberCommand { UserId = Manager.Id, Email = Manager.Email, FullName = "Gestora", Role = UserRole.Manager, PickupPointIds = [point.Id, Guid.CreateVersion7()] }, CancellationToken));
     }
 
     [TestMethod]

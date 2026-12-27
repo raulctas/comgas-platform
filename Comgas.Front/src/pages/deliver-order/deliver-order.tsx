@@ -18,6 +18,7 @@ import { QrScanner } from './qr-scanner';
 
 const VERIFY_ERRORS = [
   'PickupCodeMismatch',
+  'OrderAtAnotherPickupPoint',
   'OrderAlreadyDelivered',
   'PickupNotYetAvailable',
   'TooManyRequests',

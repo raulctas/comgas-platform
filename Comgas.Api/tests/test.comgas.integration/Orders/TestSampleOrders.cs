@@ -141,9 +141,9 @@ public sealed class TestSampleOrders : IntegrationTesterBase
         {
             // Las de prueba no cuentan en «Inicio».
             var dashboard = new ManagedOrderReadRepository(context, Clock());
-            var before = await dashboard.GetStatusCounts(CancellationToken);
+            var before = await dashboard.GetStatusCounts(null, CancellationToken);
             await context.Set<Order>().Where(order => order.Status == OrderStatus.InWarehouse).ExecuteUpdateAsync(update => update.SetProperty(order => order.IsTest, true), CancellationToken);
-            var after = await dashboard.GetStatusCounts(CancellationToken);
+            var after = await dashboard.GetStatusCounts(null, CancellationToken);
             Assert.AreEqual((16, 14), (before.Sum(item => item.OrdersQuantity), after.Sum(item => item.OrdersQuantity)));
             Assert.AreEqual(before.Sum(item => item.DelayedQuantity) - 1, after.Sum(item => item.DelayedQuantity));
             await context.Set<Order>().ExecuteUpdateAsync(update => update.SetProperty(order => order.IsTest, false), CancellationToken);

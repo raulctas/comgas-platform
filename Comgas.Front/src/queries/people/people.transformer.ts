@@ -36,6 +36,7 @@ export const toManagers = (dtos: Schemas['StaffMemberDto'][]): Manager[] =>
     email: dto.email,
     role: dto.role,
     status: statusOf(dto),
+    pickupPoints: dto.pickupPoints.map(({ pickupPointId, name }) => ({ id: pickupPointId, name })),
     isTwoFactorEnabled: dto.isTwoFactorEnabled,
     lastLoginAt: dto.lastLoginAt ?? null,
   }));

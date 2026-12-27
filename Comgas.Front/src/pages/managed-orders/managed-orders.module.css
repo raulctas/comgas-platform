@@ -211,6 +211,23 @@
   max-width: 36rem;
 }
 
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.points legend {
+  padding: 0 var(--space-2);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 /* Puntos de entrega */
 .narrow {
   max-width: 20rem;

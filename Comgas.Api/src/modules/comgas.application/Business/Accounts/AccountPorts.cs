@@ -43,7 +43,8 @@ public interface IAccountLinks
     string EmailConfirmationUrl(Guid userId, string token);
 }
 
-public sealed record CurrentUserDto(Guid UserId, string Email, string FullName, UserRole Role, bool IsTwoFactorEnabled, bool TwoFactorSetupRequired, string LanguageCode, bool IsEmailConfirmed, string? Phone, string? CountryId);
+/// <param name="PickupPointIds">Los puntos de un gestor; vacío en los demás y en un gestor sin puntos, que no ve ningún pedido.</param>
+public sealed record CurrentUserDto(Guid UserId, string Email, string FullName, UserRole Role, bool IsTwoFactorEnabled, bool TwoFactorSetupRequired, string LanguageCode, bool IsEmailConfirmed, string? Phone, string? CountryId, IReadOnlyList<Guid> PickupPointIds);
 
 public sealed record TwoFactorSetupDto(string Secret, string ProvisioningUri);
 
@@ -53,8 +54,23 @@ public static class AccountRoles
     public const string TwoFactorSetupPending = nameof(TwoFactorSetupPending);
 
     public static UserRole ToUserRole(this AccountRole role) =>
-        role == AccountRole.Administrator ? UserRole.Administrator : role == AccountRole.Manager ? UserRole.Manager : UserRole.Customer;
+        role switch
+        {
+            AccountRole.Administrator => UserRole.Administrator,
+            AccountRole.AdministrativeDirector => UserRole.AdministrativeDirector,
+            AccountRole.Manager => UserRole.Manager,
+            _ => UserRole.Customer,
+        };
+
+    /// <summary>El de alguien del equipo.</summary>
+    public static AccountRole ToStaffRole(this UserRole role) =>
+        role switch
+        {
+            UserRole.Administrator => AccountRole.Administrator,
+            UserRole.AdministrativeDirector => AccountRole.AdministrativeDirector,
+            _ => AccountRole.Manager,
+        };
 
     public static CurrentUserDto ToDto(this User user, bool setupRequired) =>
-        new(user.Id, user.Email, user.FullName, user.Role.ToUserRole(), user.IsTwoFactorEnabled, setupRequired, user.LanguageCode, user.IsEmailConfirmed, user.Phone, user.CountryId);
+        new(user.Id, user.Email, user.FullName, user.Role.ToUserRole(), user.IsTwoFactorEnabled, setupRequired, user.LanguageCode, user.IsEmailConfirmed, user.Phone, user.CountryId, user.PickupPointIds);
 }

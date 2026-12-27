@@ -105,7 +105,7 @@ public sealed class TestManagedContractsApi
     private static async Task<HttpClient> SignedIn(ComgasApiFactory factory, string role)
     {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
-        using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}"));
+        using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}{(role == "Manager" ? "?pickupPointId=0193e2c0-0003-7000-8000-000000000004" : null)}"));
         await ComgasApiFactory.RefreshToken(client);
         return client;
     }
