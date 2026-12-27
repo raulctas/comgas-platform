@@ -29,19 +29,12 @@ public sealed class VerifyPickupCodeQueryHandler(
     PickupCodeCheck check,
     IContractRepository contracts,
     ICylinderRepository cylinders,
-    ManagedOrderDetailMapper mapper,
-    IDateTimeProvider clock) : QueryHandler<VerifyPickupCodeQuery, PickupVerificationDto>
+    ManagedOrderDetailMapper mapper) : QueryHandler<VerifyPickupCodeQuery, PickupVerificationDto>
 {
     public override async Task<PickupVerificationDto> Handle(VerifyPickupCodeQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
         var order = await check.Find(PickupCode.ReadReservationCode(query.PickupCode) ?? query.ReservationCode, query.PickupCode, query.VerificationCode, cancellationToken);
-        if (order.Status == OrderStatus.ReadyForPickup)
-        {
-            // Si aún no han pasado 24 horas del pago, se dice antes de pesar nada. Los demás estados los explica la pantalla.
-            order.EnsureCanBeDelivered(clock.UtcNow);
-        }
-
         var held = await cylinders.GetHeldBy(order.ContractId, cancellationToken);
         return new PickupVerificationDto(
             await mapper.Map(order, await contracts.GetById(order.ContractId, cancellationToken), cancellationToken),
@@ -127,7 +120,7 @@ public sealed class RegisterOrderDeliveryCommandHandler(
             throw new ConcurrentUpdateException(nameof(Order), order.ReservationCode.Value);
         }
 
-        order.EnsureCanBeDelivered(clock.UtcNow);
+        order.EnsureCanBeDelivered();
         var delivered = new Dictionary<string, (Cylinder Cylinder, decimal GrossWeight)>();
         foreach (var input in command.DeliveredCylinders)
         {
@@ -145,14 +138,14 @@ public sealed class RegisterOrderDeliveryCommandHandler(
 }
 
 /// <summary>Encuentra el pedido de un código de recogida. Si no coincide, el mismo error exista o no el pedido.</summary>
-public sealed class PickupCodeCheck(IOrderRepository orders, PickupCodes codes, IDateTimeProvider clock)
+public sealed class PickupCodeCheck(IOrderRepository orders, PickupCodes codes)
 {
     public async Task<Order> Find(string? reservationCode, string? pickupCode, string? verificationCode, CancellationToken cancellationToken)
     {
         var order = ReservationCode.TryParse(reservationCode, out var code) ? await orders.FindByReservationCode(code, cancellationToken) : null;
         if (order?.Status == OrderStatus.Delivered)
         {
-            order.EnsureCanBeDelivered(clock.UtcNow);
+            order.EnsureCanBeDelivered();
         }
 
         return order is not null && codes.Find(order) is { } expected && expected.Matches(pickupCode, verificationCode)

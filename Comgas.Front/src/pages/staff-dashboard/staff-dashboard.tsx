@@ -20,8 +20,11 @@ import {
 
 import styles from './staff-dashboard.module.css';
 
-/** Cuántos pedidos hay: en total, abiertos y en cada estado abierto. Cada estado lleva a su listado. */
-const Summary = () => {
+/**
+ * Cuántos pedidos hay: en total, abiertos, en cada estado abierto y entregados. Cada estado lleva a su listado.
+ * Los de prueba no cuentan: se avisa si alguno está a la vista en la página.
+ */
+const Summary = ({ hasTestOrders }: { hasTestOrders: boolean }) => {
   const { t } = useTranslation();
   const counts = useOrderStatusCounts();
 
@@ -46,6 +49,13 @@ const Summary = () => {
       value: find(status)?.orders ?? 0,
       isProblem: status === 'Incident',
     })),
+    {
+      key: 'Delivered',
+      link: routes.accountOrdersDelivered,
+      label: t('staffDashboard.delivered'),
+      value: find('Delivered')?.orders ?? 0,
+      isProblem: false,
+    },
     {
       key: 'NotCollected',
       link: routes.accountOrdersByStatus('NotCollected'),
@@ -82,6 +92,7 @@ const Summary = () => {
           <dd>{sum(counts.data)}</dd>
         </div>
       </dl>
+      {hasTestOrders && <p className={styles.lead}>{t('staffDashboard.testOrders')}</p>}
       <ul className={styles.cards}>
         {cards.map(({ key, link, label, value, isProblem }) => (
           <li key={key}>
@@ -144,6 +155,9 @@ const Dashboard = () => {
   const notCollected = useNotCollectedOrders();
   const delayed = useDelayedOrders();
   const refunds = usePendingRefundOrders();
+  const hasTestOrders = [latest, notCollected, delayed, refunds].some((list) =>
+    list.data?.items.some((order) => order.isTest),
+  );
   usePageTitle(t('staffDashboard.nav'));
 
   return (
@@ -157,7 +171,7 @@ const Dashboard = () => {
           {t('deliverOrder.title')}
         </ButtonLink>
       </header>
-      <Summary />
+      <Summary hasTestOrders={hasTestOrders} />
       {/* Casi nunca hay: solo sale cuando falta dinero por devolver. */}
       {refunds.data && refunds.data.items.length > 0 && (
         <OrdersSection

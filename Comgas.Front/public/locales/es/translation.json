@@ -285,7 +285,7 @@
       "pickup": {
         "title": "4. Recoge en tu punto",
         "text": [
-          "A partir de las 24 horas del pago, el pedido se recoge en el punto elegido, en su horario. Lo recoge la persona que indiques al comprar."
+          "A partir de las 24 horas del pago, o antes si ya está listo, el pedido se recoge en el punto elegido, en su horario. Lo recoge la persona que indiques al comprar."
         ],
         "items": [
           "Presenta el código QR (en el móvil o impreso) y su carné de identidad.",
@@ -632,7 +632,7 @@
           {
             "q": "¿Puedo cancelar la compra?",
             "a": [
-              "Sí, en las 24 horas siguientes al pago. Escríbenos desde la página de contacto con el código del pedido y te devolvemos el dinero. Pasado ese plazo, la compra es firme."
+              "No. Una vez pagada, la compra es firme y no se puede cancelar: revisa bien el pedido antes de pagar. Si quien iba a recogerlo no puede ir, puede hacerlo otra persona. Si no podemos entregarte el pedido, te devolvemos el dinero."
             ]
           }
         ]
@@ -642,7 +642,9 @@
         "questions": [
           {
             "q": "¿Cuándo puedo recoger mi pedido?",
-            "a": ["A partir de las 24 horas del pago, en el horario del punto de entrega elegido."]
+            "a": [
+              "A partir de las 24 horas del pago, en el horario del punto de entrega elegido. Si está listo antes, te avisamos por correo y ya puedes recogerlo."
+            ]
           },
           {
             "q": "¿Qué tengo que llevar al punto?",
@@ -774,7 +776,7 @@
       "newCylinderHint": "El cilindro pasa a ser tuyo. Puedes comprar hasta {{limit}} por pedido."
     },
     "pickup": {
-      "rules": "Se podrá recoger a partir de 24 horas después del pago, con el código QR y el carné de quien lo recoge. Si 72 horas después no se ha recogido, te contactaremos.",
+      "rules": "Se podrá recoger a partir de 24 horas después del pago, o antes si ya está listo, con el código QR y el carné de quien lo recoge. Si 72 horas después no se ha recogido, te contactaremos.",
       "missing": "No ofrece: {{services}}",
       "choose": "Elige un punto de entrega para continuar.",
       "choosePlace": "Elige el municipio donde se recogerá el pedido.",
@@ -788,7 +790,7 @@
       "emailHint": "Aquí llegará el código QR para recoger el pedido.",
       "country": "País",
       "countryPlaceholder": "Elige el país",
-      "acceptsTerms": "Acepto las <terms>condiciones de venta y del servicio</terms>, incluida la de no reembolso si no se entrega el cilindro vacío en una recarga, y he leído la <privacy>política de privacidad</privacy>.",
+      "acceptsTerms": "Acepto las <terms>condiciones de venta y del servicio</terms>, incluidas la de que la compra no se puede cancelar una vez pagada y la de no reembolso si no se entrega el cilindro vacío en una recarga, y he leído la <privacy>política de privacidad</privacy>.",
       "pay": "Pagar {{total}}",
       "paySoon": "El pago en línea estará disponible próximamente",
       "errorTitle": "No hemos podido hacer el pedido",
@@ -1008,7 +1010,7 @@
         "title": "Obligaciones del titular",
         "items": [
           "Dar datos ciertos y avisar de cualquier cambio de domicilio o teléfono.",
-          "Recoger el pedido en el punto elegido a partir de las 24 horas del pago, con el código QR y el carné de quien lo recoge, que puede ser el titular, la persona que se indique al comprar o el mensajero que vaya en su lugar, y no compartir el QR con nadie más. Si no se indicó un mensajero, también puede recogerlo otra persona con su propio carné y el de quien iba a recogerlo.",
+          "Recoger el pedido en el punto elegido a partir de las 24 horas del pago, o antes si ya está listo, con el código QR y el carné de quien lo recoge, que puede ser el titular, la persona que se indique al comprar o el mensajero que vaya en su lugar, y no compartir el QR con nadie más. Si no se indicó un mensajero, también puede recogerlo otra persona con su propio carné y el de quien iba a recogerlo.",
           "Usar y guardar los cilindros según las instrucciones de seguridad publicadas en la web: en lugar ventilado, lejos de fuentes de calor, en posición vertical y sin manipular la válvula.",
           "En cada recarga, entregar en el punto su cilindro vacío en buen estado, que se cambia por uno lleno.",
           "No revender ni ceder el servicio a terceros."
@@ -1071,14 +1073,14 @@
       {
         "title": "Entrega",
         "text": [
-          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné. Puede ser la persona indicada al comprar o, en su lugar, el mensajero que se indicara. Si no se indicó un mensajero, puede ir otra persona con su propio carné, el carné de la persona indicada y el código QR, y el punto anota su nombre y su número de carné. El personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El pedido pagado sigue a tu disposición: no se devuelve el dinero por no haberlo recogido, sin perjuicio de los derechos que te reconozca la ley. El número del cilindro entregado consta en el comprobante de entrega."
+          "En el punto de entrega elegido al comprar, a partir de las 24 horas del pago y en su horario. Si el pedido está listo en el punto antes de ese plazo, también se puede recoger. Quien lo recoge presenta el código QR del pedido (en el móvil o impreso) y su carné. Puede ser la persona indicada al comprar o, en su lugar, el mensajero que se indicara. Si no se indicó un mensajero, puede ir otra persona con su propio carné, el carné de la persona indicada y el código QR, y el punto anota su nombre y su número de carné. El personal del punto confronta ese código con el de la empresa antes de entregar. En las recargas debe entregar su cilindro vacío; sin él no se entrega el lleno ni se reembolsa el pedido. Quien recoge presencia el pesaje, la retirada del sello y la revisión de la válvula. Si 72 horas después de estar disponible no se ha recogido, contactaremos con el cliente o con quien iba a recogerlo para buscar una solución. El pedido pagado sigue a tu disposición: no se devuelve el dinero por no haberlo recogido, sin perjuicio de los derechos que te reconozca la ley. El número del cilindro entregado consta en el comprobante de entrega."
         ]
       },
       {
         "title": "Cancelaciones y reembolsos",
         "text": [
-          "Puedes cancelar la compra en las 24 horas siguientes al pago, escribiéndonos desde la página de contacto con el código del pedido. Te devolvemos el importe pagado, al medio con el que pagaste.",
-          "Pasadas esas 24 horas, la venta es firme y el pedido queda para recoger, sin perjuicio de los derechos que te reconozca la ley y de la sustitución sin coste de un cilindro con fuga, defecto o falta de peso."
+          "Una vez pagada, la compra es firme: no se puede cancelar ni se devuelve el importe porque cambies de idea o no recojas el pedido. Si quien iba a recogerlo no puede ir, puede hacerlo otra persona en su lugar, como se explica en el apartado de entrega.",
+          "Si no podemos entregarte el pedido, te devolvemos el importe pagado, al medio con el que pagaste. Todo ello sin perjuicio de los derechos que te reconozca la ley y de la sustitución sin coste de un cilindro con fuga, defecto o falta de peso."
         ]
       },
       {
@@ -1508,6 +1510,8 @@
     "status": "Pedidos por estado",
     "open": "Pedidos abiertos",
     "total": "Pedidos en total",
+    "delivered": "Entregados",
+    "testOrders": "Los pedidos de prueba no cuentan en estas cifras.",
     "error": "No se ha podido cargar el resumen. Inténtalo de nuevo.",
     "latest": "Últimos pedidos",
     "viewAll": "Ver los pedidos abiertos",
@@ -1852,15 +1856,11 @@
     },
     "preparingFrom": {
       "title": "Lo estamos preparando",
-      "text": "Te toca esperar: cuando esté listo para recoger lo verás aquí. No será antes del {{date}} (hora de Cuba)."
+      "text": "Te toca esperar: cuando esté listo para recoger lo verás aquí. Cuenta con él a partir del {{date}} (hora de Cuba); si llega antes, podrás recogerlo antes."
     },
     "ready": {
       "title": "Ya puedes recogerlo",
       "text": "Te espera en {{point}}. Mira abajo el horario y qué llevar."
-    },
-    "readyFrom": {
-      "title": "Ya está en el punto de entrega",
-      "text": "Puedes recogerlo en {{point}} a partir del {{date}} (hora de Cuba)."
     },
     "notCollected": {
       "title": "Tu pedido te está esperando",
@@ -1958,7 +1958,7 @@
       "verify": "No hemos podido comprobar el código. Inténtalo otra vez.",
       "PickupCodeMismatch": "El código no corresponde a ningún pedido. Revísalo y no entregues nada hasta que coincida.",
       "OrderAlreadyDelivered": "Este pedido ya se entregó. No entregues nada más.",
-      "PickupNotYetAvailable": "Todavía no lo entregues: no han pasado 24 horas desde el pago y el cliente aún puede cancelarlo.",
+      "PickupNotYetAvailable": "Todavía no lo entregues: el pedido no está en «Listo para recoger».",
       "TooManyRequests": "Demasiados intentos. Espera un minuto y vuelve a probar.",
       "serial": "Escribe el número del cilindro.",
       "weight": "Escribe un peso entre {{min}} y {{max}} kg.",

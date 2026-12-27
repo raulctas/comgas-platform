@@ -195,15 +195,10 @@ describe('MyOrder', () => {
     [{ status: 'Paid' }, 'Lo estamos preparando', 'Pagado'],
     [
       { status: 'InWarehouse', pickupAvailableFrom: '2026-12-21T13:00:00Z' },
-      /No será antes del/,
+      /si llega antes, podrás recogerlo antes/,
       'En almacén',
     ],
     [{ status: 'ReadyForPickup' }, 'Ya puedes recogerlo', 'Listo para recoger'],
-    [
-      { status: 'ReadyForPickup', pickupAvailableFrom: '2999-01-01T13:00:00Z' },
-      /COMGAS Cruces a partir del/,
-      'Listo para recoger',
-    ],
     [
       { status: 'ReadyForPickup', isNotCollected: true },
       'Tu pedido te está esperando',

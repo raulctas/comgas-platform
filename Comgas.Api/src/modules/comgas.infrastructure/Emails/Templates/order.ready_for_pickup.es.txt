@@ -3,7 +3,7 @@ action?hasAccount: Ver mi pedido | {webUrl}/account/my-orders/{reservationCode}
 ---
 Hola {recipientName}:
 
-El pedido **{reservationCode}** de {holderName} ya está en {pickupPointName} ({pickupPointAddress}). Se puede recoger desde el {pickupFrom} (hora de Cuba).
+El pedido **{reservationCode}** de {holderName} ya está en {pickupPointName} ({pickupPointAddress}). Ya se puede recoger, en el horario del punto.
 
 Horario: {openingHours}.
 

@@ -3,7 +3,7 @@ action?hasAccount: View my order | {webUrl}/account/my-orders/{reservationCode}
 ---
 Hello {recipientName},
 
-Order **{reservationCode}** for {holderName} is now at {pickupPointName} ({pickupPointAddress}). It can be collected from {pickupFrom} (Cuba time).
+Order **{reservationCode}** for {holderName} is now at {pickupPointName} ({pickupPointAddress}). It can be collected now, during the opening hours.
 
 Opening hours: {openingHours}.
 
