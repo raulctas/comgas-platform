@@ -19,12 +19,7 @@ const nextOf = (order: CustomerOrder): [string, AlertVariant, string | null] => 
         ? ['preparingFrom', 'info', order.pickupAvailableFrom]
         : ['preparing', 'info', null];
     case 'ReadyForPickup':
-      if (order.isNotCollected) {
-        return ['notCollected', 'warning', null];
-      }
-      return order.pickupAvailableFrom && new Date(order.pickupAvailableFrom) > new Date()
-        ? ['readyFrom', 'success', order.pickupAvailableFrom]
-        : ['ready', 'success', null];
+      return order.isNotCollected ? ['notCollected', 'warning', null] : ['ready', 'success', null];
     case 'Incident':
       return ['incident', 'warning', null];
     case 'Delivered':

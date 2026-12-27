@@ -83,28 +83,15 @@ public sealed class TestDelivery
     }
 
     [TestMethod]
-    public void AReadyOrderIsNotDeliveredUntil24HoursAfterThePayment()
+    public void AReadyOrderIsDeliveredBefore24HoursAndThenItCannotBeCancelled()
     {
-        typeof(Order).GetProperty(nameof(Order.PaidAt))!.SetValue(_order, At.AddHours(-24));
+        typeof(Order).GetProperty(nameof(Order.PaidAt))!.SetValue(_order, At.AddHours(-1));
+        Assert.IsTrue(_order.CanBeCancelled);
 
-        Assert.AreEqual(ComgasErrors.PickupNotYetAvailable, Error(() => _order.Deliver([(Full("A"), 22.5m)], [_empty], At.AddSeconds(-1))));
         _order.Deliver([(Full("A"), 22.5m)], [_empty], At);
 
         Assert.AreEqual(OrderStatus.Delivered, _order.Status);
-    }
-
-    [TestMethod]
-    public void ATestOrderIsDeliveredWithoutWaitingOnceItIsReady()
-    {
-        typeof(Order).GetProperty(nameof(Order.PaidAt))!.SetValue(_order, At);
-        _order.MarkAsTest();
-
-        typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(_order, OrderStatus.InWarehouse);
-        Assert.AreEqual(ComgasErrors.PickupNotYetAvailable, Error(() => _order.Deliver([(Full("A"), 22.5m)], [_empty], At)));
-
-        typeof(Order).GetProperty(nameof(Order.Status))!.SetValue(_order, OrderStatus.ReadyForPickup);
-        _order.Deliver([(Full("A"), 22.5m)], [_empty], At);
-        Assert.AreEqual(OrderStatus.Delivered, _order.Status);
+        Assert.IsFalse(_order.CanBeCancelled);
     }
 
     [TestMethod]

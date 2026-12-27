@@ -367,7 +367,8 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         Status = target;
         if (target == OrderStatus.ReadyForPickup)
         {
-            PickupAvailableFrom = PickupAvailableFrom > at ? PickupAvailableFrom : at;
+            // Ya está en el punto: se puede recoger, aunque no hayan pasado las 24 horas.
+            PickupAvailableFrom = at;
             NotCollectedAt = null;
         }
 
@@ -387,7 +388,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     {
         ArgumentNullException.ThrowIfNull(delivered);
         ArgumentNullException.ThrowIfNull(returned);
-        EnsureCanBeDelivered(at);
+        EnsureCanBeDelivered();
         var collectorId = collector?.NationalId.Value ?? ExpectedCollector.NationalId;
         if (Messenger is not null && collectorId != Messenger.NationalId && collectorId != Pickup.NationalId)
         {
@@ -480,10 +481,10 @@ public sealed class Order : AggregateRoot, IHasRowVersion
     }
 
     /// <summary>
-    /// Solo se entrega un pedido listo para recoger, y una vez. Tampoco en las 24 horas siguientes al pago, aunque ya esté
-    /// listo: hasta entonces el cliente puede cancelarlo y recuperar su dinero. Los de prueba no esperan: no se ha cobrado nada.
+    /// Solo se entrega un pedido listo para recoger, y una vez. No hace falta que hayan pasado 24 horas del pago: al
+    /// recogerlo, el cliente ya no puede cancelarlo.
     /// </summary>
-    public void EnsureCanBeDelivered(DateTime at)
+    public void EnsureCanBeDelivered()
     {
         if (Status == OrderStatus.Delivered)
         {
@@ -493,11 +494,6 @@ public sealed class Order : AggregateRoot, IHasRowVersion
         if (Status != OrderStatus.ReadyForPickup)
         {
             throw new ConflictException(ComgasErrors.PickupNotYetAvailable, "The order is not ready for pickup.");
-        }
-
-        if (!IsTest && at < PaidAt + PickupWindow.PreparationTime)
-        {
-            throw new ConflictException(ComgasErrors.PickupNotYetAvailable, "The order was paid less than 24 hours ago.");
         }
     }
 

@@ -707,7 +707,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Gestores y administradores. El pedido tiene que estar listo para recoger y haber pasado 24 horas del pago, salvo en los pedidos de prueba. Errores: CollectorNotAuthorized, PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
+    /** @description Gestores y administradores. El pedido tiene que estar listo para recoger, aunque no hayan pasado 24 horas del pago. Entregado, ya no se puede cancelar. Errores: CollectorNotAuthorized, PickupCodeMismatch, PickupNotYetAvailable, OrderAlreadyDelivered, ReturnedCylinderMismatch, DeliveredCylinderMismatch, CylinderTareRequired, CylinderHeldByAnotherContract, CylinderUnderweight. */
     post: operations['registerOrderDelivery'];
     delete?: never;
     options?: never;
@@ -1780,7 +1780,7 @@ export interface components {
       paidAt?: string | null;
       /**
        * Format: date-time
-       * @description Pago + 24 h, llevado a la siguiente apertura del punto; null si no está pagado
+       * @description Pago + 24 h, llevado a la siguiente apertura del punto; desde que está listo para recoger, ese momento. Null si no está pagado
        */
       pickupAvailableFrom?: string | null;
       /** @description Marcado "Sin recoger" (más de 72 h sin recoger) */

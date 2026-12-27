@@ -5,7 +5,7 @@ Hello {recipientName},
 
 We have received the payment of {amount} USD for order **{reservationCode}**, of contract {contractNumber}.
 
-It is collected at {pickupPointName} ({pickupPointAddress}), from {pickupFrom} (Cuba time). We will email you when it is there.
+It is collected at {pickupPointName} ({pickupPointAddress}), from {pickupFrom} (Cuba time). We will email you when it is there: if it arrives earlier, you can collect it earlier.
 
 Opening hours: {openingHours}.
 

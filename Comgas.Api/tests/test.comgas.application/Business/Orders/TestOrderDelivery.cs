@@ -176,12 +176,9 @@ public sealed class TestVerifyPickupCodeQueryHandler : ComgasTesterBase<VerifyPi
         Assert.AreEqual(scanned.Order.ReservationCode, typed.Order.ReservationCode);
         await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(new VerifyPickupCodeQuery("otra cosa", null, null), CancellationToken));
 
-        // Listo antes de tiempo: se dice al comprobar el código, sin esperar a que se pesen los cilindros.
+        // En cuanto está listo se entrega, aunque se acabe de pagar.
         order.ChangeStatus(OrderStatus.ReadyForPickup, null, Now);
-        OrderEmailSamples.Set(order, nameof(Order.PaidAt), Now.AddHours(-23));
-        var early = await Assert.ThrowsExceptionAsync<ConflictException>(() => Sut.Handle(new VerifyPickupCodeQuery(code.Content, null, null), CancellationToken));
-        Assert.AreEqual(ComgasErrors.PickupNotYetAvailable, early.ErrorType);
-        OrderEmailSamples.Set(order, nameof(Order.PaidAt), Now.AddHours(-24));
+        OrderEmailSamples.Set(order, nameof(Order.PaidAt), Now);
         Assert.AreEqual(OrderStatus.ReadyForPickup, (await Sut.Handle(new VerifyPickupCodeQuery(code.Content, null, null), CancellationToken)).Order.Status);
         await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
     }

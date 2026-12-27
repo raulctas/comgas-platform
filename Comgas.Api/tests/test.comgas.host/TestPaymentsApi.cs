@@ -142,19 +142,7 @@ public sealed class TestPaymentsApi
         async Task<JsonElement> Deliver(string code, object form, HttpStatusCode expected) =>
             await Json(await manager.PostAsJsonAsync(Relative($"management/orders/{code}/deliveries"), form), expected);
 
-        async Task PaidADayAgo(string code)
-        {
-            await using var paidScope = Factory.Services.CreateAsyncScope();
-            var reservationCode = ReservationCode.Parse(code);
-            var paidAt = DateTime.UtcNow.AddHours(-25);
-            await paidScope.ServiceProvider.GetRequiredService<ComgasDbContext>().Set<Order>()
-                .Where(order => order.ReservationCode == reservationCode)
-                .ExecuteUpdateAsync(update => update.SetProperty(order => order.PaidAt, paidAt));
-        }
-
         var (first, firstCode) = await ReadyOrder("cilindro-nuevo-10kg");
-        Assert.AreEqual("PickupNotYetAvailable", (await Verify(first, firstCode, HttpStatusCode.Conflict)).GetProperty("code").GetString());
-        await PaidADayAgo(first);
         Assert.AreEqual("PickupCodeMismatch", (await Verify(first, "XXXXXX", HttpStatusCode.Conflict)).GetProperty("code").GetString());
         var verified = await Verify(first, firstCode, HttpStatusCode.OK);
         Assert.AreEqual(1, verified.GetProperty("cylindersToDeliverQuantity").GetInt32());
@@ -187,7 +175,6 @@ public sealed class TestPaymentsApi
 
         // Ya tiene un cilindro: puede comprar la recarga y, al recogerla, lo entrega vacío.
         var (refill, refillCode) = await ReadyOrder("recarga-10kg");
-        await PaidADayAgo(refill);
         var second = await Verify(refill, refillCode, HttpStatusCode.OK);
         Assert.AreEqual(serial, second.GetProperty("heldCylinders")[0].GetString());
         rowVersion = second.GetProperty("order").GetProperty("rowVersion").GetInt32();

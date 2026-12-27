@@ -281,7 +281,7 @@ public sealed class TestOrder
     }
 
     [TestMethod]
-    public void ALaterPickupDateIsKeptWhenTheOrderGetsReady()
+    public void AnOrderReadyBeforeItsPickupDateCanBeCollectedFromThen()
     {
         var at = new DateTime(2027, 1, 10, 10, 0, 0, DateTimeKind.Utc);
         var order = InStatus(OrderStatus.InWarehouse);
@@ -289,7 +289,7 @@ public sealed class TestOrder
 
         order.ChangeStatus(OrderStatus.ReadyForPickup, null, at);
 
-        Assert.AreEqual(at.AddDays(1), order.PickupAvailableFrom);
+        Assert.AreEqual(at, order.PickupAvailableFrom);
     }
 
     [TestMethod]

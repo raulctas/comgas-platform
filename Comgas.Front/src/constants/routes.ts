@@ -39,6 +39,8 @@ export const routes = {
   accountOrdersHistory: '/account/orders?tab=history',
   /** Pedidos abiertos en un estado, o sin recoger (NotCollected). */
   accountOrdersByStatus: (status: string) => `/account/orders?status=${status}`,
+  /** Los entregados, en el historial. */
+  accountOrdersDelivered: '/account/orders?tab=history&status=Delivered',
   /** Los cancelados con dinero por devolver, en el historial. */
   accountOrdersPendingRefund: '/account/orders?tab=history&status=RefundPending',
   /** Los pedidos de un contrato, en la pestaña de los abiertos o en la del historial. */

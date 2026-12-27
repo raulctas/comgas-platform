@@ -285,7 +285,7 @@
       "pickup": {
         "title": "4. Pick up at your point",
         "text": [
-          "From 24 hours after payment, the order is collected at the chosen point, during its opening hours. The person you name when buying collects it."
+          "From 24 hours after payment, or earlier if it is ready, the order is collected at the chosen point, during its opening hours. The person you name when buying collects it."
         ],
         "items": [
           "Show the QR code (on a phone or printed) and their ID card.",
@@ -634,7 +634,7 @@
           {
             "q": "Can I cancel my purchase?",
             "a": [
-              "Yes, within 24 hours of payment. Write to us from the contact page with the order code and we will refund your money. After that, the purchase is final."
+              "Yes, within 24 hours of payment. Write to us from the contact page with the order code and we will refund your money. After that, or once you have picked it up, the purchase is final."
             ]
           }
         ]
@@ -644,7 +644,9 @@
         "questions": [
           {
             "q": "When can I pick up my order?",
-            "a": ["From 24 hours after payment, during the chosen pickup point’s opening hours."]
+            "a": [
+              "From 24 hours after payment, during the chosen pickup point’s opening hours. If it is ready earlier, we email you and you can pick it up then."
+            ]
           },
           {
             "q": "What do I need to bring to the point?",
@@ -778,7 +780,7 @@
       "newCylinderHint": "The cylinder becomes yours. You can buy up to {{limit}} per order."
     },
     "pickup": {
-      "rules": "It can be collected from 24 hours after payment, with the QR code and the ID card of the person collecting. If it hasn’t been collected 72 hours later, we will contact you.",
+      "rules": "It can be collected from 24 hours after payment, or earlier if it is ready, with the QR code and the ID card of the person collecting. If it hasn’t been collected 72 hours later, we will contact you.",
       "missing": "Doesn’t offer: {{services}}",
       "choose": "Choose a pickup point to continue.",
       "choosePlace": "Choose the municipality where the order will be collected.",
@@ -1012,7 +1014,7 @@
         "title": "Holder’s obligations",
         "items": [
           "Provide true information and report any change of address or phone number.",
-          "Collect the order at the chosen point from 24 hours after payment, with the QR code and the ID card of the person collecting it, who may be the holder, the person named when buying or the courier named to go instead, and not share the QR code with anyone else. If no courier was named, someone else may also collect it with their own ID card and that of the person who was going to collect it.",
+          "Collect the order at the chosen point from 24 hours after payment, or earlier if it is ready, with the QR code and the ID card of the person collecting it, who may be the holder, the person named when buying or the courier named to go instead, and not share the QR code with anyone else. If no courier was named, someone else may also collect it with their own ID card and that of the person who was going to collect it.",
           "Use and store the cylinders according to the safety instructions published on the website: in a ventilated place, away from heat sources, upright and without tampering with the valve.",
           "For each refill, hand in their empty cylinder in good condition at the point, which is exchanged for a full one.",
           "Not resell or transfer the service to third parties."
@@ -1075,14 +1077,14 @@
       {
         "title": "Delivery",
         "text": [
-          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. The person collecting shows the order’s QR code (on a phone or printed) and their ID card. This may be the person named when buying or the courier named to go instead. If no courier was named, someone else may go with their own ID card, the ID card of the person named and the QR code, and the point writes down their name and ID card number. The point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The paid order remains available to you: the money is not refunded because it was not collected, without prejudice to your rights under the law. The number of the cylinder delivered appears on the delivery receipt."
+          "At the pickup point chosen when buying, from 24 hours after payment and during its opening hours. If the order is ready at the point before then, it can also be collected. The person collecting shows the order’s QR code (on a phone or printed) and their ID card. This may be the person named when buying or the courier named to go instead. If no courier was named, someone else may go with their own ID card, the ID card of the person named and the QR code, and the point writes down their name and ID card number. The point’s staff check that code against the company’s before handing over. For refills, the empty cylinder must be handed in; without it the full one is not handed over and the order is not refunded. The person collecting watches the weighing, seal removal and valve check. If it has not been collected 72 hours after becoming available, we will contact the customer or the person due to collect it to find a solution. The paid order remains available to you: the money is not refunded because it was not collected, without prejudice to your rights under the law. The number of the cylinder delivered appears on the delivery receipt."
         ]
       },
       {
         "title": "Cancellations and refunds",
         "text": [
-          "You can cancel your purchase within 24 hours of payment by writing to us from the contact page with the order code. We refund the amount paid to the payment method you used.",
-          "After those 24 hours the sale is final and the order is kept for collection, without prejudice to your rights under the law and to the free replacement of any cylinder with a leak, defect or missing weight."
+          "You can cancel your purchase within 24 hours of payment by writing to us from the contact page with the order code. We refund the amount paid to the payment method you used. If the order is collected before those 24 hours have passed, it can no longer be cancelled, because you have received the cylinder with its gas.",
+          "After those 24 hours, or once the order has been collected, the sale is final, without prejudice to your rights under the law and to the free replacement of any cylinder with a leak, defect or missing weight."
         ]
       },
       {
@@ -1506,6 +1508,8 @@
     }
   },
   "staffDashboard": {
+    "delivered": "Delivered",
+    "testOrders": "Test orders are not included in these figures.",
     "nav": "Home",
     "title": "Hello, {{name}}",
     "lead": "This is where the orders stand right now.",
@@ -1856,15 +1860,11 @@
     },
     "preparingFrom": {
       "title": "We are preparing it",
-      "text": "Nothing to do for now: you will see here when it is ready to pick up. It will not be before {{date}} (your device’s time)."
+      "text": "Nothing to do for now: you will see here when it is ready to pick up. Expect it from {{date}} (your device’s time); if it arrives earlier, you can pick it up earlier."
     },
     "ready": {
       "title": "You can pick it up now",
       "text": "It is waiting for you at {{point}}. See the opening hours and what to bring below."
-    },
-    "readyFrom": {
-      "title": "It is already at the pickup point",
-      "text": "You can pick it up at {{point}} from {{date}} (your device’s time)."
     },
     "notCollected": {
       "title": "Your order is waiting for you",
@@ -1962,7 +1962,7 @@
       "verify": "We couldn't check the code. Please try again.",
       "PickupCodeMismatch": "The code doesn't match any order. Check it and don't hand over anything until it matches.",
       "OrderAlreadyDelivered": "This order was already handed over. Don't hand over anything else.",
-      "PickupNotYetAvailable": "Don't hand it over yet: it was paid less than 24 hours ago and the customer can still cancel it.",
+      "PickupNotYetAvailable": "Don't hand it over yet: the order is not marked “Ready for pickup”.",
       "TooManyRequests": "Too many attempts. Wait a minute and try again.",
       "serial": "Enter the cylinder number.",
       "weight": "Enter a weight between {{min}} and {{max}} kg.",
