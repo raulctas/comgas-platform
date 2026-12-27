@@ -77,6 +77,7 @@ describe('Safety', () => {
       screen.getByRole('region', { name: 'La prueba de seguridad: agua con jabón' }),
     );
     expect(test.getByRole('img', { name: /espuma de jabón/ })).toBeInTheDocument();
+    expect(test.getByText('Si las burbujas crecen, hay una fuga.')).toBeInTheDocument();
     expect(screen.getAllByRole('img')).toHaveLength(5);
   });
 

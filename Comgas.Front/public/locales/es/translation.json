@@ -311,6 +311,7 @@
   "safetyPage": {
     "title": "Seguridad con los cilindros de gas",
     "lead": "Conectar un cilindro de gas licuado al fogón es sencillo, pero exige cuidado porque es un combustible a presión. Tu prioridad debe ser evitar fugas y asegurar la ventilación. Sigue esta guía paso a paso.",
+    "testImageCaption": "Si las burbujas crecen, hay una fuga.",
     "testImageAlt": "Una brocha aplica espuma de jabón en la unión entre el regulador y el cilindro; alrededor salen burbujas.",
     "summary": {
       "call": "Llamar a los bomberos en Cuba: {{phone}}",

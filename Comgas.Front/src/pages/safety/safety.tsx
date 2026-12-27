@@ -43,7 +43,12 @@ export const Safety = () => {
       </nav>
       {sections.map(({ id, ordered, tone, content: section }) => (
         <ContentSection key={id} id={id} ordered={ordered} tone={tone} content={section}>
-          {id === 'test' && <SafetyImage src={soapTest} alt={t('safetyPage.testImageAlt')} />}
+          {id === 'test' && (
+            <figure className={styles.figure}>
+              <SafetyImage src={soapTest} alt={t('safetyPage.testImageAlt')} />
+              <figcaption>{t('safetyPage.testImageCaption')}</figcaption>
+            </figure>
+          )}
         </ContentSection>
       ))}
     </ContentPage>

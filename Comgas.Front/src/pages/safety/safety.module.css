@@ -39,6 +39,17 @@
   border-radius: var(--radius-md);
 }
 
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.figure figcaption {
+  font-weight: var(--font-weight-medium);
+}
+
 /* Resumen en tarjetas: verde, usar; azul, llevar; naranja, cuidado; rojo, emergencia. */
 .summary {
   display: flex;

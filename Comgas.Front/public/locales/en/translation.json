@@ -313,6 +313,7 @@
   "safetyPage": {
     "title": "Gas cylinder safety",
     "lead": "Connecting an LPG cylinder to your stove is simple, but it needs care because it is a pressurised fuel. Your priority must be to avoid leaks and keep the room ventilated. Follow this step-by-step guide.",
+    "testImageCaption": "If the bubbles grow, there is a leak.",
     "testImageAlt": "A brush applies soap foam to the joint between the regulator and the cylinder, with bubbles around it.",
     "summary": {
       "call": "Call the fire service in Cuba: {{phone}}",
