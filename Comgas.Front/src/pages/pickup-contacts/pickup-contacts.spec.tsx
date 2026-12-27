@@ -69,15 +69,17 @@ describe('PickupContacts', () => {
   it('borra solo tras confirmarlo; si falla, lo dice', async () => {
     const user = userEvent.setup();
     render();
-    await user.click(await screen.findByRole('button', { name: 'Borrar a María Pérez García' }));
+    await user.click(await screen.findByRole('button', { name: 'Eliminar a María Pérez García' }));
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
-    await user.click(screen.getByRole('button', { name: 'Borrar a María Pérez García' }));
+    await user.click(screen.getByRole('button', { name: 'Eliminar a María Pérez García' }));
     expect(screen.getByText(/Sus pedidos ya hechos siguen igual/)).toBeInTheDocument();
 
     vi.spyOn(apiClient, 'delete').mockRejectedValueOnce(new ApiError(500));
-    const confirm = within(card('María Pérez García')).getByRole('button', { name: 'Sí, borrar' });
+    const confirm = within(card('María Pérez García')).getByRole('button', {
+      name: 'Sí, eliminar',
+    });
     await user.click(confirm);
-    expect(await screen.findByText(/No hemos podido borrar/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido eliminar/)).toBeInTheDocument();
     await user.click(confirm);
     await waitFor(() =>
       expect(screen.queryByRole('heading', { name: 'María Pérez García' })).not.toBeInTheDocument(),

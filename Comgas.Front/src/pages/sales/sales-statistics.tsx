@@ -4,6 +4,14 @@ import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { PageLoader } from 'components/page-loader';
+import {
+  PanelFilters,
+  PanelPage,
+  PanelSection,
+  PanelStat,
+  PanelStats,
+  panelStyles,
+} from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { usePageTitle } from 'hooks/use-page-title';
 import type {
@@ -44,25 +52,26 @@ const Totals = ({ total, previous }: Pick<Statistics, 'total' | 'previous'>) => 
     maximumFractionDigits: 0,
   });
   return (
-    <dl className={styles.totals}>
+    <PanelStats>
       {METRICS.map((metric) => {
         const before = valueOf(previous, metric);
         return (
-          <div key={metric}>
-            <dt>{t(`sales.statistics.metrics.${metric}`)}</dt>
-            <dd className={styles.total}>{format(total, metric)}</dd>
-            <dd className={styles.muted}>
-              {before > 0
+          <PanelStat
+            key={metric}
+            label={t(`sales.statistics.metrics.${metric}`)}
+            value={format(total, metric)}
+            detail={
+              before > 0
                 ? t('sales.statistics.change', {
                     percent: percent.format(valueOf(total, metric) / before - 1),
                     before: format(previous, metric),
                   })
-                : t('sales.statistics.noPrevious')}
-            </dd>
-          </div>
+                : t('sales.statistics.noPrevious')
+            }
+          />
         );
       })}
-    </dl>
+    </PanelStats>
   );
 };
 
@@ -74,7 +83,7 @@ const Evolution = ({
   const { t, i18n } = useTranslation();
   const max = Math.max(...periods.map(({ figures }) => valueOf(figures, metric)));
   return (
-    <table className={styles.table}>
+    <table className={panelStyles.table}>
       <thead>
         <tr>
           <th scope="col">{t(`sales.statistics.units.${unit}`)}</th>
@@ -109,7 +118,7 @@ const Products = ({ products }: Pick<Statistics, 'products'>) => {
   const { t, i18n } = useTranslation();
   const max = Math.max(...products.map(({ quantity }) => quantity));
   return (
-    <table className={styles.table}>
+    <table className={panelStyles.table}>
       <thead>
         <tr>
           <th scope="col">{t('sales.statistics.product')}</th>
@@ -154,19 +163,8 @@ const StatisticsPage = () => {
   };
 
   return (
-    <div className={styles.page}>
-      <h1>{t('sales.statistics.title')}</h1>
-      <p className={styles.muted}>{t('sales.points.lead')}</p>
-      <div className={styles.filters}>
-        <SelectField
-          label={t('sales.points.period')}
-          value={period}
-          options={Object.keys(PERIODS).map((value) => ({
-            value,
-            label: t(`sales.statistics.periods.${value}`),
-          }))}
-          onChange={({ target }) => goTo({ period: target.value })}
-        />
+    <PanelPage title={t('sales.statistics.title')} lead={t('sales.points.lead')}>
+      <PanelFilters>
         <SelectField
           label={t('managedOrders.filters.point')}
           placeholder={t('managedOrders.filters.allPoints')}
@@ -177,18 +175,25 @@ const StatisticsPage = () => {
           }))}
           onChange={({ target }) => goTo({ point: target.value })}
         />
-      </div>
+        <SelectField
+          label={t('sales.points.period')}
+          value={period}
+          options={Object.keys(PERIODS).map((value) => ({
+            value,
+            label: t(`sales.statistics.periods.${value}`),
+          }))}
+          onChange={({ target }) => goTo({ period: target.value })}
+        />
+      </PanelFilters>
       {isPending && <PageLoader label={t('sales.statistics.loading')} />}
       {isError && <Alert variant="error">{t('sales.statistics.error')}</Alert>}
       {data && (
         <>
-          <section aria-label={t('sales.points.total')}>
-            <Totals total={data.total} previous={data.previous} />
-            <p className={styles.muted}>{t('sales.statistics.comparison')}</p>
-          </section>
-          <section aria-labelledby="sales-evolution" className={styles.point}>
-            <div className={styles.filters}>
-              <h2 id="sales-evolution">{t('sales.statistics.evolution')}</h2>
+          <Totals total={data.total} previous={data.previous} />
+          <p className={panelStyles.meta}>{t('sales.statistics.comparison')}</p>
+          <PanelSection
+            title={t('sales.statistics.evolution')}
+            control={
               <SelectField
                 label={t('sales.statistics.bars')}
                 value={metric}
@@ -198,20 +203,20 @@ const StatisticsPage = () => {
                 }))}
                 onChange={({ target }) => setMetric(target.value as Metric)}
               />
-            </div>
+            }
+          >
             <Evolution periods={data.periods} unit={unit} metric={metric} />
-          </section>
-          <section aria-labelledby="sales-products" className={styles.point}>
-            <h2 id="sales-products">{t('sales.statistics.byProduct')}</h2>
+          </PanelSection>
+          <PanelSection title={t('sales.statistics.byProduct')}>
             {data.products.length > 0 ? (
               <Products products={data.products} />
             ) : (
-              <p>{t('sales.points.empty')}</p>
+              <p className={panelStyles.meta}>{t('sales.points.empty')}</p>
             )}
-          </section>
+          </PanelSection>
         </>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

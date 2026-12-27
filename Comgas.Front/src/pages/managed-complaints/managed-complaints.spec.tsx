@@ -85,9 +85,9 @@ describe('ManagedComplaints', () => {
     expect(await cells(/COMGAS Cruces/)).toEqual(['4', '0', '3']);
     expect(await cells(/No es sobre un punto/)).toEqual(['0', '1', '0']);
 
-    const [first, second, third] = (await screen.findAllByRole('heading', { level: 3 })).map(
-      (title) => within(title.closest('li')!),
-    );
+    const [first, second, third] = (
+      await screen.findAllByRole('heading', { level: 2, name: /^(Queja|Sugerencia) / })
+    ).map((title) => within(title.closest('li')!));
     expect(first.getByText('Venía sin tapón.')).toBeInTheDocument();
     expect(first.getByRole('link', { name: 'X5J8JFWYF8' })).toHaveAttribute(
       'href',
@@ -119,7 +119,7 @@ describe('ManagedComplaints', () => {
     });
     put.mockRejectedValueOnce(new ApiError(500));
     await user.click(await screen.findByRole('button', { name: 'Marcar como sin responder' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/No se ha podido cambiar/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/No hemos podido cambiar/);
   });
 
   it('se filtra por punto, estado y periodo, y pasa de página', async () => {
@@ -163,7 +163,7 @@ describe('ManagedComplaints', () => {
     };
     mockApi(fail, fail);
     renderAt();
-    expect(await screen.findByText(/No se han podido cargar las quejas/)).toBeInTheDocument();
-    expect(await screen.findByText(/No se han podido cargar las estadísticas/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido cargar las quejas/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido cargar las estadísticas/)).toBeInTheDocument();
   });
 });

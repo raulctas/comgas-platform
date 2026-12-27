@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { PanelSection, panelStyles } from 'components/panel';
 import {
   CylinderFields,
   EMPTY_CYLINDER,
@@ -14,8 +15,6 @@ import { TextareaField } from 'components/textarea-field';
 import type { ManagedOrder } from 'interfaces/managed-orders';
 import { ApiError } from 'libs/api/api-error';
 import { useReplaceCylinder } from 'queries/managed-orders';
-
-import styles from './managed-orders.module.css';
 
 /** El límite de la API. */
 const REASON_MAX_LENGTH = 500;
@@ -59,7 +58,7 @@ const ReplaceForm = ({ order, onDone, onCancel }: ReplaceFormProps) => {
   const otherError = failure?.status === 409 ? 'outdated' : 'general';
 
   return (
-    <form className={styles.changeForm} onSubmit={submit} noValidate>
+    <form className={panelStyles.form} onSubmit={submit} noValidate>
       <SelectField
         label={t('managedOrders.cylinders.returned')}
         required
@@ -88,7 +87,7 @@ const ReplaceForm = ({ order, onDone, onCancel }: ReplaceFormProps) => {
             : t(`managedOrders.cylinders.errors.${otherError}`)}
         </Alert>
       )}
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={replace.isPending}>
           {t('managedOrders.cylinders.confirm')}
         </Button>
@@ -114,8 +113,7 @@ export const OrderCylinders = ({
   if (order.replaceableCylinders.length === 0) return null;
 
   return (
-    <section className={styles.card} aria-labelledby="order-cylinders">
-      <h2 id="order-cylinders">{t('managedOrders.cylinders.title')}</h2>
+    <PanelSection title={t('managedOrders.cylinders.title')}>
       <p>{order.replaceableCylinders.join(', ')}</p>
       {isDone && <Alert variant="success">{t('managedOrders.cylinders.done')}</Alert>}
       {isReplacing ? (
@@ -129,7 +127,7 @@ export const OrderCylinders = ({
         />
       ) : (
         canManage && (
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <Button
               variant="outline"
               onClick={() => {
@@ -142,6 +140,6 @@ export const OrderCylinders = ({
           </div>
         )
       )}
-    </section>
+    </PanelSection>
   );
 };

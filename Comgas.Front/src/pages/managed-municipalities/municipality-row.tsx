@@ -3,11 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button, ButtonLink } from 'components/button';
+import { Badge, PanelItem, panelStyles } from 'components/panel';
 import { routes } from 'constants/routes';
 import type { ManagedMunicipality } from 'interfaces/managed-pickup-points';
 import { useUpdateCoverage } from 'queries/managed-pickup-points';
-
-import styles from '../managed-orders/managed-orders.module.css';
 
 /** Un municipio: sus puntos, sus contratos y el botón para darle o quitarle el servicio. */
 export const MunicipalityRow = ({
@@ -22,30 +21,32 @@ export const MunicipalityRow = ({
   const update = useUpdateCoverage();
   const { id, name, provinceName, isActive, openPoints, contracts } = municipality;
   const servedStatus = openPoints > 0 ? 'served' : 'missingPoint';
-  const servedStyle = openPoints > 0 ? styles.ready : styles.pending;
+  const servedTone = openPoints > 0 ? 'success' : 'warning';
 
   return (
-    <li className={`${styles.row} ${styles.product}`}>
-      <div className={styles.person}>
-        <div className={styles.rowMain}>
-          <h2 className={styles.holder}>{name}</h2>
+    <PanelItem
+      title={name}
+      details={
+        <>
           <span>{provinceName}</span>
-          <span className={styles.muted}>
+          <span className={panelStyles.meta}>
             {t('managedMunicipalities.openPoints', { count: openPoints })} ·{' '}
             {t('managedMunicipalities.contracts', { count: contracts })}
           </span>
-        </div>
-        <span className={`${styles.status} ${isActive ? servedStyle : styles.closed}`}>
+        </>
+      }
+      aside={
+        <Badge tone={isActive ? servedTone : 'neutral'}>
           {t(`managedMunicipalities.${isActive ? servedStatus : 'notServed'}`)}
-        </span>
-      </div>
-
+        </Badge>
+      }
+    >
       {update.isError && <Alert variant="error">{t('managedMunicipalities.saveError')}</Alert>}
 
       {isConfirming ? (
-        <div className={styles.changeForm}>
+        <div className={panelStyles.form}>
           <p>{t('managedMunicipalities.confirmRemove', { name })}</p>
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <Button
               isLoading={update.isPending}
               onClick={() =>
@@ -64,7 +65,7 @@ export const MunicipalityRow = ({
           </div>
         </div>
       ) : (
-        <div className={styles.actions}>
+        <div className={panelStyles.actions}>
           {isActive && openPoints === 0 && (
             <ButtonLink
               variant="outline"
@@ -76,7 +77,7 @@ export const MunicipalityRow = ({
           )}
           {isActive ? (
             <Button
-              variant="ghost"
+              variant={openPoints === 0 ? 'ghost' : 'outline'}
               aria-label={t('managedMunicipalities.removeOf', { name })}
               onClick={() => {
                 update.reset();
@@ -99,6 +100,6 @@ export const MunicipalityRow = ({
           )}
         </div>
       )}
-    </li>
+    </PanelItem>
   );
 };

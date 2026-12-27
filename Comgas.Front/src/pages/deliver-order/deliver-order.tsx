@@ -1,9 +1,10 @@
 import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button, ButtonLink } from 'components/button';
+import { PanelPage, PanelSection, panelStyles } from 'components/panel';
 import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
@@ -54,13 +55,11 @@ const FindOrder = ({ initialCode, onVerified }: FindOrderProps) => {
           {t(`deliverOrder.errors.${VERIFY_ERRORS.includes(code ?? '') ? code : 'verify'}`)}
         </Alert>
       )}
-      <section className={styles.card} aria-labelledby="deliver-scan">
-        <h2 id="deliver-scan">{t('deliverOrder.scanTitle')}</h2>
-        <p>{t('deliverOrder.scanHint')}</p>
+      <PanelSection title={t('deliverOrder.scanTitle')}>
+        <p className={panelStyles.meta}>{t('deliverOrder.scanHint')}</p>
         <QrScanner onRead={(content) => check({ pickupCode: content })} />
-      </section>
-      <section className={styles.card} aria-labelledby="deliver-type">
-        <h2 id="deliver-type">{t('deliverOrder.typeTitle')}</h2>
+      </PanelSection>
+      <PanelSection title={t('deliverOrder.typeTitle')}>
         <form className={styles.codes} onSubmit={submit}>
           <TextField
             label={t('deliverOrder.reservationCode')}
@@ -81,11 +80,11 @@ const FindOrder = ({ initialCode, onVerified }: FindOrderProps) => {
             value={verificationCode}
             onChange={(event) => setVerificationCode(event.target.value)}
           />
-          <Button type="submit" variant="secondary" isLoading={verify.isPending}>
+          <Button type="submit" variant="outline" isLoading={verify.isPending}>
             {t('deliverOrder.check')}
           </Button>
         </form>
-      </section>
+      </PanelSection>
     </>
   );
 };
@@ -103,16 +102,15 @@ const Delivery = () => {
   const order = step.name === 'deliver' ? step.verification.order : null;
 
   return (
-    <div className={styles.page}>
-      <header>
-        <h1>
-          {order
-            ? t('deliverOrder.orderTitle', { code: order.reservationCode })
-            : t('deliverOrder.title')}
-        </h1>
-        {step.name === 'find' && <p className={styles.lead}>{t('deliverOrder.lead')}</p>}
-      </header>
-
+    <PanelPage
+      title={
+        order
+          ? t('deliverOrder.orderTitle', { code: order.reservationCode })
+          : t('deliverOrder.title')
+      }
+      lead={step.name === 'find' && t('deliverOrder.lead')}
+      isNarrow
+    >
       {step.name === 'find' && (
         <>
           {step.isOutdated && <Alert variant="error">{t('deliverOrder.errors.outdated')}</Alert>}
@@ -130,7 +128,7 @@ const Delivery = () => {
           <Alert variant="error">
             {t('deliverOrder.notReady', { status: t(`orderStatus.${order.status}`) })}
           </Alert>
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <ButtonLink to={routes.accountOrder(order.reservationCode)}>
               {t('deliverOrder.viewOrder')}
             </ButtonLink>
@@ -156,15 +154,15 @@ const Delivery = () => {
           <Alert variant="success">
             {t('deliverOrder.done', { code: step.order.reservationCode })}
           </Alert>
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <Button onClick={() => setStep({ name: 'find' })}>{t('deliverOrder.another')}</Button>
-            <Link to={routes.accountOrder(step.order.reservationCode)} className={styles.link}>
+            <ButtonLink variant="ghost" to={routes.accountOrder(step.order.reservationCode)}>
               {t('deliverOrder.viewOrder')}
-            </Link>
+            </ButtonLink>
           </div>
         </>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

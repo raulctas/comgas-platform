@@ -1,16 +1,17 @@
-import { IdCard, Phone, UserPlus } from 'lucide-react';
+import { UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
 import { PageLoader } from 'components/page-loader';
+import { PanelEmpty, PanelItem, PanelPage, PanelSection, panelStyles } from 'components/panel';
 import { usePageTitle } from 'hooks/use-page-title';
+import { phoneHref } from 'libs/format';
 import { type Contact, useContacts, useDeleteContact } from 'queries/contacts';
 
 import { CustomerOnly } from '../account/customer-only';
 import { ContactFields } from './contact-fields';
-import styles from './pickup-contacts.module.css';
 import { useContactForm } from './use-contact-form';
 
 const ContactForm = ({ contact, onClose }: { contact?: Contact; onClose: () => void }) => {
@@ -19,7 +20,7 @@ const ContactForm = ({ contact, onClose }: { contact?: Contact; onClose: () => v
 
   return (
     <form
-      className={styles.form}
+      className={panelStyles.form}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -27,7 +28,7 @@ const ContactForm = ({ contact, onClose }: { contact?: Contact; onClose: () => v
       }}
     >
       <ContactFields form={form} error={error} />
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={isSaving}>
           {t('contacts.save')}
         </Button>
@@ -46,25 +47,28 @@ const ContactCard = ({ contact }: { contact: Contact }) => {
   const { fullName: name } = contact;
 
   return (
-    <li className={styles.card}>
-      <h2>{name}</h2>
+    <PanelItem
+      title={name}
+      details={
+        mode !== 'edit' && (
+          <>
+            <span className={panelStyles.meta}>
+              {t('contacts.nationalId')}: {contact.nationalId}
+            </span>
+            <span className={panelStyles.links}>
+              <a href={phoneHref(contact.phone)}>{contact.phone}</a>
+            </span>
+          </>
+        )
+      }
+    >
       {mode === 'edit' ? (
         <ContactForm contact={contact} onClose={() => setMode('view')} />
       ) : (
         <>
-          <p className={styles.line}>
-            <IdCard aria-hidden="true" size={18} />
-            <span className="visually-hidden">{t('contacts.nationalId')}:</span>
-            {contact.nationalId}
-          </p>
-          <p className={styles.line}>
-            <Phone aria-hidden="true" size={18} />
-            <span className="visually-hidden">{t('contacts.phone')}:</span>
-            {contact.phone}
-          </p>
           {mode === 'delete' && <p>{t('contacts.deleteConfirm', { name })}</p>}
           {remove.isError && <Alert variant="error">{t('contacts.deleteError')}</Alert>}
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             {mode === 'view' ? (
               <>
                 <Button
@@ -84,7 +88,11 @@ const ContactCard = ({ contact }: { contact: Contact }) => {
               </>
             ) : (
               <>
-                <Button isLoading={remove.isPending} onClick={() => remove.mutate()}>
+                <Button
+                  variant="danger"
+                  isLoading={remove.isPending}
+                  onClick={() => remove.mutate()}
+                >
                   {t('contacts.deleteYes')}
                 </Button>
                 <Button
@@ -102,7 +110,7 @@ const ContactCard = ({ contact }: { contact: Contact }) => {
           </div>
         </>
       )}
-    </li>
+    </PanelItem>
   );
 };
 
@@ -113,42 +121,36 @@ const ContactsList = () => {
   const [isAdding, setIsAdding] = useState(false);
 
   return (
-    <div className={styles.page}>
-      <h1>{t('contacts.title')}</h1>
-      <p className={styles.lead}>{t('contacts.lead')}</p>
+    <PanelPage
+      title={t('contacts.title')}
+      lead={t('contacts.lead')}
+      action={
+        contacts.data &&
+        !isAdding && (
+          <Button iconStart={<UserPlus aria-hidden="true" />} onClick={() => setIsAdding(true)}>
+            {t('contacts.add')}
+          </Button>
+        )
+      }
+    >
+      {isAdding && (
+        <PanelSection title={t('contacts.new')}>
+          <ContactForm onClose={() => setIsAdding(false)} />
+        </PanelSection>
+      )}
       {contacts.isPending && <PageLoader label={t('common.loading')} />}
       {contacts.isError && !contacts.data && (
         <Alert variant="error">{t('contacts.loadError')}</Alert>
       )}
-      {contacts.data && (
-        <>
-          {contacts.data.length === 0 ? (
-            <p>{t('contacts.empty')}</p>
-          ) : (
-            <ul className={styles.list}>
-              {contacts.data.map((contact) => (
-                <ContactCard key={contact.contactId} contact={contact} />
-              ))}
-            </ul>
-          )}
-          {isAdding ? (
-            <section className={`${styles.card} ${styles.new}`} aria-labelledby="new-contact">
-              <h2 id="new-contact">{t('contacts.new')}</h2>
-              <ContactForm onClose={() => setIsAdding(false)} />
-            </section>
-          ) : (
-            <div>
-              <Button
-                iconStart={<UserPlus aria-hidden="true" size={18} />}
-                onClick={() => setIsAdding(true)}
-              >
-                {t('contacts.add')}
-              </Button>
-            </div>
-          )}
-        </>
+      {contacts.data?.length === 0 && <PanelEmpty icon={<Users />} title={t('contacts.empty')} />}
+      {contacts.data && contacts.data.length > 0 && (
+        <ul className={panelStyles.list}>
+          {contacts.data.map((contact) => (
+            <ContactCard key={contact.contactId} contact={contact} />
+          ))}
+        </ul>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

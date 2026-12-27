@@ -1135,7 +1135,7 @@
     "errorTitle": "No hemos podido entrar",
     "error": {
       "InvalidCredentials": "El correo o la contraseña no son correctos.",
-      "AccountLocked": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de 15 minutos.",
+      "AccountLocked": "Demasiados intentos fallidos. Inténtalo de nuevo dentro de 15 minutos.",
       "InvalidTwoFactorCode": "El código no es válido. Usa el que muestra ahora la app.",
       "generic": "Algo ha fallado. Inténtalo de nuevo."
     },
@@ -1250,14 +1250,14 @@
       "key": "Clave para la app",
       "openApp": "Abrir en la app de autenticación",
       "enable": "Activar",
-      "startError": "No hemos podido generar la clave. Vuelve a intentarlo en unos segundos; si sigue fallando, cierra sesión y vuelve a entrar."
+      "startError": "No hemos podido generar la clave. Inténtalo de nuevo en unos segundos; si sigue fallando, cierra sesión y vuelve a entrar."
     },
     "confirmEmail": {
       "title": "Confirma tu correo",
       "lead": "Te hemos enviado un enlace a {{email}} para confirmar que el correo es tuyo. Vale 24 horas.",
       "resend": "Enviarme otro enlace",
       "sent": "Te hemos enviado un enlace nuevo; el anterior ya no vale.",
-      "resendError": "No hemos podido enviarlo. Vuelve a intentarlo en unos minutos."
+      "resendError": "No hemos podido enviarlo. Inténtalo de nuevo en unos minutos."
     },
     "home": {
       "lastOrder": "Tu último pedido",
@@ -1288,7 +1288,7 @@
       "history": "Historial de pedidos"
     },
     "loading": "Cargando los pedidos…",
-    "error": "No se han podido cargar los pedidos. Inténtalo de nuevo.",
+    "error": "No hemos podido cargar los pedidos. Inténtalo de nuevo.",
     "empty": {
       "open": "No hay pedidos abiertos.",
       "history": "Todavía no hay pedidos terminados.",
@@ -1351,7 +1351,8 @@
       "all": "Todos los estados",
       "clear": "Quitar los filtros",
       "point": "Punto de entrega",
-      "allPoints": "Todos los puntos"
+      "allPoints": "Todos los puntos",
+      "none": "No hay nada con esos filtros."
     },
     "changeStatus": {
       "title": "Cambiar el estado",
@@ -1366,8 +1367,8 @@
       "noteHint": "Solo la ve el equipo de Energy Comgas.",
       "confirm": "Confirmar el cambio",
       "cancel": "Cancelar",
-      "conflict": "El pedido ha cambiado mientras lo mirabas. Revisa cómo está ahora y vuelve a intentarlo.",
-      "error": "No se ha podido cambiar el estado. Inténtalo de nuevo.",
+      "conflict": "El pedido ha cambiado mientras lo mirabas. Revisa cómo está ahora y inténtalo de nuevo.",
+      "error": "No hemos podido cambiar el estado. Inténtalo de nuevo.",
       "unpaid": "Este pedido está pendiente de pago. Podrás cambiar su estado cuando se pague.",
       "done": "El pedido {{code}} ha pasado a «{{status}}»."
     },
@@ -1375,8 +1376,8 @@
       "title": "Notas internas",
       "label": "Nueva nota",
       "hint": "Por ejemplo: «Lo recoge su hermano». Solo la ve el equipo de Energy Comgas.",
-      "save": "Guardar la nota",
-      "error": "No se ha podido guardar la nota. Inténtalo de nuevo.",
+      "save": "Guardar",
+      "error": "No hemos podido guardar la nota. Inténtalo de nuevo.",
       "add": "Añadir una nota"
     },
     "delayed": "Atascado",
@@ -1400,9 +1401,9 @@
         "WrongNumber": "Número equivocado"
       },
       "note": "Nota (opcional)",
-      "save": "Guardar el contacto",
-      "error": "No se ha podido guardar el contacto. Inténtalo de nuevo.",
-      "add": "Apuntar llamada",
+      "save": "Guardar",
+      "error": "No hemos podido guardar el contacto. Inténtalo de nuevo.",
+      "add": "Apuntar una llamada",
       "call": "Llamar al {{phone}}",
       "saved": "Llamada apuntada en el pedido de {{name}}."
     },
@@ -1421,8 +1422,8 @@
       "errors": {
         "returned": "Elige el cilindro que devuelve.",
         "reason": "Escribe el motivo.",
-        "outdated": "El pedido ha cambiado mientras tanto. Revísalo y vuelve a intentarlo.",
-        "general": "No hemos podido guardar el cambio. Inténtalo otra vez."
+        "outdated": "El pedido ha cambiado mientras tanto. Revísalo y inténtalo de nuevo.",
+        "general": "No hemos podido guardar el cambio. Inténtalo de nuevo."
       }
     },
     "cancelOrder": {
@@ -1435,14 +1436,14 @@
       "confirm": "Sí, cancelarlo",
       "back": "No, volver",
       "conflict": "El pedido ha cambiado mientras tanto. Revísalo antes de cancelarlo.",
-      "error": "No hemos podido cancelarlo. Inténtalo otra vez."
+      "error": "No hemos podido cancelarlo. Inténtalo de nuevo."
     },
     "refund": {
       "title": "Devolución",
       "pending": "Faltan por devolver {{amount}}.",
       "pendingManager": "Faltan por devolver {{amount}}. Lo hace un administrador.",
       "refunded": "Devuelto",
-      "open": "Devolver dinero",
+      "open": "Devolver el dinero",
       "amount": "Importe (US$)",
       "amountHint": "Como mucho, {{amount}}.",
       "reason": "Motivo",
@@ -1454,9 +1455,9 @@
         "amount": "Escribe un importe de hasta {{amount}}.",
         "reason": "Escribe el motivo.",
         "RefundNeedsCancellation": "Para devolver todo, cancela antes el pedido.",
-        "PaymentGatewayError": "La pasarela no ha devuelto todo el dinero. Mira cuánto falta y vuelve a intentarlo.",
+        "PaymentGatewayError": "La pasarela no ha devuelto todo el dinero. Mira cuánto falta y inténtalo de nuevo.",
         "PaymentNotAvailable": "Aquí no hay pasarela de pago, así que no se puede devolver.",
-        "conflict": "El pedido ha cambiado mientras tanto. Revísalo y vuelve a intentarlo.",
+        "conflict": "El pedido ha cambiado mientras tanto. Revísalo y inténtalo de nuevo.",
         "general": "No hemos podido devolver el dinero. Recarga la página y mira cuánto falta antes de repetirlo."
       },
       "pendingFilter": "Por devolver"
@@ -1494,7 +1495,7 @@
     "progress": "Camino del pedido",
     "placed": "Pedido hecho",
     "stepDone": "hecho",
-    "repeat": "Repetir pedido",
+    "repeat": "Repetir el pedido",
     "bring": {
       "title": "Qué llevar al punto",
       "code": "El código del pedido: {{code}}.",
@@ -1548,7 +1549,7 @@
     "total": "Pedidos en total",
     "delivered": "Entregados",
     "testOrders": "Los pedidos de prueba no cuentan en estas cifras.",
-    "error": "No se ha podido cargar el resumen. Inténtalo de nuevo.",
+    "error": "No hemos podido cargar el resumen. Inténtalo de nuevo.",
     "latest": "Últimos pedidos",
     "viewAll": "Ver los pedidos abiertos",
     "notCollected": "Sin recoger",
@@ -1585,7 +1586,7 @@
     "all": "Clientes",
     "search": "Buscar por nombre, correo, teléfono o contrato",
     "loading": "Cargando los clientes…",
-    "error": "No se han podido cargar los clientes. Inténtalo de nuevo.",
+    "error": "No hemos podido cargar los clientes. Inténtalo de nuevo.",
     "empty": "Todavía no hay clientes.",
     "notFound": "No hay clientes con esos filtros.",
     "count_one": "{{count}} cliente",
@@ -1612,7 +1613,7 @@
   "managers": {
     "title": "Equipo",
     "loading": "Cargando el equipo…",
-    "error": "No se ha podido cargar el equipo. Inténtalo de nuevo.",
+    "error": "No hemos podido cargar el equipo. Inténtalo de nuevo.",
     "empty": "Todavía no hay nadie en el equipo.",
     "lastLogin": "Último acceso: {{date}}",
     "neverLoggedIn": "Todavía no ha entrado",
@@ -1639,7 +1640,9 @@
     "pointsHint": "Solo verá los pedidos y los clientes de los puntos que marques. Un punto puede tener varios gestores.",
     "pointsError": "No hemos podido cargar los puntos. Recarga la página.",
     "choosePoint": "Marca al menos un punto de entrega.",
-    "withoutPoint": "Sin punto de entrega: no ve ningún pedido."
+    "withoutPoint": "Sin punto de entrega: no ve ningún pedido.",
+    "count_one": "{{count}} persona",
+    "count_other": "{{count}} personas"
   },
   "people": {
     "edit": "Editar",
@@ -1685,15 +1688,15 @@
       "pendingOrders": "Tiene pedidos abiertos o dinero por devolver. Termínalos antes de eliminarlo.",
       "invitationAccepted": "Ya ha creado su contraseña: no necesita otra invitación.",
       "notFound": "Esta cuenta ya no existe.",
-      "conflict": "Alguien cambió esta cuenta a la vez. Vuelve a intentarlo.",
-      "generic": "No se ha podido hacer. Inténtalo de nuevo."
+      "conflict": "Alguien cambió esta cuenta a la vez. Inténtalo de nuevo.",
+      "generic": "No hemos podido hacer. Inténtalo de nuevo."
     }
   },
   "managedProducts": {
-    "title": "Productos",
+    "title": "Productos y precios",
     "lead": "Los cambios se ven en la web en unos minutos. Los pedidos ya hechos conservan su precio.",
     "loading": "Cargando los productos…",
-    "error": "No se han podido cargar los productos. Inténtalo de nuevo.",
+    "error": "No hemos podido cargar los productos. Inténtalo de nuevo.",
     "onSale": "En venta",
     "notOnSale": "No se vende",
     "changePrice": "Cambiar el precio",
@@ -1708,7 +1711,7 @@
     "cancel": "Cancelar",
     "saved": "Guardado.",
     "conflict": "Otra persona cambió este producto antes. Ya ves cómo está ahora; si hace falta, vuelve a cambiarlo.",
-    "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+    "saveError": "No hemos podido guardar. Inténtalo de nuevo.",
     "confirm": {
       "price": "{{name}} pasará de {{from}} a {{to}}.",
       "stop": "{{name}} dejará de verse en la web y no se podrá comprar. Podrás volver a venderlo cuando quieras.",
@@ -1719,7 +1722,7 @@
     "changes": {
       "title": "Registro de cambios",
       "empty": "Todavía no hay cambios.",
-      "error": "No se ha podido cargar el registro de cambios.",
+      "error": "No hemos podido cargar el registro de cambios.",
       "price": "de {{from}} a {{to}}",
       "stopped": "dejó de venderse",
       "resumed": "volvió a venderse"
@@ -1759,7 +1762,7 @@
     "add": "Añadir un punto",
     "newTitle": "Punto de entrega nuevo",
     "loading": "Cargando los puntos de entrega…",
-    "error": "No se han podido cargar los puntos de entrega. Inténtalo de nuevo.",
+    "error": "No hemos podido cargar los puntos de entrega. Inténtalo de nuevo.",
     "notFound": "Este punto de entrega no existe.",
     "count_one": "{{count}} punto",
     "count_other": "{{count}} puntos",
@@ -1775,11 +1778,11 @@
     "open": "Volver a abrir",
     "openOf": "Volver a abrir {{name}}",
     "cancel": "Cancelar",
-    "save": "Guardar los cambios",
-    "create": "Crear el punto",
-    "conflict": "Otra persona cambió este punto antes. Ya ves cómo está ahora; si hace falta, vuelve a intentarlo.",
+    "save": "Guardar",
+    "create": "Añadir el punto",
+    "conflict": "Otra persona cambió este punto antes. Ya ves cómo está ahora; si hace falta, inténtalo de nuevo.",
     "formConflict": "Otra persona cambió este punto mientras lo editabas. Vuelve a la lista y ábrelo otra vez para ver cómo está ahora.",
-    "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+    "saveError": "No hemos podido guardar. Inténtalo de nuevo.",
     "confirm": {
       "close": "{{name}} dejará de verse en la web y no se podrá elegir en compras nuevas. Podrás volver a abrirlo cuando quieras.",
       "open": "{{name}} volverá a verse en la web y se podrá elegir al comprar.",
@@ -1819,21 +1822,23 @@
       "open": "Abiertos",
       "closed": "Cerrados",
       "provisional": "Con datos provisionales"
-    }
+    },
+    "back": "Volver a los puntos de entrega",
+    "data": "Datos del punto"
   },
   "managedMunicipalities": {
     "title": "Municipios con servicio",
-    "lead": "Los clientes pueden contratar en los municipios con servicio que tengan al menos un punto de entrega abierto. Los cambios se ven en la web en unos minutos.",
+    "lead": "Los clientes pueden comprar en los municipios con servicio que tengan al menos un punto de entrega abierto. Los cambios se ven en la web en unos minutos.",
     "loading": "Cargando los municipios…",
-    "error": "No se han podido cargar los municipios. Inténtalo de nuevo.",
-    "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+    "error": "No hemos podido cargar los municipios. Inténtalo de nuevo.",
+    "saveError": "No hemos podido guardar. Inténtalo de nuevo.",
     "count_one": "{{count}} municipio con servicio",
     "count_other": "{{count}} municipios con servicio",
     "addTitle": "Dar servicio en otro municipio",
     "add": "Dar servicio",
-    "added": "{{name}} ya tiene servicio y se puede contratar.",
-    "addedWithoutPoint": "{{name}} ya tiene servicio. Para que se pueda contratar, añade un punto de entrega.",
-    "served": "Se puede contratar",
+    "added": "{{name}} ya tiene servicio y se puede comprar.",
+    "addedWithoutPoint": "{{name}} ya tiene servicio. Para que se pueda comprar, añade un punto de entrega.",
+    "served": "Se puede comprar",
     "missingPoint": "Falta un punto abierto",
     "openPoints_one": "{{count}} punto abierto",
     "openPoints_other": "{{count}} puntos abiertos",
@@ -1842,7 +1847,7 @@
     "addPointIn": "Añadir un punto en {{name}}",
     "remove": "Quitar el servicio",
     "removeOf": "Quitar el servicio en {{name}}",
-    "confirmRemove": "En {{name}} no se podrá contratar y sus puntos de entrega dejarán de verse en la web. Los contratos y los pedidos que ya hay siguen adelante. Podrás volver a dar servicio cuando quieras.",
+    "confirmRemove": "En {{name}} no se podrá comprar y sus puntos de entrega dejarán de verse en la web. Los contratos y los pedidos que ya hay siguen adelante. Podrás volver a dar servicio cuando quieras.",
     "notServed": "Sin servicio",
     "addOf": "Dar servicio en {{name}}",
     "countFound_one": "{{count}} municipio",
@@ -1851,8 +1856,8 @@
       "withService": "Con servicio",
       "missingPoint": "Con servicio, falta un punto",
       "withoutService": "Sin servicio",
-      "all": "Todos",
-      "province": "Filtrar por provincia",
+      "all": "Todos los estados",
+      "province": "Provincia",
       "allProvinces": "Todas las provincias"
     }
   },
@@ -1860,7 +1865,7 @@
     "title": "Contrato {{number}}",
     "back": "Volver a los clientes",
     "loading": "Cargando el contrato…",
-    "error": "No se ha podido cargar el contrato. Inténtalo de nuevo.",
+    "error": "No hemos podido cargar el contrato. Inténtalo de nuevo.",
     "notFound": "Este contrato no existe.",
     "data": "Datos del contrato",
     "edit": "Corregir los datos",
@@ -1873,9 +1878,9 @@
     "formHint": "Los pedidos ya hechos conservan los datos que tenían.",
     "note": "Motivo de la corrección",
     "noteHint": "El cliente no lo ve. Por ejemplo: «Llamó para cambiar el teléfono».",
-    "conflict": "Otra persona cambió este contrato antes. Ya ves cómo está ahora; si hace falta, vuelve a intentarlo.",
+    "conflict": "Otra persona cambió este contrato antes. Ya ves cómo está ahora; si hace falta, inténtalo de nuevo.",
     "formConflict": "Otra persona cambió este contrato mientras lo corregías. Cancela y vuelve a abrir el formulario para ver cómo está ahora.",
-    "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+    "saveError": "No hemos podido guardar. Inténtalo de nuevo.",
     "status": {
       "title": "Estado",
       "Active": "Con este contrato se puede comprar.",
@@ -1961,7 +1966,7 @@
     "total": "Total",
     "approve": "Aprobar el pago",
     "reject": "Rechazar el pago",
-    "errorTitle": "No se ha podido completar: puede que este pago ya haya terminado",
+    "errorTitle": "No hemos podido completar: puede que este pago ya haya terminado",
     "backToOrder": "Volver al pedido"
   },
   "deliverOrder": {
@@ -1976,8 +1981,8 @@
     "cameraErrors": {
       "denied": "El navegador no tiene permiso para usar la cámara. Pulsa el icono que hay junto a la dirección de la web, permite la cámara y recarga la página. También puedes escribir los códigos.",
       "missing": "Este equipo no tiene cámara. Usa un móvil o escribe los códigos.",
-      "busy": "No se puede encender la cámara: puede que la esté usando otro programa. Ciérralo y vuelve a probar, o escribe los códigos.",
-      "other": "No hemos podido usar la cámara. Vuelve a probar o escribe los códigos."
+      "busy": "No se puede encender la cámara: puede que la esté usando otro programa. Ciérralo y inténtalo de nuevo, o escribe los códigos.",
+      "other": "No hemos podido usar la cámara. Inténtalo de nuevo o escribe los códigos."
     },
     "typeTitle": "O escribe los códigos",
     "reservationCode": "Código del pedido",
@@ -2018,11 +2023,11 @@
     "another": "Entregar otro pedido",
     "done": "Pedido {{code}} entregado.",
     "errors": {
-      "verify": "No hemos podido comprobar el código. Inténtalo otra vez.",
+      "verify": "No hemos podido comprobar el código. Inténtalo de nuevo.",
       "PickupCodeMismatch": "El código no corresponde a ningún pedido. Revísalo y no entregues nada hasta que coincida.",
       "OrderAlreadyDelivered": "Este pedido ya se entregó. No entregues nada más.",
       "PickupNotYetAvailable": "Todavía no lo entregues: el pedido no está en «Listo para recoger».",
-      "TooManyRequests": "Demasiados intentos. Espera un minuto y vuelve a probar.",
+      "TooManyRequests": "Demasiados intentos. Espera un minuto y inténtalo de nuevo.",
       "serial": "Escribe el número del cilindro.",
       "weight": "Escribe un peso entre {{min}} y {{max}} kg.",
       "returned_one": "Marca 1 cilindro vacío.",
@@ -2034,7 +2039,7 @@
       "DeliveredCylinderMismatch": "No puedes repetir el mismo cilindro.",
       "ReturnedCylinderMismatch": "Los cilindros vacíos no son los de este contrato.",
       "outdated": "El pedido ha cambiado mientras tanto. Vuelve a comprobar el código.",
-      "general": "No hemos podido guardar la entrega. Inténtalo otra vez.",
+      "general": "No hemos podido guardar la entrega. Inténtalo de nuevo.",
       "OrderAtAnotherPickupPoint": "El código es bueno, pero este pedido se recoge en otro punto de entrega."
     }
   },
@@ -2061,7 +2066,7 @@
     "empty": "Todavía no has añadido a nadie. Puedes hacerlo aquí o al comprar.",
     "loadError": "No hemos podido cargar la lista. Inténtalo de nuevo en unos minutos.",
     "add": "Añadir a una persona",
-    "new": "Nueva persona",
+    "new": "Persona nueva",
     "fullName": "Nombre y apellidos",
     "nationalId": "Carné de identidad",
     "nationalIdHint": "11 dígitos. Se comprobará al entregar el pedido.",
@@ -2070,11 +2075,11 @@
     "cancel": "Cancelar",
     "edit": "Editar",
     "editFor": "Editar a {{name}}",
-    "delete": "Borrar",
-    "deleteFor": "Borrar a {{name}}",
-    "deleteConfirm": "¿Borrar a {{name}} de la lista? Sus pedidos ya hechos siguen igual.",
-    "deleteYes": "Sí, borrar",
-    "deleteError": "No hemos podido borrar a esta persona. Inténtalo de nuevo.",
+    "delete": "Eliminar",
+    "deleteFor": "Eliminar a {{name}}",
+    "deleteConfirm": "¿Eliminar a {{name}} de la lista? Sus pedidos ya hechos siguen igual.",
+    "deleteYes": "Sí, eliminar",
+    "deleteError": "No hemos podido eliminar a esta persona. Inténtalo de nuevo.",
     "saveError": "No hemos podido guardar los datos. Revísalos e inténtalo de nuevo.",
     "repeated": "Ya tienes a una persona con ese carné de identidad en la lista."
   },
@@ -2093,11 +2098,11 @@
       "title": "Cupos de venta",
       "lead": "Cuántas unidades se pueden vender todavía en cada punto. Cada pedido descuenta las suyas al hacerse y las devuelve si se cancela o nadie lo paga en 24 horas. Sin cupo, no se vende.",
       "loading": "Cargando los cupos…",
-      "error": "No se han podido cargar los cupos. Inténtalo de nuevo.",
+      "error": "No hemos podido cargar los cupos. Inténtalo de nuevo.",
       "empty": "No hay productos en venta en ningún punto.",
       "point": "Punto de entrega",
       "allPoints": "Todos los puntos",
-      "soldOutOnly": "Solo lo agotado o sin cupo",
+      "soldOutOnly": "Agotado o sin cupo",
       "noneFound": "No hay nada agotado ni sin cupo.",
       "closed": "Punto cerrado",
       "left": "Quedan",
@@ -2106,7 +2111,7 @@
       "soldOut": "Agotado",
       "notSet": "Sin cupo",
       "backOn": "Vuelve el {{date}}",
-      "change": "Cambiar",
+      "change": "Cambiar el cupo",
       "changeOf": "Cambiar el cupo de {{product}} en {{point}}",
       "newQuantity": "Unidades que quedan a la venta",
       "invalid": "Escribe un número entero entre 0 y 100000.",
@@ -2117,11 +2122,11 @@
       "cancel": "Cancelar",
       "saved": "{{product}} en {{point}}: cupo guardado.",
       "conflict": "Alguien ha comprado o ha cambiado este cupo antes. Ya ves cómo está ahora; vuelve a ponerlo.",
-      "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+      "saveError": "No hemos podido guardar. Inténtalo de nuevo.",
       "changes": {
         "title": "Registro de cambios",
         "empty": "Todavía no hay cambios.",
-        "error": "No se ha podido cargar el registro de cambios.",
+        "error": "No hemos podido cargar el registro de cambios.",
         "line": "de {{from}} a {{to}}",
         "first": "primer cupo, {{to}}"
       },
@@ -2133,7 +2138,7 @@
       "title": "Ventas por punto",
       "lead": "Pedidos pagados y sin cancelar. Los de prueba no cuentan.",
       "loading": "Cargando las ventas…",
-      "error": "No se han podido cargar las ventas. Inténtalo de nuevo.",
+      "error": "No hemos podido cargar las ventas. Inténtalo de nuevo.",
       "empty": "No hay ventas en este periodo.",
       "period": "Periodo",
       "periods": {
@@ -2141,20 +2146,19 @@
         "30": "Últimos 30 días",
         "all": "Desde el principio"
       },
-      "total": "Total",
       "orders_one": "{{count}} pedido",
       "orders_other": "{{count}} pedidos",
-      "openOrders": "Pedidos abiertos",
-      "history": "Historial",
-      "openOrdersOf": "Pedidos abiertos de {{point}}",
-      "historyOf": "Historial de {{point}}",
-      "statistics": "Evolución",
-      "statisticsOf": "Evolución de las ventas de {{point}}"
+      "openOrders": "Ver los pedidos abiertos",
+      "history": "Ver el historial",
+      "openOrdersOf": "Ver los pedidos abiertos de {{point}}",
+      "historyOf": "Ver el historial de {{point}}",
+      "statistics": "Ver la evolución",
+      "statisticsOf": "Ver la evolución de las ventas de {{point}}"
     },
     "statistics": {
       "title": "Estadísticas de ventas",
       "loading": "Cargando las estadísticas…",
-      "error": "No se han podido cargar las estadísticas. Inténtalo de nuevo.",
+      "error": "No hemos podido cargar las estadísticas. Inténtalo de nuevo.",
       "periods": {
         "4w": "Últimas 4 semanas",
         "12w": "Últimas 12 semanas",
@@ -2193,7 +2197,7 @@
       "Open": "Sin responder",
       "Answered": "Respondida"
     },
-    "allStatuses": "Todas",
+    "allStatuses": "Todos los estados",
     "noPoint": "No es sobre un punto",
     "order": "Pedido:",
     "unknownOrder": "{{code}} (no existe)",
@@ -2202,9 +2206,9 @@
     "markAnswered": "Marcar como respondida",
     "reopen": "Marcar como sin responder",
     "answered": "Respondida el {{date}}",
-    "statusError": "No se ha podido cambiar. Inténtalo de nuevo.",
+    "statusError": "No hemos podido cambiar. Inténtalo de nuevo.",
     "loading": "Cargando las quejas y sugerencias…",
-    "error": "No se han podido cargar las quejas y sugerencias. Inténtalo de nuevo.",
+    "error": "No hemos podido cargar las quejas y sugerencias. Inténtalo de nuevo.",
     "empty": "Todavía no hay quejas ni sugerencias.",
     "notFound": "No hay ninguna con esos filtros.",
     "count_one": "{{count}} mensaje",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 import { TextField } from 'components/text-field';
 import type { SalesQuota } from 'interfaces/sales';
 import { ApiError } from 'libs/api/api-error';
@@ -69,7 +70,7 @@ export const QuotaRow = ({
               : quota.available || t('sales.quotas.soldOut')}
           </dd>
           {quota.backOnSaleOn && (
-            <dd className={styles.backOn}>
+            <dd className={panelStyles.meta}>
               {t('sales.quotas.backOn', { date: formatDay(quota.backOnSaleOn, i18n.language) })}
             </dd>
           )}
@@ -84,7 +85,7 @@ export const QuotaRow = ({
         </div>
       </dl>
       {isEditing ? (
-        <form className={styles.form} noValidate onSubmit={submit}>
+        <form className={`${panelStyles.form} ${styles.form}`} noValidate onSubmit={submit}>
           <TextField
             label={t('sales.quotas.newQuantity')}
             name="quantity"
@@ -114,7 +115,7 @@ export const QuotaRow = ({
               )}
             </Alert>
           )}
-          <div className={styles.actions}>
+          <div className={panelStyles.actions}>
             <Button type="submit" isLoading={save.isPending}>
               {t('sales.quotas.save')}
             </Button>

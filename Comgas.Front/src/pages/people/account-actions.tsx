@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 import type { AccountAction } from 'interfaces/people';
 import { type PeopleGroup, useAccountAction } from 'queries/people';
 
-import styles from '../managed-orders/managed-orders.module.css';
 import { accountErrorKey } from './account-error';
 
 interface AccountActionsProps {
@@ -36,12 +36,12 @@ export const AccountActions = ({
 
   if (confirming) {
     return (
-      <div className={styles.changeForm}>
+      <div className={panelStyles.form}>
         <p>
           {t([`people.confirm.${group}.${confirming}`, `people.confirm.${confirming}`], { name })}
         </p>
         {run.isError && <Alert variant="error">{t(accountErrorKey(run.error))}</Alert>}
-        <div className={styles.actions}>
+        <div className={panelStyles.actions}>
           <Button
             variant={confirming === 'delete' ? 'danger' : 'primary'}
             isLoading={run.isPending}
@@ -58,7 +58,7 @@ export const AccountActions = ({
   }
 
   return (
-    <div className={styles.actions}>
+    <div className={panelStyles.actions}>
       <Button variant="outline" aria-label={t('people.editOf', { name })} onClick={onEdit}>
         {t('people.edit')}
       </Button>

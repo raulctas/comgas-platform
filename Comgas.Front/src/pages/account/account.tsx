@@ -4,11 +4,11 @@ import { Navigate } from 'react-router-dom';
 
 import { routes } from 'constants/routes';
 import { Button } from 'components/button';
+import { PanelPage, PanelSection, panelStyles } from 'components/panel';
 import { usePageTitle } from 'hooks/use-page-title';
 import { formatLanguage } from 'libs/format';
 import { useCurrentUser } from 'queries/accounts';
 
-import styles from './account.module.css';
 import { CustomerHome } from './customer-home';
 import { EmailConfirmationNotice } from './email-confirmation-notice';
 import { ProfileForm } from './profile-form';
@@ -48,19 +48,16 @@ export const Account = () => {
   const isCustomer = role === 'Customer';
 
   return (
-    <div className={styles.page}>
-      <h1>{t('accountArea.title')}</h1>
-      <p className={styles.lead}>{t('accountPage.hello', { name: fullName })}</p>
+    <PanelPage title={t('accountArea.title')} lead={t('accountPage.hello', { name: fullName })}>
       {twoFactorSetupRequired && <TwoFactorSetupCard />}
       {isCustomer && !isEmailConfirmed && <EmailConfirmationNotice email={email} />}
       {isCustomer && <CustomerHome />}
-      <section className={styles.card}>
-        <h2>{t('accountPage.details.title')}</h2>
+      <PanelSection title={t('accountPage.details.title')}>
         {isEditing ? (
           <ProfileForm user={user.data} onClose={() => setIsEditing(false)} />
         ) : (
           <>
-            <dl className={styles.details}>
+            <dl className={panelStyles.data}>
               <div>
                 <dt>{t('accountPage.details.name')}</dt>
                 <dd>{fullName}</dd>
@@ -108,13 +105,15 @@ export const Account = () => {
               )}
             </dl>
             {isCustomer && (
-              <Button variant="outline" onClick={() => setIsEditing(true)}>
-                {t('accountPage.details.edit')}
-              </Button>
+              <div className={panelStyles.actions}>
+                <Button variant="outline" onClick={() => setIsEditing(true)}>
+                  {t('accountPage.details.edit')}
+                </Button>
+              </div>
             )}
           </>
         )}
-      </section>
-    </div>
+      </PanelSection>
+    </PanelPage>
   );
 };

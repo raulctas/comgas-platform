@@ -90,7 +90,7 @@ const field = (name: RegExp) => screen.getByRole('textbox', { name });
 
 const openForm = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(await screen.findByRole('button', { name: 'Corregir los datos' }));
-  await screen.findByRole('button', { name: 'Guardar los cambios' });
+  await screen.findByRole('button', { name: 'Guardar' });
 };
 
 describe('ManagedContract', () => {
@@ -133,15 +133,15 @@ describe('ManagedContract', () => {
     const { container } = renderPage();
 
     expect(await screen.findByRole('heading', { name: `Contrato ${NUMBER}` })).toBeInTheDocument();
-    expect(screen.getByText('85010112345')).toBeInTheDocument();
+    expect(await screen.findByText('85010112345')).toBeInTheDocument();
     expect(screen.getByText('cuenta@example.com')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '3 pedidos (1 abierto)' })).toHaveAttribute(
       'href',
       expect.stringContaining(NUMBER),
     );
     const changes = within(screen.getByRole('region', { name: 'Cambios' }));
-    expect(changes.getByText('Suspendido — Datos falsos')).toBeInTheDocument();
-    expect(changes.getByText('Corregido: teléfono y dirección — Se mudó')).toBeInTheDocument();
+    expect(changes.getByText('Suspendido: Datos falsos')).toBeInTheDocument();
+    expect(changes.getByText('Corregido: teléfono y dirección: Se mudó')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -157,7 +157,7 @@ describe('ManagedContract', () => {
     expect(screen.getByRole('combobox', { name: /Municipio/ })).toHaveValue('cruces');
     await user.clear(field(/Teléfono/));
     await user.type(field(/Teléfono/), '+53 5 999 9999');
-    await user.click(screen.getByRole('button', { name: 'Guardar los cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('Este campo es obligatorio.')).toBeInTheDocument();
     expect(put).not.toHaveBeenCalled();
 
@@ -166,7 +166,7 @@ describe('ManagedContract', () => {
     expect(screen.queryByRole('option', { name: 'Playa' })).not.toBeInTheDocument();
     await user.selectOptions(screen.getByRole('combobox', { name: /Municipio/ }), 'boyeros');
     await user.type(field(/Motivo de la corrección/), 'Se mudó');
-    await user.click(screen.getByRole('button', { name: 'Guardar los cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(await screen.findByText('Datos corregidos.')).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith(`/management/contracts/${NUMBER}`, {
@@ -184,7 +184,7 @@ describe('ManagedContract', () => {
 
   it.each([
     [new ApiError(409), /mientras lo corregías/],
-    [new ApiError(500), /No se ha podido guardar/],
+    [new ApiError(500), /No hemos podido guardar/],
   ])('avisa si no se guardan los datos (%#)', async (error, text) => {
     const user = userEvent.setup();
     mockApi();
@@ -193,7 +193,7 @@ describe('ManagedContract', () => {
 
     await openForm(user);
     await user.type(field(/Motivo de la corrección/), 'Se mudó');
-    await user.click(screen.getByRole('button', { name: 'Guardar los cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText(text)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.getByRole('button', { name: 'Corregir los datos' })).toBeInTheDocument();
@@ -235,7 +235,7 @@ describe('ManagedContract', () => {
 
   it.each([
     [409, /Otra persona cambió este contrato antes/],
-    [500, /No se ha podido guardar/],
+    [500, /No hemos podido guardar/],
   ])('avisa si no se suspende (%i)', async (code, text) => {
     const user = userEvent.setup();
     mockApi();
@@ -256,7 +256,7 @@ describe('ManagedContract', () => {
 
   it.each([
     [404, 'Este contrato no existe.'],
-    [403, /No se ha podido cargar el contrato/],
+    [403, /No hemos podido cargar el contrato/],
   ])('avisa si no se puede abrir (%i)', async (code, text) => {
     mockApi({
       get: () => {

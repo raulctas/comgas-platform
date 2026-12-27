@@ -1,21 +1,20 @@
 import { useTranslation } from 'react-i18next';
 
+import { type BadgeTone, Badge } from 'components/panel';
 import type { OrderStatus } from 'interfaces/managed-orders';
 
-import styles from './managed-orders.module.css';
-
-const TONE: Record<OrderStatus, string> = {
-  Placed: styles.pending,
-  Paid: styles.active,
-  InWarehouse: styles.active,
-  ReadyForPickup: styles.ready,
-  Incident: styles.problem,
-  Delivered: styles.done,
-  Cancelled: styles.closed,
-  Refunded: styles.closed,
+const TONES: Record<OrderStatus, BadgeTone> = {
+  Placed: 'warning',
+  Paid: 'info',
+  InWarehouse: 'info',
+  ReadyForPickup: 'success',
+  Incident: 'error',
+  Delivered: 'success',
+  Cancelled: 'neutral',
+  Refunded: 'neutral',
 };
 
 export const OrderStatusBadge = ({ status }: { status: OrderStatus }) => {
   const { t } = useTranslation();
-  return <span className={`${styles.status} ${TONE[status]}`}>{t(`orderStatus.${status}`)}</span>;
+  return <Badge tone={TONES[status]}>{t(`orderStatus.${status}`)}</Badge>;
 };

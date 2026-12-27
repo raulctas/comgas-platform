@@ -193,12 +193,12 @@ describe('Mi cuenta de un cliente', () => {
 
     expect(await screen.findByText('Pedido entregado')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Tu último pedido' })).toBeInTheDocument();
-    expect(screen.getByText('Recarga de 10 kg × 1')).toBeInTheDocument();
+    expect(screen.getByText('1 × Recarga de 10 kg')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver el pedido' })).toHaveAttribute(
       'href',
       `/account/my-orders/${DEMO_ORDER.reservationCode}`,
     );
-    expect(screen.getByRole('link', { name: /Repetir pedido/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Repetir el pedido/ })).toHaveAttribute(
       'href',
       `/buy?repeat=${DEMO_ORDER.reservationCode}`,
     );

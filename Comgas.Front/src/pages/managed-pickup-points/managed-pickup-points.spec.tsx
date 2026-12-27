@@ -196,7 +196,7 @@ describe('ManagedPickupPoints', () => {
 
   it.each([
     [409, /Otra persona cambió este punto antes/],
-    [500, /No se ha podido guardar/],
+    [500, /No hemos podido guardar/],
   ])('avisa si no se cierra (%i)', async (status, text) => {
     const user = userEvent.setup();
     mockApi();
@@ -220,7 +220,7 @@ describe('ManagedPickupPoints', () => {
 
     // Sin la dirección real no se pueden confirmar.
     await user.click(confirmed);
-    await user.click(screen.getByRole('button', { name: 'Guardar los cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(screen.getByText(/Escribe la dirección real/)).toBeInTheDocument();
     expect(put).not.toHaveBeenCalled();
 
@@ -233,7 +233,7 @@ describe('ManagedPickupPoints', () => {
     fireEvent.change(screen.getByLabelText('Sábado: abre a las'), { target: { value: '09:00' } });
     fireEvent.change(screen.getByLabelText('Sábado: cierra a las'), { target: { value: '12:30' } });
     await user.click(screen.getByRole('checkbox', { name: /Módulo/ }));
-    await user.click(screen.getByRole('button', { name: 'Guardar los cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(await screen.findByText('COMGAS Lajas: guardado.')).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith('/management/pickup-points/pp-1', {
@@ -257,7 +257,7 @@ describe('ManagedPickupPoints', () => {
     mockApi();
     vi.spyOn(apiClient, 'put').mockRejectedValue(new ApiError(409));
     renderPage('/account/pickup-points/pp-2');
-    await user.click(await screen.findByRole('button', { name: 'Guardar los cambios' }));
+    await user.click(await screen.findByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText(/mientras lo editabas/)).toBeInTheDocument();
   });
 
@@ -267,7 +267,7 @@ describe('ManagedPickupPoints', () => {
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: {} });
     renderPage('/account/pickup-points/new');
 
-    const create = await screen.findByRole('button', { name: 'Crear el punto' });
+    const create = await screen.findByRole('button', { name: 'Añadir el punto' });
     await user.click(screen.getByRole('checkbox', { name: /Recarga/ }));
     await user.click(screen.getByRole('checkbox', { name: /Módulo/ }));
     await user.type(field(/Teléfono/), 'llámame');
@@ -323,7 +323,7 @@ describe('ManagedPickupPoints', () => {
       },
     });
     renderPage();
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se han podido cargar');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No hemos podido cargar');
   });
 
   it('avisa de un punto abierto en un municipio sin servicio', async () => {
@@ -348,7 +348,7 @@ describe('ManagedPickupPoints', () => {
     expect(screen.getByText('COMGAS Boyeros')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Editar|Añadir/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Estado' })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 

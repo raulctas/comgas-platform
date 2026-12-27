@@ -145,7 +145,7 @@ describe('MyOrders', () => {
     mockApi(customer, () => page([summary('ABCDEFGHJK', 'Delivered'), summary('BBB', 'Paid')]));
     renderAt('/account/my-orders');
 
-    const links = await screen.findAllByRole('link', { name: /Repetir pedido/ });
+    const links = await screen.findAllByRole('link', { name: /Repetir el pedido/ });
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', '/buy?repeat=ABCDEFGHJK');
   });
@@ -180,12 +180,12 @@ describe('MyOrder', () => {
 
     expect(await screen.findByRole('heading', { name: 'Pedido ABCDEFGHJK' })).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('/orders/ABCDEFGHJK');
-    expect(screen.getByText('María Pérez García (*******2345)')).toBeInTheDocument();
+    expect(await screen.findByText('María Pérez García (*******2345)')).toBeInTheDocument();
     expect(screen.getByText('Falta pagarlo')).toBeInTheDocument();
     expect(screen.getByText(/2 cilindros vacíos/)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Repetir pedido/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Repetir el pedido/ })).not.toBeInTheDocument();
     expect(screen.getByText('COMGAS Cruces')).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: 'Recarga de 10 kg' })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: 'Recarga de 10 kg' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a mis pedidos' })).toHaveAttribute(
       'href',
       '/account/my-orders',
@@ -220,7 +220,7 @@ describe('MyOrder', () => {
     const { container } = renderAt('/account/my-orders/ABCDEFGHJK');
 
     expect(await screen.findByText(text)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Repetir pedido/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Repetir el pedido/ })).toHaveAttribute(
       'href',
       '/buy?repeat=ABCDEFGHJK',
     );

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { ButtonLink } from 'components/button';
+import { PanelPage } from 'components/panel';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import { StaffOnly } from 'pages/managed-orders';
@@ -31,16 +32,15 @@ const OrdersDashboard = () => {
   usePageTitle(t('staffDashboard.nav'));
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <h1>{t('staffDashboard.title', { name: user.data?.fullName.split(' ')[0] })}</h1>
-          <p className={styles.lead}>{t('staffDashboard.lead')}</p>
-        </div>
-        <ButtonLink to={routes.accountDeliver} size="lg" iconStart={<QrCode aria-hidden="true" />}>
+    <PanelPage
+      title={t('staffDashboard.title', { name: user.data?.fullName.split(' ')[0] })}
+      lead={t('staffDashboard.lead')}
+      action={
+        <ButtonLink to={routes.accountDeliver} iconStart={<QrCode aria-hidden="true" />}>
           {t('deliverOrder.title')}
         </ButtonLink>
-      </header>
+      }
+    >
       {user.data?.role === 'Manager' && !user.data.pickupPointIds?.length && (
         <Alert variant="warning" title={t('staffDashboard.noPointTitle')}>
           {t('staffDashboard.noPointText')}
@@ -50,7 +50,6 @@ const OrdersDashboard = () => {
       {/* Casi nunca hay: solo sale cuando falta dinero por devolver. */}
       {refunds.data && refunds.data.items.length > 0 && (
         <OrdersSection
-          id="dashboard-refunds"
           title={t('staffDashboard.refundPending')}
           lead={t(
             `staffDashboard.${
@@ -64,7 +63,6 @@ const OrdersDashboard = () => {
       )}
       <div className={styles.columns}>
         <OrdersSection
-          id="dashboard-not-collected"
           title={t('staffDashboard.notCollected')}
           lead={t('staffDashboard.notCollectedLead')}
           empty={t('staffDashboard.allCollected')}
@@ -73,7 +71,6 @@ const OrdersDashboard = () => {
           orders={notCollected}
         />
         <OrdersSection
-          id="dashboard-delayed"
           title={t('staffDashboard.delayed')}
           lead={t('staffDashboard.delayedLead')}
           empty={t('staffDashboard.noneDelayed')}
@@ -83,14 +80,13 @@ const OrdersDashboard = () => {
         />
       </div>
       <OrdersSection
-        id="dashboard-latest"
         title={t('staffDashboard.latest')}
         empty={t('staffDashboard.noOrders')}
         link={routes.accountOrders}
         linkText={t('staffDashboard.viewAll')}
         orders={latest}
       />
-    </div>
+    </PanelPage>
   );
 };
 

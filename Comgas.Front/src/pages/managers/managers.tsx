@@ -5,16 +5,22 @@ import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
-import { EmptyState } from 'components/empty-state';
 import { PageLoader } from 'components/page-loader';
+import {
+  PanelCount,
+  PanelEmpty,
+  PanelFilters,
+  PanelPage,
+  PanelSection,
+  panelStyles,
+} from 'components/panel';
+import { SelectField } from 'components/select-field';
 import { usePageTitle } from 'hooks/use-page-title';
 import { MANAGER_STATUSES } from 'interfaces/people';
 import { StaffOnly } from 'pages/managed-orders';
-import { SearchFilters } from 'pages/people';
 import { useCurrentUser } from 'queries/accounts';
 import { useManagers } from 'queries/people';
 
-import styles from '../managed-orders/managed-orders.module.css';
 import { ManagerForm } from './manager-form';
 import { ManagerRow } from './manager-row';
 
@@ -30,6 +36,7 @@ const ManagersList = () => {
   const [params, setParams] = useSearchParams();
   const search = (params.get('search') ?? '').trim();
   const status = MANAGER_STATUSES.find((item) => item === params.get('status'));
+  const isFiltered = Boolean(search || status);
   const userId = useCurrentUser().data?.userId;
   const managers = useManagers();
   const [isAdding, setIsAdding] = useState(false);
@@ -51,10 +58,10 @@ const ManagersList = () => {
   };
 
   return (
-    <div className={styles.page}>
-      <div className={styles.titleRow}>
-        <h1>{t('managers.title')}</h1>
-        {!isAdding && (
+    <PanelPage
+      title={t('managers.title')}
+      action={
+        !isAdding && (
           <Button
             iconStart={<UserPlus aria-hidden="true" />}
             onClick={() => {
@@ -64,11 +71,11 @@ const ManagersList = () => {
           >
             {t('managers.add')}
           </Button>
-        )}
-      </div>
+        )
+      }
+    >
       {isAdding && (
-        <section className={styles.card} aria-labelledby="new-manager">
-          <h2 id="new-manager">{t('managers.new')}</h2>
+        <PanelSection title={t('managers.new')}>
           <ManagerForm
             onClose={() => setIsAdding(false)}
             onSaved={(name) => {
@@ -76,48 +83,53 @@ const ManagersList = () => {
               setNotice(t('people.invited', { name }));
             }}
           />
-        </section>
+        </PanelSection>
       )}
-      <SearchFilters
-        label={t('managers.search')}
-        maxLength={60}
-        search={search}
-        status={status ?? ''}
-        statusOptions={MANAGER_STATUSES.map((value) => ({
-          value,
-          label: t(`managers.status.${value}`),
-        }))}
-        onChange={goTo}
-      />
+      <PanelFilters
+        search={{
+          label: t('managers.search'),
+          value: search,
+          maxLength: 60,
+          onSearch: (text) => goTo({ search: text }),
+        }}
+      >
+        <SelectField
+          label={t('managedOrders.filters.status')}
+          placeholder={t('managedOrders.filters.all')}
+          value={status ?? ''}
+          options={MANAGER_STATUSES.map((value) => ({
+            value,
+            label: t(`managers.status.${value}`),
+          }))}
+          onChange={(event) => goTo({ status: event.target.value })}
+        />
+      </PanelFilters>
       {notice && <Alert variant="success">{notice}</Alert>}
       {managers.isPending && <PageLoader label={t('managers.loading')} />}
       {managers.isError && <Alert variant="error">{t('managers.error')}</Alert>}
       {found?.length === 0 && (
-        <EmptyState
+        <PanelEmpty
           icon={<Users />}
-          title={t(search || status ? 'managers.notFound' : 'managers.empty')}
-          action={
-            (search || status) && (
-              <Button variant="outline" onClick={() => goTo({ search: '', status: '' })}>
-                {t('managedOrders.filters.clear')}
-              </Button>
-            )
-          }
+          title={t(isFiltered ? 'managers.notFound' : 'managers.empty')}
+          onClear={isFiltered ? () => goTo({ search: '', status: '' }) : undefined}
         />
       )}
       {found && found.length > 0 && (
-        <ul className={styles.list}>
-          {found.map((manager) => (
-            <ManagerRow
-              key={manager.userId}
-              manager={manager}
-              isSelf={manager.userId === userId}
-              onNotice={setNotice}
-            />
-          ))}
-        </ul>
+        <>
+          <PanelCount>{t('managers.count', { count: found.length })}</PanelCount>
+          <ul className={panelStyles.list}>
+            {found.map((manager) => (
+              <ManagerRow
+                key={manager.userId}
+                manager={manager}
+                isSelf={manager.userId === userId}
+                onNotice={setNotice}
+              />
+            ))}
+          </ul>
+        </>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

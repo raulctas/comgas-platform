@@ -33,8 +33,27 @@ espacios están en `Comgas.Front/src/styles/design-tokens.css`.
 - Títulos en Space Grotesk y lo demás en Inter. Nada de menos de 12 px.
 - Iconos de Lucide con trazo de 2 px. Ilustraciones planas, sin degradados ni brillos.
 
+## Páginas de la cuenta y del panel
+
+Las del cliente, el gestor, la gerencia comercial y el administrador se montan con las mismas piezas, que
+están en `Comgas.Front/src/components/panel`. Lo que cambia entre roles es qué ven y qué pueden hacer.
+
+- **Página** (`PanelPage`): volver, si es una ficha; título con su estado; botón principal a la derecha;
+  explicación de una o dos frases.
+- **Filtros** (`PanelFilters`): primero el buscador y después las listas, en este orden: estado, punto o
+  provincia y periodo. Se guardan en la dirección de la página, para poder volver atrás.
+- **Listado** (`PanelCount` y `PanelItem`): cuántos hay y una tarjeta por elemento, con el nombre, los datos,
+  el estado a la derecha y debajo los botones. El primer botón lleva borde; los demás, no.
+- **Sin resultados** (`PanelEmpty`): si es por los filtros, con el botón «Quitar los filtros».
+- **Estado** (`Badge`): verde, en marcha o terminado bien; azul, en curso; amarillo, falta algo; rojo,
+  problema; gris, cerrado; borde discontinuo, de prueba.
+- **Bloque** (`PanelSection`), **cifras** (`PanelStats`), **historial** (`PanelLog`) y **tablas**
+  (`panelStyles.table`): los mismos en las fichas, el inicio y las estadísticas.
+
 ## Cómo hablamos
 
+- La misma acción se llama igual en todas partes: «Añadir», «Editar», «Guardar», «Cancelar», «Eliminar».
+- Un error dice qué ha fallado y qué hacer: «No hemos podido guardar. Inténtalo de nuevo.».
 - De tú, con frases cortas y palabras de todos los días.
 - El precio, claro y con su moneda: «39 US$».
 - Decimos qué pasa después: «Está listo en un máximo de 72 horas desde el pago».

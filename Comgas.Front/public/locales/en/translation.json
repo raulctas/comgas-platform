@@ -823,7 +823,7 @@
       "paySoon": "Online payment will be available soon",
       "checkTitle": "Before you pay",
       "checkText": "The product is checked at the pickup point, before taking it away: once handed over, it cannot be returned. If the cylinder leaks, is faulty or is underweight, we replace it free of charge.",
-      "errorTitle": "We could not place the order",
+      "errorTitle": "We couldn't place the order",
       "errorChanged": "Something you chose is no longer available. Check the products, the pickup point and who collects it.",
       "errorGeneric": "Nothing was charged. Try again in a few minutes.",
       "unconfirmedTitle": "Confirm your email to be able to pay",
@@ -852,7 +852,7 @@
     "loading": "Getting your purchase ready",
     "suspendedTitle": "You can’t buy right now",
     "suspendedText": "Your service is suspended. To sort it out,",
-    "errorTitle": "We couldn’t get your purchase ready",
+    "errorTitle": "We couldn't get your purchase ready",
     "errorText": "Try again in a few minutes. If it still doesn’t work,",
     "onlyCustomers": "Buying online is for customers. It is not available with a management account.",
     "repeatAccount": {
@@ -1136,12 +1136,12 @@
     "code": "Authenticator app code",
     "submit": "Sign in",
     "forgot": "Forgot your password?",
-    "errorTitle": "We could not sign you in",
+    "errorTitle": "We couldn't sign you in",
     "error": {
       "InvalidCredentials": "The email or the password is not correct.",
       "AccountLocked": "Too many failed attempts. Try again in 15 minutes.",
       "InvalidTwoFactorCode": "The code is not valid. Use the one the app shows now.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Please try again."
     },
     "noAccount": "Don't have an account?",
     "signup": "Create account"
@@ -1245,7 +1245,7 @@
       "cancel": "Cancel",
       "none": "Not given",
       "languageHint": "We write to you in this language.",
-      "saveError": "We could not save the changes. Please try again."
+      "saveError": "We couldn't save the changes. Please try again."
     },
     "twoFactor": {
       "title": "Turn on two-factor authentication",
@@ -1254,14 +1254,14 @@
       "key": "Key for the app",
       "openApp": "Open in the authenticator app",
       "enable": "Turn on",
-      "startError": "We could not generate the key. Try again in a few seconds; if it keeps failing, log out and log in again."
+      "startError": "We couldn't generate the key. Try again in a few seconds; if it keeps failing, log out and log in again."
     },
     "confirmEmail": {
       "title": "Confirm your email",
       "lead": "We sent a link to {{email}} to confirm the email is yours. It is valid for 24 hours.",
       "resend": "Send me another link",
       "sent": "We sent you a new link; the previous one no longer works.",
-      "resendError": "We could not send it. Try again in a few minutes."
+      "resendError": "We couldn't send it. Try again in a few minutes."
     },
     "home": {
       "lastOrder": "Your latest order",
@@ -1355,7 +1355,8 @@
       "all": "All statuses",
       "clear": "Clear filters",
       "point": "Pickup point",
-      "allPoints": "All pickup points"
+      "allPoints": "All pickup points",
+      "none": "Nothing matches those filters."
     },
     "changeStatus": {
       "title": "Change the status",
@@ -1379,7 +1380,7 @@
       "title": "Internal notes",
       "label": "New note",
       "hint": "For example: “The brother will collect it”. Only the Energy Comgas team sees it.",
-      "save": "Save the note",
+      "save": "Save",
       "error": "We couldn't save the note. Please try again.",
       "add": "Add a note"
     },
@@ -1404,8 +1405,8 @@
         "WrongNumber": "Wrong number"
       },
       "note": "Note (optional)",
-      "save": "Save the contact",
-      "error": "The contact could not be saved. Try again.",
+      "save": "Save",
+      "error": "We couldn't save the contact. Please try again.",
       "add": "Log a call",
       "call": "Call {{phone}}",
       "saved": "Call logged on {{name}}’s order."
@@ -1446,7 +1447,7 @@
       "pending": "{{amount}} still to be refunded.",
       "pendingManager": "{{amount}} still to be refunded. An administrator does it.",
       "refunded": "Refunded",
-      "open": "Refund money",
+      "open": "Refund the money",
       "amount": "Amount (US$)",
       "amountHint": "Up to {{amount}}.",
       "reason": "Reason",
@@ -1476,7 +1477,7 @@
     "country": "Country where you live",
     "acceptsTerms": "I have read and accept the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>.",
     "submit": "Create account",
-    "errorTitle": "We could not create the account",
+    "errorTitle": "We couldn't create the account",
     "duplicate": "There is already an account with that email.",
     "haveAccount": "Already have an account?"
   },
@@ -1515,12 +1516,12 @@
       "okText": "Thank you for your purchase. Here is your code to collect it.",
       "failedTitle": "The payment was not completed",
       "failedText": "Nothing was charged. Your order is saved: you can try again.",
-      "startError": "We could not open the payment page. Try again in a few minutes."
+      "startError": "We couldn't open the payment page. Try again in a few minutes."
     },
     "pickupCode": {
       "title": "Your pickup code",
       "loading": "Loading your code…",
-      "error": "We could not load your code. Reload the page in a few minutes.",
+      "error": "We couldn't load your code. Reload the page in a few minutes.",
       "alt": "QR code to collect order {{code}}",
       "verification": "If the QR cannot be read, give this code:",
       "warning": "The order is handed over with it: only send it to the person who collects it."
@@ -1616,7 +1617,7 @@
   "managers": {
     "title": "Team",
     "loading": "Loading the team…",
-    "error": "The team could not be loaded. Please try again.",
+    "error": "We couldn't load the team. Please try again.",
     "empty": "There is nobody in the team yet.",
     "lastLogin": "Last sign-in: {{date}}",
     "neverLoggedIn": "Hasn't signed in yet",
@@ -1641,9 +1642,11 @@
     "twoFactor": "Two-factor authentication on",
     "points": "Pickup points",
     "pointsHint": "They will only see the orders and customers of the points you tick. A point can have several managers.",
-    "pointsError": "We could not load the points. Reload the page.",
+    "pointsError": "We couldn't load the points. Reload the page.",
     "choosePoint": "Tick at least one pickup point.",
-    "withoutPoint": "No pickup point: they cannot see any order."
+    "withoutPoint": "No pickup point: they cannot see any order.",
+    "count_one": "{{count}} person",
+    "count_other": "{{count}} people"
   },
   "people": {
     "edit": "Edit",
@@ -1690,11 +1693,11 @@
       "invitationAccepted": "They have already created their password: no invitation needed.",
       "notFound": "This account no longer exists.",
       "conflict": "Someone changed this account at the same time. Please try again.",
-      "generic": "It could not be done. Please try again."
+      "generic": "We couldn't do it. Please try again."
     }
   },
   "managedProducts": {
-    "title": "Products",
+    "title": "Products and prices",
     "lead": "Changes show on the website within a few minutes. Orders already placed keep their price.",
     "loading": "Loading the products…",
     "error": "We couldn't load the products. Please try again.",
@@ -1779,8 +1782,8 @@
     "open": "Open again",
     "openOf": "Open {{name}} again",
     "cancel": "Cancel",
-    "save": "Save the changes",
-    "create": "Create the point",
+    "save": "Save",
+    "create": "Add the point",
     "conflict": "Someone else changed this point first. You now see how it stands; try again if needed.",
     "formConflict": "Someone else changed this point while you were editing it. Go back to the list and open it again to see how it stands.",
     "saveError": "We couldn't save it. Please try again.",
@@ -1823,11 +1826,13 @@
       "open": "Open",
       "closed": "Closed",
       "provisional": "With provisional details"
-    }
+    },
+    "back": "Back to the pickup points",
+    "data": "Point details"
   },
   "managedMunicipalities": {
     "title": "Municipalities with service",
-    "lead": "Customers can sign up in municipalities with service that have at least one open pickup point. Changes show on the website within a few minutes.",
+    "lead": "Customers can buy in municipalities with service that have at least one open pickup point. Changes show on the website within a few minutes.",
     "loading": "Loading the municipalities…",
     "error": "We couldn't load the municipalities. Please try again.",
     "saveError": "We couldn't save it. Please try again.",
@@ -1835,9 +1840,9 @@
     "count_other": "{{count}} municipalities with service",
     "addTitle": "Offer service in another municipality",
     "add": "Offer service",
-    "added": "{{name}} now has service and customers can sign up.",
-    "addedWithoutPoint": "{{name}} now has service. Add a pickup point so customers can sign up.",
-    "served": "Open for sign-ups",
+    "added": "{{name}} now has service and customers can buy.",
+    "addedWithoutPoint": "{{name}} now has service. Add a pickup point so customers can buy.",
+    "served": "Open for sale",
     "missingPoint": "Needs an open point",
     "openPoints_one": "{{count}} open point",
     "openPoints_other": "{{count}} open points",
@@ -1846,7 +1851,7 @@
     "addPointIn": "Add a point in {{name}}",
     "remove": "Stop service",
     "removeOf": "Stop service in {{name}}",
-    "confirmRemove": "Customers won't be able to sign up in {{name}} and its pickup points will no longer show on the website. Existing contracts and orders go ahead. You can offer service again at any time.",
+    "confirmRemove": "Customers won't be able to buy in {{name}} and its pickup points will no longer show on the website. Existing contracts and orders go ahead. You can offer service again at any time.",
     "notServed": "No service",
     "addOf": "Offer service in {{name}}",
     "countFound_one": "{{count}} municipality",
@@ -1855,8 +1860,8 @@
       "withService": "With service",
       "missingPoint": "With service, missing a point",
       "withoutService": "Without service",
-      "all": "All",
-      "province": "Filter by province",
+      "all": "All statuses",
+      "province": "Province",
       "allProvinces": "All provinces"
     }
   },
@@ -1965,7 +1970,7 @@
     "total": "Total",
     "approve": "Approve the payment",
     "reject": "Reject the payment",
-    "errorTitle": "It could not be completed: this payment may have already finished",
+    "errorTitle": "We couldn't complete it: this payment may have already finished",
     "backToOrder": "Back to the order"
   },
   "deliverOrder": {
@@ -2063,7 +2068,7 @@
     "title": "Who collects",
     "lead": "The people who can collect your orders in Cuba. You choose one of them when buying; orders already placed do not change.",
     "empty": "You have not added anyone yet. You can do it here or when buying.",
-    "loadError": "We could not load the list. Try again in a few minutes.",
+    "loadError": "We couldn't load the list. Try again in a few minutes.",
     "add": "Add a person",
     "new": "New person",
     "fullName": "Full name",
@@ -2074,12 +2079,12 @@
     "cancel": "Cancel",
     "edit": "Edit",
     "editFor": "Edit {{name}}",
-    "delete": "Remove",
-    "deleteFor": "Remove {{name}}",
-    "deleteConfirm": "Remove {{name}} from the list? Their existing orders stay the same.",
-    "deleteYes": "Yes, remove",
-    "deleteError": "We could not remove this person. Please try again.",
-    "saveError": "We could not save the details. Check them and try again.",
+    "delete": "Delete",
+    "deleteFor": "Delete {{name}}",
+    "deleteConfirm": "Delete {{name}} from the list? Their existing orders stay the same.",
+    "deleteYes": "Yes, delete",
+    "deleteError": "We couldn't delete this person. Please try again.",
+    "saveError": "We couldn't save the details. Check them and try again.",
     "repeated": "You already have someone with that ID card number on the list."
   },
   "accountInvite": {
@@ -2097,11 +2102,11 @@
       "title": "Sales quotas",
       "lead": "How many units can still be sold at each point. Each order takes its units when it is placed and returns them if it is cancelled or nobody pays it within 24 hours. Without a quota, nothing is sold.",
       "loading": "Loading the quotas…",
-      "error": "The quotas could not be loaded. Please try again.",
+      "error": "We couldn't load the quotas. Please try again.",
       "empty": "No products are on sale at any point.",
       "point": "Pickup point",
       "allPoints": "All points",
-      "soldOutOnly": "Only sold out or without a quota",
+      "soldOutOnly": "Sold out or no quota",
       "noneFound": "Nothing is sold out or without a quota.",
       "closed": "Closed point",
       "left": "Left",
@@ -2110,7 +2115,7 @@
       "soldOut": "Sold out",
       "notSet": "No quota",
       "backOn": "Back on {{date}}",
-      "change": "Change",
+      "change": "Change the quota",
       "changeOf": "Change the quota of {{product}} at {{point}}",
       "newQuantity": "Units left to sell",
       "invalid": "Enter a whole number between 0 and 100000.",
@@ -2121,11 +2126,11 @@
       "cancel": "Cancel",
       "saved": "{{product}} at {{point}}: quota saved.",
       "conflict": "Someone bought or changed this quota first. You can see how it is now; please set it again.",
-      "saveError": "It could not be saved. Please try again.",
+      "saveError": "We couldn't save it. Please try again.",
       "changes": {
         "title": "Change log",
         "empty": "There are no changes yet.",
-        "error": "The change log could not be loaded.",
+        "error": "We couldn't load the change log.",
         "line": "from {{from}} to {{to}}",
         "first": "first quota, {{to}}"
       },
@@ -2137,7 +2142,7 @@
       "title": "Sales by point",
       "lead": "Orders paid and not cancelled. Test orders do not count.",
       "loading": "Loading the sales…",
-      "error": "The sales could not be loaded. Please try again.",
+      "error": "We couldn't load the sales. Please try again.",
       "empty": "There are no sales in this period.",
       "period": "Period",
       "periods": {
@@ -2145,20 +2150,19 @@
         "30": "Last 30 days",
         "all": "From the beginning"
       },
-      "total": "Total",
       "orders_one": "{{count}} order",
       "orders_other": "{{count}} orders",
-      "openOrders": "Open orders",
-      "history": "History",
-      "openOrdersOf": "Open orders of {{point}}",
-      "historyOf": "History of {{point}}",
-      "statistics": "Trend",
-      "statisticsOf": "Sales trend of {{point}}"
+      "openOrders": "See the open orders",
+      "history": "See the history",
+      "openOrdersOf": "See the open orders of {{point}}",
+      "historyOf": "See the history of {{point}}",
+      "statistics": "See the trend",
+      "statisticsOf": "See the trend of the sales of {{point}}"
     },
     "statistics": {
       "title": "Sales statistics",
       "loading": "Loading the statistics…",
-      "error": "The statistics could not be loaded. Please try again.",
+      "error": "We couldn't load the statistics. Please try again.",
       "periods": {
         "4w": "Last 4 weeks",
         "12w": "Last 12 weeks",
@@ -2197,7 +2201,7 @@
       "Open": "Unanswered",
       "Answered": "Answered"
     },
-    "allStatuses": "All",
+    "allStatuses": "All statuses",
     "noPoint": "Not about a pickup point",
     "order": "Order:",
     "unknownOrder": "{{code}} (does not exist)",
@@ -2206,9 +2210,9 @@
     "markAnswered": "Mark as answered",
     "reopen": "Mark as unanswered",
     "answered": "Answered on {{date}}",
-    "statusError": "It could not be changed. Try again.",
+    "statusError": "We couldn't change it. Please try again.",
     "loading": "Loading complaints and suggestions…",
-    "error": "Complaints and suggestions could not be loaded. Try again.",
+    "error": "We couldn't load complaints and suggestions. Please try again.",
     "empty": "There are no complaints or suggestions yet.",
     "notFound": "None match those filters.",
     "count_one": "{{count}} message",

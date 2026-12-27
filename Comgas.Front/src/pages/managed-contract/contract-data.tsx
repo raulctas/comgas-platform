@@ -1,11 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { panelStyles } from 'components/panel';
 import { routes } from 'constants/routes';
-import { formatDate } from 'libs/format';
+import { formatDate, phoneHref } from 'libs/format';
 import type { ManagedContract } from 'queries/managed-contracts';
-
-import styles from '../managed-orders/managed-orders.module.css';
 
 /** Los datos del contrato, su cuenta y sus pedidos. */
 export const ContractData = ({ contract }: { contract: ManagedContract }) => {
@@ -21,7 +20,7 @@ export const ContractData = ({ contract }: { contract: ManagedContract }) => {
     [
       t('managedOrders.detail.phone'),
       contract.phone && (
-        <a key="phone" href={`tel:${contract.phone}`}>
+        <a key="phone" href={phoneHref(contract.phone)}>
           {contract.phone}
         </a>
       ),
@@ -41,7 +40,7 @@ export const ContractData = ({ contract }: { contract: ManagedContract }) => {
         .filter(Boolean)
         .join(', '),
     ],
-    [t('managedContract.account'), contract.accountEmail ?? t('customers.noAccount')],
+    [t('managedContract.account'), contract.accountEmail ?? t('customers.status.WithoutAccount')],
     [t('managedContract.cylinders'), String(contract.heldCylindersQuantity)],
     [
       t('managedContract.orders'),
@@ -64,7 +63,7 @@ export const ContractData = ({ contract }: { contract: ManagedContract }) => {
   ] as const;
 
   return (
-    <dl className={styles.compact}>
+    <dl className={panelStyles.data}>
       {rows
         .filter(([, value]) => value)
         .map(([label, value]) => (

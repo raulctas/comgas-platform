@@ -90,6 +90,10 @@ const renderAt = (route: string) =>
     { route },
   );
 
+/** La tarjeta de un punto: su elemento de la lista. */
+const card = async (name: string) =>
+  (await screen.findByRole('heading', { level: 2, name })).closest('li')!;
+
 const fail = () => {
   throw new ApiError(500);
 };
@@ -104,14 +108,16 @@ describe('SalesQuotas', () => {
     ]);
     const { container } = renderAt('/account/quotas');
 
-    const cruces = within(await screen.findByRole('region', { name: 'COMGAS Cruces' }));
+    const cruces = within(await card('COMGAS Cruces'));
     expect(cruces.getByText('40')).toBeInTheDocument();
     expect(cruces.getByText('Agotado')).toBeInTheDocument();
-    const trinidad = within(screen.getByRole('region', { name: 'COMGAS Trinidad' }));
+    const trinidad = within(await card('COMGAS Trinidad'));
     expect(trinidad.getByText('Sin cupo')).toBeInTheDocument();
     expect(trinidad.getByText('Cienfuegos · Punto cerrado')).toBeInTheDocument();
     const log = within(screen.getByRole('region', { name: 'Registro de cambios' }));
-    expect(await log.findByText(/de 25 a 25/)).toHaveTextContent(/2026.* · Una Directora/);
+    expect((await log.findByText(/de 25 a 25/)).closest('li')).toHaveTextContent(
+      /2026.* · Una Directora/,
+    );
     expect(log.getByText(/primer cupo, 25/)).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -122,7 +128,10 @@ describe('SalesQuotas', () => {
     renderAt('/account/quotas?point=pp-1');
 
     expect(await screen.findByRole('heading', { level: 3, name: 'Recarga' })).toBeInTheDocument();
-    await user.click(screen.getByRole('checkbox', { name: 'Solo lo agotado o sin cupo' }));
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Estado' }),
+      'Agotado o sin cupo',
+    );
     expect(screen.queryByRole('heading', { level: 3, name: 'Cilindro nuevo' })).toBeNull();
     expect(screen.getByRole('heading', { level: 3, name: 'Recarga' })).toBeInTheDocument();
   });
@@ -131,8 +140,13 @@ describe('SalesQuotas', () => {
     const user = userEvent.setup();
     mockQuotas(() => [quota]);
     renderAt('/account/quotas');
-    await user.click(await screen.findByRole('checkbox'));
+    await user.selectOptions(
+      await screen.findByRole('combobox', { name: 'Estado' }),
+      'Agotado o sin cupo',
+    );
     expect(screen.getByText('No hay nada agotado ni sin cupo.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quitar los filtros' }));
+    expect(screen.getByRole('status')).toHaveTextContent('1 punto');
   });
 
   it('cambia un cupo, y si alguien compró antes lo dice sin perder el formulario', async () => {
@@ -195,7 +209,7 @@ describe('SalesQuotas', () => {
     fireEvent.change(date, { target: { value: '2020-01-01' } });
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText(/Elige un día entre hoy/)).toBeInTheDocument();
-    expect(screen.queryByText(/No se ha podido guardar/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No hemos podido guardar/)).not.toBeInTheDocument();
     fireEvent.change(date, { target: { value: '2027-01-09' } });
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText(/cupo guardado/)).toBeInTheDocument();
@@ -220,7 +234,7 @@ describe('SalesQuotas', () => {
 
     await user.click(await screen.findByRole('button', { name: /^Cambiar el cupo/ }));
     await user.type(screen.getByRole('textbox', { name: /Unidades/ }), '5{Enter}');
-    expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido guardar/)).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith('/management/sales-quotas/pp-2/p-1', {
       availableQuantity: 5,
       backOnSaleOn: null,
@@ -233,7 +247,7 @@ describe('SalesQuotas', () => {
   it('avisa si no se cargan o no hay productos, y un gestor no entra', async () => {
     mockApi(fail);
     const failed = renderAt('/account/quotas');
-    expect(await screen.findByText(/No se han podido cargar los cupos/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido cargar los cupos/)).toBeInTheDocument();
     failed.unmount();
     vi.restoreAllMocks();
 
@@ -266,15 +280,16 @@ describe('PickupPointSales', () => {
     ]);
     const { container } = renderAt('/account/sales');
 
-    await screen.findByRole('region', { name: 'COMGAS Cruces' });
-    expect(screen.getByRole('status')).toHaveTextContent(/288.US\$ · 3 pedidos/);
-    expect(screen.getByRole('region', { name: 'COMGAS Trinidad' })).toHaveTextContent('1 pedido');
-    expect(screen.getByText('Cilindro nuevo × 2')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Pedidos abiertos de COMGAS Cruces' })).toHaveAttribute(
-      'href',
-      '/account/orders?point=pp-1',
-    );
-    expect(screen.getByRole('link', { name: 'Historial de COMGAS Cruces' })).toHaveAttribute(
+    await card('COMGAS Cruces');
+    expect(screen.getByText('Importe').parentElement).toHaveTextContent(/288.US\$/);
+    expect(screen.getByText('Pedidos').parentElement).toHaveTextContent('3');
+    expect(screen.getByRole('status')).toHaveTextContent('2 puntos');
+    expect(await card('COMGAS Trinidad')).toHaveTextContent('1 pedido');
+    expect(screen.getByText(/^2 × Cilindro nuevo/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Ver los pedidos abiertos de COMGAS Cruces' }),
+    ).toHaveAttribute('href', '/account/orders?point=pp-1');
+    expect(screen.getByRole('link', { name: 'Ver el historial de COMGAS Cruces' })).toHaveAttribute(
       'href',
       '/account/orders?tab=history&point=pp-1',
     );
@@ -282,7 +297,7 @@ describe('PickupPointSales', () => {
 
     expect(get).toHaveBeenLastCalledWith('/management/sales', { params: { days: 30 } });
     await user.selectOptions(screen.getByRole('combobox', { name: 'Periodo' }), 'all');
-    await screen.findByRole('region', { name: 'COMGAS Cruces' });
+    await card('COMGAS Cruces');
     expect(get).toHaveBeenLastCalledWith('/management/sales', { params: { days: undefined } });
   });
 
@@ -295,7 +310,7 @@ describe('PickupPointSales', () => {
 
     mockApi(fail);
     renderAt('/account/sales');
-    expect(await screen.findByText(/No se han podido cargar las ventas/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido cargar las ventas/)).toBeInTheDocument();
   });
 });
 
@@ -329,7 +344,7 @@ describe('SalesStatistics', () => {
     const get = mockStatistics();
     const { container } = renderAt('/account/sales/statistics?point=pp-1&period=otro');
 
-    const totals = within(await screen.findByRole('region', { name: 'Total' }));
+    const totals = within((await screen.findAllByRole('list'))[0]);
     expect(totals.getByText(/^\+50\s%/)).toHaveTextContent(/antes, 200/);
     expect(totals.getByText(/^-25\s%/)).toHaveTextContent('antes, 4');
     expect(totals.getByText('Sin ventas en el periodo anterior')).toBeInTheDocument();
@@ -365,6 +380,6 @@ describe('SalesStatistics', () => {
 
     mockStatistics(fail);
     renderAt('/account/sales/statistics');
-    expect(await screen.findByText(/No se han podido cargar las estad/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido cargar las estad/)).toBeInTheDocument();
   });
 });

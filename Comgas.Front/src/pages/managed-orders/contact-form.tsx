@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { TextField } from 'components/text-field';
 import {
@@ -12,8 +13,6 @@ import {
   type ContactResult,
 } from 'interfaces/managed-orders';
 import { useRegisterContact } from 'queries/managed-orders';
-
-import styles from './managed-orders.module.css';
 
 /** El límite de la API. */
 const NOTE_MAX_LENGTH = 500;
@@ -42,7 +41,7 @@ export const ContactForm = ({ reservationCode, onSaved, onCancel }: ContactFormP
   };
 
   return (
-    <form className={styles.changeForm} onSubmit={submit}>
+    <form className={panelStyles.form} onSubmit={submit}>
       <SelectField
         ref={resultRef}
         label={t('managedOrders.contacts.result')}
@@ -70,7 +69,7 @@ export const ContactForm = ({ reservationCode, onSaved, onCancel }: ContactFormP
         onChange={(event) => setNote(event.target.value)}
       />
       {register.isError && <Alert variant="error">{t('managedOrders.contacts.error')}</Alert>}
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={register.isPending} disabled={!result}>
           {t('managedOrders.contacts.save')}
         </Button>

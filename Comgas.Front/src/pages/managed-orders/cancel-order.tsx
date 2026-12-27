@@ -3,12 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { PanelSection, panelStyles } from 'components/panel';
 import { TextareaField } from 'components/textarea-field';
 import type { ManagedOrder } from 'interfaces/managed-orders';
 import { ApiError } from 'libs/api/api-error';
 import { useCancelOrder } from 'queries/managed-orders';
-
-import styles from './managed-orders.module.css';
 
 /** El límite de la API. */
 const REASON_MAX_LENGTH = 500;
@@ -27,7 +26,7 @@ export const CancelOrder = ({ order }: { order: ManagedOrder }) => {
 
   if (!isOpen) {
     return (
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button variant="ghost" onClick={() => setIsOpen(true)}>
           {t('managedOrders.cancelOrder.open')}
         </Button>
@@ -36,9 +35,8 @@ export const CancelOrder = ({ order }: { order: ManagedOrder }) => {
   }
 
   return (
-    <section className={styles.card} aria-labelledby="cancel-order">
-      <h2 id="cancel-order">{t('managedOrders.cancelOrder.title')}</h2>
-      <form className={styles.changeForm} onSubmit={submit}>
+    <PanelSection title={t('managedOrders.cancelOrder.title')}>
+      <form className={panelStyles.form} onSubmit={submit}>
         <p>{t(`managedOrders.cancelOrder.${order.paidAt ? 'textPaid' : 'text'}`)}</p>
         <TextareaField
           label={t('managedOrders.cancelOrder.reason')}
@@ -58,7 +56,7 @@ export const CancelOrder = ({ order }: { order: ManagedOrder }) => {
             )}
           </Alert>
         )}
-        <div className={styles.actions}>
+        <div className={panelStyles.actions}>
           <Button type="submit" isLoading={cancel.isPending} disabled={!reason.trim()}>
             {t('managedOrders.cancelOrder.confirm')}
           </Button>
@@ -67,6 +65,6 @@ export const CancelOrder = ({ order }: { order: ManagedOrder }) => {
           </Button>
         </div>
       </form>
-    </section>
+    </PanelSection>
   );
 };

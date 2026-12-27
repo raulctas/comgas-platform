@@ -59,8 +59,8 @@ test.describe('quién recoge', () => {
     await card.getByRole('button', { name: 'Guardar' }).click();
     await expect(card).toContainText('+5357654321');
 
-    await card.getByRole('button', { name: /Borrar/ }).click();
-    await card.getByRole('button', { name: 'Sí, borrar' }).click();
+    await card.getByRole('button', { name: /Eliminar/ }).click();
+    await card.getByRole('button', { name: 'Sí, eliminar' }).click();
     await expect(card).toHaveCount(0);
   });
 

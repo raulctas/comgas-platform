@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { panelStyles } from 'components/panel';
 import { routes } from 'constants/routes';
 import type { ManagedOrder } from 'interfaces/managed-orders';
 import { formatDateTime, phoneHref } from 'libs/format';
@@ -28,7 +29,7 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
     <div className={styles.data}>
       <div className={styles.dataMain}>
         <h3>{t('managedOrders.detail.holder')}</h3>
-        <dl className={styles.compact}>
+        <dl className={panelStyles.data}>
           <Row label={t('managedOrders.detail.name')} value={holder.fullName} />
           <Row
             label={t('managedOrders.detail.phone')}
@@ -52,7 +53,7 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
       </div>
       <div>
         <h3>{t('managedOrders.detail.pickup')}</h3>
-        <dl className={styles.compact}>
+        <dl className={panelStyles.data}>
           {messenger && (
             <>
               <Row label={t('managedOrders.detail.messenger')} value={messenger.fullName} />
@@ -95,7 +96,7 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
       </div>
       <div>
         <h3>{t('managedOrders.detail.payer')}</h3>
-        <dl className={styles.compact}>
+        <dl className={panelStyles.data}>
           <Row label={t('managedOrders.detail.name')} value={payer.fullName} />
           <Row
             label={t('managedOrders.detail.phone')}

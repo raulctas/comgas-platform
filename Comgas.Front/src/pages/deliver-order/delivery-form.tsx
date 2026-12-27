@@ -11,6 +11,7 @@ import {
   hasCylinderErrors,
   toDeliveredCylinder,
 } from 'components/cylinder-fields';
+import { PanelSection, panelStyles } from 'components/panel';
 import type { ManagedOrder, PickupVerification } from 'interfaces/managed-orders';
 import { ApiError } from 'libs/api/api-error';
 import { type PickupCredentials, useDeliverOrder } from 'queries/managed-orders';
@@ -96,7 +97,7 @@ export const DeliveryForm = ({
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
       {order.isTest && <Alert variant="warning">{t('managedOrders.test.notice')}</Alert>}
-      <section className={styles.card}>
+      <section className={panelStyles.section}>
         <CollectorSection
           order={order}
           value={collector}
@@ -114,9 +115,8 @@ export const DeliveryForm = ({
       </section>
 
       {cylinders.length > 0 && (
-        <section className={styles.card} aria-labelledby="deliver-cylinders">
-          <h2 id="deliver-cylinders">{t('deliverOrder.cylinders')}</h2>
-          <p>{t('deliverOrder.cylindersHint')}</p>
+        <PanelSection title={t('deliverOrder.cylinders')}>
+          <p className={panelStyles.meta}>{t('deliverOrder.cylindersHint')}</p>
           {cylinders.map((cylinder, index) => (
             // La lista no cambia de tamaño ni de orden.
             <fieldset key={index} className={styles.cylinder}>
@@ -128,13 +128,14 @@ export const DeliveryForm = ({
               />
             </fieldset>
           ))}
-        </section>
+        </PanelSection>
       )}
 
       {cylindersToReturn > 0 && (
-        <section className={styles.card} aria-labelledby="deliver-returned">
-          <h2 id="deliver-returned">{t('deliverOrder.returned')}</h2>
-          <p>{t('deliverOrder.returnedHint', { count: cylindersToReturn })}</p>
+        <PanelSection title={t('deliverOrder.returned')}>
+          <p className={panelStyles.meta}>
+            {t('deliverOrder.returnedHint', { count: cylindersToReturn })}
+          </p>
           {showErrors && isReturnedWrong && (
             <Alert variant="error">
               {t('deliverOrder.errors.returned', { count: cylindersToReturn })}
@@ -154,10 +155,10 @@ export const DeliveryForm = ({
               }
             />
           ))}
-        </section>
+        </PanelSection>
       )}
 
-      <section className={styles.card}>
+      <section className={panelStyles.section}>
         <p>{t('deliverOrder.reminder')}</p>
         <CheckboxField
           label={t(cylinders.length > 0 ? 'deliverOrder.checks' : 'deliverOrder.checksId')}
@@ -173,11 +174,11 @@ export const DeliveryForm = ({
             })}
           </Alert>
         )}
-        <div className={styles.actions}>
-          <Button type="submit" size="lg" isLoading={deliver.isPending}>
+        <div className={panelStyles.actions}>
+          <Button type="submit" isLoading={deliver.isPending}>
             {t('deliverOrder.confirm')}
           </Button>
-          <Button variant="ghost" size="lg" disabled={deliver.isPending} onClick={onCancel}>
+          <Button variant="ghost" disabled={deliver.isPending} onClick={onCancel}>
             {t('deliverOrder.cancel')}
           </Button>
         </div>

@@ -106,7 +106,7 @@ describe('ManagedProducts', () => {
     expect(await log.findByText(/de 35.US\$ a 39.US\$/)).toBeInTheDocument();
     expect(log.getByText(/dejó de venderse/)).toBeInTheDocument();
     expect(log.getByText(/volvió a venderse/)).toBeInTheDocument();
-    expect(log.getAllByText(/22 dic 2026.* · Una Administradora/)).toHaveLength(2);
+    expect(log.getAllByText(/· Una Administradora$/)).toHaveLength(2);
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -186,7 +186,7 @@ describe('ManagedProducts', () => {
 
   it.each([
     [409, /Otra persona cambió este producto antes/],
-    [500, /No se ha podido guardar/],
+    [500, /No hemos podido guardar/],
   ])('avisa si no se guarda (%i)', async (status, text) => {
     const user = userEvent.setup();
     mockApi();
@@ -234,7 +234,7 @@ describe('ManagedProducts', () => {
     await user.clear(screen.getByRole('textbox', { name: /^Precio/ }));
     await user.type(screen.getByRole('textbox', { name: /^Precio/ }), '8,50');
     await user.click(submit);
-    expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido guardar/)).toBeInTheDocument();
     post.mockResolvedValue({ data: {} });
     await user.click(submit);
 
@@ -286,7 +286,7 @@ describe('ManagedProducts', () => {
     expect(remove).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', ask));
     await user.click(screen.getByRole('button', { name: 'Eliminar' }));
-    expect(await screen.findByText(/No se ha podido guardar/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido guardar/)).toBeInTheDocument();
     remove.mockImplementation(async () => {
       products.shift();
       return { data: undefined };
@@ -305,7 +305,7 @@ describe('ManagedProducts', () => {
       },
     });
     renderPage();
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se han podido cargar');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No hemos podido cargar');
   });
 
   it('un gestor no entra: va a su inicio', async () => {

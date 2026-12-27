@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, ButtonLink } from 'components/button';
+import { panelStyles } from 'components/panel';
 import type { ManagedOrderSummary, OrderTargetStatus } from 'interfaces/managed-orders';
 import { phoneHref } from 'libs/format';
 
@@ -68,7 +69,7 @@ export const OrderActions = ({
     );
   }
   return (
-    <div className={`${styles.actions} ${styles.quickActions}`}>
+    <div className={`${panelStyles.actions} ${styles.quickActions}`}>
       <StatusButtons order={order} onChoose={start} labelFor={label} />
       <ButtonLink
         to={phoneHref(order.pickupPhone)}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 import { TextareaField } from 'components/textarea-field';
 import type {
   ManagedOrder,
@@ -11,8 +12,6 @@ import type {
 } from 'interfaces/managed-orders';
 import { ApiError } from 'libs/api/api-error';
 import { useChangeOrderStatus } from 'queries/managed-orders';
-
-import styles from './managed-orders.module.css';
 
 /** El límite de la API. */
 const NOTE_MAX_LENGTH = 500;
@@ -91,7 +90,7 @@ export const ConfirmStatusForm = ({
   };
 
   return (
-    <form className={styles.changeForm} onSubmit={submit}>
+    <form className={panelStyles.form} onSubmit={submit}>
       {hasFailed && <Alert variant="error">{t('managedOrders.changeStatus.error')}</Alert>}
       <p>
         {t('managedOrders.changeStatus.confirmText', {
@@ -108,7 +107,7 @@ export const ConfirmStatusForm = ({
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />
-      <div className={styles.actions}>
+      <div className={panelStyles.actions}>
         <Button type="submit" isLoading={change.isPending} disabled={needsNote && !note.trim()}>
           {t('managedOrders.changeStatus.confirm')}
         </Button>
@@ -146,7 +145,7 @@ export const ChangeStatusForm = ({ order, onChanged, onConflict }: ChangeStatusP
       }}
     />
   ) : (
-    <div className={styles.actions}>
+    <div className={panelStyles.actions}>
       <StatusButtons order={order} onChoose={setChosen} />
     </div>
   );

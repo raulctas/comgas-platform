@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
+import { panelStyles } from 'components/panel';
 import type { LocalizedText, Money } from 'interfaces/catalog';
 import { formatMoney, localized } from 'libs/format';
-
-import styles from './order-lines-table.module.css';
 
 interface OrderLinesTableProps {
   lines: {
@@ -21,7 +20,7 @@ export const OrderLinesTable = ({ lines, total }: OrderLinesTableProps) => {
   const { t, i18n } = useTranslation();
 
   return (
-    <table className={styles.table}>
+    <table className={panelStyles.table}>
       <thead>
         <tr>
           <th scope="col">{t('managedOrders.detail.product')}</th>
@@ -33,7 +32,7 @@ export const OrderLinesTable = ({ lines, total }: OrderLinesTableProps) => {
       <tbody>
         {lines.map((line) => (
           <tr key={line.slug}>
-            <td>{localized(line.name, i18n.language)}</td>
+            <th scope="row">{localized(line.name, i18n.language)}</th>
             <td>{line.quantity}</td>
             <td>{formatMoney(line.unitPrice, i18n.language)}</td>
             <td>{formatMoney(line.lineTotal, i18n.language)}</td>

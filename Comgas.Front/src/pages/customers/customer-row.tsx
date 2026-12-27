@@ -2,20 +2,21 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { type BadgeTone, Badge, PanelItem, panelStyles } from 'components/panel';
 import { routes } from 'constants/routes';
 import type { AccountAction, Customer, CustomerContract, CustomerStatus } from 'interfaces/people';
 import { phoneHref } from 'libs/format';
 import { AccountActions } from 'pages/people';
 
-import styles from '../managed-orders/managed-orders.module.css';
 import { CustomerForm } from './customer-form';
+import styles from './customers.module.css';
 
-const STATUS_STYLES: Record<CustomerStatus, string> = {
-  Active: styles.ready,
-  Unconfirmed: styles.pending,
-  Invited: styles.active,
-  Blocked: styles.problem,
-  WithoutAccount: styles.closed,
+const TONES: Record<CustomerStatus, BadgeTone> = {
+  Active: 'success',
+  Unconfirmed: 'warning',
+  Invited: 'info',
+  Blocked: 'error',
+  WithoutAccount: 'neutral',
 };
 
 const ACTIONS: Record<CustomerStatus, AccountAction[]> = {
@@ -80,16 +81,16 @@ export const CustomerRow = ({
   const { status, fullName: name } = customer;
 
   return (
-    <li className={`${styles.row} ${styles.product}`}>
-      <div className={styles.person}>
-        <div className={styles.rowMain}>
-          <strong className={styles.holder}>{name}</strong>
-          <span className={styles.contact}>
+    <PanelItem
+      title={name}
+      details={
+        <>
+          <span className={panelStyles.links}>
             {customer.phone && <a href={phoneHref(customer.phone)}>{customer.phone}</a>}
             <a href={`mailto:${customer.email}`}>{customer.email}</a>
           </span>
           {customer.contracts.length > 0 ? (
-            <ul className={styles.contracts}>
+            <ul className={`${panelStyles.meta} ${styles.contracts}`}>
               {customer.contracts.map((contract) => (
                 <ContractLine
                   key={contract.contractNumber}
@@ -99,13 +100,12 @@ export const CustomerRow = ({
               ))}
             </ul>
           ) : (
-            <span className={styles.muted}>{t('customers.noContract')}</span>
+            <span className={panelStyles.meta}>{t('customers.noContract')}</span>
           )}
-        </div>
-        <span className={`${styles.status} ${STATUS_STYLES[status]}`}>
-          {t(`customers.status.${status}`)}
-        </span>
-      </div>
+        </>
+      }
+      aside={<Badge tone={TONES[status]}>{t(`customers.status.${status}`)}</Badge>}
+    >
       {canManage &&
         status !== 'WithoutAccount' &&
         (isEditing ? (
@@ -131,6 +131,6 @@ export const CustomerRow = ({
             onDone={(action) => onNotice(t(`people.done.${action}`, { name }))}
           />
         ))}
-    </li>
+    </PanelItem>
   );
 };

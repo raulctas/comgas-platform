@@ -5,18 +5,24 @@ import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
-import { EmptyState } from 'components/empty-state';
 import { PageLoader } from 'components/page-loader';
+import {
+  Pager,
+  PanelCount,
+  PanelEmpty,
+  PanelFilters,
+  PanelPage,
+  PanelSection,
+  panelStyles,
+} from 'components/panel';
 import { SelectField } from 'components/select-field';
 import { usePageTitle } from 'hooks/use-page-title';
 import { CUSTOMER_STATUSES } from 'interfaces/people';
-import { Pager, StaffOnly } from 'pages/managed-orders';
-import { SearchFilters } from 'pages/people';
+import { StaffOnly } from 'pages/managed-orders';
 import { useCurrentUser } from 'queries/accounts';
 import { useOrderPickupPoints } from 'queries/managed-orders';
 import { useCustomers } from 'queries/people';
 
-import styles from '../managed-orders/managed-orders.module.css';
 import { CustomerForm } from './customer-form';
 import { CustomerRow } from './customer-row';
 
@@ -55,10 +61,11 @@ const CustomersList = () => {
   };
 
   return (
-    <div className={styles.page}>
-      <div className={styles.titleRow}>
-        <h1>{title}</h1>
-        {isAdministrator && !isAdding && (
+    <PanelPage
+      title={title}
+      action={
+        isAdministrator &&
+        !isAdding && (
           <Button
             iconStart={<UserPlus aria-hidden="true" />}
             onClick={() => {
@@ -68,11 +75,11 @@ const CustomersList = () => {
           >
             {t('customers.add')}
           </Button>
-        )}
-      </div>
+        )
+      }
+    >
       {isAdding && (
-        <section className={styles.card} aria-labelledby="new-customer">
-          <h2 id="new-customer">{t('customers.new')}</h2>
+        <PanelSection title={t('customers.new')}>
           <CustomerForm
             onClose={() => setIsAdding(false)}
             onSaved={(name) => {
@@ -80,19 +87,26 @@ const CustomersList = () => {
               setNotice(t('people.invited', { name }));
             }}
           />
-        </section>
+        </PanelSection>
       )}
-      <SearchFilters
-        label={t('customers.search')}
-        maxLength={SEARCH_MAX_LENGTH}
-        search={search}
-        status={status ?? ''}
-        statusOptions={CUSTOMER_STATUSES.map((value) => ({
-          value,
-          label: t(`customers.status.${value}`),
-        }))}
-        onChange={goTo}
+      <PanelFilters
+        search={{
+          label: t('customers.search'),
+          value: search,
+          maxLength: SEARCH_MAX_LENGTH,
+          onSearch: (text) => goTo({ search: text }),
+        }}
       >
+        <SelectField
+          label={t('managedOrders.filters.status')}
+          placeholder={t('managedOrders.filters.all')}
+          value={status ?? ''}
+          options={CUSTOMER_STATUSES.map((value) => ({
+            value,
+            label: t(`customers.status.${value}`),
+          }))}
+          onChange={(event) => goTo({ status: event.target.value })}
+        />
         {/* Un gestor solo ve los de sus puntos: con uno, no hay nada que filtrar. */}
         {(role !== 'Manager' || points.length > 1) && (
           <SelectField
@@ -103,29 +117,21 @@ const CustomersList = () => {
             onChange={(event) => goTo({ point: event.target.value })}
           />
         )}
-      </SearchFilters>
+      </PanelFilters>
       {notice && <Alert variant="success">{notice}</Alert>}
       {customers.isPending && <PageLoader label={t('customers.loading')} />}
       {customers.isError && <Alert variant="error">{t('customers.error')}</Alert>}
       {customers.data?.items.length === 0 && (
-        <EmptyState
+        <PanelEmpty
           icon={<Users />}
           title={t(isFiltered ? 'customers.notFound' : 'customers.empty')}
-          action={
-            isFiltered && (
-              <Button variant="outline" onClick={() => goTo({ search: '', status: '', point: '' })}>
-                {t('managedOrders.filters.clear')}
-              </Button>
-            )
-          }
+          onClear={isFiltered ? () => goTo({ search: '', status: '', point: '' }) : undefined}
         />
       )}
       {customers.data && customers.data.items.length > 0 && (
         <>
-          <p className={styles.count}>
-            {t('customers.count', { count: customers.data.totalCount })}
-          </p>
-          <ul className={styles.list}>
+          <PanelCount>{t('customers.count', { count: customers.data.totalCount })}</PanelCount>
+          <ul className={panelStyles.list}>
             {customers.data.items.map((customer) => (
               <CustomerRow
                 key={customer.customerId}
@@ -143,7 +149,7 @@ const CustomersList = () => {
           />
         </>
       )}
-    </div>
+    </PanelPage>
   );
 };
 

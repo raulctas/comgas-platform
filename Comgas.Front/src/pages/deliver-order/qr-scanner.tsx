@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { panelStyles } from 'components/panel';
 
 import styles from './deliver-order.module.css';
 
@@ -112,7 +113,7 @@ export const QrScanner = ({ onRead }: QrScannerProps) => {
             playsInline
             aria-label={t('deliverOrder.camera')}
           />
-          <p className={styles.lead}>{t('deliverOrder.scanning')}</p>
+          <p className={panelStyles.meta}>{t('deliverOrder.scanning')}</p>
           <Button
             variant="outline"
             iconStart={<CameraOff aria-hidden="true" />}
@@ -123,7 +124,6 @@ export const QrScanner = ({ onRead }: QrScannerProps) => {
         </>
       ) : (
         <Button
-          size="lg"
           iconStart={<Camera aria-hidden="true" />}
           onClick={() => {
             setError(null);

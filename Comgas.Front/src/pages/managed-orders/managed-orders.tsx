@@ -1,14 +1,19 @@
 import { useState } from 'react';
-import { Package, Search } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
-import { Button } from 'components/button';
-import { EmptyState } from 'components/empty-state';
 import { PageLoader } from 'components/page-loader';
+import {
+  Pager,
+  PanelCount,
+  PanelEmpty,
+  PanelFilters,
+  PanelPage,
+  panelStyles,
+} from 'components/panel';
 import { SelectField } from 'components/select-field';
-import { TextField } from 'components/text-field';
 import { usePageTitle } from 'hooks/use-page-title';
 import {
   type ManagedOrderSummary,
@@ -21,7 +26,6 @@ import { useManagedOrders, useOrderPickupPoints } from 'queries/managed-orders';
 import styles from './managed-orders.module.css';
 import { OrderActions } from './order-actions';
 import { OrderRow } from './order-row';
-import { Pager } from './pager';
 import { StaffOnly } from './staff-only';
 
 const TABS: OrdersTab[] = ['open', 'history'];
@@ -92,8 +96,7 @@ const OrdersList = () => {
   );
 
   return (
-    <div className={styles.page}>
-      <h1>{t('managedOrders.title')}</h1>
+    <PanelPage title={t('managedOrders.title')}>
       <div className={styles.tabs} role="tablist" aria-label={t('managedOrders.title')}>
         {TABS.map((item) => (
           <button
@@ -111,28 +114,14 @@ const OrdersList = () => {
         ))}
       </div>
 
-      <form
-        // Al limpiar los filtros o volver atrás, el campo muestra otra vez lo que dice la dirección.
-        key={search}
-        role="search"
-        className={styles.filters}
-        onSubmit={(event) => {
-          event.preventDefault();
-          goTo({ search: String(new FormData(event.currentTarget).get('search')).trim() });
+      <PanelFilters
+        search={{
+          label: t('managedOrders.filters.search'),
+          value: search,
+          maxLength: SEARCH_MAX_LENGTH,
+          onSearch: (text) => goTo({ search: text }),
         }}
       >
-        <div className={styles.search}>
-          <TextField
-            label={t('managedOrders.filters.search')}
-            type="search"
-            name="search"
-            maxLength={SEARCH_MAX_LENGTH}
-            defaultValue={search}
-          />
-          <Button type="submit" variant="outline" iconStart={<Search aria-hidden="true" />}>
-            {t('managedOrders.filters.submit')}
-          </Button>
-        </div>
         <SelectField
           label={t('managedOrders.filters.status')}
           placeholder={t('managedOrders.filters.all')}
@@ -163,35 +152,29 @@ const OrdersList = () => {
             onChange={(event) => goTo({ point: event.target.value })}
           />
         )}
-      </form>
+      </PanelFilters>
 
       {notice && <Alert variant={notice.variant}>{notice.text}</Alert>}
 
-      <div id="orders-panel" role="tabpanel" aria-labelledby={`orders-tab-${tab}`}>
+      <div
+        id="orders-panel"
+        role="tabpanel"
+        aria-labelledby={`orders-tab-${tab}`}
+        className={styles.panel}
+      >
         {orders.isPending && <PageLoader label={t('managedOrders.loading')} />}
         {orders.isError && <Alert variant="error">{t('managedOrders.error')}</Alert>}
         {orders.data && orders.data.items.length === 0 && (
-          <EmptyState
+          <PanelEmpty
             icon={<Package />}
             title={t(`managedOrders.empty.${isFiltered ? 'filtered' : tab}`)}
-            action={
-              isFiltered && (
-                <Button
-                  variant="outline"
-                  onClick={() => goTo({ filter: '', search: '', point: '' })}
-                >
-                  {t('managedOrders.filters.clear')}
-                </Button>
-              )
-            }
+            onClear={isFiltered ? () => goTo({ filter: '', search: '', point: '' }) : undefined}
           />
         )}
         {orders.data && orders.data.items.length > 0 && (
           <>
-            <p className={styles.count}>
-              {t('managedOrders.count', { count: orders.data.totalCount })}
-            </p>
-            <ul className={styles.list}>
+            <PanelCount>{t('managedOrders.count', { count: orders.data.totalCount })}</PanelCount>
+            <ul className={panelStyles.list}>
               {orders.data.items.map((order) => (
                 <li key={order.reservationCode}>
                   <OrderRow
@@ -209,7 +192,7 @@ const OrdersList = () => {
           </>
         )}
       </div>
-    </div>
+    </PanelPage>
   );
 };
 
