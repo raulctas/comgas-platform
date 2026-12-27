@@ -64,6 +64,7 @@ const ADMINISTRATIVE_DIRECTOR: AccountMenuGroup[] = [
 const MANAGER: AccountMenuGroup[] = [
   STAFF_ORDERS,
   { key: 'customers', items: [{ labelKey: 'myCustomers', to: routes.accountCustomers }] },
+  { key: 'catalog', items: [{ labelKey: 'myPickupPoints', to: routes.accountPickupPoints }] },
   ACCOUNT,
 ];
 

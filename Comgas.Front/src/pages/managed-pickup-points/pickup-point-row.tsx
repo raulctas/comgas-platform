@@ -11,8 +11,14 @@ import { useUpdatePickupPoint } from 'queries/managed-pickup-points';
 
 import styles from '../managed-orders/managed-orders.module.css';
 
-/** Un punto con sus datos; desde aquí se edita, se cierra y se vuelve a abrir. */
-export const PickupPointRow = ({ point }: { point: ManagedPickupPoint }) => {
+/** Un punto con sus datos; desde aquí se ven sus pedidos y, salvo un gestor, se edita, se cierra y se vuelve a abrir. */
+export const PickupPointRow = ({
+  point,
+  isReadOnly,
+}: {
+  point: ManagedPickupPoint;
+  isReadOnly: boolean;
+}) => {
   const { t, i18n } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);
   const update = useUpdatePickupPoint(point.id);
@@ -36,6 +42,7 @@ export const PickupPointRow = ({ point }: { point: ManagedPickupPoint }) => {
             {point.municipalityName}, {point.provinceName}
           </span>
           <span>{point.address}</span>
+          {point.directions && <span>{point.directions}</span>}
           {point.phone && <span>{point.phone}</span>}
           <span className={styles.muted}>
             {formatOpeningHours(point.openingHours, i18n.language)
@@ -103,22 +110,33 @@ export const PickupPointRow = ({ point }: { point: ManagedPickupPoint }) => {
       ) : (
         <div className={styles.actions}>
           <ButtonLink
-            variant="outline"
-            to={routes.accountPickupPoint(point.id)}
-            aria-label={t('managedPoints.editOf', { name: point.name })}
+            variant={isReadOnly ? 'outline' : 'ghost'}
+            to={`${routes.accountOrders}?point=${point.id}`}
+            aria-label={t('managedPoints.ordersOf', { name: point.name })}
           >
-            {t('managedPoints.edit')}
+            {t('managedPoints.orders')}
           </ButtonLink>
-          <Button
-            variant="ghost"
-            aria-label={t(`managedPoints.${action}Of`, { name: point.name })}
-            onClick={() => {
-              update.reset();
-              setIsConfirming(true);
-            }}
-          >
-            {t(`managedPoints.${action}`)}
-          </Button>
+          {!isReadOnly && (
+            <>
+              <ButtonLink
+                variant="outline"
+                to={routes.accountPickupPoint(point.id)}
+                aria-label={t('managedPoints.editOf', { name: point.name })}
+              >
+                {t('managedPoints.edit')}
+              </ButtonLink>
+              <Button
+                variant="ghost"
+                aria-label={t(`managedPoints.${action}Of`, { name: point.name })}
+                onClick={() => {
+                  update.reset();
+                  setIsConfirming(true);
+                }}
+              >
+                {t(`managedPoints.${action}`)}
+              </Button>
+            </>
+          )}
         </div>
       )}
     </li>

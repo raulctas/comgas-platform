@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Serialization;
+using Comgas.Application.Business.Orders.Management;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Exceptions;
 using Comgas.BuildingBlocks.Domain.Persistence;
@@ -11,7 +12,7 @@ using Comgas.Domain.Products;
 
 namespace Comgas.Application.Business.Catalog.Management;
 
-/// <summary>GET ~/management/pickup-points: todos los puntos, también los cerrados, por orden.</summary>
+/// <summary>GET ~/management/pickup-points: los puntos que ve quien pregunta, también los cerrados, por orden.</summary>
 public sealed record GetManagedPickupPointsQuery : Query<IReadOnlyList<ManagedPickupPointDto>>;
 
 /// <summary>
@@ -120,11 +121,11 @@ public sealed record UpdatePickupPointCommand : PickupPointForm
     public int? RowVersion { get; init; }
 }
 
-public sealed class GetManagedPickupPointsQueryHandler(ICatalogReadRepository catalog)
+public sealed class GetManagedPickupPointsQueryHandler(ICatalogReadRepository catalog, ManagedOrderAccess access)
     : QueryHandler<GetManagedPickupPointsQuery, IReadOnlyList<ManagedPickupPointDto>>
 {
-    public override Task<IReadOnlyList<ManagedPickupPointDto>> Handle(GetManagedPickupPointsQuery query, CancellationToken cancellationToken) =>
-        catalog.GetManagedPickupPoints(null, cancellationToken);
+    public override async Task<IReadOnlyList<ManagedPickupPointDto>> Handle(GetManagedPickupPointsQuery query, CancellationToken cancellationToken) =>
+        await catalog.GetManagedPickupPoints(await access.GetPickupPointLimit(cancellationToken), cancellationToken);
 }
 
 public sealed class CreatePickupPointCommandHandler(
@@ -144,7 +145,7 @@ public sealed class CreatePickupPointCommandHandler(
         var point = PickupPoint.Create(await FreeCode(location!, cancellationToken), municipality, data);
         points.Insert(point);
         await UnitOfWork.CommitAsync(cancellationToken);
-        return (await catalog.GetManagedPickupPoints(point.Id, cancellationToken))[0];
+        return (await catalog.GetManagedPickupPoints([point.Id], cancellationToken))[0];
     }
 
     /// <summary>Provincia y municipio en tres letras (CIE-CRU); si ya existe, con un número (CIE-CRU-2).</summary>
@@ -192,7 +193,7 @@ public sealed class UpdatePickupPointCommandHandler(
 
         points.MarkChanged(point);
         await UnitOfWork.CommitAsync(cancellationToken);
-        return (await catalog.GetManagedPickupPoints(point.Id, cancellationToken))[0];
+        return (await catalog.GetManagedPickupPoints([point.Id], cancellationToken))[0];
     }
 }
 

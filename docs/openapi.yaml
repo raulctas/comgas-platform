@@ -714,11 +714,11 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getOrderPickupPoints
-      description: 'Rol: Manager, Administrator o AdministrativeDirector. Un gestor solo ve los de sus puntos. Los puntos con algún pedido, también los cerrados, para filtrar el listado.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Para filtrar el listado: los puntos con algún pedido, también los cerrados; para un gestor, todos los suyos.'
       security: [session: []]
       responses:
         '200':
-          description: Puntos con pedidos, por nombre
+          description: Los puntos, por nombre
           content:
             application/json:
               schema:
@@ -1436,11 +1436,11 @@ paths:
     get:
       tags: [Administration]
       operationId: getManagedPickupPoints
-      description: 'Rol: Administrator. Todos, también los cerrados.'
+      description: 'Rol: Manager (solo los suyos) o Administrator. También los cerrados.'
       security: [session: []]
       responses:
         '200':
-          description: Todos los puntos
+          description: Los puntos
           content:
             application/json:
               schema:

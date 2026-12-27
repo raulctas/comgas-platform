@@ -99,8 +99,9 @@ public sealed class TestManagedPickupPointsApi
         foreach (var path in new[] { "management/pickup-points", "management/municipalities" })
         {
             Assert.AreEqual(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(Relative(path))).StatusCode);
-            Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.GetAsync(Relative(path))).StatusCode);
         }
+
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await manager.GetAsync(Relative("management/municipalities"))).StatusCode);
 
         async Task<HttpStatusCode> Coverage(HttpClient client, Guid id, object body) =>
             (await client.PutAsJsonAsync(Relative($"management/municipalities/{id}/coverage"), body)).StatusCode;

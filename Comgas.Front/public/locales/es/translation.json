@@ -1189,6 +1189,7 @@
       "complaints": "Quejas y sugerencias",
       "dashboard": "Inicio",
       "myCustomers": "Mis clientes",
+      "myPickupPoints": "Mis puntos de entrega",
       "allCustomers": "Clientes",
       "managers": "Equipo",
       "products": "Productos y precios",
@@ -1707,6 +1708,11 @@
     }
   },
   "managedPoints": {
+    "ownTitle": "Mis puntos de entrega",
+    "ownLead": "Aquí ves los puntos que llevas. Si algún dato no es correcto, avisa a un administrador para que lo cambie.",
+    "ownEmpty": "Todavía no tienes ningún punto de entrega. Un administrador te lo tiene que asignar.",
+    "orders": "Ver sus pedidos",
+    "ordersOf": "Ver los pedidos de {{name}}",
     "title": "Puntos de entrega",
     "lead": "Los cambios se ven en la web en unos minutos.",
     "add": "Añadir un punto",

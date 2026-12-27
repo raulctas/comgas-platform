@@ -338,7 +338,29 @@ describe('ManagedPickupPoints', () => {
     expect(await screen.findByRole('combobox', { name: /Municipio/ })).toHaveValue('m-1');
   });
 
-  it('un gestor no entra: va a su inicio', async () => {
+  it('un gestor ve los suyos y sus pedidos, sin poder cambiarlos', async () => {
+    mockApi({ role: 'Manager' });
+    const { container } = renderPage();
+    expect(await screen.findByRole('heading', { name: 'Mis puntos de entrega' })).toBeVisible();
+    expect(
+      await screen.findByRole('link', { name: 'Ver los pedidos de COMGAS Lajas' }),
+    ).toHaveAttribute('href', '/account/orders?point=pp-1');
+    expect(screen.getByText('COMGAS Boyeros')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Editar|Añadir/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('avisa al gestor que todavía no tiene puntos', async () => {
+    mockApi({ role: 'Manager', points: () => [] });
+    renderPage();
+    expect(
+      await screen.findByText(/Todavía no tienes ningún punto de entrega/),
+    ).toBeInTheDocument();
+  });
+
+  it('un gestor no entra en la ficha: va a su inicio', async () => {
     const get = mockApi({ role: 'Manager' });
     renderPage('/account/pickup-points/new');
     expect(await screen.findByText('Inicio del gestor')).toBeInTheDocument();
