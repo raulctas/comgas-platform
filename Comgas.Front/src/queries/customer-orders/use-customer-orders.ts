@@ -18,6 +18,7 @@ export interface CustomerOrderSummary {
   pickupFullName: string;
   total: Money;
   itemsQuantity: number;
+  lines: { name: LocalizedText; quantity: number }[];
 }
 
 export interface CustomerOrderPage {
@@ -84,6 +85,7 @@ const toCustomerOrderPage = (dto: Schemas['OrderSummaryPage']): CustomerOrderPag
     pickupFullName: item.pickupFullName,
     total: toMoney(item.total),
     itemsQuantity: item.itemsQuantity,
+    lines: item.lines.map(({ name, itemsQuantity }) => ({ name, quantity: itemsQuantity })),
   })),
 });
 

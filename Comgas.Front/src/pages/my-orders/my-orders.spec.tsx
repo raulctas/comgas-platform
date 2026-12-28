@@ -33,7 +33,11 @@ const summary = (code: string, status: string) => ({
   pickupPointName: 'COMGAS Cruces',
   pickupFullName: 'Yamila Rodríguez López',
   total: { amount: 15, currencyId: 'USD' },
-  itemsQuantity: 2,
+  itemsQuantity: 3,
+  lines: [
+    { name: { es: 'Recarga de 10 kg', en: '10 kg refill' }, itemsQuantity: 2 },
+    { name: { es: 'Módulo de instalación', en: 'Installation module' }, itemsQuantity: 1 },
+  ],
 });
 
 const page = (items: unknown[], totalPages = 1) => ({
@@ -141,17 +145,21 @@ describe('MyOrders', () => {
     );
     const { container } = renderAt('/account/my-orders');
 
-    const pending = await screen.findByRole('region', { name: 'Pedidos pendientes' });
-    const row = within(pending).getByRole('link', { name: /ABCDEFGHJK/ });
+    const tab = await screen.findByRole('tab', { name: 'Pedidos pendientes (1)' });
+    expect(tab).toHaveAttribute('aria-selected', 'true');
+    const row = screen.getByRole('link', { name: /ABCDEFGHJK/ });
     expect(row).toHaveAttribute('href', '/account/my-orders/ABCDEFGHJK');
     expect(row).toHaveTextContent('COMGAS Cruces · Recoge Yamila Rodríguez López');
     expect(row).not.toHaveTextContent('CG-2027');
-    expect(row).toHaveTextContent('2 artículos');
+    expect(row).toHaveTextContent('2 × Recarga de 10 kg, 1 × Módulo de instalación');
     expect(row).toHaveTextContent('Pendiente de pago');
-    expect(within(pending).getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(await axe(container)).toHaveNoViolations();
 
-    const history = screen.getByRole('region', { name: 'Historial de pedidos' });
-    expect(within(history).getAllByRole('listitem')).toHaveLength(2);
+    await userEvent.click(screen.getByRole('tab', { name: 'Historial de pedidos (2)' }));
+    const history = within(screen.getByRole('tabpanel', { name: 'Historial de pedidos (2)' }));
+    expect(history.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.queryByRole('link', { name: /ABCDEFGHJK/ })).not.toBeInTheDocument();
     // Solo se repite lo entregado.
     const repeat = screen.getAllByRole('link', { name: /Repetir el pedido/ });
     expect(repeat).toHaveLength(1);
@@ -162,33 +170,36 @@ describe('MyOrders', () => {
         params: { pageIndex: 0, pageSize: 20, isClosed, oldestFirst: true },
       }),
     );
-    expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('cada listado pasa de página por su cuenta', async () => {
-    const get = mockLists(
-      page([summary('AAA', 'Paid')], 2),
-      page([summary('BBB', 'Delivered')], 2),
-    );
-    renderAt('/account/my-orders?page=1');
+  it('pasa de página, y al cambiar de pestaña empieza por la primera', async () => {
+    const get = mockApi(customer, (_, config) => {
+      const { isClosed, pageIndex } = (
+        config as { params: { isClosed: boolean; pageIndex: number } }
+      ).params;
+      return { ...page([summary(isClosed ? 'BBB' : 'AAA', 'Paid')], 2), pageIndex };
+    });
+    renderAt('/account/my-orders?tab=history');
 
-    const history = await screen.findByRole('region', { name: 'Historial de pedidos' });
-    await userEvent.click(within(history).getByRole('button', { name: 'Siguiente' }));
-
+    await userEvent.click(await screen.findByRole('button', { name: 'Siguiente' }));
     await waitFor(() =>
       expect(get).toHaveBeenCalledWith('/orders', {
         params: { pageIndex: 1, pageSize: 20, isClosed: true, oldestFirst: true },
       }),
     );
-    const pending = screen.getByRole('region', { name: 'Pedidos pendientes' });
-    expect(within(pending).getByText(/Página 2 de 2/)).toBeInTheDocument();
+    expect(await screen.findByText(/Página 2 de 2/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('tab', { name: /Pedidos pendientes/ }));
+    expect(await screen.findByText(/Página 1 de 2/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /AAA/ })).toBeInTheDocument();
   });
 
-  it('si un listado está vacío, lo dice', async () => {
+  it('sin pendientes lo dice, y la otra pestaña enseña cuántos hay', async () => {
     mockLists(page([]), page([summary('BBB', 'Delivered')]));
     renderAt('/account/my-orders');
 
     expect(await screen.findByText('No tienes pedidos pendientes.')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Historial de pedidos (1)' })).toBeInTheDocument();
     expect(screen.queryByText('Todavía no has hecho ningún pedido.')).not.toBeInTheDocument();
   });
 

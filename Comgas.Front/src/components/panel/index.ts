@@ -7,4 +7,5 @@ export { Pager } from './pager';
 export { PanelPage } from './page';
 export { PanelSection } from './section';
 export { PanelStat, PanelStats } from './stats';
+export { PanelTabs } from './tabs';
 export { default as panelStyles } from './panel.module.css';

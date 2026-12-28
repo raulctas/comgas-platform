@@ -38,11 +38,11 @@ public sealed class CustomerOrderReadRepository(ComgasDbContext context) : ICust
             .Take(query.PageSize)
             .ToListAsync(cancellationToken);
         var orderIds = page.Select(row => row.Order.Id).ToList();
-        var quantities = await context.Set<OrderLine>().AsNoTracking()
+        var lines = (await context.Set<OrderLine>().AsNoTracking()
             .Where(line => orderIds.Contains(line.OrderId))
-            .GroupBy(line => line.OrderId)
-            .Select(group => new { OrderId = group.Key, Quantity = group.Sum(line => line.ItemsQuantity) })
-            .ToDictionaryAsync(item => item.OrderId, item => item.Quantity, cancellationToken);
+            .Select(line => new { line.OrderId, line.ProductName, line.ProductNameEnglish, line.ItemsQuantity })
+            .ToListAsync(cancellationToken))
+            .ToLookup(line => line.OrderId, line => new OrderSummaryLineDto(new LocalizedTextDto(line.ProductName, line.ProductNameEnglish), line.ItemsQuantity));
 
         var items = page.Select(row => new OrderSummaryDto(
             row.Order.ReservationCode.Value,
@@ -51,7 +51,8 @@ public sealed class CustomerOrderReadRepository(ComgasDbContext context) : ICust
             row.PointName,
             row.Order.Pickup.FullName,
             new MoneyDto(row.Order.Total.Amount, row.Order.Total.CurrencyId),
-            quantities.GetValueOrDefault(row.Order.Id))).ToList();
+            lines[row.Order.Id].Sum(line => line.ItemsQuantity),
+            [.. lines[row.Order.Id]])).ToList();
         return new PageDto<OrderSummaryDto>(query.PageIndex, query.PageSize, totalCount, items);
     }
 }

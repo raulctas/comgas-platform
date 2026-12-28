@@ -2723,7 +2723,7 @@ components:
         pickupPoint: {$ref: '#/components/schemas/PickupPointDto'}
     OrderSummaryDto:
       type: object
-      required: [reservationCode, createdAt, status, pickupPointName, pickupFullName, total, itemsQuantity]
+      required: [reservationCode, createdAt, status, pickupPointName, pickupFullName, total, itemsQuantity, lines]
       properties:
         reservationCode: {$ref: '#/components/schemas/ReservationCode'}
         createdAt: {type: string, format: date-time}
@@ -2732,6 +2732,15 @@ components:
         pickupFullName: {type: string}
         total: {$ref: '#/components/schemas/Money'}
         itemsQuantity: {type: integer}
+        lines:
+          type: array
+          description: Los productos, con el nombre que tenían al comprarlos
+          items:
+            type: object
+            required: [name, itemsQuantity]
+            properties:
+              name: {$ref: '#/components/schemas/LocalizedText'}
+              itemsQuantity: {type: integer, minimum: 1}
     OrderSummaryPage:
       allOf:
         - $ref: '#/components/schemas/PageBase'
