@@ -350,7 +350,7 @@ sudo comgas-api-release create-manager test <correo> "Nombre"
 **Sin cupo no se vende.** Cada producto sale como agotado en cada punto hasta que la gerencia comercial o un
 administrador dice en «Cupos de venta» cuántas unidades quedan. También ocurre con un producto o un punto nuevos.
 Cada pedido descuenta las suyas al hacerse y las devuelve si se cancela o nadie lo paga en 24 horas. Los pedidos
-de prueba no descuentan. En desarrollo se cargan 1000 de cada uno.
+de prueba no descuentan. En la compra se elige primero el punto y solo se ofrece lo que queda en él. En desarrollo se cargan 1000 de cada uno.
 
 Con 0 unidades se puede poner la fecha en que vuelve la venta. El cliente la ve con una disculpa en la compra y en
 «Puntos de entrega» hasta ese día. **La venta no se abre sola:** hay que volver a poner unidades.
@@ -362,12 +362,13 @@ antes y, si la última fecha es hoy, hasta el mismo momento, porque el día est�
 La gerencia comercial consulta además los pedidos, los clientes de cada punto y sus contratos, sin poder
 cambiarlos. Un cliente sale en todos los puntos donde tiene algún pedido.
 
-### Quejas y sugerencias
+### Consultas, quejas y sugerencias
 
-Las envía cualquiera desde la web, también sin cuenta (10 por hora desde la misma IP). Quien la envía recibe un correo
+Las consultas llegan desde «Contacto» y las demás, desde «Quejas y sugerencias». Las envía cualquiera desde la web, también sin cuenta (10 por hora desde la misma IP). Quien la envía recibe un correo
 con su número, y el equipo otro con todo lo que cuenta, en el buzón de `Complaints__NotificationAddress` (por defecto,
-`info@energycomgas.com`; vacío, no se avisa). Se ven en «Quejas y sugerencias», para la gerencia comercial y los
-administradores. **La respuesta se escribe por correo**, y después se marca allí como respondida.
+`info@energycomgas.com`; vacío, no se avisa). Se ven en «Mensajes», para la gerencia comercial y los
+administradores. **La respuesta se escribe por correo**, y después se marca allí como respondido.
+Las consultas no cuentan en el resumen por punto de entrega.
 
 ### Clientes: confirmar el correo a mano
 

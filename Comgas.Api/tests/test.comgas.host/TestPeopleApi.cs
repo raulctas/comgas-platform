@@ -238,7 +238,7 @@ public sealed class TestPeopleApi
         return placed.GetProperty("order").GetProperty("contract").GetProperty("contractNumber").GetString()!;
     }
 
-    private static async Task<HttpClient> SignedIn(ComgasApiFactory factory, string role)
+    internal static async Task<HttpClient> SignedIn(ComgasApiFactory factory, string role)
     {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true });
         using var signIn = await client.GetAsync(Relative($"probe/sign-in/{role}"));

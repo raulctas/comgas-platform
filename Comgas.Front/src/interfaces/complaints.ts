@@ -1,9 +1,11 @@
-export type ComplaintType = 'Complaint' | 'Suggestion';
+/** Contact: una consulta de la página de contacto. */
+export const COMPLAINT_TYPES = ['Contact', 'Complaint', 'Suggestion'] as const;
+export type ComplaintType = (typeof COMPLAINT_TYPES)[number];
 
 export const COMPLAINT_STATUSES = ['Open', 'Answered'] as const;
 export type ComplaintStatus = (typeof COMPLAINT_STATUSES)[number];
 
-/** Una queja o sugerencia, en el panel. */
+/** Una consulta, queja o sugerencia, en el panel. */
 export interface Complaint {
   id: string;
   trackingCode: string;

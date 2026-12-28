@@ -373,7 +373,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Customer. Pedidos hechos con la cuenta, del más reciente al más antiguo. */
+    /** @description Rol: Customer. Pedidos hechos con la cuenta, del más reciente al más antiguo salvo con oldestFirst. */
     get: operations['getOrdersByCustomer'];
     put?: never;
     /**
@@ -518,7 +518,7 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Queja o sugerencia, con o sin cuenta (10 por hora e IP)
+     * Consulta, queja o sugerencia, con o sin cuenta (10 por hora e IP)
      * @description Avisa por correo a quien la envía, con su número, y al buzón del equipo. Se responde por correo.
      */
     post: operations['submitComplaint'];
@@ -927,7 +927,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: AdministrativeDirector o Administrator. Cuántas ha habido de cada punto entre dos fechas. Solo los puntos que tienen alguna. */
+    /** @description Rol: AdministrativeDirector o Administrator. Cuántas quejas y sugerencias ha habido de cada punto entre dos fechas; las consultas no cuentan. Solo los puntos que tienen alguna. */
     get: operations['getComplaintStatistics'];
     put?: never;
     post?: never;
@@ -1464,8 +1464,11 @@ export interface components {
     ProductType: 'NewCylinderWithGas' | 'Refill' | 'InstallationModule';
     /** @enum {string} */
     ContractStatus: 'Active' | 'Suspended' | 'Terminated';
-    /** @enum {string} */
-    ComplaintType: 'Complaint' | 'Suggestion';
+    /**
+     * @description Contact: una consulta de la página de contacto
+     * @enum {string}
+     */
+    ComplaintType: 'Contact' | 'Complaint' | 'Suggestion';
     /** @enum {string} */
     ComplaintStatus: 'Open' | 'Answered';
     /** @enum {string} */
@@ -1838,6 +1841,11 @@ export interface components {
       availableProductIds: components['schemas']['Guid'][];
       /** @description De los que ofrece, los que ahora no se pueden comprar: su cupo se ha acabado o nadie lo ha puesto */
       soldOutProductIds: components['schemas']['Guid'][];
+      /** @description De los que se pueden comprar, los que tienen menos unidades de las que caben en un pedido (10) */
+      lastItems: {
+        productId: components['schemas']['Guid'];
+        itemsQuantity: number;
+      }[];
       /** @description De los agotados, los que tienen fecha de vuelta y no ha pasado */
       backOnSaleDates: {
         productId: components['schemas']['Guid'];
@@ -2027,8 +2035,7 @@ export interface components {
       items: components['schemas']['OrderSummaryDto'][];
     };
     SubmitComplaintCommand: {
-      /** @enum {string} */
-      type: 'Complaint' | 'Suggestion';
+      type: components['schemas']['ComplaintType'];
       /** @description Sin él, no es sobre un punto de entrega. */
       pickupPointId?: components['schemas']['Guid'] | null;
       reservationCode?: components['schemas']['ReservationCode'] | null;
@@ -3189,6 +3196,9 @@ export interface operations {
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
         status?: components['schemas']['OrderStatus'];
+        /** @description true: entregados, cancelados y devueltos; false: los demás; sin él, todos. */
+        isClosed?: boolean;
+        oldestFirst?: boolean;
       };
       header?: never;
       path?: never;
@@ -3422,7 +3432,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Queja o sugerencia recibida */
+      /** @description Mensaje recibido */
       201: {
         headers: {
           [name: string]: unknown;
@@ -4009,6 +4019,7 @@ export interface operations {
     parameters: {
       query?: {
         pickupPointId?: components['schemas']['Guid'];
+        type?: components['schemas']['ComplaintType'];
         status?: components['schemas']['ComplaintStatus'];
         /** @description Desde ese día (hora de Cuba); sin él, desde el principio */
         from?: string;
@@ -4023,7 +4034,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Página de quejas y sugerencias */
+      /** @description Página de consultas, quejas y sugerencias */
       200: {
         headers: {
           [name: string]: unknown;

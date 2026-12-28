@@ -181,11 +181,6 @@
   background-color: var(--color-secondary);
 }
 
-.pointDisabled {
-  background-color: var(--color-surface-alt);
-  cursor: not-allowed;
-}
-
 .pointBody {
   display: flex;
   flex-direction: column;

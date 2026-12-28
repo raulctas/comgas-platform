@@ -217,6 +217,7 @@ public sealed class CatalogReadRepository(ComgasDbContext context) : ICatalogRea
                 [.. hours.Where(day => day.PickupPointId == row.Id).Select(day => new OpeningHourDto(day.WeekDay, Time(day.OpensAt), Time(day.ClosesAt)))],
                 [.. products.Where(product => product.PickupPointId == row.Id).Select(product => product.ProductId)],
                 [.. products.Where(product => product.PickupPointId == row.Id && !onSale.Contains((row.Id, product.ProductId))).Select(product => product.ProductId)],
+                [.. quotas.Where(quota => quota.PickupPointId == row.Id && quota.AvailableQuantity is > 0 and < ContractPurchaseRules.MaxItemsPerLine).Select(quota => new ProductLastItemsDto(quota.ProductId, quota.AvailableQuantity))],
                 [.. quotas.Where(quota => quota.PickupPointId == row.Id && quota.AvailableQuantity == 0 && quota.BackOnSaleOn >= today).Select(quota => new ProductBackOnSaleDto(quota.ProductId, quota.BackOnSaleOn!.Value))],
                 row.Latitude,
                 row.Longitude))

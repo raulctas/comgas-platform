@@ -62,7 +62,7 @@ const ADMINISTRATIVE_DIRECTOR: AccountMenuGroup[] = [
     key: 'customers',
     items: [
       { labelKey: 'allCustomers', to: routes.accountCustomers },
-      { labelKey: 'complaints', to: routes.accountComplaints },
+      { labelKey: 'messages', to: routes.accountComplaints },
     ],
   },
   ACCOUNT,
@@ -84,7 +84,7 @@ const ADMINISTRATOR: AccountMenuGroup[] = [
     key: 'customers',
     items: [
       { labelKey: 'allCustomers', to: routes.accountCustomers },
-      { labelKey: 'complaints', to: routes.accountComplaints },
+      { labelKey: 'messages', to: routes.accountComplaints },
       { labelKey: 'managers', to: routes.accountManagers },
     ],
   },

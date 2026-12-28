@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
@@ -63,6 +63,7 @@ const detail = {
     openingHours: [],
     availableProductIds: [],
     soldOutProductIds: [],
+    lastItems: [],
     backOnSaleDates: [],
     isProvisional: false,
   },
@@ -127,27 +128,68 @@ const messenger = {
 describe('MyOrders', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('lista los pedidos de la cuenta, los más recientes primero, con enlace a su ficha', async () => {
-    const get = mockApi(customer, () => page([summary('ABCDEFGHJK', 'Placed')]));
+  /** Responde a cada listado con lo suyo. */
+  const mockLists = (pending: unknown, history: unknown) =>
+    mockApi(customer, (_, config) =>
+      (config as { params: { isClosed: boolean } }).params.isClosed ? history : pending,
+    );
+
+  it('separa los pendientes del historial, los más antiguos primero, con enlace a su ficha', async () => {
+    const get = mockLists(
+      page([summary('ABCDEFGHJK', 'Placed')]),
+      page([summary('BBB', 'Delivered'), summary('CCC', 'Cancelled')]),
+    );
     const { container } = renderAt('/account/my-orders');
 
-    const row = await screen.findByRole('link', { name: /ABCDEFGHJK/ });
+    const pending = await screen.findByRole('region', { name: 'Pedidos pendientes' });
+    const row = within(pending).getByRole('link', { name: /ABCDEFGHJK/ });
     expect(row).toHaveAttribute('href', '/account/my-orders/ABCDEFGHJK');
     expect(row).toHaveTextContent('COMGAS Cruces · Recoge Yamila Rodríguez López');
     expect(row).not.toHaveTextContent('CG-2027');
     expect(row).toHaveTextContent('2 artículos');
     expect(row).toHaveTextContent('Pendiente de pago');
-    expect(get).toHaveBeenCalledWith('/orders', { params: { pageIndex: 0, pageSize: 20 } });
+    expect(within(pending).getAllByRole('listitem')).toHaveLength(1);
+
+    const history = screen.getByRole('region', { name: 'Historial de pedidos' });
+    expect(within(history).getAllByRole('listitem')).toHaveLength(2);
+    // Solo se repite lo entregado.
+    const repeat = screen.getAllByRole('link', { name: /Repetir el pedido/ });
+    expect(repeat).toHaveLength(1);
+    expect(repeat[0]).toHaveAttribute('href', '/buy?repeat=BBB');
+
+    [false, true].forEach((isClosed) =>
+      expect(get).toHaveBeenCalledWith('/orders', {
+        params: { pageIndex: 0, pageSize: 20, isClosed, oldestFirst: true },
+      }),
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('un pedido entregado se puede repetir desde la lista', async () => {
-    mockApi(customer, () => page([summary('ABCDEFGHJK', 'Delivered'), summary('BBB', 'Paid')]));
+  it('cada listado pasa de página por su cuenta', async () => {
+    const get = mockLists(
+      page([summary('AAA', 'Paid')], 2),
+      page([summary('BBB', 'Delivered')], 2),
+    );
+    renderAt('/account/my-orders?page=1');
+
+    const history = await screen.findByRole('region', { name: 'Historial de pedidos' });
+    await userEvent.click(within(history).getByRole('button', { name: 'Siguiente' }));
+
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith('/orders', {
+        params: { pageIndex: 1, pageSize: 20, isClosed: true, oldestFirst: true },
+      }),
+    );
+    const pending = screen.getByRole('region', { name: 'Pedidos pendientes' });
+    expect(within(pending).getByText(/Página 2 de 2/)).toBeInTheDocument();
+  });
+
+  it('si un listado está vacío, lo dice', async () => {
+    mockLists(page([]), page([summary('BBB', 'Delivered')]));
     renderAt('/account/my-orders');
 
-    const links = await screen.findAllByRole('link', { name: /Repetir el pedido/ });
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute('href', '/buy?repeat=ABCDEFGHJK');
+    expect(await screen.findByText('No tienes pedidos pendientes.')).toBeInTheDocument();
+    expect(screen.queryByText('Todavía no has hecho ningún pedido.')).not.toBeInTheDocument();
   });
 
   it('sin pedidos invita a comprar', async () => {

@@ -21,7 +21,11 @@ public sealed record OpeningHourDto(WeekDay WeekDay, string OpensAt, string Clos
 /// <summary>Un producto agotado en un punto y el día que se prevé volver a venderlo allí.</summary>
 public sealed record ProductBackOnSaleDto(Guid ProductId, DateOnly BackOnSaleOn);
 
+/// <summary>Las últimas unidades de un producto en un punto: menos de las que caben en un pedido.</summary>
+public sealed record ProductLastItemsDto(Guid ProductId, int ItemsQuantity);
+
 /// <param name="SoldOutProductIds">De los que ofrece, los que ahora no se pueden comprar: su cupo se ha acabado o nadie lo ha puesto.</param>
+/// <param name="LastItems">De los que se pueden comprar, los que tienen menos unidades de las que caben en un pedido. De los demás no se dice cuántas quedan.</param>
 /// <param name="BackOnSaleDates">De los agotados, los que tienen fecha de vuelta y no ha pasado.</param>
 public sealed record PickupPointDto(
     Guid PickupPointId,
@@ -36,6 +40,7 @@ public sealed record PickupPointDto(
     IReadOnlyList<OpeningHourDto> OpeningHours,
     IReadOnlyList<Guid> AvailableProductIds,
     IReadOnlyList<Guid> SoldOutProductIds,
+    IReadOnlyList<ProductLastItemsDto> LastItems,
     IReadOnlyList<ProductBackOnSaleDto> BackOnSaleDates,
     decimal? Latitude,
     decimal? Longitude);

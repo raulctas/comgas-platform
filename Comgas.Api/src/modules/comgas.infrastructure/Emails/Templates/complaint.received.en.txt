@@ -2,6 +2,6 @@ subject: We have received your message ({trackingCode})
 ---
 Hello,
 
-We have received your complaint or suggestion with number **{trackingCode}**. We will review it and reply by email.
+We have received your message with number **{trackingCode}**. We will review it and reply by email.
 
 If you did not send it, you do not need to do anything.

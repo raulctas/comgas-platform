@@ -115,6 +115,7 @@ const points = ['Cruces', 'Trinidad'].map((name, index) => ({
   openingHours: [],
   availableProductIds: [],
   soldOutProductIds: [],
+  lastItems: [],
   backOnSaleDates: [],
 }));
 

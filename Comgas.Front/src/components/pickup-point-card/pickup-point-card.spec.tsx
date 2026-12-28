@@ -23,6 +23,7 @@ const point: PickupPoint = {
   ],
   productIds: [],
   soldOutProductIds: [],
+  lastItems: {},
   backOnSale: {},
   isProvisional: false,
 };

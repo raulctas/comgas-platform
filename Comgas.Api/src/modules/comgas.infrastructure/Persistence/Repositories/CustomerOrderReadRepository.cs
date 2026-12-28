@@ -24,9 +24,16 @@ public sealed class CustomerOrderReadRepository(ComgasDbContext context) : ICust
             rows = rows.Where(row => row.Order.Status == status);
         }
 
+        if (query.IsClosed is { } isClosed)
+        {
+            rows = rows.Where(row => PeopleReadRepository.ClosedStatuses.Contains(row.Order.Status) == isClosed);
+        }
+
         var totalCount = await rows.CountAsync(cancellationToken);
-        var page = await rows
-            .OrderByDescending(row => row.Order.CreatedAt)
+        var sorted = query.OldestFirst
+            ? rows.OrderBy(row => row.Order.CreatedAt).ThenBy(row => row.Order.Id)
+            : rows.OrderByDescending(row => row.Order.CreatedAt).ThenByDescending(row => row.Order.Id);
+        var page = await sorted
             .Skip(query.PageIndex * query.PageSize)
             .Take(query.PageSize)
             .ToListAsync(cancellationToken);

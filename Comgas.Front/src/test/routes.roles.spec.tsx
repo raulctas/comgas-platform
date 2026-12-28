@@ -115,7 +115,7 @@ describe('qué ve cada rol', () => {
       'Pedidos abiertos',
       'Historial de pedidos',
       'Clientes',
-      'Quejas y sugerencias',
+      'Mensajes',
       'Mis datos',
     ]);
   });

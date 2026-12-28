@@ -140,6 +140,24 @@ public sealed class TestOrdersApi
         var none = await Json(await client.GetAsync(new Uri("orders?status=Delivered", UriKind.Relative)), HttpStatusCode.OK);
         Assert.AreEqual(0, none.GetProperty("totalCount").GetInt32());
 
+        // Los dos listados de «Mis pedidos»: pendientes e historial, los más antiguos primero.
+        async Task<string?[]> Codes(string query) =>
+            [.. (await Json(await client.GetAsync(new Uri($"orders?{query}", UriKind.Relative)), HttpStatusCode.OK))
+                .GetProperty("items").EnumerateArray().Select(item => item.GetProperty("reservationCode").GetString())];
+        var firstCode = first.GetProperty("reservationCode").GetString();
+        CollectionAssert.AreEqual(new[] { firstCode, code }, await Codes("isClosed=false&oldestFirst=true"));
+        Assert.AreEqual(0, (await Codes("isClosed=true")).Length);
+        using (var admin = await TestPeopleApi.SignedIn(Factory, "Administrator"))
+        {
+            await ComgasApiFactory.RefreshToken(admin);
+            var managed = await Json(await admin.GetAsync(new Uri($"management/orders/{firstCode}", UriKind.Relative)), HttpStatusCode.OK);
+            var cancellation = new { Reason = "Se arrepintió", RowVersion = managed.GetProperty("rowVersion").GetInt32() };
+            await Json(await admin.PostAsJsonAsync(new Uri($"management/orders/{firstCode}/cancellations", UriKind.Relative), cancellation), HttpStatusCode.OK);
+        }
+
+        CollectionAssert.AreEqual(new[] { code }, await Codes("isClosed=false&oldestFirst=true"));
+        CollectionAssert.AreEqual(new[] { firstCode }, await Codes("isClosed=true&oldestFirst=true"));
+
         // Corregir o borrar el contacto no cambia el pedido ya hecho.
         using (var updated = await client.PutAsJsonAsync(new Uri($"accounts/me/contacts/{pedro}", UriKind.Relative), new { fullName = "Otro", nationalId = "90010154321", phone = "+5351111111" }))
         using (var deleted = await client.DeleteAsync(new Uri($"accounts/me/contacts/{pedro}", UriKind.Relative)))

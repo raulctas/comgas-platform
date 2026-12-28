@@ -34,6 +34,8 @@ interface PayerStepProps {
   purchase: Pick<PlaceOrderInput, 'pickupPointId' | 'contactId' | 'messengerContactId' | 'lines'>;
   /** Quien compra: sus datos rellenan los del pagador, que se pueden cambiar. */
   user: CurrentUser;
+  /** El pedido ya está hecho: solo falta ir a la pasarela. */
+  onPlaced: () => void;
 }
 
 /** Lo elegido ha dejado de valer mientras se compraba (otra compra, un punto cerrado...). */
@@ -50,7 +52,13 @@ const CHANGED_ERRORS = [
  * Paso 3: quién paga (por defecto, quien tiene la cuenta) y las condiciones, en una sola casilla.
  * Pagar crea el pedido y lleva a la pasarela; donde no la hay, el botón se ve desactivado.
  */
-export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: PayerStepProps) => {
+export const PayerStep = ({
+  totalText,
+  isPaymentAvailable,
+  purchase,
+  user,
+  onPlaced,
+}: PayerStepProps) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -99,11 +107,12 @@ export const PayerStep = ({ totalText, isPaymentAvailable, purchase, user }: Pay
       code = await placeOrder.mutateAsync({ ...order, idempotencyKey: sent.current.key });
     } catch (error) {
       if (ApiError.from(error).code === 'ProductSoldOut') {
-        // Al volver al paso 2 ya se ve dónde se ha agotado.
+        // Con lo que queda ahora se vuelve al paso 1, ya ajustado.
         void client.invalidateQueries({ queryKey: queryKeys.pickupPoints.all });
       }
       return; // El aviso sale del estado de la mutación.
     }
+    onPlaced();
     savePurchase(null);
     try {
       await pay.mutateAsync(code);

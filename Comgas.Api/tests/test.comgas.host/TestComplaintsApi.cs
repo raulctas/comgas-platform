@@ -77,8 +77,19 @@ public sealed class TestComplaintsApi
             .ToArray();
         CollectionAssert.AreEqual(new[] { (Cruces, 2, 0, 1), ((string?)null, 0, 1, 1) }, points);
 
+        // Una consulta de Contacto sale en la lista, con su tipo, y no cuenta en los puntos.
+        var question = await Send(new { Type = "Contact", Message = "¿Abrís en enero?", SenderName = "Eva", SenderEmail = "eva@example.com" });
+        CollectionAssert.AreEqual(new[] { question }, Codes(await List("?type=Contact")));
+        CollectionAssert.AreEqual(new[] { question, complaint, unknown, suggestion }, Codes(await List()));
+        var counted = await Json(await director.GetAsync(Relative("management/complaints/statistics")), HttpStatusCode.OK);
+        Assert.AreEqual(3, counted.EnumerateArray().Sum(point => point.GetProperty("complaintsQuantity").GetInt32() + point.GetProperty("suggestionsQuantity").GetInt32()));
+        Assert.AreEqual(2, counted.EnumerateArray().Sum(point => point.GetProperty("openQuantity").GetInt32()));
+        var notice = (await scope.ServiceProvider.GetRequiredService<ComgasDbContext>().Set<OutboxEmail>().AsNoTracking().ToListAsync())
+            .Single(email => email.TemplateCode == EmailTemplateCode.StaffNewComplaint && email.TemplateData.Contains(question, StringComparison.Ordinal));
+        StringAssert.Contains(notice.TemplateData, "Consulta", StringComparison.Ordinal);
+
         await Mark("Open");
-        Assert.AreEqual(3, (await List("?status=Open")).Count);
+        Assert.AreEqual(4, (await List("?status=Open")).Count);
     }
 
     [TestMethod]
@@ -104,7 +115,7 @@ public sealed class TestComplaintsApi
 
         Task<HttpResponseMessage> Send(string type = "Complaint", string message = "No me atendieron.", string email = "ana@example.com", string? point = null, string? order = null) =>
             visitor.PostAsJsonAsync(Relative("complaints"), new { Type = type, PickupPointId = point, ReservationCode = order, Message = message, SenderName = "Ana", SenderEmail = email });
-        Assert.AreEqual(HttpStatusCode.BadRequest, (await Send(type: "Contact")).StatusCode);
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await Send(type: "Other")).StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, (await Send(message: "Corto")).StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, (await Send(email: "ana")).StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, (await Send(order: "X5J8")).StatusCode);

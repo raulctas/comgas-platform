@@ -10,6 +10,7 @@ import { MUNICIPALITIES, PROVINCES } from 'data/coverage';
 import { DEMO_ORDER, DEMO_PICKUP_CODE, toOrderSummary } from 'data/demo-orders';
 import { MockPickupPoint, PICKUP_POINTS } from 'data/pickup-points';
 import { PRODUCTS } from 'data/products';
+import { ORDER_STATUSES_BY_TAB } from 'interfaces/managed-orders';
 
 import type { Schemas } from '../schemas';
 
@@ -264,8 +265,8 @@ const completeMockPayment = (code: string, body: unknown): MockResponse => {
 };
 
 /** Una ruta que exige la sesión del cliente de ejemplo. */
-const withSession = (handle: () => MockResponse) => () =>
-  hasMockSession() ? handle() : problem(401);
+const withSession = (handle: (request: MockRequest) => MockResponse) => (request: MockRequest) =>
+  hasMockSession() ? handle(request) : problem(401);
 
 export const MOCK_ROUTES: MockRoute[] = [
   { method: 'POST', pattern: /^\/sessions$/, handle: ({ body }) => mockLogin(body) },
@@ -311,8 +312,17 @@ export const MOCK_ROUTES: MockRoute[] = [
   {
     method: 'GET',
     pattern: /^\/orders$/,
-    handle: withSession(() => {
-      const items = mockOrders().map(toOrderSummary);
+    handle: withSession(({ query }) => {
+      const isClosed = query.get('isClosed');
+      const items = mockOrders()
+        .map(toOrderSummary)
+        .filter(
+          ({ status }) =>
+            isClosed === null ||
+            ORDER_STATUSES_BY_TAB.history.includes(status) === (isClosed === 'true'),
+        )
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      if (query.get('oldestFirst') === 'true') items.reverse();
       return ok({ pageIndex: 0, totalCount: items.length, totalPages: 1, items });
     }),
   },

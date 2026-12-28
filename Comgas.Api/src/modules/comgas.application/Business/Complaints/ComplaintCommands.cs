@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 
 namespace Comgas.Application.Business.Complaints;
 
-/// <summary>Sección Complaints: el buzón del equipo que recibe cada queja o sugerencia. Vacío, no se avisa.</summary>
+/// <summary>Sección Complaints: el buzón del equipo que recibe cada consulta, queja o sugerencia. Vacío, no se avisa.</summary>
 public sealed class ComplaintOptions
 {
     public const string SectionName = "Complaints";
@@ -20,10 +20,10 @@ public sealed class ComplaintOptions
     public string? NotificationAddress { get; set; }
 }
 
-/// <summary>POST ~/complaints: queja o sugerencia, con o sin cuenta. Avisa por correo a quien la envía y al equipo.</summary>
+/// <summary>POST ~/complaints: consulta, queja o sugerencia, con o sin cuenta. Avisa por correo a quien la envía y al equipo.</summary>
 public sealed record SubmitComplaintCommand : Command<TrackingCodeDto>
 {
-    [AllowedValues(ComplaintType.Complaint, ComplaintType.Suggestion)]
+    [EnumDataType(typeof(ComplaintType))]
     public required ComplaintType Type { get; init; }
 
     /// <summary>Sin él, no es sobre un punto de entrega.</summary>
@@ -77,7 +77,12 @@ public sealed class SubmitComplaintCommandHandler(
                 JsonSerializer.Serialize(new Dictionary<string, string>
                 {
                     ["trackingCode"] = complaint.TrackingCode,
-                    ["type"] = complaint.Type == ComplaintType.Complaint ? "Queja" : "Sugerencia",
+                    ["type"] = complaint.Type switch
+                    {
+                        ComplaintType.Complaint => "Queja",
+                        ComplaintType.Suggestion => "Sugerencia",
+                        _ => "Consulta",
+                    },
                     ["senderName"] = complaint.SenderName,
                     ["senderEmail"] = complaint.SenderEmail,
                     ["pickupPointName"] = point?.Name ?? "Ninguno en concreto",

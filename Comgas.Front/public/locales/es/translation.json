@@ -42,8 +42,8 @@
           "text": "Con tu correo y una contraseña. Puedes elegir antes qué necesitas y crearla al comprar."
         },
         "buy": {
-          "title": "Compra y elige tu punto",
-          "text": "Eliges qué necesitas, dónde se recoge y quién va a recogerlo, y pagas con tarjeta. La próxima vez ya sale todo puesto."
+          "title": "Elige tu punto y compra",
+          "text": "Eliges dónde se recoge, qué necesitas y quién va a recogerlo, y pagas con tarjeta. La próxima vez ya sale todo puesto."
         },
         "pickup": {
           "title": "Recoge con tu QR",
@@ -265,15 +265,15 @@
         "title": "1. Crea tu cuenta",
         "text": [
           "Solo hace falta tu correo, una contraseña y tu país. Puedes vivir en Cuba o comprar desde fuera para tu familia.",
-          "También puedes elegir antes los productos y el punto de entrega: la cuenta se pide al decir quién lo recoge."
+          "También puedes elegir antes el punto de entrega y los productos: la cuenta se pide al decir quién lo recoge."
         ]
       },
       "buy": {
         "title": "2. Compra",
         "text": ["Se compra desde cualquier país, con una tarjeta emitida fuera de Cuba."],
         "items": [
-          "Elige los productos: cilindros nuevos, recargas o módulos de instalación.",
-          "Elige el punto de entrega y quién va a recogerlo. La primera vez pedimos su nombre, su carné de identidad y un teléfono. Después ya sale guardado.",
+          "Elige el punto de entrega y los productos que hay en él: cilindros nuevos, recargas o módulos de instalación.",
+          "Di quién va a recogerlo. La primera vez pedimos su nombre, su carné de identidad y un teléfono. Después ya sale guardado.",
           "Indica los datos de quien paga y paga con tarjeta, en dólares estadounidenses."
         ]
       },
@@ -727,12 +727,7 @@
     "title": "Contacto",
     "lead": "Escríbenos con tus dudas sobre el servicio, los puntos de entrega o tu pedido. Te respondemos por escrito.",
     "faq": "Muchas respuestas ya están en las",
-    "messageTitle": "Escríbenos",
-    "messageLead": "Si es sobre un pedido, indica su código: así te respondemos antes.",
-    "write": "Escribir un correo",
-    "noApp": "Si no se abre tu programa de correo, escribe a esta dirección desde donde prefieras.",
     "privacy": "Usaremos tus datos solo para responderte, como explica la <privacy>política de privacidad</privacy>.",
-    "subject": "Consulta",
     "complaintLink": "¿Quieres enviarnos una queja o una sugerencia? Hazlo en",
     "complaint": {
       "title": "Quejas y sugerencias",
@@ -756,6 +751,12 @@
       "errorText": "Inténtalo de nuevo en unos minutos o escríbenos a {{email}}.",
       "errorTooMany": "Se han enviado demasiados mensajes seguidos. Inténtalo dentro de una hora o escríbenos a {{email}}.",
       "otherQuestions": "Para otras dudas, escríbenos desde"
+    },
+    "direct": "Si lo prefieres, escríbenos directamente a",
+    "contact": {
+      "formTitle": "Escríbenos",
+      "message": "Tu mensaje",
+      "another": "Enviar otro mensaje"
     }
   },
   "quantity": {
@@ -773,13 +774,13 @@
   },
   "buyPage": {
     "title": "Comprar",
-    "lead": "Elige lo que necesitas, dónde se recoge en Cuba y quién va a recogerlo. Pagas con tarjeta desde cualquier país.",
+    "lead": "Elige dónde se recoge en Cuba, lo que necesitas y quién va a recogerlo. Pagas con tarjeta desde cualquier país.",
     "stepOf": "Paso {{number}} de {{total}}:",
     "change": "Cambiar",
     "continue": "Continuar",
     "steps": {
-      "services": "¿Qué necesitas?",
-      "pickup": "¿Dónde y quién lo recoge?",
+      "services": "¿Dónde se recoge y qué necesitas?",
+      "pickup": "Quién recoge",
       "payer": "Pagar"
     },
     "account": {
@@ -796,8 +797,14 @@
       "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar.",
       "guestRefill": "¿Ya tienes cilindros? <login>Inicia sesión</login> para recargarlos.",
       "newCylinderHint": "El cilindro pasa a ser tuyo. Puedes comprar hasta {{limit}} por pedido.",
-      "soldOut": "Agotado por ahora. Disculpa las molestias.",
-      "soldOutUntil": "Agotado por ahora. Disculpa las molestias: vuelve a la venta el {{date}}."
+      "soldOut": "Agotado en este punto por ahora. Disculpa las molestias.",
+      "soldOutUntil": "Agotado en este punto por ahora. Disculpa las molestias: vuelve a la venta el {{date}}.",
+      "pointFirst": "Elige primero el punto de entrega: lo que se puede comprar depende de él.",
+      "notOffered": "Este punto no lo ofrece.",
+      "left_one": "Aquí solo queda {{count}}.",
+      "left_other": "Aquí solo quedan {{count}}.",
+      "adjusted": "En {{point}} no hay todo lo que habías elegido. Hemos ajustado las cantidades: revísalas o elige otro punto.",
+      "notCharged": "No se ha cobrado nada."
     },
     "pickup": {
       "rules": "El pedido puede tardar hasta 72 horas desde el pago en estar listo. Te avisaremos por correo, y se recoge con el código QR y el carné de quien va. Si pasan otras 72 horas sin recogerlo, te contactaremos.",
@@ -827,7 +834,7 @@
       "name": "Nombre",
       "email": "Correo electrónico",
       "phone": "Teléfono",
-      "errorSoldOut": "Alguno de los productos se acaba de agotar en ese punto. No se ha cobrado nada. Vuelve al paso 2 y elige otro punto, o al 1 y cambia la cantidad."
+      "errorSoldOut": "Alguno de los productos se acaba de agotar en ese punto. No se ha cobrado nada. Vuelve al paso 1 y cambia la cantidad o el punto de entrega."
     },
     "collector": {
       "title": "¿Quién lo recoge?",
@@ -1222,7 +1229,8 @@
       "deliver": "Entregar un pedido",
       "quotas": "Cupos de venta",
       "sales": "Ventas por punto",
-      "salesStatistics": "Estadísticas de ventas"
+      "salesStatistics": "Estadísticas de ventas",
+      "messages": "Mensajes"
     }
   },
   "accountPage": {
@@ -1258,13 +1266,6 @@
       "resend": "Enviarme otro enlace",
       "sent": "Te hemos enviado un enlace nuevo; el anterior ya no vale.",
       "resendError": "No hemos podido enviarlo. Inténtalo de nuevo en unos minutos."
-    },
-    "home": {
-      "lastOrder": "Tu último pedido",
-      "start": "Empieza por aquí",
-      "viewOrder": "Ver el pedido",
-      "allOrders": "Todos mis pedidos",
-      "noOrders": "Todavía no has hecho ningún pedido. Elige qué necesitas, dónde se recoge y quién va a recogerlo."
     }
   },
   "orderStatus": {
@@ -1538,6 +1539,16 @@
       "share": "Compartir la imagen del QR",
       "download": "Descargar la imagen del QR",
       "note": "El mensaje de WhatsApp lleva los dos códigos del pedido: en el punto valen igual que el QR."
+    },
+    "lists": {
+      "pending": {
+        "title": "Pedidos pendientes",
+        "empty": "No tienes pedidos pendientes."
+      },
+      "history": {
+        "title": "Historial de pedidos",
+        "empty": "Aquí verás tus pedidos entregados o cancelados."
+      }
     }
   },
   "staffDashboard": {
@@ -2180,15 +2191,16 @@
     }
   },
   "complaints": {
-    "title": "Quejas y sugerencias",
-    "lead": "Responde por correo y, después, márcala como respondida.",
+    "title": "Mensajes",
+    "lead": "Consultas, quejas y sugerencias. Responde por correo y, después, marca el mensaje como respondido.",
     "types": {
+      "Contact": "Consulta",
       "Complaint": "Queja",
       "Suggestion": "Sugerencia"
     },
     "status": {
       "Open": "Sin responder",
-      "Answered": "Respondida"
+      "Answered": "Respondido"
     },
     "allStatuses": "Todos los estados",
     "noPoint": "No es sobre un punto",
@@ -2196,23 +2208,25 @@
     "unknownOrder": "{{code}} (no existe)",
     "reply": "Responder por correo",
     "replySubject": "Tu mensaje a Energy Comgas ({{code}})",
-    "markAnswered": "Marcar como respondida",
+    "markAnswered": "Marcar como respondido",
     "reopen": "Marcar como sin responder",
-    "answered": "Respondida el {{date}}",
+    "answered": "Respondido el {{date}}",
     "statusError": "No hemos podido cambiar. Inténtalo de nuevo.",
-    "loading": "Cargando las quejas y sugerencias…",
-    "error": "No hemos podido cargar las quejas y sugerencias. Inténtalo de nuevo.",
-    "empty": "Todavía no hay quejas ni sugerencias.",
-    "notFound": "No hay ninguna con esos filtros.",
+    "loading": "Cargando los mensajes…",
+    "error": "No hemos podido cargar los mensajes. Inténtalo de nuevo.",
+    "empty": "Todavía no hay mensajes.",
+    "notFound": "No hay ningún mensaje con esos filtros.",
     "count_one": "{{count}} mensaje",
     "count_other": "{{count}} mensajes",
     "statistics": {
-      "title": "Por punto de entrega",
+      "title": "Quejas y sugerencias por punto de entrega",
       "complaints": "Quejas",
       "suggestions": "Sugerencias",
       "open": "Sin responder",
       "empty": "No ha habido ninguna en este periodo."
-    }
+    },
+    "type": "Tipo",
+    "allTypes": "Todos los tipos"
   },
   "dates": {
     "from": "Fecha de inicio",

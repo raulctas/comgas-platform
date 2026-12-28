@@ -25,21 +25,24 @@ test.describe('compra', () => {
     // A partir de aquí, todo dentro del contenido (la cabecera también tiene «Buscar» y «Comprar»).
     const main = page.getByRole('main');
 
-    // Para recargar hay que tener cilindros: pide entrar, y vuelve con la recarga marcada.
+    // Para recargar hay que tener cilindros: al elegir el punto, pide entrar, y vuelve con la recarga marcada.
+    await main
+      .getByRole('combobox', { name: /En qué municipio/ })
+      .selectOption({ label: 'Abreus (Cienfuegos)' });
     await main.getByRole('link', { name: 'Inicia sesión' }).click();
     await signIn(page);
     await expect(page).toHaveURL(/\/buy\?product=recarga-10kg$/);
 
-    // 1. La recarga llega marcada; añade un módulo.
-    await expect(main.getByRole('group', { name: 'Recarga de 10 kg' })).toContainText('1');
-    await main.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }).click();
-    await main.getByRole('button', { name: 'Continuar' }).click();
-
-    // 2. Dónde y quién lo recoge.
+    // 1. Dónde se recoge y qué: la recarga llega marcada; añade un módulo.
     await main
       .getByRole('combobox', { name: /En qué municipio/ })
       .selectOption({ label: 'Abreus (Cienfuegos)' });
     await expect(main.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
+    await expect(main.getByRole('group', { name: 'Recarga de 10 kg' })).toContainText('1');
+    await main.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }).click();
+    await main.getByRole('button', { name: 'Continuar' }).click();
+
+    // 2. Quién lo recoge.
     await main.getByRole('radio', { name: /Yamila Rodríguez López/ }).check();
     await main.getByRole('button', { name: 'Continuar' }).click();
 
@@ -94,7 +97,7 @@ test.describe('compra', () => {
     await main.getByRole('link', { name: /Repetir el pedido/ }).click();
 
     // Si todo sigue igual, directo a pagar; si no, empieza por los productos. En los dos casos, ya puestos.
-    await expect(main.getByRole('region', { name: /Qué necesitas/ })).toContainText(product);
+    await expect(main.getByRole('region', { name: /qué necesitas/ })).toContainText(product);
     await expect(main.getByRole('button', { name: /^(Continuar|Pagar .*)$/ })).toBeEnabled();
   });
 });

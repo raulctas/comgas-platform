@@ -24,8 +24,17 @@ const TYPES: ComplaintType[] = ['Complaint', 'Suggestion'];
 
 const EMPTY = { type: '', point: '', order: '', message: '' };
 
-/** Enviar una queja o sugerencia. No hace falta cuenta; con ella, el nombre y el correo ya salen puestos. */
-export const ComplaintForm = () => {
+interface MessageFormProps {
+  /** Una consulta no pregunta el tipo ni el punto de entrega. */
+  kind: 'contact' | 'complaint';
+}
+
+/**
+ * Enviar una consulta, o una queja o sugerencia. No hace falta cuenta; con ella, el nombre y el correo ya salen
+ * puestos.
+ */
+export const MessageForm = ({ kind }: MessageFormProps) => {
+  const isContact = kind === 'contact';
   const { t, i18n } = useTranslation();
   const titleId = useId();
   const user = useCurrentUser().data;
@@ -45,8 +54,8 @@ export const ComplaintForm = () => {
   const send = (event: FormEvent) => {
     event.preventDefault();
     submit.mutate({
-      type: form.type as ComplaintType,
-      pickupPointId: form.point === NO_POINT ? null : form.point,
+      type: isContact ? 'Contact' : (form.type as ComplaintType),
+      pickupPointId: isContact || form.point === NO_POINT ? null : form.point,
       reservationCode: form.order.trim().toUpperCase() || null,
       message: form.message.trim(),
       senderName: name.trim(),
@@ -68,7 +77,7 @@ export const ComplaintForm = () => {
               submit.reset();
             }}
           >
-            {t('contactPage.complaint.another')}
+            {t(`contactPage.${kind}.another`)}
           </Button>
         }
       >
@@ -80,27 +89,31 @@ export const ComplaintForm = () => {
   const isTooMany = submit.error ? ApiError.from(submit.error).status === 429 : false;
   return (
     <section aria-labelledby={titleId} className={styles.panel}>
-      <h2 id={titleId}>{t('contactPage.complaint.formTitle')}</h2>
+      <h2 id={titleId}>{t(`contactPage.${kind}.formTitle`)}</h2>
       <form className={styles.form} onSubmit={send}>
-        <SelectField
-          label={t('contactPage.complaint.type')}
-          placeholder={t('contactPage.complaint.choose')}
-          required
-          options={TYPES.map((value) => ({ value, label: t(`complaints.types.${value}`) }))}
-          value={form.type}
-          onChange={set('type')}
-        />
-        <SelectField
-          label={t('contactPage.complaint.point')}
-          placeholder={t('contactPage.complaint.choose')}
-          required
-          options={[
-            ...points.map(({ id, name: label }) => ({ value: id, label })),
-            { value: NO_POINT, label: t('contactPage.complaint.noPoint') },
-          ]}
-          value={form.point}
-          onChange={set('point')}
-        />
+        {!isContact && (
+          <>
+            <SelectField
+              label={t('contactPage.complaint.type')}
+              placeholder={t('contactPage.complaint.choose')}
+              required
+              options={TYPES.map((value) => ({ value, label: t(`complaints.types.${value}`) }))}
+              value={form.type}
+              onChange={set('type')}
+            />
+            <SelectField
+              label={t('contactPage.complaint.point')}
+              placeholder={t('contactPage.complaint.choose')}
+              required
+              options={[
+                ...points.map(({ id, name: label }) => ({ value: id, label })),
+                { value: NO_POINT, label: t('contactPage.complaint.noPoint') },
+              ]}
+              value={form.point}
+              onChange={set('point')}
+            />
+          </>
+        )}
         <TextField
           label={t('contactPage.complaint.order')}
           hint={t('contactPage.complaint.orderHint')}
@@ -112,7 +125,7 @@ export const ComplaintForm = () => {
           onChange={set('order')}
         />
         <TextareaField
-          label={t('contactPage.complaint.message')}
+          label={t(`contactPage.${kind}.message`)}
           rows={6}
           minLength={10}
           maxLength={4000}
