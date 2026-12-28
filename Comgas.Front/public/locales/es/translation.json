@@ -1258,13 +1258,6 @@
       "resend": "Enviarme otro enlace",
       "sent": "Te hemos enviado un enlace nuevo; el anterior ya no vale.",
       "resendError": "No hemos podido enviarlo. Inténtalo de nuevo en unos minutos."
-    },
-    "home": {
-      "lastOrder": "Tu último pedido",
-      "start": "Empieza por aquí",
-      "viewOrder": "Ver el pedido",
-      "allOrders": "Todos mis pedidos",
-      "noOrders": "Todavía no has hecho ningún pedido. Elige qué necesitas, dónde se recoge y quién va a recogerlo."
     }
   },
   "orderStatus": {

@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
 import { DEMO_CUSTOMER } from 'data/demo-customer';
-import { DEMO_ORDER, toOrderSummary } from 'data/demo-orders';
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
 import { axe } from 'test/axe';
@@ -170,62 +169,27 @@ describe('Account', () => {
 describe('Mi cuenta de un cliente', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  /** Lo que falte en `responses` falla. */
-  const mockCustomer = (responses: Record<string, unknown>) =>
+  /** Cualquier otra petición falla. */
+  const mockCustomer = () =>
     vi.spyOn(apiClient, 'get').mockImplementation(async (url: string) => {
-      const all: Record<string, unknown> = { '/accounts/me': DEMO_CUSTOMER, ...responses };
-      if (!(url in all)) throw new ApiError(500);
-      return { data: all[url] };
+      if (url !== '/accounts/me') throw new ApiError(500);
+      return { data: DEMO_CUSTOMER };
     });
-  const orders = (items: unknown[]) => ({
-    pageIndex: 0,
-    totalCount: items.length,
-    totalPages: 1,
-    items,
-  });
 
-  it('empieza por el último pedido, con qué toca hacer y repetirlo', async () => {
-    mockCustomer({
-      '/orders': orders([toOrderSummary(DEMO_ORDER)]),
-      [`/orders/${DEMO_ORDER.reservationCode}`]: DEMO_ORDER,
-    });
+  it('enseña solo sus datos: los pedidos están en Mis pedidos', async () => {
+    const get = mockCustomer();
     const { container } = renderAccount();
 
-    expect(await screen.findByText('Pedido entregado')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Tu último pedido' })).toBeInTheDocument();
-    expect(screen.getByText('1 × Recarga de 10 kg')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver el pedido' })).toHaveAttribute(
-      'href',
-      `/account/my-orders/${DEMO_ORDER.reservationCode}`,
-    );
-    expect(screen.getByRole('link', { name: /Repetir el pedido/ })).toHaveAttribute(
-      'href',
-      `/buy?repeat=${DEMO_ORDER.reservationCode}`,
-    );
+    expect(await screen.findByText('cliente@example.com')).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1);
+    expect(screen.queryByText(/pedido/i)).not.toBeInTheDocument();
+    expect(get.mock.calls.every(([url]) => url === '/accounts/me')).toBe(true);
     expect(await axe(container)).toHaveNoViolations();
-  });
-
-  it('sin pedidos lleva a comprar', async () => {
-    mockCustomer({ '/orders': orders([]) });
-    renderAccount();
-
-    expect(await screen.findByText(/Todavía no has hecho ningún pedido/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Comprar' })).toHaveAttribute('href', '/buy');
-  });
-
-  it('si el último pedido no se puede leer, lo dice', async () => {
-    mockCustomer({
-      '/orders': orders([toOrderSummary(DEMO_ORDER)]),
-    });
-    renderAccount();
-
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(screen.getByText('cliente@example.com')).toBeInTheDocument();
   });
 
   it('corrige sus datos; si falla, no pierde lo escrito', async () => {
     const user = userEvent.setup();
-    mockCustomer({ '/orders': orders([]) });
+    mockCustomer();
     const put = vi
       .spyOn(apiClient, 'put')
       .mockRejectedValueOnce(new ApiError(500))
@@ -260,7 +224,7 @@ describe('Mi cuenta de un cliente', () => {
 
   it('cancelar deja los datos como estaban', async () => {
     const user = userEvent.setup();
-    mockCustomer({ '/orders': orders([]) });
+    mockCustomer();
     renderAccount();
 
     await user.click(await screen.findByRole('button', { name: 'Editar mis datos' }));

@@ -9,7 +9,6 @@ import { usePageTitle } from 'hooks/use-page-title';
 import { formatLanguage } from 'libs/format';
 import { useCurrentUser } from 'queries/accounts';
 
-import { CustomerHome } from './customer-home';
 import { EmailConfirmationNotice } from './email-confirmation-notice';
 import { ProfileForm } from './profile-form';
 import { TwoFactorSetupCard } from './two-factor-setup-card';
@@ -51,7 +50,6 @@ export const Account = () => {
     <PanelPage title={t('accountArea.title')} lead={t('accountPage.hello', { name: fullName })}>
       {twoFactorSetupRequired && <TwoFactorSetupCard />}
       {isCustomer && !isEmailConfirmed && <EmailConfirmationNotice email={email} />}
-      {isCustomer && <CustomerHome />}
       <PanelSection title={t('accountPage.details.title')}>
         {isEditing ? (
           <ProfileForm user={user.data} onClose={() => setIsEditing(false)} />

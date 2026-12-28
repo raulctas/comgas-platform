@@ -1262,13 +1262,6 @@
       "resend": "Send me another link",
       "sent": "We sent you a new link; the previous one no longer works.",
       "resendError": "We couldn't send it. Try again in a few minutes."
-    },
-    "home": {
-      "lastOrder": "Your latest order",
-      "start": "Start here",
-      "viewOrder": "View the order",
-      "allOrders": "All my orders",
-      "noOrders": "You have not placed any order yet. Choose what you need, where it is collected and who will collect it."
     }
   },
   "orderStatus": {
