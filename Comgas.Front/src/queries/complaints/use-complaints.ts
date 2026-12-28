@@ -1,9 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { Complaint, ComplaintStatus, PointComplaints } from 'interfaces/complaints';
-import type { SalesPeriodUnit } from 'interfaces/sales';
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
+import type { DateRange } from 'libs/date-range';
 
 const COMPLAINTS_KEY = ['management', 'complaints'];
 
@@ -33,16 +33,25 @@ const toComplaint = (dto: Schemas['ComplaintDto']): Complaint => ({
 });
 
 /** GET ~/management/complaints: las más recientes primero (gerencia comercial y administradores). */
-export const useComplaints = (filters: {
+export const useComplaints = ({
+  from,
+  to,
+  ...filters
+}: DateRange & {
   pickupPointId: string;
   status?: ComplaintStatus;
   pageIndex: number;
 }) =>
   useQuery({
-    queryKey: [...COMPLAINTS_KEY, 'list', filters],
+    queryKey: [...COMPLAINTS_KEY, 'list', filters, from, to],
     queryFn: async () => {
       const { data } = await apiClient.get<Schemas['ComplaintPageDto']>('/management/complaints', {
-        params: { ...filters, pickupPointId: filters.pickupPointId || undefined },
+        params: {
+          ...filters,
+          pickupPointId: filters.pickupPointId || undefined,
+          from: from || undefined,
+          to: to || undefined,
+        },
       });
       return {
         items: data.items.map(toComplaint),
@@ -53,14 +62,14 @@ export const useComplaints = (filters: {
     placeholderData: keepPreviousData,
   });
 
-/** GET ~/management/complaints/statistics: por punto, en las últimas semanas o meses. */
-export const useComplaintStatistics = (unit: SalesPeriodUnit, periods: number) =>
+/** GET ~/management/complaints/statistics: por punto; sin fechas, desde el principio. */
+export const useComplaintStatistics = ({ from, to }: DateRange) =>
   useQuery({
-    queryKey: [...COMPLAINTS_KEY, 'statistics', unit, periods],
+    queryKey: [...COMPLAINTS_KEY, 'statistics', from, to],
     queryFn: async () => {
       const { data } = await apiClient.get<Schemas['PickupPointComplaintsDto'][]>(
         '/management/complaints/statistics',
-        { params: { unit, periods } },
+        { params: { from: from || undefined, to: to || undefined } },
       );
       return data.map(
         (dto): PointComplaints => ({

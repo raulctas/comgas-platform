@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Comgas.Application.Business.Sales;
 using Comgas.BuildingBlocks.Application.Messaging;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
@@ -8,7 +7,7 @@ using Comgas.Domain.Complaints;
 namespace Comgas.Application.Business.Complaints;
 
 /// <summary>GET ~/management/complaints: las quejas y sugerencias, las más recientes primero.</summary>
-public sealed record GetComplaintsQuery : Query<PageDto<ComplaintDto>>
+public sealed record GetComplaintsQuery : Query<PageDto<ComplaintDto>>, IValidatableObject
 {
     /// <summary>Sin él, las de todos los puntos y las que no son de ninguno.</summary>
     public Guid? PickupPointId { get; init; }
@@ -16,11 +15,19 @@ public sealed record GetComplaintsQuery : Query<PageDto<ComplaintDto>>
     [EnumDataType(typeof(ComplaintStatus))]
     public ComplaintStatus? Status { get; init; }
 
+    /// <summary>Solo las que llegaron desde ese día de Cuba.</summary>
+    public DateOnly? From { get; init; }
+
+    /// <summary>Solo las que llegaron hasta ese día, incluido.</summary>
+    public DateOnly? To { get; init; }
+
     [Range(0, int.MaxValue)]
     public int PageIndex { get; init; }
 
     [Range(1, 100)]
     public int PageSize { get; init; } = 20;
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => BusinessDays.Validate(From, To);
 }
 
 /// <param name="ComplaintId">Id.</param>
@@ -51,14 +58,16 @@ public sealed record ComplaintDto(
     DateTime? AnsweredAt,
     string? AnsweredByName);
 
-/// <summary>GET ~/management/complaints/statistics: cuántas ha habido de cada punto en las últimas semanas o meses, con el actual.</summary>
-public sealed record GetComplaintStatisticsQuery : Query<IReadOnlyList<PickupPointComplaintsDto>>
+/// <summary>GET ~/management/complaints/statistics: cuántas ha habido de cada punto entre dos fechas; sin ellas, desde el principio.</summary>
+public sealed record GetComplaintStatisticsQuery : Query<IReadOnlyList<PickupPointComplaintsDto>>, IValidatableObject
 {
-    [EnumDataType(typeof(SalesPeriodUnit))]
-    public SalesPeriodUnit Unit { get; init; }
+    /// <summary>Solo las que llegaron desde ese día de Cuba.</summary>
+    public DateOnly? From { get; init; }
 
-    [Range(1, GetSalesStatisticsQuery.MaxPeriods)]
-    public int Periods { get; init; } = GetSalesStatisticsQuery.MaxPeriods;
+    /// <summary>Solo las que llegaron hasta ese día, incluido.</summary>
+    public DateOnly? To { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => BusinessDays.Validate(From, To);
 }
 
 /// <param name="PickupPointId">null: las que no son sobre un punto.</param>
@@ -69,19 +78,24 @@ public sealed record GetComplaintStatisticsQuery : Query<IReadOnlyList<PickupPoi
 public sealed record PickupPointComplaintsDto(Guid? PickupPointId, string? PickupPointName, int ComplaintsQuantity, int SuggestionsQuantity, int OpenQuantity);
 
 /// <summary>Lo justo de cada una para contarlas.</summary>
-public sealed record ComplaintSummary(DateTime CreatedAt, ComplaintType Type, ComplaintStatus Status, Guid? PickupPointId, string? PickupPointName);
+public sealed record ComplaintSummary(ComplaintType Type, ComplaintStatus Status, Guid? PickupPointId, string? PickupPointName);
 
 public interface IComplaintReadRepository : IReadOnlyRepository
 {
-    Task<PageDto<ComplaintDto>> GetPage(GetComplaintsQuery filter, CancellationToken cancellationToken);
+    /// <summary>Las que llegaron entre esas horas (UTC, la última sin incluir), con los demás filtros.</summary>
+    Task<PageDto<ComplaintDto>> GetPage(GetComplaintsQuery filter, DateTime since, DateTime until, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<ComplaintSummary>> GetSince(DateTime since, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ComplaintSummary>> GetBetween(DateTime since, DateTime until, CancellationToken cancellationToken);
 }
 
-public sealed class GetComplaintsQueryHandler(IComplaintReadRepository complaints) : QueryHandler<GetComplaintsQuery, PageDto<ComplaintDto>>
+public sealed class GetComplaintsQueryHandler(IComplaintReadRepository complaints, IDateTimeProvider clock) : QueryHandler<GetComplaintsQuery, PageDto<ComplaintDto>>
 {
-    public override Task<PageDto<ComplaintDto>> Handle(GetComplaintsQuery query, CancellationToken cancellationToken) =>
-        complaints.GetPage(query, cancellationToken);
+    public override Task<PageDto<ComplaintDto>> Handle(GetComplaintsQuery query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var (since, until) = clock.Range(query.From, query.To);
+        return complaints.GetPage(query, since, until, cancellationToken);
+    }
 }
 
 public sealed class GetComplaintStatisticsQueryHandler(IComplaintReadRepository complaints, IDateTimeProvider clock)
@@ -90,11 +104,9 @@ public sealed class GetComplaintStatisticsQueryHandler(IComplaintReadRepository 
     public override async Task<IReadOnlyList<PickupPointComplaintsDto>> Handle(GetComplaintStatisticsQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var start = query.Unit.Shift(query.Unit.StartOf(clock.ToBusinessTime(clock.UtcNow)), 1 - query.Periods);
-
-        // Un día de margen: el inicio es en la hora de Cuba, y aquí se pide en UTC.
-        var items = await complaints.GetSince(start.AddDays(-1), cancellationToken);
-        return [.. items.Where(item => clock.ToBusinessTime(item.CreatedAt) >= start)
+        var (since, until) = clock.Range(query.From, query.To);
+        var items = await complaints.GetBetween(since, until, cancellationToken);
+        return [.. items
             .GroupBy(item => (item.PickupPointId, item.PickupPointName))
             .Select(group => new PickupPointComplaintsDto(
                 group.Key.PickupPointId,

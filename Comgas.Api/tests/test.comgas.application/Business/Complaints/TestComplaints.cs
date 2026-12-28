@@ -1,5 +1,4 @@
 using Comgas.Application.Business.Complaints;
-using Comgas.Application.Business.Sales;
 using Comgas.BuildingBlocks.Domain.Persistence;
 using Comgas.BuildingBlocks.Domain.Time;
 using Comgas.Domain.Complaints;
@@ -36,26 +35,26 @@ public sealed class TestComplaints
         outbox.Verify(item => item.Insert(It.IsAny<OutboxEmail>()), Times.Exactly(emails));
     }
 
-    /// <summary>Miércoles 13 de enero de 2027, 10:00 en Cuba (UTC-5): la semana empieza el lunes 11 a las 5:00 UTC.</summary>
+    /// <summary>Del lunes 11 al miércoles 13 de enero de 2027 en Cuba (UTC-5).</summary>
     [TestMethod]
-    public async Task StatisticsCountEachPointSinceTheStartOfThePeriodInCuba()
+    public async Task StatisticsCountEachPointBetweenTheTwoDaysInCuba()
     {
         var clock = new Mock<IDateTimeProvider>();
-        clock.SetupGet(item => item.UtcNow).Returns(new DateTime(2027, 1, 13, 15, 0, 0, DateTimeKind.Utc));
-        clock.Setup(item => item.ToBusinessTime(It.IsAny<DateTime>())).Returns((DateTime utc) => utc.AddHours(-5));
-        var monday = new DateTime(2027, 1, 11, 5, 0, 0, DateTimeKind.Utc);
+        clock.Setup(item => item.StartOfBusinessDay(It.IsAny<DateOnly>())).Returns((DateOnly day) => day.ToDateTime(new TimeOnly(5, 0), DateTimeKind.Utc));
         var complaints = new Mock<IComplaintReadRepository>();
-        complaints.Setup(item => item.GetSince(It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(
+        complaints.Setup(item => item.GetBetween(
+            new DateTime(2027, 1, 11, 5, 0, 0, DateTimeKind.Utc),
+            new DateTime(2027, 1, 14, 5, 0, 0, DateTimeKind.Utc),
+            It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new ComplaintSummary(monday.AddHours(-1), ComplaintType.Complaint, ComplaintStatus.Open, Cruces, "Cruces"),
-            new ComplaintSummary(monday, ComplaintType.Suggestion, ComplaintStatus.Open, null, null),
-            new ComplaintSummary(monday, ComplaintType.Complaint, ComplaintStatus.Answered, Cruces, "Cruces"),
-            new ComplaintSummary(monday, ComplaintType.Complaint, ComplaintStatus.Open, Cruces, "Cruces"),
-            new ComplaintSummary(monday, ComplaintType.Suggestion, ComplaintStatus.Answered, Cruces, "Cruces"),
+            new ComplaintSummary(ComplaintType.Suggestion, ComplaintStatus.Open, null, null),
+            new ComplaintSummary(ComplaintType.Complaint, ComplaintStatus.Answered, Cruces, "Cruces"),
+            new ComplaintSummary(ComplaintType.Complaint, ComplaintStatus.Open, Cruces, "Cruces"),
+            new ComplaintSummary(ComplaintType.Suggestion, ComplaintStatus.Answered, Cruces, "Cruces"),
         ]);
 
         var points = await new GetComplaintStatisticsQueryHandler(complaints.Object, clock.Object)
-            .Handle(new GetComplaintStatisticsQuery { Unit = SalesPeriodUnit.Week, Periods = 1 }, CancellationToken.None);
+            .Handle(new GetComplaintStatisticsQuery { From = new DateOnly(2027, 1, 11), To = new DateOnly(2027, 1, 13) }, CancellationToken.None);
 
         CollectionAssert.AreEqual(
             new[] { new PickupPointComplaintsDto(Cruces, "Cruces", 2, 1, 1), new PickupPointComplaintsDto(null, null, 0, 1, 1) },

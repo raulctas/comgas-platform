@@ -8,6 +8,7 @@ import { PanelPage, PanelSection, PanelStat, PanelStats, panelStyles } from 'com
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
 import type { SalesQuota } from 'interfaces/sales';
+import { lastDays } from 'libs/date-range';
 import { formatMoney, localized } from 'libs/format';
 import { useCurrentUser } from 'queries/accounts';
 import { useLatestOrders } from 'queries/managed-orders';
@@ -22,12 +23,13 @@ const MAX_POINTS = 5;
 /** Lo vendido en los últimos días, en todos los puntos. */
 const SalesCard = ({ days }: { days: 7 | 30 }) => {
   const { t, i18n } = useTranslation();
-  const sales = usePointSales(days);
+  const range = lastDays(days);
+  const sales = usePointSales(range);
   const total = sales.data?.reduce((sum, { amount }) => sum + amount.amount, 0) ?? 0;
   const orders = sales.data?.reduce((sum, item) => sum + item.orders, 0) ?? 0;
   return (
     <PanelStat
-      to={routes.accountSales}
+      to={routes.accountSalesBetween(range.from, range.to)}
       label={t(`sales.points.periods.${days}`)}
       value={sales.data ? formatMoney({ amount: total, currency: 'USD' }, i18n.language) : '…'}
       detail={sales.data && t('sales.points.orders', { count: orders })}
@@ -37,7 +39,7 @@ const SalesCard = ({ days }: { days: 7 | 30 }) => {
 
 const Sales = () => {
   const { t, i18n } = useTranslation();
-  const sales = usePointSales(30);
+  const sales = usePointSales(lastDays(30));
   return (
     <PanelSection title={t('directorDashboard.sales')}>
       {sales.isError ? (

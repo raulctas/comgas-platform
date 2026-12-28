@@ -22,11 +22,15 @@ public sealed record GetSalesQuotaChangesQuery : Query<IReadOnlyList<SalesQuotaC
 }
 
 /// <summary>GET ~/management/sales: lo vendido en cada punto. Pagado y sin cancelar; los pedidos de prueba no cuentan.</summary>
-public sealed record GetPickupPointSalesQuery : Query<IReadOnlyList<PickupPointSalesDto>>
+public sealed record GetPickupPointSalesQuery : Query<IReadOnlyList<PickupPointSalesDto>>, IValidatableObject
 {
-    /// <summary>Solo lo pagado en los últimos días; sin él, todo.</summary>
-    [Range(1, 366)]
-    public int? Days { get; init; }
+    /// <summary>Solo lo pagado desde ese día de Cuba; sin él, desde el principio.</summary>
+    public DateOnly? From { get; init; }
+
+    /// <summary>Solo lo pagado hasta ese día, incluido; sin él, hasta ahora.</summary>
+    public DateOnly? To { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => BusinessDays.Validate(From, To);
 }
 
 /// <param name="AvailableQuantity">Lo que queda a la venta; null si nadie ha puesto el cupo: no se vende.</param>
@@ -75,11 +79,11 @@ public interface ISalesReadRepository : IReadOnlyRepository
 
     Task<IReadOnlyList<SalesQuotaChangeDto>> GetQuotaChanges(int maxChanges, CancellationToken cancellationToken);
 
-    /// <summary>Los puntos con ventas desde esa fecha, de más a menos importe.</summary>
-    Task<IReadOnlyList<PickupPointSalesDto>> GetPickupPointSales(DateTime? since, CancellationToken cancellationToken);
+    /// <summary>Los puntos con ventas entre esas horas (UTC, la última sin incluir), de más a menos importe.</summary>
+    Task<IReadOnlyList<PickupPointSalesDto>> GetPickupPointSales(DateTime since, DateTime until, CancellationToken cancellationToken);
 
-    /// <summary>Lo vendido desde esa hora (UTC), en un punto o en todos.</summary>
-    Task<HourlySales> GetHourlySales(DateTime since, Guid? pickupPointId, CancellationToken cancellationToken);
+    /// <summary>Lo vendido entre esas horas (UTC, la última sin incluir), en un punto o en todos.</summary>
+    Task<HourlySales> GetHourlySales(DateTime since, DateTime until, Guid? pickupPointId, CancellationToken cancellationToken);
 }
 
 /// <summary>

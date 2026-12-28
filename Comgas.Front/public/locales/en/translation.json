@@ -2144,11 +2144,9 @@
       "loading": "Loading the sales…",
       "error": "We couldn't load the sales. Please try again.",
       "empty": "There are no sales in this period.",
-      "period": "Period",
       "periods": {
         "7": "Last 7 days",
-        "30": "Last 30 days",
-        "all": "From the beginning"
+        "30": "Last 30 days"
       },
       "orders_one": "{{count}} order",
       "orders_other": "{{count}} orders",
@@ -2163,24 +2161,19 @@
       "title": "Sales statistics",
       "loading": "Loading the statistics…",
       "error": "We couldn't load the statistics. Please try again.",
-      "periods": {
-        "4w": "Last 4 weeks",
-        "12w": "Last 12 weeks",
-        "6m": "Last 6 months",
-        "12m": "Last 12 months"
-      },
       "metrics": {
         "amount": "Amount",
         "orders": "Orders",
         "units": "Units"
       },
       "units": {
+        "Day": "Day",
         "Week": "Week",
         "Month": "Month"
       },
       "change": "{{percent}} (before, {{before}})",
       "noPrevious": "No sales in the previous period",
-      "comparison": "Compared with the same weeks or months just before, up to this same moment.",
+      "comparison": "Compared with the same number of days just before. If the end date is today, up to this same time.",
       "evolution": "Trend",
       "bars": "Show in the bars",
       "weekOf": "From {{date}}",
@@ -2224,5 +2217,12 @@
       "open": "Unanswered",
       "empty": "There were none in this period."
     }
+  },
+  "dates": {
+    "from": "Start date",
+    "to": "End date",
+    "required": "Choose a date.",
+    "outOfRange": "Choose a day between {{first}} and today.",
+    "order": "The end date cannot be before the start date."
   }
 }

@@ -39,7 +39,7 @@ export interface PointSales {
   products: { productId: string; name: LocalizedText; quantity: number }[];
 }
 
-export type SalesPeriodUnit = 'Week' | 'Month';
+export type SalesPeriodUnit = 'Day' | 'Week' | 'Month';
 
 export interface SalesFigures {
   orders: number;
@@ -47,12 +47,14 @@ export interface SalesFigures {
   amount: Money;
 }
 
-/** La evolución de las ventas; el último periodo es el actual, a medias. */
+/** La evolución de las ventas entre dos fechas. */
 export interface SalesStatistics {
+  /** Cómo se reparte, según lo largo que sea el periodo. */
+  unit: SalesPeriodUnit;
   /** startsOn: `yyyy-MM-dd`. */
   periods: { startsOn: string; figures: SalesFigures }[];
   total: SalesFigures;
-  /** Lo mismo justo antes, hasta el mismo momento. */
+  /** Los mismos días justo antes. */
   previous: SalesFigures;
   products: { productId: string; name: LocalizedText; quantity: number; previous: number }[];
 }

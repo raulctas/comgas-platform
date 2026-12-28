@@ -58,13 +58,13 @@ export const routes = {
   accountQuotasOfPoint: (pickupPointId: string) => `/account/quotas?point=${pickupPointId}`,
   /** Ventas por punto (dirección y administradores). */
   accountSales: '/account/sales',
+  accountSalesBetween: (from: string, to: string) => `/account/sales?from=${from}&to=${to}`,
   /** Cómo evolucionan las ventas (dirección y administradores). */
   accountSalesStatistics: '/account/sales/statistics',
   accountSalesStatisticsOfPoint: (pickupPointId: string) =>
     `/account/sales/statistics?point=${pickupPointId}`,
   /** Quejas y sugerencias recibidas (gerencia comercial y administradores). */
   accountComplaints: '/account/complaints',
-  accountComplaintsOfPoint: (pickupPointId: string) => `/account/complaints?point=${pickupPointId}`,
   /** Los pedidos de un punto: abiertos o terminados. */
   accountOrdersOfPoint: (pickupPointId: string, isOpen: boolean) =>
     `/account/orders?${isOpen ? '' : 'tab=history&'}point=${pickupPointId}`,

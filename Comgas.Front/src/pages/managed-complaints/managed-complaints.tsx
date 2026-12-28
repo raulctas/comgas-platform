@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
+import { DateRangeFields } from 'components/date-range-fields';
 import { PageLoader } from 'components/page-loader';
 import {
   Pager,
@@ -14,17 +15,23 @@ import {
   panelStyles,
 } from 'components/panel';
 import { SelectField } from 'components/select-field';
-import { routes } from 'constants/routes';
+import { useDateRange } from 'hooks/use-date-range';
 import { usePageTitle } from 'hooks/use-page-title';
 import { COMPLAINT_STATUSES, type PointComplaints } from 'interfaces/complaints';
+import type { DateRange } from 'libs/date-range';
 import { StaffOnly } from 'pages/managed-orders';
-import { DEFAULT_PERIOD, PERIODS } from 'pages/sales/periods';
 import { useComplaints, useComplaintStatistics } from 'queries/complaints';
-import { useAllPickupPoints } from 'queries/pickup-points';
+import { useOrderPickupPoints } from 'queries/managed-orders';
 
 import { ComplaintRow } from './complaint-row';
 
-const PointsTable = ({ points }: { points: PointComplaints[] }) => {
+const PointsTable = ({
+  points,
+  linkTo,
+}: {
+  points: PointComplaints[];
+  linkTo: (pointId: string) => string;
+}) => {
   const { t } = useTranslation();
   return (
     <table className={panelStyles.table}>
@@ -40,11 +47,7 @@ const PointsTable = ({ points }: { points: PointComplaints[] }) => {
         {points.map(({ pointId, pointName, complaints, suggestions, open }) => (
           <tr key={pointId ?? ''}>
             <th scope="row">
-              {pointId ? (
-                <Link to={routes.accountComplaintsOfPoint(pointId)}>{pointName}</Link>
-              ) : (
-                t('complaints.noPoint')
-              )}
+              {pointId ? <Link to={linkTo(pointId)}>{pointName}</Link> : t('complaints.noPoint')}
             </th>
             <td>{complaints}</td>
             <td>{suggestions}</td>
@@ -59,51 +62,48 @@ const PointsTable = ({ points }: { points: PointComplaints[] }) => {
 const ComplaintsPage = () => {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const requested = params.get('period') ?? '';
-  const period = requested in PERIODS ? requested : DEFAULT_PERIOD;
+  const range = useDateRange({ from: '', to: '' });
   const status = COMPLAINT_STATUSES.find((item) => item === params.get('status'));
   const point = params.get('point') ?? '';
   const pageIndex = Math.max(0, Number.parseInt(params.get('page') ?? '0', 10) || 0);
-  const statistics = useComplaintStatistics(PERIODS[period].unit, PERIODS[period].count);
-  const complaints = useComplaints({ pickupPointId: point, status, pageIndex });
-  const openPoints = useAllPickupPoints().data ?? [];
+  const statistics = useComplaintStatistics(range);
+  const complaints = useComplaints({ ...range, pickupPointId: point, status, pageIndex });
+  const allPoints = useOrderPickupPoints().data ?? [];
+  const isFiltered = Boolean(point || status || range.from || range.to);
   usePageTitle(t('complaints.title'));
 
-  // Los abiertos y, si ya cerraron, los que tienen alguna.
-  const points = new Map(openPoints.map(({ id, name }) => [id, name]));
+  // Todos y, si ya se eliminaron, los que tienen alguna.
+  const points = new Map(allPoints.map(({ pickupPointId, name }) => [pickupPointId, name]));
   statistics.data?.forEach(({ pointId, pointName }) => {
     if (pointId && pointName) points.set(pointId, pointName);
   });
 
   /** Cambia lo que se indique y conserva lo demás; salvo al pasar de página, vuelve a la primera. */
-  const goTo = (next: { period?: string; status?: string; point?: string; page?: string }) => {
+  const queryWith = (
+    next: Partial<DateRange> & { status?: string; point?: string; page?: string },
+  ) => {
     const query = new URLSearchParams();
-    Object.entries({ period: params.get('period'), status, point, ...next }).forEach(
+    Object.entries({ ...range, status, point, ...next }).forEach(
       ([key, value]) => value && query.set(key, value),
     );
-    setParams(query);
+    return query;
   };
+  const goTo = (next: Parameters<typeof queryWith>[0]) => setParams(queryWith(next));
 
   return (
     <PanelPage title={t('complaints.title')} lead={t('complaints.lead')}>
-      <PanelSection
-        title={t('complaints.statistics.title')}
-        control={
-          <SelectField
-            label={t('sales.points.period')}
-            value={period}
-            options={Object.keys(PERIODS).map((value) => ({
-              value,
-              label: t(`sales.statistics.periods.${value}`),
-            }))}
-            onChange={({ target }) => goTo({ period: target.value })}
-          />
-        }
-      >
+      {/* Las fechas, arriba: valen para la tabla y para la lista. */}
+      <PanelFilters>
+        <DateRangeFields isOptional value={range} onChange={goTo} />
+      </PanelFilters>
+      <PanelSection title={t('complaints.statistics.title')}>
         {statistics.isError && <Alert variant="error">{t('sales.statistics.error')}</Alert>}
         {statistics.data &&
           (statistics.data.length > 0 ? (
-            <PointsTable points={statistics.data} />
+            <PointsTable
+              points={statistics.data}
+              linkTo={(pointId) => `?${queryWith({ status: '', point: pointId })}`}
+            />
           ) : (
             <p className={panelStyles.meta}>{t('complaints.statistics.empty')}</p>
           ))}
@@ -132,8 +132,8 @@ const ComplaintsPage = () => {
       {complaints.data?.items.length === 0 && (
         <PanelEmpty
           icon={<MessageSquare />}
-          title={t(point || status ? 'complaints.notFound' : 'complaints.empty')}
-          onClear={point || status ? () => goTo({ point: '', status: '' }) : undefined}
+          title={t(isFiltered ? 'complaints.notFound' : 'complaints.empty')}
+          onClear={isFiltered ? () => goTo({ from: '', to: '', point: '', status: '' }) : undefined}
         />
       )}
       {complaints.data && complaints.data.items.length > 0 && (

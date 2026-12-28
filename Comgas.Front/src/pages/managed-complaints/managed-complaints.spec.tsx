@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 
@@ -47,7 +47,9 @@ const statistics = [
 const mockApi = (items: () => unknown[], points: () => unknown[] = () => statistics) =>
   vi.spyOn(apiClient, 'get').mockImplementation(async (url: string) => {
     if (url === '/accounts/me') return { data: { userId: 'u-1', role: 'AdministrativeDirector' } };
-    if (url === '/pickup-points') return { data: [] };
+    if (url === '/management/orders/pickup-points') {
+      return { data: [{ pickupPointId: 'pp-2', name: 'COMGAS Trinidad' }] };
+    }
     if (url.endsWith('/statistics')) return { data: points() };
     const list = items();
     return { data: { items: list, pageIndex: 0, totalCount: list.length, totalPages: 2 } };
@@ -122,24 +124,30 @@ describe('ManagedComplaints', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/No hemos podido cambiar/);
   });
 
-  it('se filtra por punto, estado y periodo, y pasa de página', async () => {
+  it('se filtra por punto, estado y fechas, y pasa de página', async () => {
     const user = userEvent.setup();
     mockApi(() => [complaint]);
-    renderAt('/account/complaints?period=nada');
+    renderAt('/account/complaints?from=nada');
 
+    await screen.findByRole('row', { name: /COMGAS Cruces/ });
+    expect(listCalls()[0]).toMatchObject({ from: undefined, to: undefined });
+    fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: '2026-01-15' } });
+    fireEvent.change(screen.getByLabelText('Fecha de fin'), { target: { value: '2026-02-20' } });
     await user.click(await screen.findByRole('link', { name: 'COMGAS Cruces' }));
+    expect(await screen.findByRole('option', { name: 'COMGAS Trinidad' })).toBeInTheDocument();
     expect(screen.getByLabelText('Punto de entrega')).toHaveValue('pp-cerrado');
     await user.selectOptions(screen.getByLabelText('Estado'), 'Sin responder');
-    await user.selectOptions(screen.getByLabelText('Periodo'), 'Últimos 6 meses');
     await user.click(await screen.findByRole('button', { name: 'Siguiente' }));
 
     expect(listCalls().at(-1)).toEqual({
       pickupPointId: 'pp-cerrado',
       status: 'Open',
       pageIndex: 1,
+      from: '2026-01-15',
+      to: '2026-02-20',
     });
     expect(apiClient.get).toHaveBeenCalledWith('/management/complaints/statistics', {
-      params: { unit: 'Month', periods: 6 },
+      params: { from: '2026-01-15', to: '2026-02-20' },
     });
     await user.selectOptions(screen.getByLabelText('Punto de entrega'), 'Todos los puntos');
     expect(listCalls().at(-1)).toMatchObject({ pickupPointId: undefined, pageIndex: 0 });
@@ -151,9 +159,10 @@ describe('ManagedComplaints', () => {
       () => [],
       () => [],
     );
-    const { unmount } = renderAt('/account/complaints?status=Open');
+    const { unmount } = renderAt('/account/complaints?status=Open&from=2026-01-15');
     expect(await screen.findByText('No hay ninguna con esos filtros.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Quitar los filtros' }));
+    expect(screen.getByLabelText('Fecha de inicio')).toHaveValue('');
     expect(await screen.findByText('Todavía no hay quejas ni sugerencias.')).toBeInTheDocument();
     expect(screen.getByText('No ha habido ninguna en este periodo.')).toBeInTheDocument();
     unmount();

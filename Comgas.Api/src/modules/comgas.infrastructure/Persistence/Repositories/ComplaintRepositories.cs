@@ -14,11 +14,12 @@ public sealed class ComplaintRepository(ComgasDbContext context) : EfRepository<
 /// <summary>Quejas y sugerencias para la dirección, sin seguimiento de cambios.</summary>
 public sealed class ComplaintReadRepository(ComgasDbContext context) : IComplaintReadRepository
 {
-    public async Task<PageDto<ComplaintDto>> GetPage(GetComplaintsQuery filter, CancellationToken cancellationToken)
+    public async Task<PageDto<ComplaintDto>> GetPage(GetComplaintsQuery filter, DateTime since, DateTime until, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
         var filtered = context.Set<Complaint>().AsNoTracking().Where(complaint =>
-            (filter.PickupPointId == null || complaint.PickupPointId == filter.PickupPointId)
+            complaint.CreatedAt >= since && complaint.CreatedAt < until
+            && (filter.PickupPointId == null || complaint.PickupPointId == filter.PickupPointId)
             && (filter.Status == null || complaint.Status == filter.Status));
         var totalCount = await filtered.CountAsync(cancellationToken);
         var page = filtered.OrderByDescending(complaint => complaint.CreatedAt).ThenByDescending(complaint => complaint.Id)
@@ -55,12 +56,12 @@ public sealed class ComplaintReadRepository(ComgasDbContext context) : IComplain
             row.AnsweredByName))]);
     }
 
-    public async Task<IReadOnlyList<ComplaintSummary>> GetSince(DateTime since, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<ComplaintSummary>> GetBetween(DateTime since, DateTime until, CancellationToken cancellationToken) =>
         await (
             from complaint in context.Set<Complaint>().AsNoTracking()
             join point in context.Set<PickupPoint>().AsNoTracking() on complaint.PickupPointId equals (Guid?)point.Id into points
             from point in points.DefaultIfEmpty()
-            where complaint.CreatedAt >= since
-            select new ComplaintSummary(complaint.CreatedAt, complaint.Type, complaint.Status, complaint.PickupPointId, point!.Name))
+            where complaint.CreatedAt >= since && complaint.CreatedAt < until
+            select new ComplaintSummary(complaint.Type, complaint.Status, complaint.PickupPointId, point!.Name))
             .IgnoreQueryFilters().ToListAsync(cancellationToken);
 }

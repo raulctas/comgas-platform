@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
+import { DateRangeFields } from 'components/date-range-fields';
 import { PageLoader } from 'components/page-loader';
 import {
   PanelFilters,
@@ -13,22 +14,32 @@ import {
   panelStyles,
 } from 'components/panel';
 import { SelectField } from 'components/select-field';
+import { useDateRange } from 'hooks/use-date-range';
 import { usePageTitle } from 'hooks/use-page-title';
-import type {
-  SalesFigures,
-  SalesPeriodUnit,
-  SalesStatistics as Statistics,
-} from 'interfaces/sales';
-import { capitalize, formatMoney, formatMonth, formatShortDay, localized } from 'libs/format';
+import type { SalesFigures, SalesStatistics as Statistics } from 'interfaces/sales';
+import { addDays, type DateRange, mondayOf } from 'libs/date-range';
+import {
+  capitalize,
+  formatMoney,
+  formatMonth,
+  formatShortDay,
+  localized,
+  todayInCuba,
+} from 'libs/format';
 import { StaffOnly } from 'pages/managed-orders';
 import { useOrderPickupPoints } from 'queries/managed-orders';
 import { useSalesStatistics } from 'queries/sales';
 
-import { DEFAULT_PERIOD, PERIODS } from './periods';
 import styles from './sales.module.css';
 
 const METRICS = ['amount', 'orders', 'units'] as const;
 type Metric = (typeof METRICS)[number];
+
+/** Las últimas 12 semanas, con la actual. */
+const defaultRange = (): DateRange => {
+  const to = todayInCuba();
+  return { from: addDays(mondayOf(to), -11 * 7), to };
+};
 
 const valueOf = (figures: SalesFigures, metric: Metric) =>
   metric === 'amount' ? figures.amount.amount : figures[metric];
@@ -79,9 +90,19 @@ const Evolution = ({
   periods,
   unit,
   metric,
-}: Pick<Statistics, 'periods'> & { unit: SalesPeriodUnit; metric: Metric }) => {
+  isCurrent,
+}: Pick<Statistics, 'periods' | 'unit'> & {
+  metric: Metric;
+  /** Si llega hasta hoy: el último está a medias. */
+  isCurrent: boolean;
+}) => {
   const { t, i18n } = useTranslation();
   const max = Math.max(...periods.map(({ figures }) => valueOf(figures, metric)));
+  const nameOf = (startsOn: string) => {
+    if (unit === 'Month') return capitalize(formatMonth(startsOn, i18n.language), i18n.language);
+    const date = formatShortDay(startsOn, i18n.language);
+    return unit === 'Week' ? t('sales.statistics.weekOf', { date }) : date;
+  };
   return (
     <table className={panelStyles.table}>
       <thead>
@@ -98,10 +119,8 @@ const Evolution = ({
         {periods.map(({ startsOn, figures }, index) => (
           <tr key={startsOn}>
             <th scope="row">
-              {unit === 'Week'
-                ? t('sales.statistics.weekOf', { date: formatShortDay(startsOn, i18n.language) })
-                : capitalize(formatMonth(startsOn, i18n.language), i18n.language)}
-              {index === periods.length - 1 && ` (${t('sales.statistics.current')})`}
+              {nameOf(startsOn)}
+              {isCurrent && index === periods.length - 1 && ` (${t('sales.statistics.current')})`}
               <Bar value={valueOf(figures, metric)} max={max} />
             </th>
             <td>{formatMoney(figures.amount, i18n.language)}</td>
@@ -147,16 +166,14 @@ const StatisticsPage = () => {
   const [params, setParams] = useSearchParams();
   const [metric, setMetric] = useState<Metric>('amount');
   const points = useOrderPickupPoints();
-  const requested = params.get('period') ?? '';
-  const period = requested in PERIODS ? requested : DEFAULT_PERIOD;
+  const range = useDateRange(defaultRange());
   const pointId = params.get('point') ?? '';
-  const { unit, count } = PERIODS[period];
-  const { data, isPending, isError } = useSalesStatistics(unit, count, pointId);
+  const { data, isPending, isError } = useSalesStatistics(range, pointId);
   usePageTitle(t('sales.statistics.title'));
 
-  const goTo = (next: { period?: string; point?: string }) => {
+  const goTo = (next: Partial<DateRange> & { point?: string }) => {
     const query = new URLSearchParams();
-    Object.entries({ period, point: pointId, ...next }).forEach(
+    Object.entries({ ...range, point: pointId, ...next }).forEach(
       ([key, value]) => value && query.set(key, value),
     );
     setParams(query, { replace: true });
@@ -175,15 +192,7 @@ const StatisticsPage = () => {
           }))}
           onChange={({ target }) => goTo({ point: target.value })}
         />
-        <SelectField
-          label={t('sales.points.period')}
-          value={period}
-          options={Object.keys(PERIODS).map((value) => ({
-            value,
-            label: t(`sales.statistics.periods.${value}`),
-          }))}
-          onChange={({ target }) => goTo({ period: target.value })}
-        />
+        <DateRangeFields value={range} onChange={goTo} />
       </PanelFilters>
       {isPending && <PageLoader label={t('sales.statistics.loading')} />}
       {isError && <Alert variant="error">{t('sales.statistics.error')}</Alert>}
@@ -205,7 +214,12 @@ const StatisticsPage = () => {
               />
             }
           >
-            <Evolution periods={data.periods} unit={unit} metric={metric} />
+            <Evolution
+              periods={data.periods}
+              unit={data.unit}
+              metric={metric}
+              isCurrent={range.to === todayInCuba()}
+            />
           </PanelSection>
           <PanelSection title={t('sales.statistics.byProduct')}>
             {data.products.length > 0 ? (

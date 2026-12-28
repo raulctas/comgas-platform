@@ -52,7 +52,7 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
             select new { PointId = point.Id, PointName = point.Name, ProvinceName = province.Name, IsOpen = point.IsActive && municipality.IsActive, ProductId = product.Id, product.Texts }).ToListAsync(cancellationToken);
         var quotas = await context.Set<SalesQuota>().AsNoTracking()
             .ToDictionaryAsync(quota => (quota.PickupPointId, quota.ProductId), cancellationToken);
-        var sold = await QuantitiesOf(Sold(null), cancellationToken);
+        var sold = await QuantitiesOf(Sold(), cancellationToken);
         var awaiting = await QuantitiesOf(Real().Where(order => order.Status == OrderStatus.Placed), cancellationToken);
         return [.. rows.Select(row =>
         {
@@ -96,9 +96,9 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
             row.Change.BackOnSaleOn))];
     }
 
-    public async Task<IReadOnlyList<PickupPointSalesDto>> GetPickupPointSales(DateTime? since, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<PickupPointSalesDto>> GetPickupPointSales(DateTime since, DateTime until, CancellationToken cancellationToken)
     {
-        var totals = await Sold(since).GroupBy(order => order.PickupPointId)
+        var totals = await Sold(since, until).GroupBy(order => order.PickupPointId)
             .Select(group => new { PointId = group.Key, Orders = group.Count(), Amount = group.Sum(order => order.Total.Amount) })
             .ToListAsync(cancellationToken);
         var ids = totals.Select(total => total.PointId).ToList();
@@ -108,7 +108,7 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
             join province in context.Set<Province>().AsNoTracking() on municipality.ProvinceId equals province.Id
             where ids.Contains(point.Id)
             select new { point.Id, point.Name, ProvinceName = province.Name }).ToDictionaryAsync(point => point.Id, cancellationToken);
-        var quantities = await QuantitiesOf(Sold(since), cancellationToken);
+        var quantities = await QuantitiesOf(Sold(since, until), cancellationToken);
         var products = await context.Set<Product>().AsNoTracking().IgnoreQueryFilters()
             .OrderBy(product => product.SortOrder)
             .Select(product => new { product.Id, product.Texts })
@@ -124,9 +124,9 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
                     .Select(product => new ProductSalesDto(product.Id, Name(product.Texts), quantities[(total.PointId, product.Id)]))]))];
     }
 
-    public async Task<HourlySales> GetHourlySales(DateTime since, Guid? pickupPointId, CancellationToken cancellationToken)
+    public async Task<HourlySales> GetHourlySales(DateTime since, DateTime until, Guid? pickupPointId, CancellationToken cancellationToken)
     {
-        var sold = Sold(since).Where(order => pickupPointId == null || order.PickupPointId == pickupPointId);
+        var sold = Sold(since, until).Where(order => pickupPointId == null || order.PickupPointId == pickupPointId);
         var orders = await sold
             .GroupBy(order => new { order.PaidAt!.Value.Date, order.PaidAt!.Value.Hour })
             .Select(group => new { group.Key.Date, group.Key.Hour, Orders = group.Count(), Amount = group.Sum(order => order.Total.Amount) })
@@ -150,8 +150,10 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
     private IQueryable<Order> Real() => context.Set<Order>().AsNoTracking().Where(order => !order.IsTest);
 
     /// <summary>Pagado y sin cancelar.</summary>
-    private IQueryable<Order> Sold(DateTime? since) =>
-        Real().Where(order => order.PaidAt != null && order.CancelledAt == null && (since == null || order.PaidAt >= since));
+    private IQueryable<Order> Sold() => Real().Where(order => order.PaidAt != null && order.CancelledAt == null);
+
+    /// <summary>Lo pagado entre esas horas, la última sin incluir.</summary>
+    private IQueryable<Order> Sold(DateTime since, DateTime until) => Sold().Where(order => order.PaidAt >= since && order.PaidAt < until);
 
     private Task<Dictionary<(Guid PickupPointId, Guid ProductId), int>> QuantitiesOf(IQueryable<Order> orders, CancellationToken cancellationToken) =>
         orders.Join(context.Set<OrderLine>(), order => order.Id, line => line.OrderId, (order, line) => new { order.PickupPointId, line.ProductId, line.ItemsQuantity })

@@ -23,4 +23,13 @@ public sealed class SystemDateTimeProvider(IOptions<BusinessTimeOptions> options
     public DateOnly Today => DateOnly.FromDateTime(ToBusinessTime(UtcNow));
 
     public DateTime ToBusinessTime(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, _businessTimeZone);
+
+    public DateTime StartOfBusinessDay(DateOnly day)
+    {
+        // En Cuba la hora cambia a medianoche: un día puede empezar a la 1:00, o tener dos veces las 0:00.
+        var midnight = day.ToDateTime(TimeOnly.MinValue);
+        var start = _businessTimeZone.IsInvalidTime(midnight) ? midnight.AddHours(1) : midnight;
+        var offset = _businessTimeZone.IsAmbiguousTime(start) ? _businessTimeZone.GetAmbiguousTimeOffsets(start).Max() : _businessTimeZone.GetUtcOffset(start);
+        return DateTime.SpecifyKind(start - offset, DateTimeKind.Utc);
+    }
 }
