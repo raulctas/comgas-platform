@@ -120,13 +120,20 @@ const toCustomerOrder = (dto: Schemas['OrderDetailDto']): CustomerOrder => ({
   })),
 });
 
-/** GET ~/orders: los pedidos de la cuenta, los más recientes primero. */
-export const useCustomerOrders = (pageIndex: number, enabled = true) =>
+/** Los dos listados de «Mis pedidos»: lo que está en marcha y lo ya entregado, cancelado o devuelto. */
+export type CustomerOrderList = 'pending' | 'history';
+
+/** GET ~/orders: un listado de la cuenta, los más antiguos primero; sin listado, todos y los más recientes primero. */
+export const useCustomerOrders = (pageIndex: number, enabled = true, list?: CustomerOrderList) =>
   useQuery({
-    queryKey: ['customer', 'orders', pageIndex],
+    queryKey: ['customer', 'orders', list ?? 'all', pageIndex],
     queryFn: async () => {
       const { data } = await apiClient.get<Schemas['OrderSummaryPage']>('/orders', {
-        params: { pageIndex, pageSize: CUSTOMER_ORDERS_PAGE_SIZE },
+        params: {
+          pageIndex,
+          pageSize: CUSTOMER_ORDERS_PAGE_SIZE,
+          ...(list && { isClosed: list === 'history', oldestFirst: true }),
+        },
       });
       return toCustomerOrderPage(data);
     },

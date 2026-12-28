@@ -373,7 +373,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Customer. Pedidos hechos con la cuenta, del más reciente al más antiguo. */
+    /** @description Rol: Customer. Pedidos hechos con la cuenta, del más reciente al más antiguo salvo con oldestFirst. */
     get: operations['getOrdersByCustomer'];
     put?: never;
     /**
@@ -3189,6 +3189,9 @@ export interface operations {
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
         status?: components['schemas']['OrderStatus'];
+        /** @description true: entregados, cancelados y devueltos; false: los demás; sin él, todos. */
+        isClosed?: boolean;
+        oldestFirst?: boolean;
       };
       header?: never;
       path?: never;

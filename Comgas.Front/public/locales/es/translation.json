@@ -1531,6 +1531,16 @@
       "share": "Compartir la imagen del QR",
       "download": "Descargar la imagen del QR",
       "note": "El mensaje de WhatsApp lleva los dos códigos del pedido: en el punto valen igual que el QR."
+    },
+    "lists": {
+      "pending": {
+        "title": "Pedidos pendientes",
+        "empty": "No tienes pedidos pendientes."
+      },
+      "history": {
+        "title": "Historial de pedidos",
+        "empty": "Aquí verás tus pedidos entregados o cancelados."
+      }
     }
   },
   "staffDashboard": {

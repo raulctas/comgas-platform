@@ -1,5 +1,6 @@
 export type {
   CustomerOrder,
+  CustomerOrderList,
   CustomerOrderPage,
   CustomerOrderSummary,
   PickupCode,

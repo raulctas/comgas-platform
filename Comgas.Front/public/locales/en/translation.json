@@ -1535,6 +1535,16 @@
       "share": "Share the QR image",
       "download": "Download the QR image",
       "note": "The WhatsApp message has the order’s two codes: at the pickup point they work just like the QR."
+    },
+    "lists": {
+      "pending": {
+        "title": "Pending orders",
+        "empty": "You have no pending orders."
+      },
+      "history": {
+        "title": "Order history",
+        "empty": "Your delivered or cancelled orders will show up here."
+      }
     }
   },
   "staffDashboard": {

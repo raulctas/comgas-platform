@@ -24,10 +24,15 @@ public interface ICustomerOrderReadRepository : IReadOnlyRepository
     Task<PageDto<OrderSummaryDto>> GetPage(Guid userId, GetOrdersByCustomerQuery query, CancellationToken cancellationToken);
 }
 
-/// <summary>GET ~/orders: los pedidos hechos con la cuenta del cliente, del más reciente al más antiguo.</summary>
+/// <summary>GET ~/orders: los pedidos hechos con la cuenta del cliente, del más reciente al más antiguo si no se pide al revés.</summary>
 public sealed record GetOrdersByCustomerQuery : Query<PageDto<OrderSummaryDto>>
 {
     public OrderStatus? Status { get; init; }
+
+    /// <summary>true: entregados, cancelados y devueltos; false: los demás; sin él, todos.</summary>
+    public bool? IsClosed { get; init; }
+
+    public bool OldestFirst { get; init; }
 
     [Range(0, int.MaxValue)]
     public int PageIndex { get; init; }
