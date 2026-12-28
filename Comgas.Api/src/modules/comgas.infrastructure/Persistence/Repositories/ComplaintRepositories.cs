@@ -11,7 +11,7 @@ namespace Comgas.Infrastructure.Persistence.Repositories;
 
 public sealed class ComplaintRepository(ComgasDbContext context) : EfRepository<Complaint>(context), IComplaintRepository;
 
-/// <summary>Quejas y sugerencias para la dirección, sin seguimiento de cambios.</summary>
+/// <summary>Consultas, quejas y sugerencias para la dirección, sin seguimiento de cambios.</summary>
 public sealed class ComplaintReadRepository(ComgasDbContext context) : IComplaintReadRepository
 {
     public async Task<PageDto<ComplaintDto>> GetPage(GetComplaintsQuery filter, DateTime since, DateTime until, CancellationToken cancellationToken)
@@ -20,6 +20,7 @@ public sealed class ComplaintReadRepository(ComgasDbContext context) : IComplain
         var filtered = context.Set<Complaint>().AsNoTracking().Where(complaint =>
             complaint.CreatedAt >= since && complaint.CreatedAt < until
             && (filter.PickupPointId == null || complaint.PickupPointId == filter.PickupPointId)
+            && (filter.Type == null || complaint.Type == filter.Type)
             && (filter.Status == null || complaint.Status == filter.Status));
         var totalCount = await filtered.CountAsync(cancellationToken);
         var page = filtered.OrderByDescending(complaint => complaint.CreatedAt).ThenByDescending(complaint => complaint.Id)
@@ -61,7 +62,7 @@ public sealed class ComplaintReadRepository(ComgasDbContext context) : IComplain
             from complaint in context.Set<Complaint>().AsNoTracking()
             join point in context.Set<PickupPoint>().AsNoTracking() on complaint.PickupPointId equals (Guid?)point.Id into points
             from point in points.DefaultIfEmpty()
-            where complaint.CreatedAt >= since && complaint.CreatedAt < until
+            where complaint.CreatedAt >= since && complaint.CreatedAt < until && complaint.Type != ComplaintType.Contact
             select new ComplaintSummary(complaint.Type, complaint.Status, complaint.PickupPointId, point!.Name))
             .IgnoreQueryFilters().ToListAsync(cancellationToken);
 }

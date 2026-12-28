@@ -6,11 +6,14 @@ using Comgas.Domain.Complaints;
 
 namespace Comgas.Application.Business.Complaints;
 
-/// <summary>GET ~/management/complaints: las quejas y sugerencias, las más recientes primero.</summary>
+/// <summary>GET ~/management/complaints: las consultas, quejas y sugerencias, las más recientes primero.</summary>
 public sealed record GetComplaintsQuery : Query<PageDto<ComplaintDto>>, IValidatableObject
 {
     /// <summary>Sin él, las de todos los puntos y las que no son de ninguno.</summary>
     public Guid? PickupPointId { get; init; }
+
+    [EnumDataType(typeof(ComplaintType))]
+    public ComplaintType? Type { get; init; }
 
     [EnumDataType(typeof(ComplaintStatus))]
     public ComplaintStatus? Status { get; init; }
@@ -32,7 +35,7 @@ public sealed record GetComplaintsQuery : Query<PageDto<ComplaintDto>>, IValidat
 
 /// <param name="ComplaintId">Id.</param>
 /// <param name="TrackingCode">El número que tiene quien la envió.</param>
-/// <param name="Type">Queja o sugerencia.</param>
+/// <param name="Type">Consulta, queja o sugerencia.</param>
 /// <param name="Status">Sin responder o respondida.</param>
 /// <param name="PickupPointName">null si no es sobre un punto.</param>
 /// <param name="ReservationCode">El código que escribió.</param>
@@ -58,7 +61,7 @@ public sealed record ComplaintDto(
     DateTime? AnsweredAt,
     string? AnsweredByName);
 
-/// <summary>GET ~/management/complaints/statistics: cuántas ha habido de cada punto entre dos fechas; sin ellas, desde el principio.</summary>
+/// <summary>GET ~/management/complaints/statistics: cuántas quejas y sugerencias ha habido de cada punto entre dos fechas; sin ellas, desde el principio.</summary>
 public sealed record GetComplaintStatisticsQuery : Query<IReadOnlyList<PickupPointComplaintsDto>>, IValidatableObject
 {
     /// <summary>Solo las que llegaron desde ese día de Cuba.</summary>
@@ -77,7 +80,7 @@ public sealed record GetComplaintStatisticsQuery : Query<IReadOnlyList<PickupPoi
 /// <param name="OpenQuantity">Quejas y sugerencias sin responder.</param>
 public sealed record PickupPointComplaintsDto(Guid? PickupPointId, string? PickupPointName, int ComplaintsQuantity, int SuggestionsQuantity, int OpenQuantity);
 
-/// <summary>Lo justo de cada una para contarlas.</summary>
+/// <summary>Lo justo de cada queja o sugerencia para contarlas.</summary>
 public sealed record ComplaintSummary(ComplaintType Type, ComplaintStatus Status, Guid? PickupPointId, string? PickupPointName);
 
 public interface IComplaintReadRepository : IReadOnlyRepository
@@ -85,6 +88,7 @@ public interface IComplaintReadRepository : IReadOnlyRepository
     /// <summary>Las que llegaron entre esas horas (UTC, la última sin incluir), con los demás filtros.</summary>
     Task<PageDto<ComplaintDto>> GetPage(GetComplaintsQuery filter, DateTime since, DateTime until, CancellationToken cancellationToken);
 
+    /// <summary>Solo quejas y sugerencias: las consultas no cuentan en los puntos.</summary>
     Task<IReadOnlyList<ComplaintSummary>> GetBetween(DateTime since, DateTime until, CancellationToken cancellationToken);
 }
 

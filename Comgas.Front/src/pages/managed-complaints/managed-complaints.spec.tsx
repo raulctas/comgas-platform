@@ -77,6 +77,7 @@ describe('ManagedComplaints', () => {
       complaint,
       suggestion,
       { ...complaint, complaintId: 'c-3', trackingCode: 'ZZ2ZZ3ZZ', hasOrder: false },
+      { ...suggestion, complaintId: 'c-4', trackingCode: 'QQ2QQ3QQ', type: 'Contact' },
     ]);
     const { container } = renderAt();
 
@@ -87,8 +88,8 @@ describe('ManagedComplaints', () => {
     expect(await cells(/COMGAS Cruces/)).toEqual(['4', '0', '3']);
     expect(await cells(/No es sobre un punto/)).toEqual(['0', '1', '0']);
 
-    const [first, second, third] = (
-      await screen.findAllByRole('heading', { level: 2, name: /^(Queja|Sugerencia) / })
+    const [first, second, third, question] = (
+      await screen.findAllByRole('heading', { level: 2, name: /^(Queja|Sugerencia|Consulta) / })
     ).map((title) => within(title.closest('li')!));
     expect(first.getByText('Venía sin tapón.')).toBeInTheDocument();
     expect(first.getByRole('link', { name: 'X5J8JFWYF8' })).toHaveAttribute(
@@ -99,8 +100,11 @@ describe('ManagedComplaints', () => {
       'href',
       'mailto:ana@example.com?subject=Tu%20mensaje%20a%20Energy%20Comgas%20(K7M2P9QX)',
     );
-    expect(second.getByText(/Respondida el .*2026.* · Ismelys/)).toBeInTheDocument();
+    expect(second.getByText(/Respondido el .*2026.* · Ismelys/)).toBeInTheDocument();
     expect(second.queryByRole('link', { name: 'Responder por correo' })).toBeNull();
+    // En una consulta no se pregunta el punto: no se dice que falta.
+    expect(second.getByText(/No es sobre un punto · /)).toBeInTheDocument();
+    expect(question.queryByText(/No es sobre un punto/)).not.toBeInTheDocument();
     expect(third.getByText(/X5J8JFWYF8 \(no existe\)/)).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -115,7 +119,7 @@ describe('ManagedComplaints', () => {
     });
     renderAt();
 
-    await user.click(await screen.findByRole('button', { name: 'Marcar como respondida' }));
+    await user.click(await screen.findByRole('button', { name: 'Marcar como respondido' }));
     expect(put).toHaveBeenLastCalledWith('/management/complaints/c-1/status', {
       status: 'Answered',
     });
@@ -124,7 +128,7 @@ describe('ManagedComplaints', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/No hemos podido cambiar/);
   });
 
-  it('se filtra por punto, estado y fechas, y pasa de página', async () => {
+  it('se filtra por punto, tipo, estado y fechas, y pasa de página', async () => {
     const user = userEvent.setup();
     mockApi(() => [complaint]);
     renderAt('/account/complaints?from=nada');
@@ -136,11 +140,13 @@ describe('ManagedComplaints', () => {
     await user.click(await screen.findByRole('link', { name: 'COMGAS Cruces' }));
     expect(await screen.findByRole('option', { name: 'COMGAS Trinidad' })).toBeInTheDocument();
     expect(screen.getByLabelText('Punto de entrega')).toHaveValue('pp-cerrado');
+    await user.selectOptions(screen.getByLabelText('Tipo'), 'Consulta');
     await user.selectOptions(screen.getByLabelText('Estado'), 'Sin responder');
     await user.click(await screen.findByRole('button', { name: 'Siguiente' }));
 
     expect(listCalls().at(-1)).toEqual({
       pickupPointId: 'pp-cerrado',
+      type: 'Contact',
       status: 'Open',
       pageIndex: 1,
       from: '2026-01-15',
@@ -160,10 +166,10 @@ describe('ManagedComplaints', () => {
       () => [],
     );
     const { unmount } = renderAt('/account/complaints?status=Open&from=2026-01-15');
-    expect(await screen.findByText('No hay ninguna con esos filtros.')).toBeInTheDocument();
+    expect(await screen.findByText('No hay ningún mensaje con esos filtros.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Quitar los filtros' }));
     expect(screen.getByLabelText('Fecha de inicio')).toHaveValue('');
-    expect(await screen.findByText('Todavía no hay quejas ni sugerencias.')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no hay mensajes.')).toBeInTheDocument();
     expect(screen.getByText('No ha habido ninguna en este periodo.')).toBeInTheDocument();
     unmount();
 
@@ -172,7 +178,7 @@ describe('ManagedComplaints', () => {
     };
     mockApi(fail, fail);
     renderAt();
-    expect(await screen.findByText(/No hemos podido cargar las quejas/)).toBeInTheDocument();
+    expect(await screen.findByText(/No hemos podido cargar los mensajes/)).toBeInTheDocument();
     expect(await screen.findByText(/No hemos podido cargar las estadísticas/)).toBeInTheDocument();
   });
 });

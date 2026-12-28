@@ -1,5 +1,5 @@
-subject: {type} nueva ({trackingCode})
-action: Ver quejas y sugerencias | {webUrl}/account/complaints
+subject: Nuevo mensaje: {type} ({trackingCode})
+action: Ver los mensajes | {webUrl}/account/complaints
 ---
 - Tipo: {type}
 - Punto de entrega: {pickupPointName}
@@ -9,4 +9,4 @@ action: Ver quejas y sugerencias | {webUrl}/account/complaints
 
 {message}
 
-Respóndele escribiendo a **{senderEmail}**, no a este correo. Después, márcala como respondida en el panel.
+Respóndele escribiendo a **{senderEmail}**, no a este correo. Después, márcalo como respondido en el panel.

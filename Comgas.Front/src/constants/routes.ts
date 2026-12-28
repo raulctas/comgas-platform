@@ -63,7 +63,7 @@ export const routes = {
   accountSalesStatistics: '/account/sales/statistics',
   accountSalesStatisticsOfPoint: (pickupPointId: string) =>
     `/account/sales/statistics?point=${pickupPointId}`,
-  /** Quejas y sugerencias recibidas (gerencia comercial y administradores). */
+  /** Consultas, quejas y sugerencias recibidas (gerencia comercial y administradores). */
   accountComplaints: '/account/complaints',
   /** Los pedidos de un punto: abiertos o terminados. */
   accountOrdersOfPoint: (pickupPointId: string, isOpen: boolean) =>

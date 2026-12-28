@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Comgas.Host.Controllers.Complaints;
 
-/// <summary>Quejas y sugerencias: las envía cualquiera; las ven la dirección y los administradores.</summary>
+/// <summary>Consultas, quejas y sugerencias: las envía cualquiera; las ven la dirección y los administradores.</summary>
 [Authorize(Policy = AuthorizationPolicies.Direction)]
 public sealed class ComplaintsController(ICommandSender commandSender, IQuerySender querySender) : ComgasController(commandSender, querySender)
 {

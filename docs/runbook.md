@@ -362,12 +362,13 @@ antes y, si la última fecha es hoy, hasta el mismo momento, porque el día est�
 La gerencia comercial consulta además los pedidos, los clientes de cada punto y sus contratos, sin poder
 cambiarlos. Un cliente sale en todos los puntos donde tiene algún pedido.
 
-### Quejas y sugerencias
+### Consultas, quejas y sugerencias
 
-Las envía cualquiera desde la web, también sin cuenta (10 por hora desde la misma IP). Quien la envía recibe un correo
+Las consultas llegan desde «Contacto» y las demás, desde «Quejas y sugerencias». Las envía cualquiera desde la web, también sin cuenta (10 por hora desde la misma IP). Quien la envía recibe un correo
 con su número, y el equipo otro con todo lo que cuenta, en el buzón de `Complaints__NotificationAddress` (por defecto,
-`info@energycomgas.com`; vacío, no se avisa). Se ven en «Quejas y sugerencias», para la gerencia comercial y los
-administradores. **La respuesta se escribe por correo**, y después se marca allí como respondida.
+`info@energycomgas.com`; vacío, no se avisa). Se ven en «Mensajes», para la gerencia comercial y los
+administradores. **La respuesta se escribe por correo**, y después se marca allí como respondido.
+Las consultas no cuentan en el resumen por punto de entrega.
 
 ### Clientes: confirmar el correo a mano
 

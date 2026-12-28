@@ -731,12 +731,7 @@
     "title": "Contact",
     "lead": "Write to us with your questions about the service, the pickup points or your order. We reply in writing.",
     "faq": "Many answers are already in the",
-    "messageTitle": "Write to us",
-    "messageLead": "If it is about an order, include its code so we can reply sooner.",
-    "write": "Write an email",
-    "noApp": "If your email app does not open, write to this address from wherever you prefer.",
     "privacy": "We will only use your details to reply to you, as the <privacy>privacy policy</privacy> explains.",
-    "subject": "Question",
     "complaintLink": "Would you like to send us a complaint or a suggestion? Use",
     "complaint": {
       "title": "Complaints and suggestions",
@@ -760,6 +755,12 @@
       "errorText": "Try again in a few minutes or write to us at {{email}}.",
       "errorTooMany": "Too many messages have been sent in a row. Try again in an hour or write to us at {{email}}.",
       "otherQuestions": "For other questions, write to us from"
+    },
+    "direct": "If you prefer, write to us directly at",
+    "contact": {
+      "formTitle": "Write to us",
+      "message": "Your message",
+      "another": "Send another message"
     }
   },
   "quantity": {
@@ -1226,7 +1227,8 @@
       "deliver": "Hand over an order",
       "quotas": "Sales quotas",
       "sales": "Sales by point",
-      "salesStatistics": "Sales statistics"
+      "salesStatistics": "Sales statistics",
+      "messages": "Messages"
     }
   },
   "accountPage": {
@@ -2187,9 +2189,10 @@
     }
   },
   "complaints": {
-    "title": "Complaints and suggestions",
-    "lead": "Reply by email and then mark it as answered.",
+    "title": "Messages",
+    "lead": "Questions, complaints and suggestions. Reply by email and then mark the message as answered.",
     "types": {
+      "Contact": "Question",
       "Complaint": "Complaint",
       "Suggestion": "Suggestion"
     },
@@ -2207,19 +2210,21 @@
     "reopen": "Mark as unanswered",
     "answered": "Answered on {{date}}",
     "statusError": "We couldn't change it. Please try again.",
-    "loading": "Loading complaints and suggestions…",
-    "error": "We couldn't load complaints and suggestions. Please try again.",
-    "empty": "There are no complaints or suggestions yet.",
-    "notFound": "None match those filters.",
+    "loading": "Loading messages…",
+    "error": "We couldn't load the messages. Please try again.",
+    "empty": "There are no messages yet.",
+    "notFound": "No messages match those filters.",
     "count_one": "{{count}} message",
     "count_other": "{{count}} messages",
     "statistics": {
-      "title": "By pickup point",
+      "title": "Complaints and suggestions by pickup point",
       "complaints": "Complaints",
       "suggestions": "Suggestions",
       "open": "Unanswered",
       "empty": "There were none in this period."
-    }
+    },
+    "type": "Type",
+    "allTypes": "All types"
   },
   "dates": {
     "from": "Start date",

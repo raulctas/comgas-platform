@@ -612,7 +612,7 @@ paths:
     post:
       tags: [Complaints]
       operationId: submitComplaint
-      summary: Queja o sugerencia, con o sin cuenta (10 por hora e IP)
+      summary: Consulta, queja o sugerencia, con o sin cuenta (10 por hora e IP)
       description: Avisa por correo a quien la envía, con su número, y al buzón del equipo. Se responde por correo.
       security: [xsrf: []]
       requestBody:
@@ -622,7 +622,7 @@ paths:
             schema: {$ref: '#/components/schemas/SubmitComplaintCommand'}
       responses:
         '201':
-          description: Queja o sugerencia recibida
+          description: Mensaje recibido
           content:
             application/json:
               schema: {$ref: '#/components/schemas/TrackingCodeDto'}
@@ -1134,6 +1134,9 @@ paths:
         - name: pickupPointId
           in: query
           schema: {$ref: '#/components/schemas/Guid'}
+        - name: type
+          in: query
+          schema: {$ref: '#/components/schemas/ComplaintType'}
         - name: status
           in: query
           schema: {$ref: '#/components/schemas/ComplaintStatus'}
@@ -1143,7 +1146,7 @@ paths:
         - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
-          description: Página de quejas y sugerencias
+          description: Página de consultas, quejas y sugerencias
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ComplaintPageDto'}
@@ -1155,7 +1158,7 @@ paths:
     get:
       tags: [Management - Complaints]
       operationId: getComplaintStatistics
-      description: 'Rol: AdministrativeDirector o Administrator. Cuántas ha habido de cada punto entre dos fechas. Solo los puntos que tienen alguna.'
+      description: 'Rol: AdministrativeDirector o Administrator. Cuántas quejas y sugerencias ha habido de cada punto entre dos fechas; las consultas no cuentan. Solo los puntos que tienen alguna.'
       security: [session: []]
       parameters:
         - {name: from, in: query, description: 'Desde ese día (hora de Cuba); sin él, desde el principio', schema: {type: string, format: date}}
@@ -2035,7 +2038,8 @@ components:
       enum: [Active, Suspended, Terminated]
     ComplaintType:
       type: string
-      enum: [Complaint, Suggestion]
+      description: 'Contact: una consulta de la página de contacto'
+      enum: [Contact, Complaint, Suggestion]
     ComplaintStatus:
       type: string
       enum: [Open, Answered]
@@ -2734,7 +2738,7 @@ components:
       type: object
       required: [type, senderName, senderEmail, message]
       properties:
-        type: {type: string, enum: [Complaint, Suggestion]}
+        type: {$ref: '#/components/schemas/ComplaintType'}
         pickupPointId:
           description: Sin él, no es sobre un punto de entrega.
           oneOf:

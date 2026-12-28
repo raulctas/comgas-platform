@@ -17,7 +17,7 @@ import {
 import { SelectField } from 'components/select-field';
 import { useDateRange } from 'hooks/use-date-range';
 import { usePageTitle } from 'hooks/use-page-title';
-import { COMPLAINT_STATUSES, type PointComplaints } from 'interfaces/complaints';
+import { COMPLAINT_STATUSES, COMPLAINT_TYPES, type PointComplaints } from 'interfaces/complaints';
 import type { DateRange } from 'libs/date-range';
 import { StaffOnly } from 'pages/managed-orders';
 import { useComplaints, useComplaintStatistics } from 'queries/complaints';
@@ -64,12 +64,13 @@ const ComplaintsPage = () => {
   const [params, setParams] = useSearchParams();
   const range = useDateRange({ from: '', to: '' });
   const status = COMPLAINT_STATUSES.find((item) => item === params.get('status'));
+  const type = COMPLAINT_TYPES.find((item) => item === params.get('type'));
   const point = params.get('point') ?? '';
   const pageIndex = Math.max(0, Number.parseInt(params.get('page') ?? '0', 10) || 0);
   const statistics = useComplaintStatistics(range);
-  const complaints = useComplaints({ ...range, pickupPointId: point, status, pageIndex });
+  const complaints = useComplaints({ ...range, pickupPointId: point, type, status, pageIndex });
   const allPoints = useOrderPickupPoints().data ?? [];
-  const isFiltered = Boolean(point || status || range.from || range.to);
+  const isFiltered = Boolean(point || type || status || range.from || range.to);
   usePageTitle(t('complaints.title'));
 
   // Todos y, si ya se eliminaron, los que tienen alguna.
@@ -80,10 +81,10 @@ const ComplaintsPage = () => {
 
   /** Cambia lo que se indique y conserva lo demás; salvo al pasar de página, vuelve a la primera. */
   const queryWith = (
-    next: Partial<DateRange> & { status?: string; point?: string; page?: string },
+    next: Partial<DateRange> & { type?: string; status?: string; point?: string; page?: string },
   ) => {
     const query = new URLSearchParams();
-    Object.entries({ ...range, status, point, ...next }).forEach(
+    Object.entries({ ...range, type, status, point, ...next }).forEach(
       ([key, value]) => value && query.set(key, value),
     );
     return query;
@@ -102,13 +103,23 @@ const ComplaintsPage = () => {
           (statistics.data.length > 0 ? (
             <PointsTable
               points={statistics.data}
-              linkTo={(pointId) => `?${queryWith({ status: '', point: pointId })}`}
+              linkTo={(pointId) => `?${queryWith({ type: '', status: '', point: pointId })}`}
             />
           ) : (
             <p className={panelStyles.meta}>{t('complaints.statistics.empty')}</p>
           ))}
       </PanelSection>
       <PanelFilters>
+        <SelectField
+          label={t('complaints.type')}
+          placeholder={t('complaints.allTypes')}
+          value={type ?? ''}
+          options={COMPLAINT_TYPES.map((value) => ({
+            value,
+            label: t(`complaints.types.${value}`),
+          }))}
+          onChange={({ target }) => goTo({ type: target.value })}
+        />
         <SelectField
           label={t('managedOrders.filters.status')}
           placeholder={t('complaints.allStatuses')}
@@ -133,7 +144,11 @@ const ComplaintsPage = () => {
         <PanelEmpty
           icon={<MessageSquare />}
           title={t(isFiltered ? 'complaints.notFound' : 'complaints.empty')}
-          onClear={isFiltered ? () => goTo({ from: '', to: '', point: '', status: '' }) : undefined}
+          onClear={
+            isFiltered
+              ? () => goTo({ from: '', to: '', point: '', type: '', status: '' })
+              : undefined
+          }
         />
       )}
       {complaints.data && complaints.data.items.length > 0 && (
@@ -155,7 +170,7 @@ const ComplaintsPage = () => {
   );
 };
 
-/** /account/complaints: quejas y sugerencias, por punto (gerencia comercial y administradores). */
+/** /account/complaints: consultas, quejas y sugerencias (gerencia comercial y administradores). */
 export const ManagedComplaints = () => (
   <StaffOnly roles={['Administrator', 'AdministrativeDirector']}>
     <ComplaintsPage />

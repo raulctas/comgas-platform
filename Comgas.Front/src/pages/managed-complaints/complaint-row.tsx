@@ -11,7 +11,7 @@ import { useSetComplaintStatus } from 'queries/complaints';
 
 import styles from './managed-complaints.module.css';
 
-/** Una queja o sugerencia: se responde por correo y después se marca como respondida. */
+/** Una consulta, queja o sugerencia: se responde por correo y después se marca como respondida. */
 export const ComplaintRow = ({ complaint }: { complaint: Complaint }) => {
   const { t, i18n } = useTranslation();
   const setStatus = useSetComplaintStatus(complaint.id);
@@ -24,8 +24,8 @@ export const ComplaintRow = ({ complaint }: { complaint: Complaint }) => {
       title={`${t(`complaints.types.${complaint.type}`)} ${code}`}
       details={
         <span className={panelStyles.meta}>
-          {complaint.pointName ?? t('complaints.noPoint')}
-          {' · '}
+          {/* En una consulta no se pregunta el punto. */}
+          {complaint.type !== 'Contact' && `${complaint.pointName ?? t('complaints.noPoint')} · `}
           {formatDateTime(complaint.createdAt, i18n.language)}
         </span>
       }

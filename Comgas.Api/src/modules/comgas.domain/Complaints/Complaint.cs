@@ -6,7 +6,7 @@ using Comgas.Domain.Orders;
 namespace Comgas.Domain.Complaints;
 
 /// <summary>
-/// Queja o sugerencia enviada desde la web, sin necesidad de cuenta. Se responde por correo; aquí solo se apunta que ya se
+/// Consulta, queja o sugerencia enviada desde la web, sin necesidad de cuenta. Se responde por correo; aquí solo se apunta que ya se
 /// respondió, quién y cuándo.
 /// </summary>
 public sealed class Complaint : AggregateRoot

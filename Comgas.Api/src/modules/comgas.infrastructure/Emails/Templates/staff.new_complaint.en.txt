@@ -1,5 +1,5 @@
 subject: New message: {type} ({trackingCode})
-action: View complaints and suggestions | {webUrl}/account/complaints
+action: View messages | {webUrl}/account/complaints
 ---
 - Type: {type}
 - Pickup point: {pickupPointName}

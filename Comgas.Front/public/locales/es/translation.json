@@ -727,12 +727,7 @@
     "title": "Contacto",
     "lead": "Escríbenos con tus dudas sobre el servicio, los puntos de entrega o tu pedido. Te respondemos por escrito.",
     "faq": "Muchas respuestas ya están en las",
-    "messageTitle": "Escríbenos",
-    "messageLead": "Si es sobre un pedido, indica su código: así te respondemos antes.",
-    "write": "Escribir un correo",
-    "noApp": "Si no se abre tu programa de correo, escribe a esta dirección desde donde prefieras.",
     "privacy": "Usaremos tus datos solo para responderte, como explica la <privacy>política de privacidad</privacy>.",
-    "subject": "Consulta",
     "complaintLink": "¿Quieres enviarnos una queja o una sugerencia? Hazlo en",
     "complaint": {
       "title": "Quejas y sugerencias",
@@ -756,6 +751,12 @@
       "errorText": "Inténtalo de nuevo en unos minutos o escríbenos a {{email}}.",
       "errorTooMany": "Se han enviado demasiados mensajes seguidos. Inténtalo dentro de una hora o escríbenos a {{email}}.",
       "otherQuestions": "Para otras dudas, escríbenos desde"
+    },
+    "direct": "Si lo prefieres, escríbenos directamente a",
+    "contact": {
+      "formTitle": "Escríbenos",
+      "message": "Tu mensaje",
+      "another": "Enviar otro mensaje"
     }
   },
   "quantity": {
@@ -1222,7 +1223,8 @@
       "deliver": "Entregar un pedido",
       "quotas": "Cupos de venta",
       "sales": "Ventas por punto",
-      "salesStatistics": "Estadísticas de ventas"
+      "salesStatistics": "Estadísticas de ventas",
+      "messages": "Mensajes"
     }
   },
   "accountPage": {
@@ -2183,15 +2185,16 @@
     }
   },
   "complaints": {
-    "title": "Quejas y sugerencias",
-    "lead": "Responde por correo y, después, márcala como respondida.",
+    "title": "Mensajes",
+    "lead": "Consultas, quejas y sugerencias. Responde por correo y, después, marca el mensaje como respondido.",
     "types": {
+      "Contact": "Consulta",
       "Complaint": "Queja",
       "Suggestion": "Sugerencia"
     },
     "status": {
       "Open": "Sin responder",
-      "Answered": "Respondida"
+      "Answered": "Respondido"
     },
     "allStatuses": "Todos los estados",
     "noPoint": "No es sobre un punto",
@@ -2199,23 +2202,25 @@
     "unknownOrder": "{{code}} (no existe)",
     "reply": "Responder por correo",
     "replySubject": "Tu mensaje a Energy Comgas ({{code}})",
-    "markAnswered": "Marcar como respondida",
+    "markAnswered": "Marcar como respondido",
     "reopen": "Marcar como sin responder",
-    "answered": "Respondida el {{date}}",
+    "answered": "Respondido el {{date}}",
     "statusError": "No hemos podido cambiar. Inténtalo de nuevo.",
-    "loading": "Cargando las quejas y sugerencias…",
-    "error": "No hemos podido cargar las quejas y sugerencias. Inténtalo de nuevo.",
-    "empty": "Todavía no hay quejas ni sugerencias.",
-    "notFound": "No hay ninguna con esos filtros.",
+    "loading": "Cargando los mensajes…",
+    "error": "No hemos podido cargar los mensajes. Inténtalo de nuevo.",
+    "empty": "Todavía no hay mensajes.",
+    "notFound": "No hay ningún mensaje con esos filtros.",
     "count_one": "{{count}} mensaje",
     "count_other": "{{count}} mensajes",
     "statistics": {
-      "title": "Por punto de entrega",
+      "title": "Quejas y sugerencias por punto de entrega",
       "complaints": "Quejas",
       "suggestions": "Sugerencias",
       "open": "Sin responder",
       "empty": "No ha habido ninguna en este periodo."
-    }
+    },
+    "type": "Tipo",
+    "allTypes": "Todos los tipos"
   },
   "dates": {
     "from": "Fecha de inicio",

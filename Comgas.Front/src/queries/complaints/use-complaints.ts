@@ -1,6 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { Complaint, ComplaintStatus, PointComplaints } from 'interfaces/complaints';
+import type {
+  Complaint,
+  ComplaintStatus,
+  ComplaintType,
+  PointComplaints,
+} from 'interfaces/complaints';
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
 import type { DateRange } from 'libs/date-range';
@@ -39,6 +44,7 @@ export const useComplaints = ({
   ...filters
 }: DateRange & {
   pickupPointId: string;
+  type?: ComplaintType;
   status?: ComplaintStatus;
   pageIndex: number;
 }) =>
