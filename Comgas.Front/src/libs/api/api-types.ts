@@ -2030,6 +2030,11 @@ export interface components {
       pickupFullName: string;
       total: components['schemas']['Money'];
       itemsQuantity: number;
+      /** @description Los productos, con el nombre que tenían al comprarlos */
+      lines: {
+        name: components['schemas']['LocalizedText'];
+        itemsQuantity: number;
+      }[];
     };
     OrderSummaryPage: components['schemas']['PageBase'] & {
       items: components['schemas']['OrderSummaryDto'][];

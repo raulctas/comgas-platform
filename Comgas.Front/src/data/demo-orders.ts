@@ -63,6 +63,7 @@ export const toOrderSummary = (order: Schemas['OrderDetailDto']): Schemas['Order
   pickupFullName: order.pickupPerson.fullName,
   total: order.total,
   itemsQuantity: order.lines.reduce((sum, { itemsQuantity }) => sum + itemsQuantity, 0),
+  lines: order.lines.map(({ name, itemsQuantity }) => ({ name, itemsQuantity })),
 });
 
 /** El QR de los pedidos del modo simulado: un dibujo de muestra, no un código que se pueda leer. */

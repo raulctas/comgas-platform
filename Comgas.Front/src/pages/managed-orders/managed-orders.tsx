@@ -11,6 +11,7 @@ import {
   PanelEmpty,
   PanelFilters,
   PanelPage,
+  PanelTabs,
   panelStyles,
 } from 'components/panel';
 import { SelectField } from 'components/select-field';
@@ -23,7 +24,6 @@ import {
 import { useCurrentUser } from 'queries/accounts';
 import { useManagedOrders, useOrderPickupPoints } from 'queries/managed-orders';
 
-import styles from './managed-orders.module.css';
 import { OrderActions } from './order-actions';
 import { OrderRow } from './order-row';
 import { StaffOnly } from './staff-only';
@@ -97,71 +97,55 @@ const OrdersList = () => {
 
   return (
     <PanelPage title={t('managedOrders.title')}>
-      <div className={styles.tabs} role="tablist" aria-label={t('managedOrders.title')}>
-        {TABS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            role="tab"
-            id={`orders-tab-${item}`}
-            aria-selected={item === tab}
-            aria-controls="orders-panel"
-            className={styles.tab}
-            onClick={() => goTo({ tab: item })}
-          >
-            {t(`managedOrders.tabs.${item}`)}
-          </button>
-        ))}
-      </div>
-
-      <PanelFilters
-        search={{
-          label: t('managedOrders.filters.search'),
-          value: search,
-          maxLength: SEARCH_MAX_LENGTH,
-          onSearch: (text) => goTo({ search: text }),
-        }}
+      <PanelTabs
+        id="orders"
+        label={t('managedOrders.title')}
+        tabs={TABS.map((item) => ({ value: item, label: t(`managedOrders.tabs.${item}`) }))}
+        value={tab}
+        onChange={(item) => goTo({ tab: item })}
       >
-        <SelectField
-          label={t('managedOrders.filters.status')}
-          placeholder={t('managedOrders.filters.all')}
-          value={filter ?? ''}
-          options={ORDER_FILTERS_BY_TAB[tab].map((value) => ({
-            value,
-            label:
-              value === 'NotCollected'
-                ? t('managedOrders.notCollected')
-                : value === 'Delayed'
-                  ? t('managedOrders.delayed')
-                  : value === 'RefundPending'
-                    ? t('managedOrders.refund.pendingFilter')
-                    : t(`orderStatus.${value}`),
-          }))}
-          onChange={(event) => goTo({ filter: event.target.value })}
-        />
-        {/* Un gestor solo ve los de sus puntos: con uno, no hay nada que filtrar. */}
-        {(role !== 'Manager' || (points.data?.length ?? 0) > 1) && (
+        <PanelFilters
+          search={{
+            label: t('managedOrders.filters.search'),
+            value: search,
+            maxLength: SEARCH_MAX_LENGTH,
+            onSearch: (text) => goTo({ search: text }),
+          }}
+        >
           <SelectField
-            label={t('managedOrders.filters.point')}
-            placeholder={t('managedOrders.filters.allPoints')}
-            value={pickupPointId}
-            options={(points.data ?? []).map((point) => ({
-              value: point.pickupPointId,
-              label: point.name,
+            label={t('managedOrders.filters.status')}
+            placeholder={t('managedOrders.filters.all')}
+            value={filter ?? ''}
+            options={ORDER_FILTERS_BY_TAB[tab].map((value) => ({
+              value,
+              label:
+                value === 'NotCollected'
+                  ? t('managedOrders.notCollected')
+                  : value === 'Delayed'
+                    ? t('managedOrders.delayed')
+                    : value === 'RefundPending'
+                      ? t('managedOrders.refund.pendingFilter')
+                      : t(`orderStatus.${value}`),
             }))}
-            onChange={(event) => goTo({ point: event.target.value })}
+            onChange={(event) => goTo({ filter: event.target.value })}
           />
-        )}
-      </PanelFilters>
+          {/* Un gestor solo ve los de sus puntos: con uno, no hay nada que filtrar. */}
+          {(role !== 'Manager' || (points.data?.length ?? 0) > 1) && (
+            <SelectField
+              label={t('managedOrders.filters.point')}
+              placeholder={t('managedOrders.filters.allPoints')}
+              value={pickupPointId}
+              options={(points.data ?? []).map((point) => ({
+                value: point.pickupPointId,
+                label: point.name,
+              }))}
+              onChange={(event) => goTo({ point: event.target.value })}
+            />
+          )}
+        </PanelFilters>
 
-      {notice && <Alert variant={notice.variant}>{notice.text}</Alert>}
+        {notice && <Alert variant={notice.variant}>{notice.text}</Alert>}
 
-      <div
-        id="orders-panel"
-        role="tabpanel"
-        aria-labelledby={`orders-tab-${tab}`}
-        className={styles.panel}
-      >
         {orders.isPending && <PageLoader label={t('managedOrders.loading')} />}
         {orders.isError && <Alert variant="error">{t('managedOrders.error')}</Alert>}
         {orders.data && orders.data.items.length === 0 && (
@@ -191,7 +175,7 @@ const OrdersList = () => {
             />
           </>
         )}
-      </div>
+      </PanelTabs>
     </PanelPage>
   );
 };

@@ -8,6 +8,9 @@ using Comgas.Domain.Orders;
 
 namespace Comgas.Application.Business.Orders;
 
+/// <summary>Un producto de un pedido en «Mis pedidos», con el nombre que tenía al comprarlo.</summary>
+public sealed record OrderSummaryLineDto(LocalizedTextDto Name, int ItemsQuantity);
+
 /// <summary>Fila de «Mis pedidos».</summary>
 public sealed record OrderSummaryDto(
     string ReservationCode,
@@ -16,7 +19,8 @@ public sealed record OrderSummaryDto(
     string PickupPointName,
     string PickupFullName,
     MoneyDto Total,
-    int ItemsQuantity);
+    int ItemsQuantity,
+    IReadOnlyList<OrderSummaryLineDto> Lines);
 
 /// <summary>Lecturas de los pedidos de un cliente, con proyecciones y sin seguimiento de cambios.</summary>
 public interface ICustomerOrderReadRepository : IReadOnlyRepository

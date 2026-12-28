@@ -134,6 +134,9 @@ public sealed class TestOrdersApi
         Assert.AreEqual("María Pérez García", items[1].GetProperty("pickupFullName").GetString());
         Assert.IsFalse(string.IsNullOrEmpty(items[0].GetProperty("pickupPointName").GetString()));
         Assert.AreEqual(1, items[0].GetProperty("itemsQuantity").GetInt32());
+        var line = items[0].GetProperty("lines").EnumerateArray().Single();
+        Assert.AreEqual(1, line.GetProperty("itemsQuantity").GetInt32());
+        Assert.AreEqual("Cilindro nuevo con gas", line.GetProperty("name").GetProperty("es").GetString());
         Assert.AreEqual(105m, items[0].GetProperty("total").GetProperty("amount").GetDecimal());
         var placed = await Json(await client.GetAsync(new Uri("orders?status=Placed&pageSize=1", UriKind.Relative)), HttpStatusCode.OK);
         Assert.AreEqual(2, placed.GetProperty("totalPages").GetInt32());

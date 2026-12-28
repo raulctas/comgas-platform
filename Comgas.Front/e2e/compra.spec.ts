@@ -85,13 +85,13 @@ test.describe('compra', () => {
   test('mis pedidos → repetir un pedido', async ({ page }) => {
     await loginAsCustomer(page, '/account/my-orders');
     const main = page.getByRole('main');
-    // Simulado, uno entregado; contra la API, el que está listo para recoger.
-    await main
-      .getByRole('listitem')
-      .filter({ hasText: /Entregado|Listo para recoger/ })
-      .getByRole('link')
-      .first()
-      .click();
+    // Contra la API, el que está listo para recoger; simulado, uno entregado, en el historial.
+    await expect(main.getByRole('tab', { name: /Pedidos pendientes/ })).toBeVisible();
+    const order = main.getByRole('listitem').filter({ hasText: /Entregado|Listo para recoger/ });
+    if ((await order.count()) === 0) {
+      await main.getByRole('tab', { name: /Historial de pedidos/ }).click();
+    }
+    await order.getByRole('link').first().click();
     const cells = main.getByRole('row').nth(1).getByRole('cell');
     const product = await cells.nth(0).innerText();
     await main.getByRole('link', { name: /Repetir el pedido/ }).click();
