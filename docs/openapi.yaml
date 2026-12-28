@@ -694,7 +694,7 @@ paths:
     get:
       tags: [Management - Orders]
       operationId: getOrderPickupPoints
-      description: 'Rol: Manager, Administrator o AdministrativeDirector. Para filtrar el listado: los puntos con algún pedido, también los cerrados; para un gestor, todos los suyos.'
+      description: 'Rol: Manager, Administrator o AdministrativeDirector. Para filtrar el listado: todos los puntos, también los cerrados y los que no tienen pedidos; para un gestor, todos los suyos.'
       security: [session: []]
       responses:
         '200':
@@ -1130,6 +1130,8 @@ paths:
         - name: status
           in: query
           schema: {$ref: '#/components/schemas/ComplaintStatus'}
+        - {name: from, in: query, description: 'Desde ese día (hora de Cuba); sin él, desde el principio', schema: {type: string, format: date}}
+        - {name: to, in: query, description: 'Hasta ese día, incluido; sin él, hasta ahora', schema: {type: string, format: date}}
         - $ref: '#/components/parameters/PageIndex'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -1138,6 +1140,7 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ComplaintPageDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
 
@@ -1145,15 +1148,11 @@ paths:
     get:
       tags: [Management - Complaints]
       operationId: getComplaintStatistics
-      description: 'Rol: AdministrativeDirector o Administrator. Cuántas ha habido de cada punto en las últimas semanas o meses, con el actual. Solo los puntos que tienen alguna.'
+      description: 'Rol: AdministrativeDirector o Administrator. Cuántas ha habido de cada punto entre dos fechas. Solo los puntos que tienen alguna.'
       security: [session: []]
       parameters:
-        - name: unit
-          in: query
-          schema: {type: string, enum: [Week, Month], default: Week}
-        - name: periods
-          in: query
-          schema: {type: integer, minimum: 1, maximum: 12, default: 12}
+        - {name: from, in: query, description: 'Desde ese día (hora de Cuba); sin él, desde el principio', schema: {type: string, format: date}}
+        - {name: to, in: query, description: 'Hasta ese día, incluido; sin él, hasta ahora', schema: {type: string, format: date}}
       responses:
         '200':
           description: Quejas y sugerencias por punto
@@ -1249,7 +1248,8 @@ paths:
       description: 'Rol: AdministrativeDirector o Administrator. Lo pagado y sin cancelar en cada punto, de más a menos importe. Los pedidos de prueba no cuentan.'
       security: [session: []]
       parameters:
-        - {name: days, in: query, description: 'Solo lo pagado en los últimos días; sin él, todo', schema: {type: integer, minimum: 1, maximum: 366}}
+        - {name: from, in: query, description: 'Desde ese día (hora de Cuba); sin él, desde el principio', schema: {type: string, format: date}}
+        - {name: to, in: query, description: 'Hasta ese día, incluido; sin él, hasta ahora', schema: {type: string, format: date}}
       responses:
         '200':
           description: Ventas por punto
@@ -1264,11 +1264,11 @@ paths:
     get:
       tags: [Administration]
       operationId: getSalesStatistics
-      description: 'Rol: AdministrativeDirector o Administrator. Evolución de lo pagado y sin cancelar en las últimas semanas (de lunes a domingo) o meses, en la hora de Cuba; el último es el actual, a medias. Los pedidos de prueba no cuentan.'
+      description: 'Rol: AdministrativeDirector o Administrator. Evolución de lo pagado y sin cancelar entre dos días: por días hasta 31, por semanas (de lunes a domingo) hasta 26 semanas y por meses a partir de ahí. Los pedidos de prueba no cuentan.'
       security: [session: []]
       parameters:
-        - {name: unit, in: query, schema: {type: string, enum: [Week, Month], default: Week}}
-        - {name: periods, in: query, description: 'Cuántas semanas o meses, con el actual', schema: {type: integer, minimum: 1, maximum: 12, default: 12}}
+        - {name: from, in: query, required: true, description: 'Primer día (hora de Cuba)', schema: {type: string, format: date}}
+        - {name: to, in: query, required: true, description: 'Último día, incluido', schema: {type: string, format: date}}
         - {name: pickupPointId, in: query, description: 'Solo ese punto; sin él, todos', schema: {$ref: '#/components/schemas/Guid'}}
       responses:
         '200':
@@ -2376,11 +2376,12 @@ components:
         amount: {$ref: '#/components/schemas/Money'}
     SalesStatisticsDto:
       type: object
-      required: [periods, total, previous, products]
+      required: [unit, periods, total, previous, products]
       properties:
+        unit: {type: string, enum: [Day, Week, Month]}
         periods:
           type: array
-          description: Del más antiguo al actual, también los que no tienen ventas
+          description: Del más antiguo al más reciente, también los que no tienen ventas. El primero empieza en la fecha pedida
           items:
             type: object
             required: [startsOn, figures]
@@ -2389,7 +2390,7 @@ components:
               figures: {$ref: '#/components/schemas/SalesFiguresDto'}
         total: {$ref: '#/components/schemas/SalesFiguresDto'}
         previous:
-          description: Las mismas semanas o meses justo antes, hasta el mismo momento
+          description: Los mismos días justo antes; si el último es hoy, hasta el mismo momento
           allOf: [{$ref: '#/components/schemas/SalesFiguresDto'}]
         products:
           type: array

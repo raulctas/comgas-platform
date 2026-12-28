@@ -2140,11 +2140,9 @@
       "loading": "Cargando las ventas…",
       "error": "No hemos podido cargar las ventas. Inténtalo de nuevo.",
       "empty": "No hay ventas en este periodo.",
-      "period": "Periodo",
       "periods": {
         "7": "Últimos 7 días",
-        "30": "Últimos 30 días",
-        "all": "Desde el principio"
+        "30": "Últimos 30 días"
       },
       "orders_one": "{{count}} pedido",
       "orders_other": "{{count}} pedidos",
@@ -2159,24 +2157,19 @@
       "title": "Estadísticas de ventas",
       "loading": "Cargando las estadísticas…",
       "error": "No hemos podido cargar las estadísticas. Inténtalo de nuevo.",
-      "periods": {
-        "4w": "Últimas 4 semanas",
-        "12w": "Últimas 12 semanas",
-        "6m": "Últimos 6 meses",
-        "12m": "Últimos 12 meses"
-      },
       "metrics": {
         "amount": "Importe",
         "orders": "Pedidos",
         "units": "Unidades"
       },
       "units": {
+        "Day": "Día",
         "Week": "Semana",
         "Month": "Mes"
       },
       "change": "{{percent}} (antes, {{before}})",
       "noPrevious": "Sin ventas en el periodo anterior",
-      "comparison": "Se compara con las mismas semanas o meses justo antes, hasta este mismo momento.",
+      "comparison": "Se compara con los mismos días justo antes. Si la fecha de fin es hoy, hasta esta misma hora.",
       "evolution": "Evolución",
       "bars": "Ver en las barras",
       "weekOf": "Del {{date}}",
@@ -2220,5 +2213,12 @@
       "open": "Sin responder",
       "empty": "No ha habido ninguna en este periodo."
     }
+  },
+  "dates": {
+    "from": "Fecha de inicio",
+    "to": "Fecha de fin",
+    "required": "Elige una fecha.",
+    "outOfRange": "Elige un día entre el {{first}} y hoy.",
+    "order": "La fecha de fin no puede ser anterior a la de inicio."
   }
 }

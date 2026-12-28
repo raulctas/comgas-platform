@@ -176,7 +176,10 @@ public sealed class TestSalesApi
         var code = (await Json(await client.PostAsJsonAsync(Relative("orders"), TestOrdersApi.Order(contact, cylinder, 2)), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
         Assert.AreEqual(0, (await Sales()).Count, "Sin pagar no es una venta.");
         await Pay(client, code);
-        var point = (await Sales("?days=7")).Single();
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "America/Havana"));
+        string Between(int from, int to) => string.Create(CultureInfo.InvariantCulture, $"?from={today.AddDays(from):O}&to={today.AddDays(to):O}");
+        Assert.AreEqual(0, (await Sales(Between(-7, -1))).Count, "Hasta ayer, incluido.");
+        var point = (await Sales(Between(0, 0))).Single();
         Assert.AreEqual((Cruces, 1, 210m), (point.GetProperty("pickupPointId").GetString(), point.GetProperty("ordersQuantity").GetInt32(), point.GetProperty("amount").GetProperty("amount").GetDecimal()));
         Assert.AreEqual(2, point.GetProperty("products").EnumerateArray().Single().GetProperty("quantity").GetInt32());
 
@@ -187,15 +190,18 @@ public sealed class TestSalesApi
             return (total.GetProperty("ordersQuantity").GetInt32(), total.GetProperty("unitsQuantity").GetInt32(), total.GetProperty("amount").GetProperty("amount").GetDecimal(), statistics.GetProperty("products").GetArrayLength());
         }
 
-        Assert.AreEqual((1, 2, 210m, 1), await Statistics(string.Empty));
-        Assert.AreEqual((1, 2, 210m, 1), await Statistics($"?unit=Month&periods=1&pickupPointId={Cruces}"));
-        Assert.AreEqual((0, 0, 0m, 0), await Statistics($"?pickupPointId={Guid.NewGuid()}"));
-        Assert.AreEqual(HttpStatusCode.BadRequest, (await director.GetAsync(Relative("management/sales/statistics?periods=13"))).StatusCode);
+        Assert.AreEqual((1, 2, 210m, 1), await Statistics(Between(-83, 0)));
+        Assert.AreEqual((1, 2, 210m, 1), await Statistics($"{Between(0, 0)}&pickupPointId={Cruces}"));
+        Assert.AreEqual((0, 0, 0m, 0), await Statistics($"{Between(-400, 0)}&pickupPointId={Guid.NewGuid()}"));
+        foreach (var wrong in new[] { "management/sales/statistics", $"management/sales/statistics{Between(0, -1)}", $"management/sales{Between(0, -1)}" })
+        {
+            Assert.AreEqual(HttpStatusCode.BadRequest, (await director.GetAsync(Relative(wrong))).StatusCode, wrong);
+        }
 
         await using var scope = factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ComgasDbContext>();
         await context.Set<Order>().ExecuteUpdateAsync(change => change.SetProperty(order => order.PaidAt, DateTime.UtcNow.AddDays(-8)));
-        Assert.AreEqual(0, (await Sales("?days=7")).Count);
+        Assert.AreEqual(0, (await Sales(Between(-6, 0))).Count);
         Assert.AreEqual(1, (await Sales()).Count);
         await context.Set<Order>().ExecuteUpdateAsync(change => change.SetProperty(order => order.IsTest, true));
         Assert.AreEqual(0, (await Sales()).Count, "Los pedidos de prueba no son ventas.");

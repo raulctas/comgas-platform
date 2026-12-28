@@ -133,14 +133,14 @@ public sealed class TestManagedOrdersApi
         var called = others.Where(item => item.GetProperty("lastContact").ValueKind != JsonValueKind.Null).ToList();
         Assert.AreEqual("NoAnswer", called.Single().GetProperty("lastContact").GetProperty("result").GetString());
 
-        // Los puntos con pedidos, y cada pedido en el filtro del suyo.
+        // Todos los puntos, tengan o no pedidos, y cada pedido en el filtro del suyo.
         var points = (await Json(await manager.GetAsync(Relative("management/orders/pickup-points")), HttpStatusCode.OK)).EnumerateArray().ToList();
-        Assert.IsTrue(points.Count > 1);
+        Assert.AreEqual(await scope.ServiceProvider.GetRequiredService<ComgasDbContext>().Set<Comgas.Domain.PickupPoints.PickupPoint>().CountAsync(), points.Count);
         var inPoints = 0;
         foreach (var point in points)
         {
             var found = await Items($"pickupPointId={point.GetProperty("pickupPointId").GetGuid()}&pageSize=50");
-            Assert.IsTrue(found.Count > 0 && found.All(item => item.GetProperty("pickupPointName").GetString() == point.GetProperty("name").GetString()));
+            Assert.IsTrue(found.All(item => item.GetProperty("pickupPointName").GetString() == point.GetProperty("name").GetString()));
             inPoints += found.Count;
         }
 

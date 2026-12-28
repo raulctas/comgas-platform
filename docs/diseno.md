@@ -41,7 +41,7 @@ están en `Comgas.Front/src/components/panel`. Lo que cambia entre roles es qué
 - **Página** (`PanelPage`): volver, si es una ficha; título con su estado; botón principal a la derecha;
   explicación de una o dos frases.
 - **Filtros** (`PanelFilters`): primero el buscador y después las listas, en este orden: estado, punto o
-  provincia y periodo. Se guardan en la dirección de la página, para poder volver atrás.
+  provincia y fechas (`DateRangeFields`, de inicio y de fin). Se guardan en la dirección de la página, para poder volver atrás.
 - **Listado** (`PanelCount` y `PanelItem`): cuántos hay y una tarjeta por elemento, con el nombre, los datos,
   el estado a la derecha y debajo los botones. El primer botón lleva borde; los demás, no.
 - **Sin resultados** (`PanelEmpty`): si es por los filtros, con el botón «Quitar los filtros».

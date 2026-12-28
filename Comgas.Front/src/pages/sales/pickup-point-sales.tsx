@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { ButtonLink } from 'components/button';
+import { DateRangeFields } from 'components/date-range-fields';
 import { PageLoader } from 'components/page-loader';
 import {
   PanelCount,
@@ -15,16 +16,16 @@ import {
   PanelStats,
   panelStyles,
 } from 'components/panel';
-import { SelectField } from 'components/select-field';
 import { routes } from 'constants/routes';
+import { useDateRange } from 'hooks/use-date-range';
 import { usePageTitle } from 'hooks/use-page-title';
 import type { PointSales } from 'interfaces/sales';
+import { lastDays } from 'libs/date-range';
 import { formatMoney, localized } from 'libs/format';
 import { StaffOnly } from 'pages/managed-orders';
 import { usePointSales } from 'queries/sales';
 
-const PERIODS = ['7', '30', 'all'];
-const DEFAULT_PERIOD = '30';
+const DEFAULT_DAYS = 30;
 
 const PointRow = ({ sales }: { sales: PointSales }) => {
   const { t, i18n } = useTranslation();
@@ -80,9 +81,9 @@ const PointRow = ({ sales }: { sales: PointSales }) => {
 
 const Sales = () => {
   const { t, i18n } = useTranslation();
-  const [params, setParams] = useSearchParams();
-  const period = PERIODS.find((value) => value === params.get('period')) ?? DEFAULT_PERIOD;
-  const sales = usePointSales(period === 'all' ? undefined : Number(period));
+  const [, setParams] = useSearchParams();
+  const range = useDateRange(lastDays(DEFAULT_DAYS));
+  const sales = usePointSales(range);
   usePageTitle(t('sales.points.title'));
 
   const items = sales.data ?? [];
@@ -92,12 +93,7 @@ const Sales = () => {
   return (
     <PanelPage title={t('sales.points.title')} lead={t('sales.points.lead')}>
       <PanelFilters>
-        <SelectField
-          label={t('sales.points.period')}
-          value={period}
-          options={PERIODS.map((value) => ({ value, label: t(`sales.points.periods.${value}`) }))}
-          onChange={({ target }) => setParams({ period: target.value })}
-        />
+        <DateRangeFields value={range} onChange={(next) => setParams({ ...next })} />
       </PanelFilters>
       {sales.isPending && <PageLoader label={t('sales.points.loading')} />}
       {sales.isError && <Alert variant="error">{t('sales.points.error')}</Alert>}

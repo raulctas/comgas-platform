@@ -6,39 +6,56 @@ using Comgas.Domain.Common;
 
 namespace Comgas.Application.Business.Sales;
 
-/// <summary>Semanas de lunes a domingo o meses naturales, en la hora de Cuba.</summary>
+/// <summary>Cómo se reparte la evolución: por días, por semanas de lunes a domingo o por meses naturales, en la hora de Cuba.</summary>
 public enum SalesPeriodUnit
 {
+    Day,
     Week,
     Month,
 }
 
 public static class SalesPeriods
 {
-    /// <summary>El lunes de esa semana o el día 1 de ese mes.</summary>
-    public static DateTime StartOf(this SalesPeriodUnit unit, DateTime local) =>
-        unit == SalesPeriodUnit.Week ? local.Date.AddDays(-(((int)local.DayOfWeek + 6) % 7)) : local.Date.AddDays(1 - local.Day);
+    private const int MaxDays = 31;
+    private const int MaxDaysInWeeks = 26 * 7;
 
-    public static DateTime Shift(this SalesPeriodUnit unit, DateTime date, int periods) =>
-        unit == SalesPeriodUnit.Week ? date.AddDays(7 * periods) : date.AddMonths(periods);
+    /// <summary>Por días hasta un mes, por semanas hasta medio año y por meses a partir de ahí.</summary>
+    public static SalesPeriodUnit UnitFor(int days) => days switch
+    {
+        <= MaxDays => SalesPeriodUnit.Day,
+        <= MaxDaysInWeeks => SalesPeriodUnit.Week,
+        _ => SalesPeriodUnit.Month,
+    };
+
+    /// <summary>Ese día, el lunes de esa semana o el día 1 de ese mes.</summary>
+    public static DateOnly StartOf(this SalesPeriodUnit unit, DateOnly day) => unit switch
+    {
+        SalesPeriodUnit.Day => day,
+        SalesPeriodUnit.Week => day.AddDays(-(((int)day.DayOfWeek + 6) % 7)),
+        _ => day.AddDays(1 - day.Day),
+    };
+
+    /// <summary>El día en que empieza cada periodo; el primero, en from aunque sea a mitad de semana o de mes.</summary>
+    public static IReadOnlyList<DateOnly> StartsBetween(this SalesPeriodUnit unit, DateOnly from, DateOnly to) =>
+        [.. Enumerable.Range(0, to.DayNumber - from.DayNumber + 1).Select(from.AddDays).Where(day => day == from || unit.StartOf(day) == day)];
 }
 
 /// <summary>
-/// GET ~/management/sales/statistics: la evolución de las ventas en las últimas semanas o meses. El último es el actual,
-/// que está a medias. Pagado y sin cancelar; los pedidos de prueba no cuentan.
+/// GET ~/management/sales/statistics: la evolución de las ventas entre dos días de Cuba, los dos incluidos. Pagado y sin
+/// cancelar; los pedidos de prueba no cuentan.
 /// </summary>
-public sealed record GetSalesStatisticsQuery : Query<SalesStatisticsDto>
+public sealed record GetSalesStatisticsQuery : Query<SalesStatisticsDto>, IValidatableObject
 {
-    public const int MaxPeriods = 12;
+    [Required]
+    public DateOnly? From { get; init; }
 
-    [EnumDataType(typeof(SalesPeriodUnit))]
-    public SalesPeriodUnit Unit { get; init; }
-
-    [Range(1, MaxPeriods)]
-    public int Periods { get; init; } = MaxPeriods;
+    [Required]
+    public DateOnly? To { get; init; }
 
     /// <summary>Sin él, todos los puntos.</summary>
     public Guid? PickupPointId { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) => BusinessDays.Validate(From, To);
 }
 
 public sealed record SalesFiguresDto(int OrdersQuantity, int UnitsQuantity, MoneyDto Amount);
@@ -47,10 +64,12 @@ public sealed record SalesPeriodDto(DateOnly StartsOn, SalesFiguresDto Figures);
 
 public sealed record ProductSalesTrendDto(Guid ProductId, LocalizedTextDto ProductName, int Quantity, int PreviousQuantity);
 
-/// <param name="Periods">Del más antiguo al actual; también los que no tienen ventas.</param>
-/// <param name="Previous">Las mismas semanas o meses justo antes, hasta el mismo momento: el actual está a medias.</param>
+/// <param name="Unit">Días, semanas o meses, según lo largo que sea el periodo.</param>
+/// <param name="Periods">Del más antiguo al más reciente; también los que no tienen ventas.</param>
+/// <param name="Previous">Los mismos días justo antes; si el último es hoy, hasta el mismo momento, porque está a medias.</param>
 /// <param name="Products">Los vendidos ahora o antes, de más a menos unidades.</param>
 public sealed record SalesStatisticsDto(
+    SalesPeriodUnit Unit,
     IReadOnlyList<SalesPeriodDto> Periods,
     SalesFiguresDto Total,
     SalesFiguresDto Previous,
@@ -70,24 +89,26 @@ public sealed class GetSalesStatisticsQueryHandler(ISalesReadRepository sales, I
     public override async Task<SalesStatisticsDto> Handle(GetSalesStatisticsQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var now = clock.ToBusinessTime(clock.UtcNow);
-        var current = query.Unit.StartOf(now);
-        var starts = Enumerable.Range(1 - query.Periods, query.Periods).Select(periods => query.Unit.Shift(current, periods)).ToList();
-        var previousStart = query.Unit.Shift(starts[0], -query.Periods);
-        var previousEnd = query.Unit.Shift(now, -query.Periods);
+        var (from, to) = (query.From!.Value, query.To!.Value);
+        var days = to.DayNumber - from.DayNumber + 1;
+        var unit = SalesPeriods.UnitFor(days);
+        var starts = unit.StartsBetween(from, to).Select(day => day.ToDateTime(TimeOnly.MinValue)).ToList();
+        var (now, end) = (clock.ToBusinessTime(clock.UtcNow), starts[0].AddDays(days));
+        var previousStart = starts[0].AddDays(-days);
+        var previousEnd = (now < end ? now : end).AddDays(-days);
 
-        // Un día de margen: el inicio es en la hora de Cuba, y aquí se pide en UTC.
-        var hourly = await sales.GetHourlySales(previousStart.AddDays(-1), query.PickupPointId, cancellationToken);
+        var (since, until) = clock.Range(DateOnly.FromDateTime(previousStart), to);
+        var hourly = await sales.GetHourlySales(since, until, query.PickupPointId, cancellationToken);
         var orders = hourly.Orders.ToLookup(item => PeriodOf(item.Hour));
         var units = hourly.Units.ToLookup(item => PeriodOf(item.Hour));
         var isCurrent = starts.Select(start => (DateTime?)start).ToHashSet();
 
-        // El inicio de su periodo; previousStart si es de antes, y null si no cuenta.
+        // El inicio de su periodo; previousStart si es de antes, y null si aún no había pasado esa hora.
         DateTime? PeriodOf(DateTime hour)
         {
             var local = clock.ToBusinessTime(hour);
             return local >= starts[0] ? starts.FindLast(start => start <= local)
-                : local >= previousStart && local < previousEnd ? previousStart
+                : local < previousEnd ? previousStart
                 : null;
         }
 
@@ -111,6 +132,7 @@ public sealed class GetSalesStatisticsQueryHandler(ISalesReadRepository sales, I
                 group.Where(item => !item.IsCurrent).Sum(item => item.Quantity)))
             .OrderByDescending(product => product.Quantity).ThenBy(product => product.ProductName.Es, StringComparer.Ordinal);
         return new SalesStatisticsDto(
+            unit,
             [.. starts.Select(start => new SalesPeriodDto(DateOnly.FromDateTime(start), Figures([start])))],
             Figures(isCurrent),
             Figures([previousStart]),

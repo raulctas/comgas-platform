@@ -20,6 +20,7 @@ public sealed class GetPickupPointSalesQueryHandler(ISalesReadRepository sales, 
     public override Task<IReadOnlyList<PickupPointSalesDto>> Handle(GetPickupPointSalesQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return sales.GetPickupPointSales(query.Days is { } days ? clock.UtcNow.AddDays(-days) : null, cancellationToken);
+        var (since, until) = clock.Range(query.From, query.To);
+        return sales.GetPickupPointSales(since, until, cancellationToken);
     }
 }

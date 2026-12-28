@@ -4,13 +4,13 @@ import { queryKeys } from 'constants/query-keys';
 import type {
   PointSales,
   SalesFigures,
-  SalesPeriodUnit,
   SalesQuota,
   SalesQuotaChange,
   SalesStatistics,
 } from 'interfaces/sales';
 import { apiClient } from 'libs/api/api-client';
 import type { Schemas } from 'libs/api/schemas';
+import type { DateRange } from 'libs/date-range';
 import { toMoney } from 'queries/catalog/catalog.transformer';
 
 const QUOTAS_KEY = ['management', 'sales-quotas'];
@@ -93,13 +93,13 @@ export const useSetSalesQuota = ({ pointId, productId, rowVersion }: SalesQuota)
   });
 };
 
-/** GET ~/management/sales: lo vendido en cada punto en los últimos días, o desde el principio. */
-export const usePointSales = (days?: number) =>
+/** GET ~/management/sales: lo vendido en cada punto entre dos fechas. */
+export const usePointSales = ({ from, to }: DateRange) =>
   useQuery({
-    queryKey: ['management', 'sales', days ?? 'all'],
+    queryKey: ['management', 'sales', 'points', from, to],
     queryFn: async () => {
       const { data } = await apiClient.get<Schemas['PickupPointSalesDto'][]>('/management/sales', {
-        params: { days },
+        params: { from, to },
       });
       return data.map(toPointSales);
     },
@@ -111,16 +111,17 @@ const toFigures = (dto: Schemas['SalesFiguresDto']): SalesFigures => ({
   amount: toMoney(dto.amount),
 });
 
-/** GET ~/management/sales/statistics: las últimas semanas o meses, en un punto o en todos. */
-export const useSalesStatistics = (unit: SalesPeriodUnit, periods: number, pointId: string) =>
+/** GET ~/management/sales/statistics: entre dos fechas, en un punto o en todos. */
+export const useSalesStatistics = ({ from, to }: DateRange, pointId: string) =>
   useQuery({
-    queryKey: ['management', 'sales', 'statistics', unit, periods, pointId],
+    queryKey: ['management', 'sales', 'statistics', from, to, pointId],
     queryFn: async (): Promise<SalesStatistics> => {
       const { data } = await apiClient.get<Schemas['SalesStatisticsDto']>(
         '/management/sales/statistics',
-        { params: { unit, periods, pickupPointId: pointId || undefined } },
+        { params: { from, to, pickupPointId: pointId || undefined } },
       );
       return {
+        unit: data.unit,
         periods: data.periods.map(({ startsOn, figures }) => ({
           startsOn,
           figures: toFigures(figures),

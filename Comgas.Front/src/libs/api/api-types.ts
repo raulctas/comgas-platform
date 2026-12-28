@@ -569,7 +569,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: Manager, Administrator o AdministrativeDirector. Para filtrar el listado: los puntos con algún pedido, también los cerrados; para un gestor, todos los suyos. */
+    /** @description Rol: Manager, Administrator o AdministrativeDirector. Para filtrar el listado: todos los puntos, también los cerrados y los que no tienen pedidos; para un gestor, todos los suyos. */
     get: operations['getOrderPickupPoints'];
     put?: never;
     post?: never;
@@ -927,7 +927,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: AdministrativeDirector o Administrator. Cuántas ha habido de cada punto en las últimas semanas o meses, con el actual. Solo los puntos que tienen alguna. */
+    /** @description Rol: AdministrativeDirector o Administrator. Cuántas ha habido de cada punto entre dos fechas. Solo los puntos que tienen alguna. */
     get: operations['getComplaintStatistics'];
     put?: never;
     post?: never;
@@ -1029,7 +1029,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: AdministrativeDirector o Administrator. Evolución de lo pagado y sin cancelar en las últimas semanas (de lunes a domingo) o meses, en la hora de Cuba; el último es el actual, a medias. Los pedidos de prueba no cuentan. */
+    /** @description Rol: AdministrativeDirector o Administrator. Evolución de lo pagado y sin cancelar entre dos días: por días hasta 31, por semanas (de lunes a domingo) hasta 26 semanas y por meses a partir de ahí. Los pedidos de prueba no cuentan. */
     get: operations['getSalesStatistics'];
     put?: never;
     post?: never;
@@ -1763,14 +1763,16 @@ export interface components {
       amount: components['schemas']['Money'];
     };
     SalesStatisticsDto: {
-      /** @description Del más antiguo al actual, también los que no tienen ventas */
+      /** @enum {string} */
+      unit: 'Day' | 'Week' | 'Month';
+      /** @description Del más antiguo al más reciente, también los que no tienen ventas. El primero empieza en la fecha pedida */
       periods: {
         /** Format: date */
         startsOn: string;
         figures: components['schemas']['SalesFiguresDto'];
       }[];
       total: components['schemas']['SalesFiguresDto'];
-      /** @description Las mismas semanas o meses justo antes, hasta el mismo momento */
+      /** @description Los mismos días justo antes; si el último es hoy, hasta el mismo momento */
       previous: components['schemas']['SalesFiguresDto'];
       /** @description Los vendidos ahora o antes, de más a menos unidades */
       products: {
@@ -4008,6 +4010,10 @@ export interface operations {
       query?: {
         pickupPointId?: components['schemas']['Guid'];
         status?: components['schemas']['ComplaintStatus'];
+        /** @description Desde ese día (hora de Cuba); sin él, desde el principio */
+        from?: string;
+        /** @description Hasta ese día, incluido; sin él, hasta ahora */
+        to?: string;
         pageIndex?: components['parameters']['PageIndex'];
         pageSize?: components['parameters']['PageSize'];
       };
@@ -4026,6 +4032,7 @@ export interface operations {
           'application/json': components['schemas']['ComplaintPageDto'];
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
     };
@@ -4033,8 +4040,10 @@ export interface operations {
   getComplaintStatistics: {
     parameters: {
       query?: {
-        unit?: 'Week' | 'Month';
-        periods?: number;
+        /** @description Desde ese día (hora de Cuba); sin él, desde el principio */
+        from?: string;
+        /** @description Hasta ese día, incluido; sin él, hasta ahora */
+        to?: string;
       };
       header?: never;
       path?: never;
@@ -4161,8 +4170,10 @@ export interface operations {
   getPickupPointSales: {
     parameters: {
       query?: {
-        /** @description Solo lo pagado en los últimos días; sin él, todo */
-        days?: number;
+        /** @description Desde ese día (hora de Cuba); sin él, desde el principio */
+        from?: string;
+        /** @description Hasta ese día, incluido; sin él, hasta ahora */
+        to?: string;
       };
       header?: never;
       path?: never;
@@ -4186,10 +4197,11 @@ export interface operations {
   };
   getSalesStatistics: {
     parameters: {
-      query?: {
-        unit?: 'Week' | 'Month';
-        /** @description Cuántas semanas o meses, con el actual */
-        periods?: number;
+      query: {
+        /** @description Primer día (hora de Cuba) */
+        from: string;
+        /** @description Último día, incluido */
+        to: string;
         /** @description Solo ese punto; sin él, todos */
         pickupPointId?: components['schemas']['Guid'];
       };

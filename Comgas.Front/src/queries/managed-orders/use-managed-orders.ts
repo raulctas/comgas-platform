@@ -149,7 +149,7 @@ export const usePendingRefundOrders = () =>
       }),
   });
 
-/** GET ~/management/orders/pickup-points: los puntos con algún pedido, también los cerrados. */
+/** GET ~/management/orders/pickup-points: todos los puntos, también los cerrados; para un gestor, los suyos. */
 export const useOrderPickupPoints = () =>
   useQuery({
     queryKey: ['management', 'order-pickup-points'],

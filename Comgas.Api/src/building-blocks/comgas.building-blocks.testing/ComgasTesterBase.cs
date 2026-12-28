@@ -29,6 +29,7 @@ public abstract class ComgasTesterBase<TSut> : IDisposable
         clock.SetupGet(provider => provider.UtcNow).Returns(Now);
         clock.SetupGet(provider => provider.Today).Returns(DateOnly.FromDateTime(Now));
         clock.Setup(provider => provider.ToBusinessTime(It.IsAny<DateTime>())).Returns<DateTime>(utc => utc.AddHours(-5));
+        clock.Setup(provider => provider.StartOfBusinessDay(It.IsAny<DateOnly>())).Returns<DateOnly>(day => day.ToDateTime(new TimeOnly(5, 0), DateTimeKind.Utc));
 
         _sut = new Lazy<TSut>(() => Fixture.Create<TSut>());
     }

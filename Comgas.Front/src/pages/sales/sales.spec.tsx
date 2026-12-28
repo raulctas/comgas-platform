@@ -4,6 +4,8 @@ import { Route, Routes } from 'react-router-dom';
 
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
+import { addDays, lastDays, mondayOf } from 'libs/date-range';
+import { todayInCuba } from 'libs/format';
 import { axe } from 'src/test/axe';
 import { renderWithProviders } from 'src/test/test-utils';
 
@@ -265,8 +267,7 @@ describe('SalesQuotas', () => {
 });
 
 describe('PickupPointSales', () => {
-  it('suma lo vendido, por punto y por periodo, y lleva a sus pedidos', async () => {
-    const user = userEvent.setup();
+  it('suma lo vendido, por punto y entre dos fechas, y lleva a sus pedidos', async () => {
     const get = mockApi(() => [
       pointSales,
       {
@@ -295,10 +296,13 @@ describe('PickupPointSales', () => {
     );
     expect(await axe(container)).toHaveNoViolations();
 
-    expect(get).toHaveBeenLastCalledWith('/management/sales', { params: { days: 30 } });
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Periodo' }), 'all');
+    expect(get).toHaveBeenLastCalledWith('/management/sales', { params: lastDays(30) });
+    fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: '2026-01-15' } });
+    fireEvent.change(screen.getByLabelText('Fecha de fin'), { target: { value: '2026-02-20' } });
     await card('COMGAS Cruces');
-    expect(get).toHaveBeenLastCalledWith('/management/sales', { params: { days: undefined } });
+    expect(get).toHaveBeenLastCalledWith('/management/sales', {
+      params: { from: '2026-01-15', to: '2026-02-20' },
+    });
   });
 
   it('dice si no hay ventas o no se cargan', async () => {
@@ -321,6 +325,7 @@ describe('SalesStatistics', () => {
     amount: { amount, currencyId: 'USD' },
   });
   const statistics = {
+    unit: 'Week',
     periods: [
       { startsOn: '2027-01-04', figures: figures(0, 0, 0) },
       { startsOn: '2027-01-11', figures: figures(3, 6, 300) },
@@ -341,8 +346,10 @@ describe('SalesStatistics', () => {
 
   it('enseña la evolución, la comparación y el reparto por producto', async () => {
     const user = userEvent.setup();
-    const get = mockStatistics();
-    const { container } = renderAt('/account/sales/statistics?point=pp-1&period=otro');
+    let unit = 'Week';
+    const get = mockStatistics(() => ({ ...statistics, unit }));
+    const today = todayInCuba();
+    const { container } = renderAt('/account/sales/statistics?point=pp-1&from=ayer');
 
     const totals = within((await screen.findAllByRole('list'))[0]);
     expect(totals.getByText(/^\+50\s%/)).toHaveTextContent(/antes, 200/);
@@ -356,17 +363,22 @@ describe('SalesStatistics', () => {
     ).toEqual([expect.stringMatching(/^300/), '3', '6']);
     expect(screen.getByRole('row', { name: /^Recarga/ })).toHaveTextContent('Recarga01');
     expect(get).toHaveBeenCalledWith('/management/sales/statistics', {
-      params: { unit: 'Week', periods: 12, pickupPointId: 'pp-1' },
+      params: { from: addDays(mondayOf(today), -77), to: today, pickupPointId: 'pp-1' },
     });
     expect(await axe(container)).toHaveNoViolations();
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Ver en las barras' }), 'units');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Periodo' }), '6m');
+    unit = 'Month';
+    fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: '2025-01-01' } });
     expect(await screen.findByRole('row', { name: /Enero de 2027 \(en curso\)/ })).toBeVisible();
+    unit = 'Day';
+    fireEvent.change(screen.getByLabelText('Fecha de fin'), { target: { value: '2025-01-20' } });
+    // Ya terminado: ninguno está en curso.
+    expect(await screen.findByRole('row', { name: /^11 ene/ })).not.toHaveTextContent('en curso');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Punto de entrega' }), '');
     await vi.waitFor(() =>
       expect(get).toHaveBeenCalledWith('/management/sales/statistics', {
-        params: { unit: 'Month', periods: 6, pickupPointId: undefined },
+        params: { from: '2025-01-01', to: '2025-01-20', pickupPointId: undefined },
       }),
     );
   });

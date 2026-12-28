@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 
 import { apiClient } from 'libs/api/api-client';
 import { ApiError } from 'libs/api/api-error';
+import { lastDays } from 'libs/date-range';
 import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
@@ -68,7 +69,7 @@ describe('DirectorDashboard', () => {
     const sales = within(screen.getByRole('region', { name: 'Ventas' }));
     expect(
       await sales.findByRole('link', { name: /Últimos 30 días.*249.*2 pedidos/ }),
-    ).toBeVisible();
+    ).toHaveAttribute('href', `/account/sales?from=${lastDays(30).from}&to=${lastDays(30).to}`);
     expect(sales.getByText('COMGAS Cruces')).toBeInTheDocument();
 
     const quotas = within(screen.getByRole('region', { name: 'Falta cupo' }));

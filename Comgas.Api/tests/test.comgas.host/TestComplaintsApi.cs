@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -62,7 +63,16 @@ public sealed class TestComplaintsApi
         Assert.AreEqual((complaint, "Probe"), (answered.GetProperty("trackingCode").GetString(), answered.GetProperty("answeredByName").GetString()));
         CollectionAssert.AreEqual(new[] { unknown, suggestion }, Codes(await List("?status=Open")));
 
-        var points = (await Json(await director.GetAsync(Relative("management/complaints/statistics?unit=Month&periods=2")), HttpStatusCode.OK)).EnumerateArray()
+        var twoDaysAgo = DateTime.UtcNow.AddDays(-2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        Assert.AreEqual(3, (await List($"?from={twoDaysAgo}")).Count);
+        Assert.AreEqual(0, (await List($"?to={twoDaysAgo}")).Count);
+        Assert.AreEqual(0, (await Json(await director.GetAsync(Relative($"management/complaints/statistics?to={twoDaysAgo}")), HttpStatusCode.OK)).GetArrayLength());
+        foreach (var path in new[] { "management/complaints", "management/complaints/statistics" })
+        {
+            Assert.AreEqual(HttpStatusCode.BadRequest, (await director.GetAsync(Relative($"{path}?from=2026-02-01&to=2026-01-31"))).StatusCode, path);
+        }
+
+        var points = (await Json(await director.GetAsync(Relative($"management/complaints/statistics?from={twoDaysAgo}")), HttpStatusCode.OK)).EnumerateArray()
             .Select(point => (point.GetProperty("pickupPointId").GetString(), point.GetProperty("complaintsQuantity").GetInt32(), point.GetProperty("suggestionsQuantity").GetInt32(), point.GetProperty("openQuantity").GetInt32()))
             .ToArray();
         CollectionAssert.AreEqual(new[] { (Cruces, 2, 0, 1), ((string?)null, 0, 1, 1) }, points);

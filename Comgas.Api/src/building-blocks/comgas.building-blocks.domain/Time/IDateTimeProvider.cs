@@ -10,4 +10,7 @@ public interface IDateTimeProvider
 
     /// <summary>Una hora UTC en la zona horaria del negocio, para enseñársela a alguien.</summary>
     DateTime ToBusinessTime(DateTime utc);
+
+    /// <summary>La hora UTC a la que empieza un día en la zona horaria del negocio.</summary>
+    DateTime StartOfBusinessDay(DateOnly day);
 }
