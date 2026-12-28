@@ -77,7 +77,7 @@ export const MunicipalityRow = ({
           )}
           {isActive ? (
             <Button
-              variant={openPoints === 0 ? 'ghost' : 'outline'}
+              variant="outline"
               aria-label={t('managedMunicipalities.removeOf', { name })}
               onClick={() => {
                 update.reset();

@@ -76,7 +76,7 @@ describe('PickupContacts', () => {
 
     vi.spyOn(apiClient, 'delete').mockRejectedValueOnce(new ApiError(500));
     const confirm = within(card('María Pérez García')).getByRole('button', {
-      name: 'Sí, eliminar',
+      name: 'Eliminar',
     });
     await user.click(confirm);
     expect(await screen.findByText(/No hemos podido eliminar/)).toBeInTheDocument();

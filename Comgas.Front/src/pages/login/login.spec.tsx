@@ -43,7 +43,7 @@ describe('Login', () => {
     renderLogin();
 
     await fillIn(user);
-    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith('/sessions', {
@@ -60,14 +60,14 @@ describe('Login', () => {
       .mockResolvedValue({ data: { ...manager, role: 'Administrator' } });
     const { unmount } = renderLogin();
     await fillIn(user);
-    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
     expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
     unmount();
 
     post.mockResolvedValue({ data: { ...manager, role: 'Customer' } });
     renderLogin();
     await fillIn(user);
-    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
     expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
   });
 
@@ -79,7 +79,7 @@ describe('Login', () => {
     renderLogin();
 
     await fillIn(user);
-    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(await screen.findByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument();
   });
@@ -93,13 +93,13 @@ describe('Login', () => {
     renderLogin();
 
     await fillIn(user);
-    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
     const code = await screen.findByLabelText(/Código de la app/);
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
     await user.type(code, '123456');
-    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
     expect(post).toHaveBeenLastCalledWith(
@@ -119,7 +119,7 @@ describe('Login', () => {
     renderLogin();
 
     await fillIn(user);
-    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(await screen.findByText(message)).toBeInTheDocument();
   });

@@ -38,7 +38,7 @@ describe('ResetPassword', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar la contraseña' }));
 
     expect(await screen.findByText(/Ya puedes entrar con tu correo/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login');
     expect(put).toHaveBeenCalledWith('/password-resets', {
       email: 'gestor@comgas.example',
       token: 'abc',

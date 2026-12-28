@@ -801,14 +801,16 @@
       "partialRepeat": "Not everything in that order can be bought now. We have added what can: check it before you continue.",
       "guestRefill": "Already have cylinders? <login>Sign in</login> to refill them.",
       "newCylinderHint": "The cylinder becomes yours. You can buy up to {{limit}} per order.",
-      "soldOut": "Sold out at this pickup point for now. Sorry for the inconvenience.",
-      "soldOutUntil": "Sold out at this pickup point for now. Sorry for the inconvenience: back on sale on {{date}}.",
+      "soldOut": "None left at this pickup point. Sorry for the inconvenience.",
+      "soldOutUntil": "None left at this pickup point. Back on sale on {{date}}.",
       "pointFirst": "Choose the pickup point first: what you can buy depends on it.",
       "notOffered": "This pickup point does not offer it.",
       "left_one": "Only {{count}} left here.",
       "left_other": "Only {{count}} left here.",
       "adjusted": "{{point}} does not have everything you had chosen. We have adjusted the quantities: check them or choose another pickup point.",
-      "notCharged": "You have not been charged."
+      "notCharged": "You have not been charged.",
+      "soldOutBadge": "Sold out",
+      "notOfferedBadge": "Not available"
     },
     "pickup": {
       "rules": "The order can take up to 72 hours from payment to be ready. We will email you, and it is collected with the QR code and the ID card of the person going. If another 72 hours go by without it being collected, we will contact you.",
@@ -818,7 +820,7 @@
       "place": "In which municipality?",
       "placePlaceholder": "Choose the municipality",
       "point": "Pickup point",
-      "last": "Same as last time"
+      "last": "From your last order"
     },
     "payer": {
       "lead": "Check the payer’s details. They can be outside Cuba.",
@@ -1248,7 +1250,7 @@
       "twoFactor": "Two-factor authentication",
       "enabled": "On",
       "disabled": "Off",
-      "edit": "Edit my details",
+      "edit": "Edit",
       "save": "Save",
       "cancel": "Cancel",
       "none": "Not given",
@@ -1370,7 +1372,7 @@
       "reason": "Reason",
       "note": "Note (optional)",
       "noteHint": "Only the Energy Comgas team can see it.",
-      "confirm": "Confirm the change",
+      "confirm": "Confirm",
       "cancel": "Cancel",
       "conflict": "The order changed while you were looking at it. Check how it is now and try again.",
       "error": "We couldn't change the status. Please try again.",
@@ -1731,7 +1733,7 @@
       "price": "{{name}} will go from {{from}} to {{to}}.",
       "stop": "{{name}} will no longer show on the website and nobody will be able to buy it. You can sell it again at any time.",
       "resume": "{{name}} will show on the website again and customers will be able to buy it.",
-      "submit": "Confirm the change",
+      "submit": "Confirm",
       "delete": "{{name}} will no longer be sold and will disappear from the panel and the pickup points. Existing orders keep it. If you only want to pause it, use “Stop selling”."
     },
     "changes": {
@@ -1883,7 +1885,7 @@
     "error": "We couldn't load the contract. Please try again.",
     "notFound": "This contract doesn't exist.",
     "data": "Contract details",
-    "edit": "Correct the details",
+    "edit": "Edit",
     "saved": "Details corrected.",
     "account": "Account",
     "cylinders": "Cylinders",
@@ -1933,12 +1935,12 @@
       "text": "Online payment will be available soon. We only prepare orders once they are paid."
     },
     "preparing": {
-      "title": "We are preparing it",
-      "text": "Nothing to do for now: you will see here when it is ready to pick up."
+      "title": "We are preparing your order",
+      "text": "You will see it here as soon as you can pick it up."
     },
     "preparingFrom": {
-      "title": "We are preparing it",
-      "text": "Nothing to do for now: you will see here when it is ready to pick up. We will email you too. It will be there by {{date}} at the latest (Cuba time)."
+      "title": "We are preparing your order",
+      "text": "We will email you as soon as you can pick it up, by {{date}} at the latest (Cuba time)."
     },
     "ready": {
       "title": "You can pick it up now",
@@ -2093,13 +2095,13 @@
     "delete": "Delete",
     "deleteFor": "Delete {{name}}",
     "deleteConfirm": "Delete {{name}} from the list? Their existing orders stay the same.",
-    "deleteYes": "Yes, delete",
+    "deleteYes": "Delete",
     "deleteError": "We couldn't delete this person. Please try again.",
     "saveError": "We couldn't save the details. Check them and try again.",
     "repeated": "You already have someone with that ID card number on the list."
   },
   "accountInvite": {
-    "signup": "Create an account",
+    "signup": "Create account",
     "login": "Sign in"
   },
   "phoneField": {

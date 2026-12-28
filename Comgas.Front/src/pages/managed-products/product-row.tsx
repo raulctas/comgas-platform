@@ -167,7 +167,7 @@ export const ProductRow = ({
             {t('managedProducts.changePrice')}
           </Button>
           <Button
-            variant="ghost"
+            variant="outline"
             aria-label={t('people.editOf', { name })}
             onClick={() => {
               setNotice(null);
@@ -177,7 +177,7 @@ export const ProductRow = ({
             {t('people.edit')}
           </Button>
           <Button
-            variant="ghost"
+            variant="outline"
             aria-label={t(`managedProducts.${product.isActive ? 'stopOf' : 'resumeOf'}`, { name })}
             onClick={() => {
               setNotice(null);
@@ -187,7 +187,7 @@ export const ProductRow = ({
             {t(`managedProducts.${product.isActive ? 'stop' : 'resume'}`)}
           </Button>
           <Button
-            variant="ghost"
+            variant="outline"
             aria-label={`${t('people.actions.delete')}: ${name}`}
             onClick={() => {
               setNotice(null);

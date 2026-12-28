@@ -64,7 +64,7 @@ export const ComplaintRow = ({ complaint }: { complaint: Complaint }) => {
           </ButtonLink>
         )}
         <Button
-          variant={isOpen ? 'ghost' : 'outline'}
+          variant="outline"
           isLoading={setStatus.isPending}
           onClick={() => setStatus.mutate(isOpen ? 'Answered' : 'Open')}
         >

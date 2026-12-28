@@ -59,21 +59,6 @@
   color: var(--color-text-muted);
 }
 
-.change {
-  min-height: var(--control-height-md);
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-md);
-  background-color: transparent;
-  color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: underline;
-}
-
-.change:hover {
-  background-color: var(--color-surface-muted);
-}
-
 .summary {
   padding-left: calc(var(--space-8) + var(--space-3));
   color: var(--color-text);

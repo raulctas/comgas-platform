@@ -44,7 +44,15 @@ const OrdersList = () => {
   const isFiltered = Boolean(filter || search || pickupPointId);
   const role = useCurrentUser().data?.role;
   const points = useOrderPickupPoints();
+  const otherTab: OrdersTab = tab === 'open' ? 'history' : 'open';
+  // Lo que se verá al cambiar de pestaña: conserva la búsqueda y el punto, pero no el estado.
+  const others = useManagedOrders({ tab: otherTab, search, pickupPointId, pageIndex: 0 });
   const orders = useManagedOrders({ tab, filter, search, pickupPointId, pageIndex });
+  /** El total, cuando ya se sabe. */
+  const tabLabel = (item: OrdersTab) => {
+    const total = (item === tab ? orders : others).data?.totalCount;
+    return `${t(`managedOrders.tabs.${item}`)}${total === undefined ? '' : ` (${total})`}`;
+  };
   usePageTitle(t(`managedOrders.tabs.${tab}`));
   /** Cómo fue lo último que se hizo desde la lista. */
   const [notice, setNotice] = useState<{ variant: 'success' | 'error'; text: string } | null>(null);
@@ -100,7 +108,7 @@ const OrdersList = () => {
       <PanelTabs
         id="orders"
         label={t('managedOrders.title')}
-        tabs={TABS.map((item) => ({ value: item, label: t(`managedOrders.tabs.${item}`) }))}
+        tabs={TABS.map((item) => ({ value: item, label: tabLabel(item) }))}
         value={tab}
         onChange={(item) => goTo({ tab: item })}
       >

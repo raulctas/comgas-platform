@@ -89,7 +89,7 @@ const renderPage = () =>
 const field = (name: RegExp) => screen.getByRole('textbox', { name });
 
 const openForm = async (user: ReturnType<typeof userEvent.setup>) => {
-  await user.click(await screen.findByRole('button', { name: 'Corregir los datos' }));
+  await user.click(await screen.findByRole('button', { name: 'Editar' }));
   await screen.findByRole('button', { name: 'Guardar' });
 };
 
@@ -196,7 +196,7 @@ describe('ManagedContract', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText(text)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(screen.getByRole('button', { name: 'Corregir los datos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument();
   });
 
   it('suspende y reactiva, siempre con el motivo', async () => {
@@ -251,7 +251,7 @@ describe('ManagedContract', () => {
     mockApi({ get: () => ({ ...contract, status: 'Terminated' }) });
     renderPage();
     expect(await screen.findByText(/está de baja y ya no se puede cambiar/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Corregir los datos' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
   it.each([

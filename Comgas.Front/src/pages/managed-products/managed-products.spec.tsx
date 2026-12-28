@@ -124,7 +124,7 @@ describe('ManagedProducts', () => {
     await user.type(screen.getByRole('textbox', { name: /Precio nuevo/ }), '42,50{Enter}');
     expect(screen.getByText(/pasará de 39.US\$ a 42,50.US\$/)).toBeInTheDocument();
     expect(put).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
     expect(await screen.findByText('Guardado.')).toBeInTheDocument();
     expect(put).toHaveBeenCalledWith('/management/products/p-2', {
@@ -164,7 +164,7 @@ describe('ManagedProducts', () => {
 
     await user.click(await screen.findByRole('button', { name: /^Dejar de vender Recarga/ }));
     expect(screen.getByText(/dejará de verse en la web/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
     await screen.findByText('Guardado.');
     expect(put).toHaveBeenLastCalledWith('/management/products/p-2', {
       price: 39,
@@ -174,7 +174,7 @@ describe('ManagedProducts', () => {
 
     await user.click(screen.getByRole('button', { name: /^Volver a vender/ }));
     expect(screen.getByText(/volverá a verse en la web/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
     await vi.waitFor(() =>
       expect(put).toHaveBeenLastCalledWith('/management/products/p-3', {
         price: 20,
@@ -194,7 +194,7 @@ describe('ManagedProducts', () => {
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: /^Dejar de vender Recarga/ }));
-    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
     expect(await screen.findByText(text)).toBeInTheDocument();
   });
 

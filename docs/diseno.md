@@ -28,7 +28,9 @@ espacios están en `Comgas.Front/src/styles/design-tokens.css`.
 ## Estilo
 
 - El azul manda y el naranja señala lo importante. Nunca texto blanco sobre naranja ni naranja sobre blanco.
-- Una sola acción principal por pantalla: botón naranja con texto azul. El resto, azules o con borde.
+- Una sola acción principal por pantalla: botón naranja con texto azul. Las demás, con borde; sin borde, solo
+  «Cancelar» y volver; rojo, confirmar lo que no se puede deshacer (eliminar, cancelar un pedido).
+- Los botones se llaman igual en todas partes: Editar, Guardar, Cancelar, Confirmar, Eliminar, Añadir…
 - El color de un estado va siempre con un texto o un icono.
 - Títulos en Space Grotesk y lo demás en Inter. Nada de menos de 12 px.
 - Iconos de Lucide con trazo de 2 px. Ilustraciones planas, sin degradados ni brillos.
@@ -43,7 +45,7 @@ están en `Comgas.Front/src/components/panel`. Lo que cambia entre roles es qué
 - **Filtros** (`PanelFilters`): primero el buscador y después las listas, en este orden: estado, punto o
   provincia y fechas (`DateRangeFields`, de inicio y de fin). Se guardan en la dirección de la página, para poder volver atrás.
 - **Listado** (`PanelCount` y `PanelItem`): cuántos hay y una tarjeta por elemento, con el nombre, los datos,
-  el estado a la derecha y debajo los botones. El primer botón lleva borde; los demás, no.
+  el estado a la derecha y debajo los botones. Todos con borde, salvo el principal si lo hay.
 - **Sin resultados** (`PanelEmpty`): si es por los filtros, con el botón «Quitar los filtros».
 - **Estado** (`Badge`): verde, en marcha o terminado bien; azul, en curso; amarillo, falta algo; rojo,
   problema; gris, cerrado; borde discontinuo, de prueba.

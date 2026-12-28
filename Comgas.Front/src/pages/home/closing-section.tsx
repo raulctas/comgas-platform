@@ -1,4 +1,4 @@
-import { HeartHandshake } from 'lucide-react';
+import { ArrowRight, HeartHandshake } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { ButtonLink } from 'components/button';
@@ -19,7 +19,11 @@ export const ClosingSection = () => {
           <p>{t('home.closing.text')}</p>
         </div>
         <div className={styles.ctas}>
-          <ButtonLink to={routes.buy} size="lg">
+          <ButtonLink
+            to={routes.buy}
+            size="lg"
+            iconEnd={<ArrowRight aria-hidden="true" size={20} />}
+          >
             {t('home.hero.buyCta')}
           </ButtonLink>
         </div>

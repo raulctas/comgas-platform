@@ -79,7 +79,6 @@ export const DesignSystem = () => {
         <h2>Botones</h2>
         <div className={styles.row}>
           <Button iconStart={<ShoppingCart />}>Comprar</Button>
-          <Button variant="secondary">Contratarme</Button>
           <Button variant="outline">Ver servicios</Button>
           <Button variant="ghost">Cancelar</Button>
           <Button variant="danger">Cancelar pedido</Button>

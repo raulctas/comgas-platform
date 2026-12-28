@@ -132,7 +132,7 @@ const Delivery = () => {
             <ButtonLink to={routes.accountOrder(order.reservationCode)}>
               {t('deliverOrder.viewOrder')}
             </ButtonLink>
-            <Button variant="ghost" onClick={() => setStep({ name: 'find' })}>
+            <Button variant="outline" onClick={() => setStep({ name: 'find' })}>
               {t('deliverOrder.another')}
             </Button>
           </div>
@@ -156,7 +156,7 @@ const Delivery = () => {
           </Alert>
           <div className={panelStyles.actions}>
             <Button onClick={() => setStep({ name: 'find' })}>{t('deliverOrder.another')}</Button>
-            <ButtonLink variant="ghost" to={routes.accountOrder(step.order.reservationCode)}>
+            <ButtonLink variant="outline" to={routes.accountOrder(step.order.reservationCode)}>
               {t('deliverOrder.viewOrder')}
             </ButtonLink>
           </div>

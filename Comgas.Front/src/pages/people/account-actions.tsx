@@ -65,7 +65,7 @@ export const AccountActions = ({
       {actions.map((action) => (
         <Button
           key={action}
-          variant="ghost"
+          variant="outline"
           aria-label={`${t(`people.actions.${action}`)}: ${name}`}
           onClick={() => {
             run.reset();

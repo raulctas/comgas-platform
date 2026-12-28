@@ -50,7 +50,7 @@ describe('AccountMenu', () => {
       'href',
       '/account/dashboard',
     );
-    expect(screen.getByRole('link', { name: 'Pedidos abiertos' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Pedidos abiertos/ })).toHaveAttribute(
       'href',
       '/account/orders',
     );
@@ -96,7 +96,7 @@ describe('AccountMenu', () => {
     get.mockResolvedValue({ data: { ...manager, role: 'Administrator' } });
     renderWithProviders(<AccountMenu />);
     await user.click(await screen.findByRole('button', { name: /Menú de la cuenta/ }));
-    expect(screen.getByRole('link', { name: 'Pedidos abiertos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Pedidos abiertos/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Historial de pedidos' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Clientes' })).toHaveAttribute(
       'href',

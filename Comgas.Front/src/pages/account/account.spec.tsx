@@ -198,7 +198,7 @@ describe('Mi cuenta de un cliente', () => {
       }));
     renderAccount();
 
-    await user.click(await screen.findByRole('button', { name: 'Editar mis datos' }));
+    await user.click(await screen.findByRole('button', { name: 'Editar' }));
     expect(screen.queryByLabelText(/Correo/)).not.toBeInTheDocument();
     const name = screen.getByLabelText(/Nombre/);
     await user.clear(name);
@@ -227,7 +227,7 @@ describe('Mi cuenta de un cliente', () => {
     mockCustomer();
     renderAccount();
 
-    await user.click(await screen.findByRole('button', { name: 'Editar mis datos' }));
+    await user.click(await screen.findByRole('button', { name: 'Editar' }));
     await user.type(screen.getByLabelText(/Nombre/), ' X');
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.getByText('Hola, Lucía Rodríguez.')).toBeInTheDocument();

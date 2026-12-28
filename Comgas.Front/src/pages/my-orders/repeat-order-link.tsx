@@ -16,7 +16,7 @@ export const RepeatOrderLink = ({
   return order.status === 'Placed' ? null : (
     <ButtonLink
       to={routes.repeatOrder(order.reservationCode)}
-      variant="secondary"
+      variant="outline"
       iconStart={<RefreshCw aria-hidden="true" size={18} />}
     >
       {t('myOrders.repeat')}

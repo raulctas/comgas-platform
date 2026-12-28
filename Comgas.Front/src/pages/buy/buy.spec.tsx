@@ -93,7 +93,7 @@ describe('Buy', () => {
     expect(pickup.getByText('Crea tu cuenta para decir quién lo recoge')).toBeInTheDocument();
     expect(pickup.queryByRole('textbox')).not.toBeInTheDocument();
     expect(pickup.queryByRole('button', { name: 'Continuar' })).not.toBeInTheDocument();
-    expect(pickup.getByRole('link', { name: 'Crear una cuenta' })).toHaveAttribute(
+    expect(pickup.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute(
       'href',
       '/signup?next=%2Fbuy',
     );
@@ -197,7 +197,7 @@ describe('Buy', () => {
     const user = userEvent.setup();
     const { container } = await renderBuy('/buy?product=recarga-10kg');
     expect(screen.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
-    expect(screen.getByText('El de la última vez')).toBeInTheDocument();
+    expect(screen.getByText('El de tu último pedido')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Recarga de 10 kg' })).toHaveTextContent('1');
     await next(user, WHAT);
 
@@ -292,11 +292,21 @@ describe('Buy', () => {
     expect(
       screen.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }),
     ).toBeDisabled();
+    expect(within(step(WHAT)).getByText('Agotado')).toBeInTheDocument();
     expect(step(WHAT)).toHaveTextContent(
-      'Agotado en este punto por ahora. Disculpa las molestias: vuelve a la venta el 5 ene 2027.',
+      'No queda en este punto. Vuelve a la venta el 5 ene 2027.',
     );
     await next(user, WHAT);
     isOpen(WHAT);
+  });
+
+  it('sin sesión también se ve que la recarga está agotada', async () => {
+    sessionStorage.clear();
+    withStock('recarga-10kg', () => 0);
+    await renderBuy();
+    await userEvent.selectOptions(place(), 'Abreus (Cienfuegos)');
+    expect(within(step(WHAT)).getByText('Agotado')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Inicia sesión' })).not.toBeInTheDocument();
   });
 
   it('si se agota justo al pagar, vuelve al primer paso con lo que queda', async () => {

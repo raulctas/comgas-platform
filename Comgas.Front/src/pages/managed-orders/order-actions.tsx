@@ -80,7 +80,7 @@ export const OrderActions = ({
         {order.pickupPhone}
       </ButtonLink>
       <Button
-        variant="ghost"
+        variant="outline"
         aria-label={label(t('managedOrders.contacts.add'))}
         onClick={() => start('contact')}
       >

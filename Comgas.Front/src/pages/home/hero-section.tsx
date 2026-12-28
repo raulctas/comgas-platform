@@ -42,12 +42,12 @@ export const HeroSection = () => {
             <ButtonLink
               to={routes.buy}
               size="lg"
-              variant={last ? 'secondary' : 'primary'}
+              variant={last ? 'outline' : 'primary'}
               iconEnd={<ArrowRight aria-hidden="true" size={20} />}
             >
               {t('home.hero.buyCta')}
             </ButtonLink>
-            <ButtonLink to={routes.howItWorks} size="lg" variant={last ? 'outline' : 'secondary'}>
+            <ButtonLink to={routes.howItWorks} size="lg" variant="outline">
               {t('home.hero.howCta')}
             </ButtonLink>
           </div>

@@ -247,10 +247,10 @@ describe('MyOrder', () => {
   });
 
   it.each([
-    [{ status: 'Paid' }, 'Lo estamos preparando', 'Pagado'],
+    [{ status: 'Paid' }, 'Estamos preparando tu pedido', 'Pagado'],
     [
       { status: 'InWarehouse', pickupAvailableFrom: '2026-12-21T13:00:00Z' },
-      /Como muy tarde, estará el 21 dic 2026/,
+      /como muy tarde el 21 dic 2026/,
       'En almacén',
     ],
     [{ status: 'ReadyForPickup' }, 'Ya puedes recogerlo', 'Listo para recoger'],

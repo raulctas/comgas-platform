@@ -79,7 +79,7 @@ const ContactCard = ({ contact }: { contact: Contact }) => {
                   {t('contacts.edit')}
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   aria-label={t('contacts.deleteFor', { name })}
                   onClick={() => setMode('delete')}
                 >
