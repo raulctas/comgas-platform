@@ -5,11 +5,14 @@ import { Spinner } from 'components/spinner';
 
 import styles from './button.module.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'md' | 'lg';
 
 interface ButtonLookProps {
-  /** primary: naranja, llamada a la acción principal; secondary: marino; outline y ghost: acciones menores. */
+  /**
+   * primary: la acción principal; outline: las demás; ghost: solo cancelar o volver; danger: confirmar lo que
+   * no se puede deshacer.
+   */
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;

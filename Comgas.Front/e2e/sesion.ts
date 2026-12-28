@@ -15,5 +15,5 @@ export const signIn = async (page: Page) => {
   const main = page.getByRole('main');
   await main.getByRole('textbox', { name: 'Correo electrónico' }).fill(DEMO_CUSTOMER.email);
   await main.getByRole('textbox', { name: 'Contraseña', exact: true }).fill(DEMO_CUSTOMER.password);
-  await main.getByRole('button', { name: 'Entrar' }).click();
+  await main.getByRole('button', { name: 'Iniciar sesión' }).click();
 };

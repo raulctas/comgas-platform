@@ -46,12 +46,12 @@ describe('Button', () => {
 
   it('aplica la variante y el tamaño', () => {
     renderWithProviders(
-      <Button variant="secondary" size="lg" fullWidth>
+      <Button variant="outline" size="lg" fullWidth>
         Contratar
       </Button>,
     );
 
-    expect(screen.getByRole('button')).toHaveClass('secondary', 'lg', 'fullWidth');
+    expect(screen.getByRole('button')).toHaveClass('outline', 'lg', 'fullWidth');
   });
 
   it('ButtonLink es un enlace', () => {

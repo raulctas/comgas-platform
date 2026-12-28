@@ -2,6 +2,8 @@ import { Check, Lock } from 'lucide-react';
 import { ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Button } from 'components/button';
+
 import styles from './purchase-step.module.css';
 
 export type PurchaseStepStatus = 'open' | 'done' | 'locked';
@@ -61,10 +63,10 @@ export const PurchaseStep = ({
           {title}
         </h2>
         {status === 'done' && onChange && (
-          <button type="button" className={styles.change} onClick={onChange}>
+          <Button variant="outline" onClick={onChange}>
             {t('buyPage.change')}
             <span className="visually-hidden"> {title}</span>
-          </button>
+          </Button>
         )}
       </header>
       {status === 'done' && summary && <div className={styles.summary}>{summary}</div>}

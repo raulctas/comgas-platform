@@ -61,14 +61,14 @@ const PointRow = ({ sales }: { sales: PointSales }) => {
           {t('sales.points.openOrders')}
         </ButtonLink>
         <ButtonLink
-          variant="ghost"
+          variant="outline"
           to={routes.accountOrdersOfPoint(sales.pointId, false)}
           aria-label={t('sales.points.historyOf', { point })}
         >
           {t('sales.points.history')}
         </ButtonLink>
         <ButtonLink
-          variant="ghost"
+          variant="outline"
           to={routes.accountSalesStatisticsOfPoint(sales.pointId)}
           aria-label={t('sales.points.statisticsOf', { point })}
         >

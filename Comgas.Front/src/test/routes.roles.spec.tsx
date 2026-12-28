@@ -134,6 +134,6 @@ describe('qué ve cada rol', () => {
   it('sin sesión, los pedidos del gestor piden entrar', async () => {
     renderAs(null, paths.accountOrders);
 
-    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 });

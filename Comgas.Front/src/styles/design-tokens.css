@@ -8,7 +8,7 @@
  */
 :root {
   /* ---------- Color: marca ---------- */
-  --color-primary: #002a6e; /* azul marino: textos, cabecera, botón secundario */
+  --color-primary: #002a6e; /* azul marino: textos, cabecera y borde de los botones */
   --color-primary-hover: #001a47;
   --color-primary-soft: #2f4a80;
   --color-accent: #fc7800; /* naranja: llamadas a la acción; siempre con texto marino */

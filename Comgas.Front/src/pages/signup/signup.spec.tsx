@@ -69,7 +69,7 @@ describe('Signup', () => {
     vi.spyOn(apiClient, 'post').mockResolvedValue({ data: {} });
     renderSignup('/signup?next=%2Fbuy%3Fproduct%3Dx');
 
-    expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute(
       'href',
       '/login?next=%2Fbuy%3Fproduct%3Dx',
     );
@@ -136,7 +136,10 @@ describe('Signup', () => {
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     expect(await screen.findByText('Ya hay una cuenta con ese correo.')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Entrar' })[0]).toHaveAttribute('href', '/login');
+    expect(screen.getAllByRole('link', { name: 'Iniciar sesión' })[0]).toHaveAttribute(
+      'href',
+      '/login',
+    );
   });
 
   it('otro error se explica sin detalles', async () => {

@@ -23,7 +23,11 @@ export const QuantityStepper = ({
   const { t } = useTranslation();
 
   return (
-    <div className={styles.stepper} role="group" aria-label={label}>
+    <div
+      className={`${styles.stepper} ${disabled ? styles.disabled : ''}`}
+      role="group"
+      aria-label={label}
+    >
       <button
         type="button"
         className={styles.button}

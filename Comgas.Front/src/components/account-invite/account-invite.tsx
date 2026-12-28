@@ -31,7 +31,7 @@ export const AccountInvite = ({ title, text, next }: AccountInviteProps) => {
         </ButtonLink>
         <ButtonLink
           to={withNext(routes.login, next)}
-          variant="secondary"
+          variant="outline"
           iconStart={<LogIn aria-hidden="true" size={18} />}
         >
           {t('accountInvite.login')}

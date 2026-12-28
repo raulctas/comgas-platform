@@ -15,7 +15,7 @@ export const EmailConfirmationNotice = ({ email }: { email: string }) => {
       title={t('accountPage.confirmEmail.title')}
       action={
         !resend.isSuccess && (
-          <Button variant="secondary" isLoading={resend.isPending} onClick={() => resend.mutate()}>
+          <Button variant="outline" isLoading={resend.isPending} onClick={() => resend.mutate()}>
             {t('accountPage.confirmEmail.resend')}
           </Button>
         )

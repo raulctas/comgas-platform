@@ -118,7 +118,7 @@ export const PickupPointRow = ({
             </ButtonLink>
           )}
           <ButtonLink
-            variant={isReadOnly ? 'outline' : 'ghost'}
+            variant="outline"
             to={`${routes.accountOrders}?point=${point.id}`}
             aria-label={t('managedPoints.ordersOf', { name: point.name })}
           >
@@ -126,7 +126,7 @@ export const PickupPointRow = ({
           </ButtonLink>
           {!isReadOnly && (
             <Button
-              variant="ghost"
+              variant="outline"
               aria-label={t(`managedPoints.${action}Of`, { name: point.name })}
               onClick={() => {
                 update.reset();

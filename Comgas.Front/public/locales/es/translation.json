@@ -270,7 +270,9 @@
       },
       "buy": {
         "title": "2. Compra",
-        "text": ["Se compra desde cualquier país, con una tarjeta emitida fuera de Cuba."],
+        "text": [
+          "Se compra desde cualquier país, con una tarjeta emitida fuera de Cuba."
+        ],
         "items": [
           "Elige el punto de entrega y los productos que hay en él: cilindros nuevos, recargas o módulos de instalación.",
           "Di quién va a recogerlo. La primera vez pedimos su nombre, su carné de identidad y un teléfono. Después ya sale guardado.",
@@ -294,7 +296,9 @@
           "Presencia el pesaje del cilindro, la retirada del sello y la revisión de la válvula.",
           "En las recargas, entrega uno de sus cilindros, vacío y en buen estado, y se lleva uno lleno."
         ],
-        "after": ["Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."]
+        "after": [
+          "Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."
+        ]
       },
       "container": {
         "title": "Política de envase",
@@ -676,7 +680,9 @@
           },
           {
             "q": "¿Y si no lo recojo a tiempo?",
-            "a": ["Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."]
+            "a": [
+              "Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."
+            ]
           },
           {
             "q": "¿Qué hago si el cilindro tiene una fuga o le falta peso?",
@@ -797,14 +803,16 @@
       "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar.",
       "guestRefill": "¿Ya tienes cilindros? <login>Inicia sesión</login> para recargarlos.",
       "newCylinderHint": "El cilindro pasa a ser tuyo. Puedes comprar hasta {{limit}} por pedido.",
-      "soldOut": "Agotado en este punto por ahora. Disculpa las molestias.",
-      "soldOutUntil": "Agotado en este punto por ahora. Disculpa las molestias: vuelve a la venta el {{date}}.",
+      "soldOut": "No queda en este punto. Disculpa las molestias.",
+      "soldOutUntil": "No queda en este punto. Vuelve a la venta el {{date}}.",
       "pointFirst": "Elige primero el punto de entrega: lo que se puede comprar depende de él.",
       "notOffered": "Este punto no lo ofrece.",
       "left_one": "Aquí solo queda {{count}}.",
       "left_other": "Aquí solo quedan {{count}}.",
       "adjusted": "En {{point}} no hay todo lo que habías elegido. Hemos ajustado las cantidades: revísalas o elige otro punto.",
-      "notCharged": "No se ha cobrado nada."
+      "notCharged": "No se ha cobrado nada.",
+      "soldOutBadge": "Agotado",
+      "notOfferedBadge": "No disponible"
     },
     "pickup": {
       "rules": "El pedido puede tardar hasta 72 horas desde el pago en estar listo. Te avisaremos por correo, y se recoge con el código QR y el carné de quien va. Si pasan otras 72 horas sin recogerlo, te contactaremos.",
@@ -814,7 +822,7 @@
       "place": "¿En qué municipio?",
       "placePlaceholder": "Elige el municipio",
       "point": "Punto de entrega",
-      "last": "El de la última vez"
+      "last": "El de tu último pedido"
     },
     "payer": {
       "lead": "Revisa los datos de quien paga. Puede estar fuera de Cuba.",
@@ -922,7 +930,12 @@
   },
   "privacyPage": {
     "title": "Política de privacidad",
-    "tableHeaders": ["Si eres…", "Datos", "Para qué", "Por qué podemos"],
+    "tableHeaders": [
+      "Si eres…",
+      "Datos",
+      "Para qué",
+      "Por qué podemos"
+    ],
     "table": [
       [
         "Titular del contrato",
@@ -1020,7 +1033,10 @@
   },
   "termsPage": {
     "title": "Condiciones del servicio y de venta",
-    "partsTitle": ["Condiciones del contrato de servicio", "Condiciones de venta"],
+    "partsTitle": [
+      "Condiciones del contrato de servicio",
+      "Condiciones de venta"
+    ],
     "service": [
       {
         "title": "Partes",
@@ -1078,7 +1094,9 @@
     "sale": [
       {
         "title": "Vendedor",
-        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."]
+        "text": [
+          "ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."
+        ]
       },
       {
         "title": "Productos y precios",
@@ -1132,12 +1150,12 @@
     ]
   },
   "loginPage": {
-    "title": "Acceder",
+    "title": "Iniciar sesión",
     "lead": "Entra con tu correo y tu contraseña.",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "code": "Código de la app de autenticación",
-    "submit": "Entrar",
+    "submit": "Iniciar sesión",
     "forgot": "¿Has olvidado la contraseña?",
     "errorTitle": "No hemos podido entrar",
     "error": {
@@ -1244,7 +1262,7 @@
       "twoFactor": "Doble factor",
       "enabled": "Activado",
       "disabled": "No activado",
-      "edit": "Editar mis datos",
+      "edit": "Editar",
       "save": "Guardar",
       "cancel": "Cancelar",
       "none": "Sin indicar",
@@ -1366,7 +1384,7 @@
       "reason": "Motivo",
       "note": "Nota (opcional)",
       "noteHint": "Solo la ve el equipo de Energy Comgas.",
-      "confirm": "Confirmar el cambio",
+      "confirm": "Confirmar",
       "cancel": "Cancelar",
       "conflict": "El pedido ha cambiado mientras lo mirabas. Revisa cómo está ahora y inténtalo de nuevo.",
       "error": "No hemos podido cambiar el estado. Inténtalo de nuevo.",
@@ -1727,7 +1745,7 @@
       "price": "{{name}} pasará de {{from}} a {{to}}.",
       "stop": "{{name}} dejará de verse en la web y no se podrá comprar. Podrás volver a venderlo cuando quieras.",
       "resume": "{{name}} volverá a verse en la web y se podrá comprar.",
-      "submit": "Confirmar el cambio",
+      "submit": "Confirmar",
       "delete": "{{name}} dejará de venderse y desaparecerá del panel y de los puntos de entrega. Los pedidos ya hechos lo conservan. Si solo quieres pausarlo, usa «Dejar de vender»."
     },
     "changes": {
@@ -1879,7 +1897,7 @@
     "error": "No hemos podido cargar el contrato. Inténtalo de nuevo.",
     "notFound": "Este contrato no existe.",
     "data": "Datos del contrato",
-    "edit": "Corregir los datos",
+    "edit": "Editar",
     "saved": "Datos corregidos.",
     "account": "Cuenta",
     "cylinders": "Cilindros",
@@ -1929,12 +1947,12 @@
       "text": "El pago en línea estará disponible próximamente. Hasta que se pague no lo preparamos."
     },
     "preparing": {
-      "title": "Lo estamos preparando",
-      "text": "Te toca esperar: cuando esté listo para recoger lo verás aquí."
+      "title": "Estamos preparando tu pedido",
+      "text": "En cuanto puedas recogerlo, lo verás aquí."
     },
     "preparingFrom": {
-      "title": "Lo estamos preparando",
-      "text": "Te toca esperar: cuando esté listo para recoger lo verás aquí. Te avisaremos también por correo. Como muy tarde, estará el {{date}} (hora de Cuba)."
+      "title": "Estamos preparando tu pedido",
+      "text": "Te avisaremos por correo en cuanto puedas recogerlo, como muy tarde el {{date}} (hora de Cuba)."
     },
     "ready": {
       "title": "Ya puedes recogerlo",
@@ -2089,13 +2107,13 @@
     "delete": "Eliminar",
     "deleteFor": "Eliminar a {{name}}",
     "deleteConfirm": "¿Eliminar a {{name}} de la lista? Sus pedidos ya hechos siguen igual.",
-    "deleteYes": "Sí, eliminar",
+    "deleteYes": "Eliminar",
     "deleteError": "No hemos podido eliminar a esta persona. Inténtalo de nuevo.",
     "saveError": "No hemos podido guardar los datos. Revísalos e inténtalo de nuevo.",
     "repeated": "Ya tienes a una persona con ese carné de identidad en la lista."
   },
   "accountInvite": {
-    "signup": "Crear una cuenta",
+    "signup": "Crear cuenta",
     "login": "Iniciar sesión"
   },
   "phoneField": {

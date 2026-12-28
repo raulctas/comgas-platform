@@ -184,7 +184,7 @@ describe('ManagedOrders', () => {
     renderAt('/account/orders');
 
     expect(await screen.findByRole('heading', { name: 'Pedidos' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Pedidos abiertos' })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: /Pedidos abiertos/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );
@@ -204,10 +204,15 @@ describe('ManagedOrders', () => {
       }),
     );
 
-    await user.click(screen.getByRole('tab', { name: 'Historial de pedidos' }));
+    // Cada pestaña dice cuántos hay.
+    expect(screen.getByRole('tab', { name: 'Pedidos abiertos (1)' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('tab', { name: 'Historial de pedidos (0)' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Historial de pedidos/ }));
 
     expect(await screen.findByText('Todavía no hay pedidos terminados.')).toBeInTheDocument();
-    expect(get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenCalledWith(
       '/management/orders',
       expect.objectContaining({
         params: expect.objectContaining({ statuses: ['Delivered', 'Cancelled', 'Refunded'] }),
@@ -327,7 +332,7 @@ describe('ManagedOrders', () => {
     );
 
     // Al cambiar de pestaña se conservan la búsqueda y el punto, pero no el estado.
-    await user.click(screen.getByRole('tab', { name: 'Historial de pedidos' }));
+    await user.click(screen.getByRole('tab', { name: /Historial de pedidos/ }));
     await waitFor(() =>
       expect(lastParams()).toMatchObject({
         search: 'María',
@@ -412,7 +417,7 @@ describe('ManagedOrders', () => {
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     await user.click(screen.getByRole('button', advance));
     expect(await axe(container)).toHaveNoViolations();
-    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
     expect(
       await screen.findByText('El pedido ABCDEFGHJK ha pasado a «En almacén».'),
@@ -473,7 +478,7 @@ describe('ManagedOrders', () => {
     renderAt('/account/orders?status=Paid');
 
     await user.click(await screen.findByRole('button', { name: /^Pasar a En almacén/ }));
-    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('El pedido ha cambiado');
   });
@@ -555,15 +560,15 @@ describe('ManagedOrder', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Pasar a En almacén' }));
     expect(screen.getByText('El pedido pasará de «Pagado» a «En almacén».')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Confirmar el cambio' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(post).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Avisar de una incidencia' }));
-    expect(screen.getByRole('button', { name: 'Confirmar el cambio' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeDisabled();
     await user.type(screen.getByRole('textbox', { name: /Motivo/ }), ' Cilindro golpeado ');
     expect(await axe(container)).toHaveNoViolations();
-    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
     expect(await screen.findByText('Incidencia')).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith('/management/orders/ABCDEFGHJK/status-changes', {
@@ -584,7 +589,7 @@ describe('ManagedOrder', () => {
     renderAt('/account/orders/ABCDEFGHJK');
 
     await user.click(await screen.findByRole('button', { name: 'Pasar a En almacén' }));
-    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
   });
@@ -600,11 +605,11 @@ describe('ManagedOrder', () => {
     renderAt('/account/orders/ABCDEFGHJK');
 
     await user.click(await screen.findByRole('button', { name: 'Pasar a En almacén' }));
-    await user.click(screen.getByRole('button', { name: 'Confirmar el cambio' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
     expect(await screen.findByText('Entregado')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('El pedido ha cambiado');
-    expect(screen.queryByRole('button', { name: 'Confirmar el cambio' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirmar' })).not.toBeInTheDocument();
   });
 
   it('guarda una nota interna sin cambiar el estado, y conserva el texto si falla', async () => {

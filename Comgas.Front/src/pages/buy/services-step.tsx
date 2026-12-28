@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { Button } from 'components/button';
+import { Badge } from 'components/panel';
 import { QuantityStepper } from 'components/quantity-stepper';
 import { routes } from 'constants/routes';
 import { useFirstError } from 'hooks/use-first-error';
@@ -87,6 +88,8 @@ export const ServicesStep = ({
             const stock = stockAt(pickupPoint, option.productId);
             const max = Math.min(option.maxQuantity, stock);
             const available = max > 0;
+            const isOffered = pickupPoint.productIds.includes(option.productId);
+            const isSoldOut = isOffered && stock === 0;
             const backOn = pickupPoint.backOnSale[option.productId];
             return (
               <li
@@ -94,15 +97,27 @@ export const ServicesStep = ({
                 className={`${styles.option} ${available ? '' : styles.unavailable}`}
               >
                 <div className={styles.optionText}>
-                  <h3 className={styles.optionName}>{name}</h3>
+                  <div className={styles.optionHead}>
+                    <h3 className={styles.optionName}>{name}</h3>
+                    {isSoldOut && <Badge tone="error">{t('buyPage.services.soldOutBadge')}</Badge>}
+                    {!isOffered && (
+                      <Badge tone="neutral">{t('buyPage.services.notOfferedBadge')}</Badge>
+                    )}
+                  </div>
                   <p className={styles.optionPrice}>
                     {formatMoney(option.price, i18n.language)}{' '}
                     <span className={styles.muted}>
                       {t(`products.items.${option.slug}.priceUnit`, '')}
                     </span>
                   </p>
-                  <p className={styles.muted}>
-                    {isGuest && option.type === 'refill' ? (
+                  <p className={isSoldOut ? styles.soldOut : styles.muted}>
+                    {isSoldOut ? (
+                      t(backOn ? 'buyPage.services.soldOutUntil' : 'buyPage.services.soldOut', {
+                        date: backOn && formatDay(backOn, i18n.language),
+                      })
+                    ) : !isOffered ? (
+                      t('buyPage.services.notOffered')
+                    ) : isGuest && option.type === 'refill' ? (
                       <Trans
                         i18nKey="buyPage.services.guestRefill"
                         components={{
@@ -114,16 +129,7 @@ export const ServicesStep = ({
                         }}
                       />
                     ) : !available ? (
-                      t(
-                        option.maxQuantity === 0
-                          ? unavailableKey(option)
-                          : !pickupPoint.productIds.includes(option.productId)
-                            ? 'buyPage.services.notOffered'
-                            : backOn
-                              ? 'buyPage.services.soldOutUntil'
-                              : 'buyPage.services.soldOut',
-                        { date: backOn && formatDay(backOn, i18n.language) },
-                      )
+                      t(unavailableKey(option))
                     ) : option.type === 'newCylinder' ? (
                       t('buyPage.services.newCylinderHint', { limit: option.maxQuantity })
                     ) : option.type === 'refill' ? (
@@ -133,7 +139,7 @@ export const ServicesStep = ({
                     )}
                   </p>
                   {available && stock < option.maxQuantity && (
-                    <p className={styles.pointMissing}>
+                    <p className={styles.lastItems}>
                       {t('buyPage.services.left', { count: stock })}
                     </p>
                   )}

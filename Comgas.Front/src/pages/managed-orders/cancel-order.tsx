@@ -27,7 +27,7 @@ export const CancelOrder = ({ order }: { order: ManagedOrder }) => {
   if (!isOpen) {
     return (
       <div className={panelStyles.actions}>
-        <Button variant="ghost" onClick={() => setIsOpen(true)}>
+        <Button variant="outline" onClick={() => setIsOpen(true)}>
           {t('managedOrders.cancelOrder.open')}
         </Button>
       </div>
@@ -57,7 +57,12 @@ export const CancelOrder = ({ order }: { order: ManagedOrder }) => {
           </Alert>
         )}
         <div className={panelStyles.actions}>
-          <Button type="submit" isLoading={cancel.isPending} disabled={!reason.trim()}>
+          <Button
+            type="submit"
+            variant="danger"
+            isLoading={cancel.isPending}
+            disabled={!reason.trim()}
+          >
             {t('managedOrders.cancelOrder.confirm')}
           </Button>
           <Button variant="ghost" disabled={cancel.isPending} onClick={() => setIsOpen(false)}>

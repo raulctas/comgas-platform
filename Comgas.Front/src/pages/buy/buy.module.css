@@ -115,6 +115,23 @@
   gap: var(--space-1);
 }
 
+.optionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.soldOut {
+  color: var(--color-error);
+}
+
+.lastItems {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-warning);
+}
+
 .optionName {
   font-size: var(--font-size-lg);
 }
