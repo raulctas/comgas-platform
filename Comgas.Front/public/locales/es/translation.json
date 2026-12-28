@@ -270,9 +270,7 @@
       },
       "buy": {
         "title": "2. Compra",
-        "text": [
-          "Se compra desde cualquier país, con una tarjeta emitida fuera de Cuba."
-        ],
+        "text": ["Se compra desde cualquier país, con una tarjeta emitida fuera de Cuba."],
         "items": [
           "Elige el punto de entrega y los productos que hay en él: cilindros nuevos, recargas o módulos de instalación.",
           "Di quién va a recogerlo. La primera vez pedimos su nombre, su carné de identidad y un teléfono. Después ya sale guardado.",
@@ -296,9 +294,7 @@
           "Presencia el pesaje del cilindro, la retirada del sello y la revisión de la válvula.",
           "En las recargas, entrega uno de sus cilindros, vacío y en buen estado, y se lleva uno lleno."
         ],
-        "after": [
-          "Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."
-        ]
+        "after": ["Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."]
       },
       "container": {
         "title": "Política de envase",
@@ -680,9 +676,7 @@
           },
           {
             "q": "¿Y si no lo recojo a tiempo?",
-            "a": [
-              "Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."
-            ]
+            "a": ["Si 72 horas después de poder recogerlo aún no lo has hecho, te contactaremos."]
           },
           {
             "q": "¿Qué hago si el cilindro tiene una fuga o le falta peso?",
@@ -930,12 +924,7 @@
   },
   "privacyPage": {
     "title": "Política de privacidad",
-    "tableHeaders": [
-      "Si eres…",
-      "Datos",
-      "Para qué",
-      "Por qué podemos"
-    ],
+    "tableHeaders": ["Si eres…", "Datos", "Para qué", "Por qué podemos"],
     "table": [
       [
         "Titular del contrato",
@@ -1033,10 +1022,7 @@
   },
   "termsPage": {
     "title": "Condiciones del servicio y de venta",
-    "partsTitle": [
-      "Condiciones del contrato de servicio",
-      "Condiciones de venta"
-    ],
+    "partsTitle": ["Condiciones del contrato de servicio", "Condiciones de venta"],
     "service": [
       {
         "title": "Partes",
@@ -1094,9 +1080,7 @@
     "sale": [
       {
         "title": "Vendedor",
-        "text": [
-          "ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."
-        ]
+        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], con los datos del aviso legal."]
       },
       {
         "title": "Productos y precios",

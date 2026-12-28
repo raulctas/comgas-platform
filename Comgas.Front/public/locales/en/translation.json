@@ -270,9 +270,7 @@
       },
       "buy": {
         "title": "2. Buy",
-        "text": [
-          "You can buy from any country, with a card issued outside Cuba."
-        ],
+        "text": ["You can buy from any country, with a card issued outside Cuba."],
         "items": [
           "Choose the pickup point and the products it has: new cylinders, refills or installation kits.",
           "Say who will collect the order. The first time we ask for their name, ID card number and a phone number. After that it is already saved.",
@@ -930,12 +928,7 @@
   },
   "privacyPage": {
     "title": "Privacy policy",
-    "tableHeaders": [
-      "If you are…",
-      "Data",
-      "What for",
-      "Legal basis"
-    ],
+    "tableHeaders": ["If you are…", "Data", "What for", "Legal basis"],
     "table": [
       [
         "Contract holder",
@@ -1033,10 +1026,7 @@
   },
   "termsPage": {
     "title": "Terms of service and sale",
-    "partsTitle": [
-      "Service contract terms",
-      "Terms of sale"
-    ],
+    "partsTitle": ["Service contract terms", "Terms of sale"],
     "service": [
       {
         "title": "Parties",
@@ -1094,9 +1084,7 @@
     "sale": [
       {
         "title": "Seller",
-        "text": [
-          "ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."
-        ]
+        "text": ["ENERGY & COMGAS SRL, RNC [[RNC]], with the details in the legal notice."]
       },
       {
         "title": "Products and prices",
