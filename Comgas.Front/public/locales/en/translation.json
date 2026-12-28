@@ -42,8 +42,8 @@
           "text": "With your email and a password. You can choose what you need first and create it as you buy."
         },
         "buy": {
-          "title": "Buy and choose your point",
-          "text": "You choose what you need, where it is collected and who will collect it, and pay by card. Next time it is all filled in."
+          "title": "Choose your pickup point and buy",
+          "text": "You choose where it is collected, what you need and who will collect it, and pay by card. Next time it is all filled in."
         },
         "pickup": {
           "title": "Pick up with your QR",
@@ -265,15 +265,15 @@
         "title": "1. Create your account",
         "text": [
           "You only need your email, a password and your country. You can live in Cuba or buy from abroad for your family.",
-          "You can also choose the products and the pickup point first: the account is needed when you say who collects it."
+          "You can also choose the pickup point and the products first: the account is needed when you say who collects it."
         ]
       },
       "buy": {
         "title": "2. Buy",
         "text": ["You can buy from any country, with a card issued outside Cuba."],
         "items": [
-          "Choose the products: new cylinders, refills or installation kits.",
-          "Choose the pickup point and who will collect the order. The first time we ask for their name, ID card number and a phone number. After that it is already saved.",
+          "Choose the pickup point and the products it has: new cylinders, refills or installation kits.",
+          "Say who will collect the order. The first time we ask for their name, ID card number and a phone number. After that it is already saved.",
           "Enter the payer’s details and pay by card, in US dollars."
         ]
       },
@@ -778,13 +778,13 @@
   },
   "buyPage": {
     "title": "Buy",
-    "lead": "Choose what you need, where it is collected in Cuba and who will collect it. You pay by card from any country.",
+    "lead": "Choose where it is collected in Cuba, what you need and who will collect it. You pay by card from any country.",
     "stepOf": "Step {{number}} of {{total}}:",
     "change": "Change",
     "continue": "Continue",
     "steps": {
-      "services": "What do you need?",
-      "pickup": "Where, and who collects it?",
+      "services": "Where is it collected and what do you need?",
+      "pickup": "Who collects it",
       "payer": "Pay"
     },
     "account": {
@@ -801,8 +801,14 @@
       "partialRepeat": "Not everything in that order can be bought now. We have added what can: check it before you continue.",
       "guestRefill": "Already have cylinders? <login>Sign in</login> to refill them.",
       "newCylinderHint": "The cylinder becomes yours. You can buy up to {{limit}} per order.",
-      "soldOut": "Sold out for now. We are sorry for the inconvenience.",
-      "soldOutUntil": "Sold out for now. We are sorry for the inconvenience: back on sale on {{date}}."
+      "soldOut": "Sold out at this pickup point for now. Sorry for the inconvenience.",
+      "soldOutUntil": "Sold out at this pickup point for now. Sorry for the inconvenience: back on sale on {{date}}.",
+      "pointFirst": "Choose the pickup point first: what you can buy depends on it.",
+      "notOffered": "This pickup point does not offer it.",
+      "left_one": "Only {{count}} left here.",
+      "left_other": "Only {{count}} left here.",
+      "adjusted": "{{point}} does not have everything you had chosen. We have adjusted the quantities: check them or choose another pickup point.",
+      "notCharged": "You have not been charged."
     },
     "pickup": {
       "rules": "The order can take up to 72 hours from payment to be ready. We will email you, and it is collected with the QR code and the ID card of the person going. If another 72 hours go by without it being collected, we will contact you.",
@@ -832,7 +838,7 @@
       "name": "Name",
       "email": "Email",
       "phone": "Phone",
-      "errorSoldOut": "One of the products has just sold out at that point. You have not been charged. Go back to step 2 and choose another point, or to step 1 and change the quantity."
+      "errorSoldOut": "One of the products has just sold out at that pickup point. You have not been charged. Go back to step 1 and change the quantity or the pickup point."
     },
     "collector": {
       "title": "Who collects it?",

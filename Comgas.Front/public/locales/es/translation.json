@@ -42,8 +42,8 @@
           "text": "Con tu correo y una contraseña. Puedes elegir antes qué necesitas y crearla al comprar."
         },
         "buy": {
-          "title": "Compra y elige tu punto",
-          "text": "Eliges qué necesitas, dónde se recoge y quién va a recogerlo, y pagas con tarjeta. La próxima vez ya sale todo puesto."
+          "title": "Elige tu punto y compra",
+          "text": "Eliges dónde se recoge, qué necesitas y quién va a recogerlo, y pagas con tarjeta. La próxima vez ya sale todo puesto."
         },
         "pickup": {
           "title": "Recoge con tu QR",
@@ -265,15 +265,15 @@
         "title": "1. Crea tu cuenta",
         "text": [
           "Solo hace falta tu correo, una contraseña y tu país. Puedes vivir en Cuba o comprar desde fuera para tu familia.",
-          "También puedes elegir antes los productos y el punto de entrega: la cuenta se pide al decir quién lo recoge."
+          "También puedes elegir antes el punto de entrega y los productos: la cuenta se pide al decir quién lo recoge."
         ]
       },
       "buy": {
         "title": "2. Compra",
         "text": ["Se compra desde cualquier país, con una tarjeta emitida fuera de Cuba."],
         "items": [
-          "Elige los productos: cilindros nuevos, recargas o módulos de instalación.",
-          "Elige el punto de entrega y quién va a recogerlo. La primera vez pedimos su nombre, su carné de identidad y un teléfono. Después ya sale guardado.",
+          "Elige el punto de entrega y los productos que hay en él: cilindros nuevos, recargas o módulos de instalación.",
+          "Di quién va a recogerlo. La primera vez pedimos su nombre, su carné de identidad y un teléfono. Después ya sale guardado.",
           "Indica los datos de quien paga y paga con tarjeta, en dólares estadounidenses."
         ]
       },
@@ -774,13 +774,13 @@
   },
   "buyPage": {
     "title": "Comprar",
-    "lead": "Elige lo que necesitas, dónde se recoge en Cuba y quién va a recogerlo. Pagas con tarjeta desde cualquier país.",
+    "lead": "Elige dónde se recoge en Cuba, lo que necesitas y quién va a recogerlo. Pagas con tarjeta desde cualquier país.",
     "stepOf": "Paso {{number}} de {{total}}:",
     "change": "Cambiar",
     "continue": "Continuar",
     "steps": {
-      "services": "¿Qué necesitas?",
-      "pickup": "¿Dónde y quién lo recoge?",
+      "services": "¿Dónde se recoge y qué necesitas?",
+      "pickup": "Quién recoge",
       "payer": "Pagar"
     },
     "account": {
@@ -797,8 +797,14 @@
       "partialRepeat": "No todo lo de aquel pedido se puede comprar ahora. Hemos puesto lo que sí se puede: revísalo antes de continuar.",
       "guestRefill": "¿Ya tienes cilindros? <login>Inicia sesión</login> para recargarlos.",
       "newCylinderHint": "El cilindro pasa a ser tuyo. Puedes comprar hasta {{limit}} por pedido.",
-      "soldOut": "Agotado por ahora. Disculpa las molestias.",
-      "soldOutUntil": "Agotado por ahora. Disculpa las molestias: vuelve a la venta el {{date}}."
+      "soldOut": "Agotado en este punto por ahora. Disculpa las molestias.",
+      "soldOutUntil": "Agotado en este punto por ahora. Disculpa las molestias: vuelve a la venta el {{date}}.",
+      "pointFirst": "Elige primero el punto de entrega: lo que se puede comprar depende de él.",
+      "notOffered": "Este punto no lo ofrece.",
+      "left_one": "Aquí solo queda {{count}}.",
+      "left_other": "Aquí solo quedan {{count}}.",
+      "adjusted": "En {{point}} no hay todo lo que habías elegido. Hemos ajustado las cantidades: revísalas o elige otro punto.",
+      "notCharged": "No se ha cobrado nada."
     },
     "pickup": {
       "rules": "El pedido puede tardar hasta 72 horas desde el pago en estar listo. Te avisaremos por correo, y se recoge con el código QR y el carné de quien va. Si pasan otras 72 horas sin recogerlo, te contactaremos.",
@@ -828,7 +834,7 @@
       "name": "Nombre",
       "email": "Correo electrónico",
       "phone": "Teléfono",
-      "errorSoldOut": "Alguno de los productos se acaba de agotar en ese punto. No se ha cobrado nada. Vuelve al paso 2 y elige otro punto, o al 1 y cambia la cantidad."
+      "errorSoldOut": "Alguno de los productos se acaba de agotar en ese punto. No se ha cobrado nada. Vuelve al paso 1 y cambia la cantidad o el punto de entrega."
     },
     "collector": {
       "title": "¿Quién lo recoge?",

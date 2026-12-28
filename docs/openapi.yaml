@@ -2468,7 +2468,7 @@ components:
       description: Hora de Cuba; un día ausente = cerrado
     PickupPointDto:
       type: object
-      required: [pickupPointId, code, name, municipalityName, provinceName, address, openingHours, availableProductIds, soldOutProductIds, backOnSaleDates, isProvisional]
+      required: [pickupPointId, code, name, municipalityName, provinceName, address, openingHours, availableProductIds, soldOutProductIds, lastItems, backOnSaleDates, isProvisional]
       properties:
         pickupPointId: {$ref: '#/components/schemas/Guid'}
         code: {type: string}
@@ -2486,6 +2486,15 @@ components:
           type: array
           items: {$ref: '#/components/schemas/Guid'}
         soldOutProductIds: {type: array, items: {$ref: '#/components/schemas/Guid'}, description: 'De los que ofrece, los que ahora no se pueden comprar: su cupo se ha acabado o nadie lo ha puesto'}
+        lastItems:
+          type: array
+          description: De los que se pueden comprar, los que tienen menos unidades de las que caben en un pedido (10)
+          items:
+            type: object
+            required: [productId, itemsQuantity]
+            properties:
+              productId: {$ref: '#/components/schemas/Guid'}
+              itemsQuantity: {type: integer, minimum: 1, maximum: 9}
         backOnSaleDates:
           type: array
           description: De los agotados, los que tienen fecha de vuelta y no ha pasado

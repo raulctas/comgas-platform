@@ -63,6 +63,7 @@ const detail = {
     openingHours: [],
     availableProductIds: [],
     soldOutProductIds: [],
+    lastItems: [],
     backOnSaleDates: [],
     isProvisional: false,
   },

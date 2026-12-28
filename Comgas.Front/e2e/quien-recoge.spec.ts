@@ -13,29 +13,28 @@ test.describe('quién recoge', () => {
     const main = page.getByRole('main');
     await main.getByRole('link', { name: 'Comprar' }).first().click();
     await expect(page).toHaveURL(/\/buy$/);
-    await main.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }).click();
-    await main.getByRole('button', { name: 'Continuar' }).click();
     await main
       .getByRole('combobox', { name: /En qué municipio/ })
-      .selectOption({ label: 'Cruces (Cienfuegos)' });
-    await expect(main.getByRole('radio', { name: /COMGAS Cruces/ })).toBeChecked();
+      .selectOption({ label: 'Abreus (Cienfuegos)' });
+    await expect(main.getByRole('radio', { name: /COMGAS Abreus/ })).toBeChecked();
+    await main.getByRole('button', { name: 'Añadir uno de Módulo de instalación' }).click();
+    await main.getByRole('button', { name: 'Continuar' }).click();
 
     // Con la cuenta sigue en el mismo paso, con lo que había elegido.
     await main.getByRole('link', { name: 'Iniciar sesión' }).click();
     await signIn(page);
     await expect(page).toHaveURL(/\/buy$/);
-    await expect(main.getByRole('region', { name: /Qué necesitas/ })).toContainText(
-      'Módulo de instalación × 1',
+    await expect(main.getByRole('region', { name: /qué necesitas/ })).toContainText(
+      'COMGAS Abreus · Módulo de instalación × 1',
     );
-    await expect(main.getByRole('radio', { name: /COMGAS Cruces/ })).toBeChecked();
     await main.getByRole('radio', { name: /Otra persona/ }).check();
     await main.getByRole('textbox', { name: /Nombre y apellidos/ }).fill('Elena Suárez Mora');
     await main.getByRole('textbox', { name: /Carné de identidad/ }).fill(newNationalId());
     await main.getByRole('textbox', { name: /Teléfono/ }).fill('+53 5 123 4567');
     await main.getByRole('button', { name: 'Continuar' }).click();
 
-    await expect(main.getByRole('region', { name: /Dónde y quién/ })).toContainText(
-      'COMGAS Cruces · Recoge Elena Suárez Mora',
+    await expect(main.getByRole('region', { name: /Quién recoge/ })).toContainText(
+      'Recoge Elena Suárez Mora',
     );
     await expect(main.getByRole('button', { name: /Pagar 20/ })).toBeVisible();
     await expect(main).not.toContainText(/CG-\d{4}/);

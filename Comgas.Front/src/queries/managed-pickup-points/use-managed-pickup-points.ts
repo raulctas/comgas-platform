@@ -13,7 +13,7 @@ const MUNICIPALITIES_KEY = ['management', 'municipalities'];
 
 const toManagedPickupPoint = (dto: Schemas['ManagedPickupPointDto']): ManagedPickupPoint => ({
   // Los cupos se ven en su página.
-  ...toPickupPoint({ ...dto, soldOutProductIds: [], backOnSaleDates: [] }),
+  ...toPickupPoint({ ...dto, soldOutProductIds: [], lastItems: [], backOnSaleDates: [] }),
   isActive: dto.isActive,
   isMunicipalityActive: dto.isMunicipalityActive,
   openOrders: dto.openOrdersQuantity,

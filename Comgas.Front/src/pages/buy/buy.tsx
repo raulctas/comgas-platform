@@ -19,8 +19,9 @@ import { useAllPickupPoints } from 'queries/pickup-points';
 import { usePurchaseOptions } from 'queries/purchase-options';
 
 import styles from './buy.module.css';
+import { CollectorStep } from './collector-step';
 import { PayerStep } from './payer-step';
-import { PickupStep } from './pickup-step';
+import { optionsAt } from './point-stock';
 import { ServicesStep } from './services-step';
 
 type Step = 1 | 2 | 3;
@@ -83,7 +84,7 @@ const PurchaseLoader = ({ user }: { user: CurrentUser | null }) => {
     return (
       <Purchase
         user={user}
-        initialOptions={withStock(options.data, points.data)}
+        initialOptions={options.data}
         points={points.data}
         contacts={people}
         saved={saved}
@@ -105,33 +106,6 @@ const PurchaseLoader = ({ user }: { user: CurrentUser | null }) => {
       <Link to={routes.contact}>{t('pickupPointsPage.contactLink')}</Link>
     </Alert>
   );
-};
-
-/**
- * Los productos que ofrece algún punto pero que ahora no quedan en ninguno, con el primer día que
- * vuelven en alguno, si se sabe.
- */
-const soldOutEverywhere = ({ options }: PurchaseOptions, points: PickupPoint[]) =>
-  new Map(
-    options.flatMap(({ productId: id }) => {
-      const offering = points.filter(({ productIds }) => productIds.includes(id));
-      const isSoldOut =
-        offering.length > 0 &&
-        offering.every(({ soldOutProductIds }) => soldOutProductIds.includes(id));
-      const dates = offering.flatMap(({ backOnSale }) => backOnSale[id] ?? []).sort();
-      return isSoldOut ? [[id, dates.at(0)] as const] : [];
-    }),
-  );
-
-/** Lo que se puede comprar, sin lo que está agotado en todos los puntos. */
-const withStock = (options: PurchaseOptions, points: PickupPoint[]): PurchaseOptions => {
-  const soldOut = soldOutEverywhere(options, points);
-  return {
-    ...options,
-    options: options.options.map((option) =>
-      soldOut.has(option.productId) ? { ...option, maxQuantity: 0 } : option,
-    ),
-  };
 };
 
 /** Lo de aquel pedido, hasta lo que hoy se puede comprar, y si algo se ha quedado fuera. */
@@ -174,7 +148,7 @@ const startOf = (
   );
 
   if (repeated) {
-    const { lines, isPartial } = repeatLines(repeated, initialOptions);
+    const { lines, isPartial } = repeatLines(repeated, optionsAt(initialOptions, point));
     const ids = Object.keys(lines);
     // Todo sigue igual que entonces: solo queda revisarlo y pagar.
     const isReady =
@@ -182,7 +156,6 @@ const startOf = (
       !isPartial &&
       point !== undefined &&
       point.id === repeated.pickupPoint?.id &&
-      ids.every((id) => point.productIds.includes(id) && !point.soldOutProductIds.includes(id)) &&
       contact !== undefined &&
       contact.contactId === repeated.pickupPerson.contactId &&
       (repeated.messenger === null || messenger !== undefined);
@@ -216,13 +189,15 @@ const Purchase = (props: PurchaseProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [start] = useState(() => startOf(props, searchParams.get('product')));
 
-  const [step, setStep] = useState<Step>(start.step);
+  const [reachedStep, setStep] = useState<Step>(start.step);
   const [chosen, setChosen] = useState<Record<string, number>>(start.lines);
   const [pickupPointId, setPickupPointId] = useState(start.point?.id);
   const [contactId, setContactId] = useState(start.contact?.contactId);
   const [messengerContactId, setMessengerContactId] = useState(start.messenger?.contactId);
+  const [isPlaced, setIsPlaced] = useState(false);
   const latest = usePurchaseOptions(user?.userId ?? null).data;
-  const options = latest ? withStock(latest, points) : initialOptions;
+  const options = latest ?? initialOptions;
+  const pickupPoint = points.find(({ id }) => id === pickupPointId);
 
   // Sin ?repeat=, una recarga conserva lo que se cambie desde aquí.
   useEffect(() => {
@@ -240,8 +215,8 @@ const Purchase = (props: PurchaseProps) => {
     );
   }, [chosen, pickupPointId, contactId, messengerContactId, user]);
 
-  // Nunca más de lo que se puede comprar ahora: puede cambiar mientras tanto, por ejemplo, con otra compra.
-  const summaryLines: OrderSummaryLine[] = options.options.flatMap(
+  // Nunca más de lo que se puede comprar ahora en ese punto: cambia al elegir otro o con otra compra.
+  const summaryLines: OrderSummaryLine[] = optionsAt(options, pickupPoint).options.flatMap(
     ({ productId, name, price, maxQuantity }) => {
       const quantity = Math.min(chosen[productId] ?? 0, maxQuantity);
       return quantity > 0
@@ -260,9 +235,16 @@ const Purchase = (props: PurchaseProps) => {
     },
     i18n.language,
   );
-  const pickupPoint = points.find(({ id }) => id === pickupPointId);
   const contact = contacts.find((item) => item.contactId === contactId);
   const messenger = contacts.find((item) => item.contactId === messengerContactId);
+
+  const wantedIds = Object.keys(chosen).filter((id) => chosen[id] > 0);
+  const isAdjusted =
+    pickupPoint !== undefined && wantedIds.some((id) => (lines[id] ?? 0) < chosen[id]);
+  // Si el punto o lo elegido dejan de valer a mitad de la compra, se vuelve a revisarlo. Con el pedido ya
+  // hecho no: que ahora quede menos es por ese mismo pedido.
+  const mustReview = !pickupPoint || isAdjusted || summaryLines.length === 0;
+  const step: Step = mustReview && !isPlaced ? 1 : reachedStep;
 
   const statusOf = (number: Step): PurchaseStepStatus =>
     number < step ? 'done' : number === step ? 'open' : 'locked';
@@ -284,17 +266,41 @@ const Purchase = (props: PurchaseProps) => {
             number={1}
             title={t('buyPage.steps.services')}
             status={statusOf(1)}
-            summary={summaryLines.map(({ name, quantity }) => `${name} × ${quantity}`).join(' · ')}
+            summary={
+              <>
+                <strong>{pickupPoint?.name}</strong> ·{' '}
+                {summaryLines.map(({ name, quantity }) => `${name} × ${quantity}`).join(' · ')}
+              </>
+            }
             onChange={() => setStep(1)}
           >
             {start.isPartial && <Alert variant="info">{t('buyPage.services.partialRepeat')}</Alert>}
+            {isAdjusted && (
+              <Alert variant="warning">
+                {reachedStep === 3 && `${t('buyPage.services.notCharged')} `}
+                {t('buyPage.services.adjusted', { point: pickupPoint.name })}
+              </Alert>
+            )}
             <ServicesStep
               isGuest={!user}
               options={options}
               lines={lines}
-              soldOut={soldOutEverywhere(options, points)}
-              onChange={(productId, quantity) => setChosen({ ...chosen, [productId]: quantity })}
-              onContinue={() => setStep(2)}
+              points={points}
+              pickupPoint={pickupPoint}
+              wantedIds={wantedIds}
+              onPointChange={(id) => {
+                setStep(1);
+                setPickupPointId(id);
+              }}
+              onChange={(productId, quantity) => {
+                setStep(1);
+                setChosen({ ...chosen, [productId]: quantity });
+              }}
+              onContinue={() => {
+                // Lo que no había en este punto ya no se busca.
+                setChosen(lines);
+                setStep(2);
+              }}
             />
           </PurchaseStep>
 
@@ -303,28 +309,20 @@ const Purchase = (props: PurchaseProps) => {
             title={t('buyPage.steps.pickup')}
             status={statusOf(2)}
             summary={
-              <>
-                <strong>{pickupPoint?.name}</strong> ·{' '}
-                {messenger
-                  ? t('buyPage.messenger.summary', {
-                      name: messenger.fullName,
-                      customer: contact?.fullName,
-                    })
-                  : t('buyPage.collector.summary', { name: contact?.fullName })}
-              </>
+              messenger
+                ? t('buyPage.messenger.summary', {
+                    name: messenger.fullName,
+                    customer: contact?.fullName,
+                  })
+                : t('buyPage.collector.summary', { name: contact?.fullName })
             }
             onChange={() => setStep(2)}
           >
-            <PickupStep
-              options={options}
-              points={points}
+            <CollectorStep
               contacts={contacts}
               user={user}
-              productIds={Object.keys(lines)}
-              pickupPointId={pickupPointId}
               contactId={contactId}
               messengerContactId={messengerContactId}
-              onPointChange={setPickupPointId}
               onContactChange={setContactId}
               onMessengerChange={setMessengerContactId}
               onContinue={() => setStep(3)}
@@ -346,6 +344,7 @@ const Purchase = (props: PurchaseProps) => {
                   })),
                 }}
                 user={user}
+                onPlaced={() => setIsPlaced(true)}
               />
             )}
           </PurchaseStep>

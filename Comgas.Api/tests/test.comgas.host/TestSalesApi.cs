@@ -35,11 +35,16 @@ public sealed class TestSalesApi
         async Task<bool> IsSoldOut() =>
             (await Json(await client.GetAsync(Relative("pickup-points")), HttpStatusCode.OK)).EnumerateArray()
                 .Single(item => item.GetProperty("pickupPointId").GetString() == Cruces).GetProperty("soldOutProductIds").EnumerateArray().Any(item => item.GetGuid() == cylinder);
+        async Task<int?> LastItems() =>
+            (await Json(await client.GetAsync(Relative("pickup-points")), HttpStatusCode.OK)).EnumerateArray()
+                .Single(item => item.GetProperty("pickupPointId").GetString() == Cruces).GetProperty("lastItems").EnumerateArray()
+                .Where(item => item.GetProperty("productId").GetGuid() == cylinder).Select(item => (int?)item.GetProperty("itemsQuantity").GetInt32()).SingleOrDefault();
         async Task<HttpResponseMessage> Buy(int quantity) => await client.PostAsJsonAsync(Relative("orders"), TestOrdersApi.Order(contact, cylinder, quantity));
 
         var before = await Quota();
         Assert.AreEqual((DevelopmentSalesQuotas.Quantity, 0, 0), Quantities(before));
         Assert.IsFalse(await IsSoldOut());
+        Assert.IsNull(await LastItems(), "Si quedan de sobra, no se dice cuántas.");
         Assert.AreEqual(HttpStatusCode.NoContent, (await Set(3, Version(before))).StatusCode);
         Assert.AreEqual("ConcurrentUpdate", (await Json(await Set(9, Version(before)), HttpStatusCode.Conflict)).GetProperty("code").GetString());
         Assert.AreEqual(HttpStatusCode.BadRequest, (await Set(-1, 0)).StatusCode);
@@ -47,6 +52,7 @@ public sealed class TestSalesApi
 
         var first = (await Json(await Buy(2), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
         Assert.AreEqual((1, 2, 0), Quantities(await Quota()));
+        Assert.AreEqual(1, await LastItems());
         var soldOut = await Json(await Buy(2), HttpStatusCode.Conflict);
         Assert.AreEqual("ProductSoldOut", soldOut.GetProperty("code").GetString());
         Assert.AreEqual((1, 2, 0), Quantities(await Quota()), "Un pedido rechazado no descuenta ni queda guardado.");
@@ -58,6 +64,7 @@ public sealed class TestSalesApi
             last.Select(response => response.StatusCode).ToArray());
         Assert.AreEqual((0, 3, 0), Quantities(await Quota()));
         Assert.IsTrue(await IsSoldOut());
+        Assert.IsNull(await LastItems());
 
         // Uno que nadie paga vuelve al cupo; los que ya no están en venta, no.
         await using var scope = factory.Services.CreateAsyncScope();

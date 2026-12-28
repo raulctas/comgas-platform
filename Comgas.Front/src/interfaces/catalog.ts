@@ -69,6 +69,8 @@ export interface PickupPoint {
   productIds: string[];
   /** De los que ofrece, los que ahora no se pueden comprar allí. */
   soldOutProductIds: string[];
+  /** De los que se pueden comprar, cuántas unidades quedan, si son menos de las que caben en un pedido. */
+  lastItems: Record<string, number>;
   /** De los agotados, el día que se prevé volver a venderlos (`yyyy-MM-dd`), por producto. */
   backOnSale: Record<string, string>;
   /** Dirección, horario o teléfono pendientes de confirmar. */

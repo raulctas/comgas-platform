@@ -350,7 +350,7 @@ sudo comgas-api-release create-manager test <correo> "Nombre"
 **Sin cupo no se vende.** Cada producto sale como agotado en cada punto hasta que la gerencia comercial o un
 administrador dice en «Cupos de venta» cuántas unidades quedan. También ocurre con un producto o un punto nuevos.
 Cada pedido descuenta las suyas al hacerse y las devuelve si se cancela o nadie lo paga en 24 horas. Los pedidos
-de prueba no descuentan. En desarrollo se cargan 1000 de cada uno.
+de prueba no descuentan. En la compra se elige primero el punto y solo se ofrece lo que queda en él. En desarrollo se cargan 1000 de cada uno.
 
 Con 0 unidades se puede poner la fecha en que vuelve la venta. El cliente la ve con una disculpa en la compra y en
 «Puntos de entrega» hasta ese día. **La venta no se abre sola:** hay que volver a poner unidades.

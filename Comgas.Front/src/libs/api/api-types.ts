@@ -1841,6 +1841,11 @@ export interface components {
       availableProductIds: components['schemas']['Guid'][];
       /** @description De los que ofrece, los que ahora no se pueden comprar: su cupo se ha acabado o nadie lo ha puesto */
       soldOutProductIds: components['schemas']['Guid'][];
+      /** @description De los que se pueden comprar, los que tienen menos unidades de las que caben en un pedido (10) */
+      lastItems: {
+        productId: components['schemas']['Guid'];
+        itemsQuantity: number;
+      }[];
       /** @description De los agotados, los que tienen fecha de vuelta y no ha pasado */
       backOnSaleDates: {
         productId: components['schemas']['Guid'];
