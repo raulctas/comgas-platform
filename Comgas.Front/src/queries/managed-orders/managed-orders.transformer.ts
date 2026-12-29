@@ -5,7 +5,7 @@ import type {
   PickupVerification,
 } from 'interfaces/managed-orders';
 import type { Schemas } from 'libs/api/schemas';
-import { toMoney } from 'queries/catalog/catalog.transformer';
+import { toMoney, toProductType } from 'queries/catalog/catalog.transformer';
 
 export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): ManagedOrderPage => ({
   pageIndex: dto.pageIndex,
@@ -78,6 +78,7 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     : null,
   lines: dto.lines.map((line) => ({
     slug: line.slug,
+    type: toProductType(line.type),
     name: line.name,
     quantity: line.itemsQuantity,
     unitPrice: toMoney(line.unitPrice),

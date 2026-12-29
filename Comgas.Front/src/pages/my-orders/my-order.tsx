@@ -119,89 +119,94 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
       title={t('managedOrders.detail.title', { code: reservationCode })}
       back={{ to: routes.myOrders, label: t('myOrders.back') }}
       badges={order.data && <OrderStatusBadge status={order.data.status} />}
+      action={order.data && <RepeatOrderLink order={order.data} />}
     >
       {order.isPending && <PageLoader label={t('managedOrders.loading')} />}
       {order.isError && <Alert variant="error">{t('managedOrders.detail.notFound')}</Alert>}
       {order.data && (
         <>
           <OrderNews order={order.data} />
+          {order.data.canPay && (
+            <div className={panelStyles.actions}>
+              <PayOrder order={order.data} />
+            </div>
+          )}
           <OrderProgress status={order.data.status} />
-          <div className={panelStyles.actions}>
-            {order.data.canPay && <PayOrder order={order.data} />}
-            <RepeatOrderLink order={order.data} />
-          </div>
-
-          <div className={styles.sections}>
-            {order.data.hasPickupCode && <PickupCodeCard order={order.data} />}
-            {order.data.pickupPoint && (
-              <section aria-labelledby="order-where">
-                <h2 id="order-where" className="visually-hidden">
-                  {t('managedOrders.detail.pickupPoint')}
-                </h2>
-                <PickupPointCard pickupPoint={order.data.pickupPoint} />
-              </section>
-            )}
-            {TO_COLLECT.includes(order.data.status) && <WhatToBring order={order.data} />}
-
-            <PanelSection title={t('managedOrders.detail.products')} className={styles.wide}>
-              <OrderLinesTable lines={order.data.lines} total={order.data.total} />
-            </PanelSection>
-
-            <PanelSection title={t('managedOrders.detail.order')} className={styles.wide}>
-              <dl className={panelStyles.data}>
-                <Row
-                  label={t('managedOrders.detail.createdAt')}
-                  value={date(order.data.createdAt)}
+          <div className={panelStyles.layout}>
+            <div className={panelStyles.main}>
+              {order.data.hasPickupCode && <PickupCodeCard order={order.data} />}
+              {TO_COLLECT.includes(order.data.status) && <WhatToBring order={order.data} />}
+              <PanelSection title={t('managedOrders.detail.products')}>
+                <OrderLinesTable lines={order.data.lines} total={order.data.total} />
+              </PanelSection>
+              <PanelSection title={t('managedOrders.detail.timeline')}>
+                <PanelLog
+                  entries={order.data.timeline.map((event) => ({
+                    id: `${event.occurredAt}-${event.status ?? ''}`,
+                    at: event.occurredAt,
+                    text: event.status
+                      ? t(`orderStatus.${event.status}`)
+                      : t('managedOrders.detail.event'),
+                  }))}
                 />
-                <Row label={t('managedOrders.detail.paidAt')} value={date(order.data.paidAt)} />
-                <Row
-                  label={t(
-                    `managedOrders.detail.${isPreparing(order.data.status) ? 'readyBy' : 'pickupFrom'}`,
-                  )}
-                  value={date(order.data.pickupAvailableFrom)}
-                />
-                <Row
-                  label={t('managedOrders.detail.deliveredAt')}
-                  value={date(order.data.deliveredAt)}
-                />
-                <Row
-                  label={t('managedOrders.detail.cancelledAt')}
-                  value={date(order.data.cancelledAt)}
-                />
-                <Row
-                  label={t('managedOrders.refund.refunded')}
-                  value={
-                    order.data.refunded.amount > 0
-                      ? formatMoney(order.data.refunded, i18n.language)
-                      : null
-                  }
-                />
-                <Row label={t('managedOrders.detail.contract')} value={order.data.contractNumber} />
-                <Row
-                  label={t('managedOrders.detail.pickupPerson')}
-                  value={`${order.data.pickupPerson.fullName} (${order.data.pickupPerson.nationalIdMasked})`}
-                />
-                <Row
-                  label={t('managedOrders.detail.messenger')}
-                  value={
-                    order.data.messenger &&
-                    `${order.data.messenger.fullName} (${order.data.messenger.nationalIdMasked})`
-                  }
-                />
-              </dl>
-            </PanelSection>
-
-            <PanelSection title={t('managedOrders.detail.timeline')} className={styles.wide}>
-              <PanelLog
-                entries={order.data.timeline.map((event) => ({
-                  id: `${event.occurredAt}-${event.status ?? ''}`,
-                  at: event.occurredAt,
-                  text: event.status
-                    ? t(`orderStatus.${event.status}`)
-                    : t('managedOrders.detail.event'),
-                }))}
-              />
-            </PanelSection>
+              </PanelSection>
+            </div>
+            <div className={panelStyles.side}>
+              {order.data.pickupPoint && (
+                <section aria-labelledby="order-where">
+                  <h2 id="order-where" className="visually-hidden">
+                    {t('managedOrders.detail.pickupPoint')}
+                  </h2>
+                  <PickupPointCard pickupPoint={order.data.pickupPoint} />
+                </section>
+              )}
+              <PanelSection title={t('managedOrders.detail.order')}>
+                <dl className={panelStyles.data}>
+                  <Row
+                    label={t('managedOrders.detail.createdAt')}
+                    value={date(order.data.createdAt)}
+                  />
+                  <Row label={t('managedOrders.detail.paidAt')} value={date(order.data.paidAt)} />
+                  <Row
+                    label={t(
+                      `managedOrders.detail.${isPreparing(order.data.status) ? 'readyBy' : 'pickupFrom'}`,
+                    )}
+                    value={date(order.data.pickupAvailableFrom)}
+                  />
+                  <Row
+                    label={t('managedOrders.detail.deliveredAt')}
+                    value={date(order.data.deliveredAt)}
+                  />
+                  <Row
+                    label={t('managedOrders.detail.cancelledAt')}
+                    value={date(order.data.cancelledAt)}
+                  />
+                  <Row
+                    label={t('managedOrders.refund.refunded')}
+                    value={
+                      order.data.refunded.amount > 0
+                        ? formatMoney(order.data.refunded, i18n.language)
+                        : null
+                    }
+                  />
+                  <Row
+                    label={t('managedOrders.detail.contract')}
+                    value={order.data.contractNumber}
+                  />
+                  <Row
+                    label={t('managedOrders.detail.pickupPerson')}
+                    value={`${order.data.pickupPerson.fullName} (${order.data.pickupPerson.nationalIdMasked})`}
+                  />
+                  <Row
+                    label={t('managedOrders.detail.messenger')}
+                    value={
+                      order.data.messenger &&
+                      `${order.data.messenger.fullName} (${order.data.messenger.nationalIdMasked})`
+                    }
+                  />
+                </dl>
+              </PanelSection>
+            </div>
           </div>
         </>
       )}

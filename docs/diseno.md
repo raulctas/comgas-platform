@@ -46,6 +46,9 @@ están en `Comgas.Front/src/components/panel`. Lo que cambia entre roles es qué
   provincia y fechas (`DateRangeFields`, de inicio y de fin). Se guardan en la dirección de la página, para poder volver atrás.
 - **Listado** (`PanelCount` y `PanelItem`): cuántos hay y una tarjeta por elemento, con el nombre, los datos,
   el estado a la derecha y debajo los botones. Todos con borde, salvo el principal si lo hay.
+- **Pedidos** (`OrderCard`): la misma tarjeta para el cliente y el equipo. Arriba, una franja con sus datos, siempre
+  en el mismo orden; debajo, el estado, los productos y las acciones. La ficha lleva lo principal a la izquierda y
+  el punto y los datos, a la derecha.
 - **Sin resultados** (`PanelEmpty`): si es por los filtros, con el botón «Quitar los filtros».
 - **Estado** (`Badge`): verde, en marcha o terminado bien; azul, en curso; amarillo, falta algo; rojo,
   problema; gris, cerrado; borde discontinuo, de prueba.

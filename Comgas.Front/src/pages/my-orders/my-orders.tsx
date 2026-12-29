@@ -1,10 +1,11 @@
 import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { ButtonLink } from 'components/button';
 import { EmptyState } from 'components/empty-state';
+import { OrderCard, orderCardStyles } from 'components/order-card';
 import { PageLoader } from 'components/page-loader';
 import { Pager, PanelEmpty, PanelPage, panelStyles, PanelTabs } from 'components/panel';
 import { routes } from 'constants/routes';
@@ -25,32 +26,46 @@ const TABS: CustomerOrderList[] = ['pending', 'history'];
 const OrderItem = ({ order }: { order: CustomerOrderSummary }) => {
   const { t, i18n } = useTranslation();
   return (
-    <li className={`${panelStyles.item} ${panelStyles.clickable}`}>
-      <Link to={routes.myOrder(order.reservationCode)} className={panelStyles.itemHead}>
-        <span className={panelStyles.itemMain}>
-          <span className={panelStyles.itemTitle}>{order.reservationCode}</span>
-          <span className={panelStyles.meta}>
-            {order.lines
-              .map(({ name, quantity }) => `${quantity} × ${localized(name, i18n.language)}`)
-              .join(', ')}
-          </span>
-          <span className={panelStyles.meta}>
-            {t('myOrders.collects', { point: order.pickupPointName, name: order.pickupFullName })}
-          </span>
-        </span>
-        <span className={panelStyles.itemAside}>
-          <OrderStatusBadge status={order.status} />
-          <span className={panelStyles.total}>{formatMoney(order.total, i18n.language)}</span>
-          <time className={panelStyles.meta} dateTime={order.createdAt}>
-            {formatDateTime(order.createdAt, i18n.language)}
-          </time>
-        </span>
-      </Link>
-      {order.status === 'Delivered' && (
-        <div className={panelStyles.actions}>
-          <RepeatOrderLink order={order} />
-        </div>
-      )}
+    <li>
+      <OrderCard
+        facts={[
+          { label: t('managedOrders.detail.order'), value: order.reservationCode },
+          {
+            label: t('managedOrders.detail.createdAt'),
+            value: (
+              <time dateTime={order.createdAt}>
+                {formatDateTime(order.createdAt, i18n.language)}
+              </time>
+            ),
+          },
+          {
+            label: t('managedOrders.detail.total'),
+            value: formatMoney(order.total, i18n.language),
+          },
+          { label: t('managedOrders.detail.pickupPoint'), value: order.pickupPointName },
+          { label: t('managedOrders.detail.pickupPerson'), value: order.pickupFullName },
+        ]}
+        badges={<OrderStatusBadge status={order.status} />}
+        aside={
+          <div className={orderCardStyles.buttons}>
+            <ButtonLink
+              to={routes.myOrder(order.reservationCode)}
+              variant="outline"
+              className={orderCardStyles.link}
+            >
+              {t('myOrders.view')}
+              <span className="visually-hidden"> {order.reservationCode}</span>
+            </ButtonLink>
+            {order.status === 'Delivered' && <RepeatOrderLink order={order} />}
+          </div>
+        }
+      >
+        {order.lines.map(({ name, quantity }) => (
+          <p key={name.es} className={orderCardStyles.product}>
+            {quantity} × {localized(name, i18n.language)}
+          </p>
+        ))}
+      </OrderCard>
     </li>
   );
 };

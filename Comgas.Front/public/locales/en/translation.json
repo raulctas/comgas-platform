@@ -1530,6 +1530,7 @@
       "warning": "The order is handed over with it: only send it to the person who collects it."
     },
     "collects": "{{point}} · Collected by {{name}}",
+    "view": "View order",
     "send": {
       "hello": "Hi {{name}}. This is gas order {{code}}, for you to collect.",
       "where": "Where: {{point}}, {{address}}.",
@@ -1559,7 +1560,6 @@
   },
   "staffDashboard": {
     "delivered": "Delivered",
-    "testOrders": "Test orders are not included in these figures.",
     "nav": "Home",
     "title": "Hello, {{name}}",
     "lead": "This is where the orders stand right now.",
@@ -2153,7 +2153,7 @@
     },
     "points": {
       "title": "Sales by point",
-      "lead": "Orders paid and not cancelled. Test orders do not count.",
+      "lead": "Orders paid and not cancelled.",
       "loading": "Loading the sales…",
       "error": "We couldn't load the sales. Please try again.",
       "empty": "There are no sales in this period.",
