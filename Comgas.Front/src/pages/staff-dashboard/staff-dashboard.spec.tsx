@@ -159,7 +159,6 @@ describe('StaffDashboard', () => {
       'href',
       '/account/orders?tab=history&status=Delivered',
     );
-    expect(screen.queryByText(/pedidos de prueba no cuentan/)).not.toBeInTheDocument();
 
     const latest = within(screen.getByRole('region', { name: 'Últimos pedidos' }));
     expect(await latest.findByRole('link', { name: /María Pérez García/ })).toHaveAttribute(
@@ -217,18 +216,6 @@ describe('StaffDashboard', () => {
       '/account/orders?tab=history&status=RefundPending',
     );
     expect(await axe(container)).toHaveNoViolations();
-  });
-
-  it('si hay un pedido de prueba a la vista, dice que no cuenta en las cifras', async () => {
-    renderDashboard(manager, {
-      counts: [],
-      latest: [{ ...order('PQRSTUVWXY', 'Delivered', 'ClientTest'), isTest: true }],
-      notCollected: [],
-      delayed: [],
-    });
-    expect(
-      await screen.findByText('Los pedidos de prueba no cuentan en estas cifras.'),
-    ).toBeInTheDocument();
   });
 
   it('sin pedidos lo dice, y si falla avisa', async () => {

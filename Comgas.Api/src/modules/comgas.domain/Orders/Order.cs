@@ -134,7 +134,7 @@ public sealed class Order : AggregateRoot, IHasRowVersion
 
     public Guid IdempotencyKey { get; private set; }
 
-    /// <summary>De la cuenta de prueba: se paga con la pasarela simulada, no cuenta en las cifras y se borra antes de vender.</summary>
+    /// <summary>De la cuenta de prueba: se paga con la pasarela simulada y se borra antes de vender. Por lo demás, cuenta como cualquier otro.</summary>
     public bool IsTest { get; private set; }
 
     /// <summary>Descontó sus unidades del cupo del punto: vuelven si se cancela.</summary>

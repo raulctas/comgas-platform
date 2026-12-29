@@ -139,13 +139,13 @@ public sealed class TestSampleOrders : IntegrationTesterBase
 
         await using (var context = Context(database))
         {
-            // Las de prueba no cuentan en «Inicio».
+            // Los de prueba cuentan en «Inicio» como los demás.
             var dashboard = new ManagedOrderReadRepository(context, Clock());
             var before = await dashboard.GetStatusCounts(null, CancellationToken);
             await context.Set<Order>().Where(order => order.Status == OrderStatus.InWarehouse).ExecuteUpdateAsync(update => update.SetProperty(order => order.IsTest, true), CancellationToken);
             var after = await dashboard.GetStatusCounts(null, CancellationToken);
-            Assert.AreEqual((16, 14), (before.Sum(item => item.OrdersQuantity), after.Sum(item => item.OrdersQuantity)));
-            Assert.AreEqual(before.Sum(item => item.DelayedQuantity) - 1, after.Sum(item => item.DelayedQuantity));
+            Assert.AreEqual((16, 16), (before.Sum(item => item.OrdersQuantity), after.Sum(item => item.OrdersQuantity)));
+            Assert.AreEqual(before.Sum(item => item.DelayedQuantity), after.Sum(item => item.DelayedQuantity));
             await context.Set<Order>().ExecuteUpdateAsync(update => update.SetProperty(order => order.IsTest, false), CancellationToken);
 
             // Uno entregado y devuelto en parte, como si fuera de la cuenta de prueba.

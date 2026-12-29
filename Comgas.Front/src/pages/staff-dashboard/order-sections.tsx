@@ -13,9 +13,8 @@ import styles from './staff-dashboard.module.css';
 
 /**
  * Cuántos pedidos hay: en total, abiertos, en cada estado abierto y entregados. Cada estado lleva a su listado.
- * Los de prueba no cuentan: se avisa si alguno está a la vista en la página.
  */
-export const Summary = ({ hasTestOrders }: { hasTestOrders: boolean }) => {
+export const Summary = () => {
   const { t } = useTranslation();
   const counts = useOrderStatusCounts();
 
@@ -82,7 +81,6 @@ export const Summary = ({ hasTestOrders }: { hasTestOrders: boolean }) => {
           <dd>{sum(counts.data)}</dd>
         </div>
       </dl>
-      {hasTestOrders && <p className={panelStyles.meta}>{t('staffDashboard.testOrders')}</p>}
       <PanelStats>
         {cards.map(({ key, link, label, value, isProblem }) => (
           <PanelStat

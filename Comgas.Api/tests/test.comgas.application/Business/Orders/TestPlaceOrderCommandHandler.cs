@@ -97,6 +97,7 @@ public sealed class TestPlaceOrderCommandHandler : CommandHandlerTesterBase<Plac
         await Sut.Handle(Command(), CancellationToken);
 
         Assert.AreEqual(expected, inserted!.IsTest);
+        Assert.IsTrue(inserted.HoldsQuota, "Todos descuentan cupo.");
     }
 
     [TestMethod]

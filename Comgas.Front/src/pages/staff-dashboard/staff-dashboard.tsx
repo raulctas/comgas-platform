@@ -26,9 +26,6 @@ const OrdersDashboard = () => {
   const notCollected = useNotCollectedOrders();
   const delayed = useDelayedOrders();
   const refunds = usePendingRefundOrders();
-  const hasTestOrders = [latest, notCollected, delayed, refunds].some((list) =>
-    list.data?.items.some((order) => order.isTest),
-  );
   usePageTitle(t('staffDashboard.nav'));
 
   return (
@@ -46,7 +43,7 @@ const OrdersDashboard = () => {
           {t('staffDashboard.noPointText')}
         </Alert>
       )}
-      <Summary hasTestOrders={hasTestOrders} />
+      <Summary />
       {/* Casi nunca hay: solo sale cuando falta dinero por devolver. */}
       {refunds.data && refunds.data.items.length > 0 && (
         <OrdersSection

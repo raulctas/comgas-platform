@@ -86,11 +86,8 @@ public sealed class PlaceOrderCommandHandler(
         {
             order.MarkAsTest();
         }
-        else
-        {
-            order.TakeQuota(clock.UtcNow);
-        }
 
+        order.TakeQuota(clock.UtcNow);
         orders.Insert(order);
         await UnitOfWork.CommitAsync(cancellationToken);
         return await Placed(order, contract, accessToken.Value, cancellationToken);

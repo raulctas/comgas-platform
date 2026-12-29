@@ -21,7 +21,7 @@ public sealed record GetSalesQuotaChangesQuery : Query<IReadOnlyList<SalesQuotaC
     public const int MaxChanges = 50;
 }
 
-/// <summary>GET ~/management/sales: lo vendido en cada punto. Pagado y sin cancelar; los pedidos de prueba no cuentan.</summary>
+/// <summary>GET ~/management/sales: lo vendido en cada punto. Pagado y sin cancelar.</summary>
 public sealed record GetPickupPointSalesQuery : Query<IReadOnlyList<PickupPointSalesDto>>, IValidatableObject
 {
     /// <summary>Solo lo pagado desde ese día de Cuba; sin él, desde el principio.</summary>
