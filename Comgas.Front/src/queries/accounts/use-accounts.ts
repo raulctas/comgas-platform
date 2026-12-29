@@ -1,6 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  hashKey,
+  type Query,
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
+import { queryKeys } from 'constants/query-keys';
 import { apiClient } from 'libs/api/api-client';
+import { ApiError } from 'libs/api/api-error';
+import { savePurchase } from 'libs/purchase-storage';
 
 export type UserRole = 'Customer' | 'Manager' | 'Administrator' | 'AdministrativeDirector';
 
@@ -39,21 +49,48 @@ export interface TwoFactorSetup {
   provisioningUri: string;
 }
 
-const CURRENT_USER_KEY = ['accounts', 'me'];
+const CURRENT_USER_KEY = queryKeys.currentUser;
+
+/** Borra todo menos el usuario: lo que pidió una cuenta no lo puede ver la siguiente. */
+const forgetOtherData = (client: QueryClient) => {
+  const predicate = ({ queryHash }: Query) => queryHash !== hashKey(CURRENT_USER_KEY);
+  // Lo que está en pantalla se vacía y se pide otra vez; lo demás desaparece.
+  void client.resetQueries({ predicate });
+  client.removeQueries({ predicate, type: 'inactive' });
+};
+
+/** Al entrar y al salir. */
+const changeSession = (client: QueryClient, user: CurrentUser | null) => {
+  client.setQueryData(CURRENT_USER_KEY, user);
+  forgetOtherData(client);
+};
+
+/** Lo que decide qué puede ver: la cuenta, su rol y, si es un gestor, sus puntos. */
+const accessOf = (user: CurrentUser | null) =>
+  user && JSON.stringify([user.userId, user.role, [...(user.pickupPointIds ?? [])].sort()]);
 
 /** GET ~/accounts/me: null si no hay sesión (401). */
-export const useCurrentUser = () =>
-  useQuery({
+export const useCurrentUser = () => {
+  const client = useQueryClient();
+  return useQuery({
     queryKey: CURRENT_USER_KEY,
     queryFn: async () => {
-      try {
-        return (await apiClient.get<CurrentUser>('/accounts/me')).data;
-      } catch {
-        return null;
+      const previous = client.getQueryData<CurrentUser | null>(CURRENT_USER_KEY);
+      const user = await apiClient.get<CurrentUser>('/accounts/me').then(
+        ({ data }) => data,
+        // Un corte de red no cierra la sesión.
+        (error) => (ApiError.from(error).status === 401 ? null : previous ?? null),
+      );
+      // También cambia desde otra pestaña, al caducar, al darse de alta o si le cambian los puntos.
+      if (previous !== undefined && accessOf(previous) !== accessOf(user)) {
+        forgetOtherData(client);
       }
+      return user;
     },
     staleTime: 60_000,
+    refetchOnWindowFocus: 'always',
   });
+};
 
 /** POST ~/sessions. */
 export const useLogin = () => {
@@ -61,7 +98,7 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: async (input: { email: string; password: string; twoFactorCode?: string }) =>
       (await apiClient.post<CurrentUser>('/sessions', input)).data,
-    onSuccess: (user) => client.setQueryData(CURRENT_USER_KEY, user),
+    onSuccess: (user) => changeSession(client, user),
   });
 };
 
@@ -85,7 +122,10 @@ export const useLogout = () => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => apiClient.delete('/sessions/current'),
-    onSuccess: () => client.setQueryData(CURRENT_USER_KEY, null),
+    onSuccess: () => {
+      savePurchase(null);
+      changeSession(client, null);
+    },
   });
 };
 

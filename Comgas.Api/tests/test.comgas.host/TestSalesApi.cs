@@ -316,6 +316,56 @@ public sealed class TestSalesApi
         }
     }
 
+    [TestMethod]
+    public async Task AManagerSeesTheOrdersOfAPickupPointOnlyWhileItIsTheirs()
+    {
+        await using var factory = await NewFactory("comgas_host_manager_changes");
+        using var client = await factory.CreateCustomerClient();
+        using var manager = await SignedIn(factory, "Manager", Cruces);
+        using var admin = await SignedIn(factory, "Administrator");
+        using var director = await SignedIn(factory, "AdministrativeDirector");
+        var elsewhereId = (await Json(await client.GetAsync(Relative("pickup-points")), HttpStatusCode.OK)).EnumerateArray()
+            .Select(point => point.GetProperty("pickupPointId").GetString()!).First(id => id != Cruces);
+        var form = TestOrdersApi.Order(await ComgasApiFactory.NewContact(client), await TestOrdersApi.ProductId(client, "cilindro-nuevo-10kg"), 1);
+        var code = (await Json(await client.PostAsJsonAsync(Relative("orders"), form), HttpStatusCode.Created)).GetProperty("reservationCode").GetString()!;
+        await Pay(client, code);
+        var user = await Json(await manager.GetAsync(Relative("accounts/me")), HttpStatusCode.OK);
+
+        async Task Assign(params string[] pickupPointIds)
+        {
+            using var changed = await admin.PutAsJsonAsync(Relative($"management/staff-members/{user.GetProperty("userId").GetString()}"), new
+            {
+                email = user.GetProperty("email").GetString(),
+                fullName = user.GetProperty("fullName").GetString(),
+                role = "Manager",
+                pickupPointIds,
+            });
+            Assert.IsTrue(changed.IsSuccessStatusCode, await changed.Content.ReadAsStringAsync());
+        }
+
+        async Task<int> Orders(HttpClient staff) =>
+            (await Json(await staff.GetAsync(Relative("management/orders")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32();
+
+        // Con la misma sesión abierta: se lo quitan y se lo vuelven a poner.
+        foreach (var (points, seen, detail) in new (string[], int, HttpStatusCode)[]
+        {
+            ([Cruces], 1, HttpStatusCode.OK),
+            ([elsewhereId], 0, HttpStatusCode.NotFound),
+            ([elsewhereId, Cruces], 1, HttpStatusCode.OK),
+        })
+        {
+            await Assign(points);
+            Assert.AreEqual(seen, await Orders(manager));
+            Assert.AreEqual(detail, (await manager.GetAsync(Relative($"management/orders/{code}"))).StatusCode);
+            var own = (await Json(await manager.GetAsync(Relative("accounts/me")), HttpStatusCode.OK)).GetProperty("pickupPointIds").EnumerateArray();
+            CollectionAssert.AreEquivalent(points, own.Select(id => id.GetString()).ToArray());
+
+            // La administración y la dirección comercial ven siempre los de todos los puntos.
+            Assert.AreEqual(1, await Orders(admin));
+            Assert.AreEqual(1, await Orders(director));
+        }
+    }
+
     private static async Task<ComgasApiFactory> NewFactory(string name)
     {
         var database = HostDatabase.For(name);
