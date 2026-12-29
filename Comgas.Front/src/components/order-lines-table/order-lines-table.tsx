@@ -1,12 +1,16 @@
 import { useTranslation } from 'react-i18next';
 
 import { panelStyles } from 'components/panel';
-import type { LocalizedText, Money } from 'interfaces/catalog';
+import { ProductImage } from 'components/product-image';
+import type { LocalizedText, Money, ProductType } from 'interfaces/catalog';
 import { formatMoney, localized } from 'libs/format';
+
+import styles from './order-lines-table.module.css';
 
 interface OrderLinesTableProps {
   lines: {
     slug: string;
+    type: ProductType;
     name: LocalizedText;
     quantity: number;
     unitPrice: Money;
@@ -20,7 +24,7 @@ export const OrderLinesTable = ({ lines, total }: OrderLinesTableProps) => {
   const { t, i18n } = useTranslation();
 
   return (
-    <table className={panelStyles.table}>
+    <table className={`${panelStyles.table} ${styles.table}`}>
       <thead>
         <tr>
           <th scope="col">{t('managedOrders.detail.product')}</th>
@@ -32,7 +36,15 @@ export const OrderLinesTable = ({ lines, total }: OrderLinesTableProps) => {
       <tbody>
         {lines.map((line) => (
           <tr key={line.slug}>
-            <th scope="row">{localized(line.name, i18n.language)}</th>
+            <th scope="row">
+              <span className={styles.product}>
+                {/* El nombre ya lo dice. */}
+                <span className={styles.image} aria-hidden="true">
+                  <ProductImage type={line.type} slug={line.slug} sizes="64px" />
+                </span>
+                {localized(line.name, i18n.language)}
+              </span>
+            </th>
             <td>{line.quantity}</td>
             <td>{formatMoney(line.unitPrice, i18n.language)}</td>
             <td>{formatMoney(line.lineTotal, i18n.language)}</td>

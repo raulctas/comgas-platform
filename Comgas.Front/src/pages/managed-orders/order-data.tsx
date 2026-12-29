@@ -27,7 +27,7 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
 
   return (
     <div className={styles.data}>
-      <div className={styles.dataMain}>
+      <div>
         <h3>{t('managedOrders.detail.holder')}</h3>
         <dl className={panelStyles.data}>
           <Row label={t('managedOrders.detail.name')} value={holder.fullName} />
@@ -51,7 +51,7 @@ export const OrderData = ({ order }: { order: ManagedOrder }) => {
           />
         </dl>
       </div>
-      <div>
+      <div className={styles.dataPickup}>
         <h3>{t('managedOrders.detail.pickup')}</h3>
         <dl className={panelStyles.data}>
           {messenger && (

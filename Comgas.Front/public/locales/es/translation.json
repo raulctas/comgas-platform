@@ -1281,10 +1281,6 @@
     "Refunded": "Reembolsado"
   },
   "managedOrders": {
-    "test": {
-      "badge": "Prueba",
-      "notice": "Es un pedido de prueba: no se ha cobrado nada. No entregues ningún producto."
-    },
     "title": "Pedidos",
     "tabs": {
       "open": "Pedidos abiertos",
@@ -1526,6 +1522,7 @@
       "warning": "Con él se entrega el pedido: envíaselo solo a quien lo recoge."
     },
     "collects": "{{point}} · Recoge {{name}}",
+    "view": "Ver el pedido",
     "send": {
       "hello": "Hola, {{name}}. Este es el pedido de gas {{code}}, para que lo recojas tú.",
       "where": "Dónde: {{point}}, {{address}}.",
@@ -1561,7 +1558,6 @@
     "open": "Pedidos abiertos",
     "total": "Pedidos en total",
     "delivered": "Entregados",
-    "testOrders": "Los pedidos de prueba no cuentan en estas cifras.",
     "error": "No hemos podido cargar el resumen. Inténtalo de nuevo.",
     "latest": "Últimos pedidos",
     "viewAll": "Ver los pedidos abiertos",
@@ -2149,7 +2145,7 @@
     },
     "points": {
       "title": "Ventas por punto",
-      "lead": "Pedidos pagados y sin cancelar. Los de prueba no cuentan.",
+      "lead": "Pedidos pagados y sin cancelar.",
       "loading": "Cargando las ventas…",
       "error": "No hemos podido cargar las ventas. Inténtalo de nuevo.",
       "empty": "No hay ventas en este periodo.",

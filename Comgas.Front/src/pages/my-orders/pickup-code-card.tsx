@@ -19,19 +19,21 @@ export const PickupCodeCard = ({ order }: { order: CustomerOrder }) => {
       {code.isPending && <PageLoader label={t('myOrders.pickupCode.loading')} />}
       {code.isError && <Alert variant="error">{t('myOrders.pickupCode.error')}</Alert>}
       {code.data && (
-        <>
+        <div className={styles.code}>
           <img
             src={code.data.qrImage}
             alt={t('myOrders.pickupCode.alt', { code: reservationCode })}
             width={220}
             height={220}
           />
-          <p>
-            {t('myOrders.pickupCode.verification')} <strong>{code.data.verificationCode}</strong>
-          </p>
-          <p>{t('myOrders.pickupCode.warning')}</p>
-          <SendPickupCode order={order} code={code.data} />
-        </>
+          <div className={styles.codeText}>
+            <p>
+              {t('myOrders.pickupCode.verification')} <strong>{code.data.verificationCode}</strong>
+            </p>
+            <p>{t('myOrders.pickupCode.warning')}</p>
+            <SendPickupCode order={order} code={code.data} />
+          </div>
+        </div>
       )}
     </PanelSection>
   );

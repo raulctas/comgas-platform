@@ -326,7 +326,7 @@ public sealed class TestPaymentsApi
     }
 
     [TestMethod]
-    public async Task WithoutAGatewayOnlyTheTestAccountPaysAndItsOrdersDoNotCount()
+    public async Task WithoutAGatewayOnlyTheTestAccountPays()
     {
         await using var factory = new ComgasApiFactory();
         using var tester = await factory.CreateCustomerClient();

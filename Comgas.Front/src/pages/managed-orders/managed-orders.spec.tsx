@@ -170,6 +170,10 @@ const renderAt = (route: string) =>
     { route },
   );
 
+/** La tarjeta del pedido de un cliente. */
+const cardOf = async (holder: string) =>
+  (await screen.findByRole('link', { name: holder })).closest<HTMLElement>('article')!;
+
 describe('ManagedOrders', () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -190,7 +194,9 @@ describe('ManagedOrders', () => {
     );
     const row = await screen.findByRole('link', { name: /^María Pérez García/ });
     expect(row).toHaveAttribute('href', '/account/orders/ABCDEFGHJK');
-    expect(within(row).getByText('Pendiente de pago')).toBeInTheDocument();
+    expect(
+      within(await cardOf('María Pérez García')).getByText('Pendiente de pago'),
+    ).toBeInTheDocument();
     expect(screen.getByText('1 pedido')).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith(
       '/management/orders',
@@ -361,14 +367,15 @@ describe('ManagedOrders', () => {
     );
     renderAt('/account/orders');
 
-    const waiting = within(await screen.findByRole('link', { name: /^María Pérez García/ }));
-    expect(waiting.getByText(/Recoge Luis Gómez Pérez.*COMGAS Cruces/)).toBeInTheDocument();
+    const waiting = within(await cardOf('María Pérez García'));
+    expect(waiting.getByText('Recoge Luis Gómez Pérez')).toBeInTheDocument();
+    expect(waiting.getByText('COMGAS Cruces')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Llamar al +53 5 123 4567: María Pérez García' }),
     ).toHaveAttribute('href', 'tel:+5351234567');
     expect(waiting.getByText(/Se puede recoger desde el 21 dic 2026/)).toBeInTheDocument();
     expect(waiting.getByText('Sin recoger')).toBeInTheDocument();
-    const delivered = within(screen.getByRole('link', { name: /^Rosa Gómez Pérez/ }));
+    const delivered = within(await cardOf('Rosa Gómez Pérez'));
     expect(delivered.queryByText('Sin recoger')).not.toBeInTheDocument();
     expect(waiting.getByText('Falta llamar')).toBeInTheDocument();
     expect(delivered.queryByText('Falta llamar')).not.toBeInTheDocument();
@@ -387,10 +394,10 @@ describe('ManagedOrders', () => {
     );
     renderAt('/account/orders');
 
-    const delayed = within(await screen.findByRole('link', { name: /^María Pérez García/ }));
+    const delayed = within(await cardOf('María Pérez García'));
     expect(delayed.getByText('Atascado')).toBeInTheDocument();
     expect(delayed.getByText(/En «En almacén» desde el 20 dic 2026/)).toBeInTheDocument();
-    const called = within(screen.getByRole('link', { name: /^Rosa Gómez Pérez/ }));
+    const called = within(await cardOf('Rosa Gómez Pérez'));
     expect(called.getByText(/Último contacto: No contesta \(22 dic 2026/)).toBeInTheDocument();
     expect(called.queryByText('Falta llamar')).not.toBeInTheDocument();
   });
@@ -767,24 +774,6 @@ describe('ManagedOrder', () => {
 
     expect(await screen.findByText('Sin recoger')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /^\+/ })).toHaveLength(1);
-  });
-
-  it('marca los pedidos de prueba en el listado', async () => {
-    mockApi(manager, () => ({
-      pageIndex: 0,
-      totalCount: 1,
-      totalPages: 1,
-      items: [{ ...summary('ABCDEFGHJK', 'Paid', 'María Pérez García'), isTest: true }],
-    }));
-    renderAt('/account/orders');
-    expect(await screen.findByText('Prueba')).toBeInTheDocument();
-  });
-
-  it('avisa en la ficha de que un pedido es de prueba', async () => {
-    mockApi(manager, () => ({ ...detail, isTest: true }));
-    renderAt('/account/orders/ABCDEFGHJK');
-    expect(await screen.findByText('Prueba')).toBeInTheDocument();
-    expect(screen.getByText(/no se ha cobrado nada/)).toBeInTheDocument();
   });
 
   it('filtra en el historial los cancelados con dinero por devolver', async () => {

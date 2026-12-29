@@ -1,0 +1,23 @@
+.table tbody th,
+.table tbody td {
+  vertical-align: middle;
+}
+
+.product {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* En el móvil el sitio es para el nombre y los importes. */
+.image {
+  display: none;
+  flex: none;
+  width: 4rem;
+}
+
+@media (width >= 768px) {
+  .image {
+    display: block;
+  }
+}

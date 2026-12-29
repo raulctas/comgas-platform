@@ -158,7 +158,7 @@ export const DirectorDashboard = () => {
         <Sales />
         <Quotas />
       </div>
-      <Summary hasTestOrders={latest.data?.items.some(({ isTest }) => isTest) ?? false} />
+      <Summary />
       <OrdersSection
         title={t('staffDashboard.latest')}
         empty={t('staffDashboard.noOrders')}

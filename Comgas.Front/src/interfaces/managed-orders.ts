@@ -1,5 +1,5 @@
 /** Pedidos vistos desde el panel (ya transformados desde los DTO de la API). */
-import type { LocalizedText, Money } from './catalog';
+import type { LocalizedText, Money, ProductType } from './catalog';
 
 export type OrderStatus =
   | 'Placed'
@@ -77,8 +77,6 @@ export interface ManagedOrderSummary {
   statusSince: string;
   /** El último intento de hablar con quien recoge. */
   lastContact: { occurredAt: string; result: ContactResult } | null;
-  /** De la cuenta de prueba: no se ha cobrado nada. */
-  isTest: boolean;
   /** Lo que falta por devolver de un pedido cancelado. */
   pendingRefund: Money | null;
   allowedStatuses: OrderTargetStatus[];
@@ -94,6 +92,7 @@ export interface ManagedOrderPage {
 
 export interface ManagedOrderLine {
   slug: string;
+  type: ProductType;
   name: LocalizedText;
   quantity: number;
   unitPrice: Money;
@@ -150,8 +149,6 @@ export interface ManagedOrder {
   /** Intentos de hablar con quien recoge, del más antiguo al más reciente. */
   contacts: OrderContact[];
   canBeCancelled: boolean;
-  /** De la cuenta de prueba: no se ha cobrado nada. */
-  isTest: boolean;
   /** Lo ya devuelto y lo que todavía se puede devolver de lo cobrado. */
   refunded: Money;
   refundable: Money;

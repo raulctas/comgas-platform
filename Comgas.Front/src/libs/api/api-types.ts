@@ -1012,7 +1012,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: AdministrativeDirector o Administrator. Lo pagado y sin cancelar en cada punto, de más a menos importe. Los pedidos de prueba no cuentan. */
+    /** @description Rol: AdministrativeDirector o Administrator. Lo pagado y sin cancelar en cada punto, de más a menos importe. */
     get: operations['getPickupPointSales'];
     put?: never;
     post?: never;
@@ -1029,7 +1029,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Rol: AdministrativeDirector o Administrator. Evolución de lo pagado y sin cancelar entre dos días: por días hasta 31, por semanas (de lunes a domingo) hasta 26 semanas y por meses a partir de ahí. Los pedidos de prueba no cuentan. */
+    /** @description Rol: AdministrativeDirector o Administrator. Evolución de lo pagado y sin cancelar entre dos días: por días hasta 31, por semanas (de lunes a domingo) hasta 26 semanas y por meses a partir de ahí. */
     get: operations['getSalesStatistics'];
     put?: never;
     post?: never;

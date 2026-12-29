@@ -53,7 +53,7 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
         var quotas = await context.Set<SalesQuota>().AsNoTracking()
             .ToDictionaryAsync(quota => (quota.PickupPointId, quota.ProductId), cancellationToken);
         var sold = await QuantitiesOf(Sold(), cancellationToken);
-        var awaiting = await QuantitiesOf(Real().Where(order => order.Status == OrderStatus.Placed), cancellationToken);
+        var awaiting = await QuantitiesOf(Orders().Where(order => order.Status == OrderStatus.Placed), cancellationToken);
         return [.. rows.Select(row =>
         {
             var key = (row.PointId, row.ProductId);
@@ -147,10 +147,10 @@ public sealed class SalesReadRepository(ComgasDbContext context) : ISalesReadRep
 
     private static DateTime Utc(DateTime date, int hour) => DateTime.SpecifyKind(date.AddHours(hour), DateTimeKind.Utc);
 
-    private IQueryable<Order> Real() => context.Set<Order>().AsNoTracking().Where(order => !order.IsTest);
+    private IQueryable<Order> Orders() => context.Set<Order>().AsNoTracking();
 
     /// <summary>Pagado y sin cancelar.</summary>
-    private IQueryable<Order> Sold() => Real().Where(order => order.PaidAt != null && order.CancelledAt == null);
+    private IQueryable<Order> Sold() => Orders().Where(order => order.PaidAt != null && order.CancelledAt == null);
 
     /// <summary>Lo pagado entre esas horas, la última sin incluir.</summary>
     private IQueryable<Order> Sold(DateTime since, DateTime until) => Sold().Where(order => order.PaidAt >= since && order.PaidAt < until);

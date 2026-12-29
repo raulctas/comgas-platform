@@ -1,10 +1,13 @@
-.sections {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+/* El QR y, al lado si cabe, cómo usarlo y enviarlo. */
+.code,
+.codeText {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-4);
 }
 
 .pickupCode img {
+  align-self: center;
   max-width: 100%;
   height: auto;
 }
@@ -20,7 +23,9 @@
   flex-direction: column;
   gap: var(--space-3);
   margin: 0;
-  padding: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   color: var(--color-text-muted);
   list-style: none;
 }
@@ -69,12 +74,19 @@
 }
 
 @media (width >= 768px) {
-  .sections {
-    grid-template-columns: 1fr 1fr;
+  .code {
+    flex-direction: row;
+    gap: var(--space-6);
   }
 
-  .wide {
-    grid-column: 1 / -1;
+  .code img {
+    flex: none;
+    align-self: flex-start;
+  }
+
+  .codeText {
+    flex: 1;
+    min-width: 0;
   }
 
   .progress {

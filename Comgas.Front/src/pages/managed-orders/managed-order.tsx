@@ -54,7 +54,6 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
         order.data && (
           <>
             <OrderStatusBadge status={order.data.status} />
-            {order.data.isTest && <Badge tone="test">{t('managedOrders.test.badge')}</Badge>}
             {order.data.status === 'ReadyForPickup' && order.data.isNotCollected && (
               <Badge tone="error">{t('managedOrders.notCollected')}</Badge>
             )}
@@ -73,9 +72,6 @@ const OrderDetail = ({ reservationCode }: { reservationCode: string }) => {
         <>
           <div className={panelStyles.layout}>
             <div className={panelStyles.statusArea}>
-              {order.data.isTest && (
-                <Alert variant="warning">{t('managedOrders.test.notice')}</Alert>
-              )}
               {order.data.status === 'Placed' && (
                 <Alert variant="info">{t('managedOrders.changeStatus.unpaid')}</Alert>
               )}

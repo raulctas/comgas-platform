@@ -175,12 +175,6 @@
   color: var(--color-text-muted);
 }
 
-.testTone {
-  border: 1px dashed currentcolor;
-  background-color: var(--color-surface);
-  color: var(--color-text);
-}
-
 /* Bloques con título */
 .section {
   display: flex;

@@ -100,13 +100,6 @@ describe('DeliverOrder', () => {
     vi.spyOn(apiClient, 'get').mockResolvedValue({ data: manager });
   });
 
-  it('avisa si el pedido es de prueba', async () => {
-    vi.spyOn(apiClient, 'post').mockResolvedValueOnce(verification({ isTest: true }));
-    renderPage();
-    await typeCodes(userEvent.setup());
-    expect(await screen.findByText(/no se ha cobrado nada/)).toBeInTheDocument();
-  });
-
   it('con los códigos escritos se comprueba quién recoge y se entrega el pedido', async () => {
     const user = userEvent.setup();
     const post = vi.spyOn(apiClient, 'post').mockResolvedValueOnce(verification());

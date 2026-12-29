@@ -147,11 +147,15 @@ describe('MyOrders', () => {
 
     const tab = await screen.findByRole('tab', { name: 'Pedidos pendientes (1)' });
     expect(tab).toHaveAttribute('aria-selected', 'true');
-    const row = screen.getByRole('link', { name: /ABCDEFGHJK/ });
-    expect(row).toHaveAttribute('href', '/account/my-orders/ABCDEFGHJK');
-    expect(row).toHaveTextContent('COMGAS Cruces · Recoge Yamila Rodríguez López');
+    expect(screen.getByRole('link', { name: 'Ver el pedido ABCDEFGHJK' })).toHaveAttribute(
+      'href',
+      '/account/my-orders/ABCDEFGHJK',
+    );
+    const row = screen.getByRole('listitem');
+    expect(row).toHaveTextContent('Punto de entregaCOMGAS Cruces');
+    expect(row).toHaveTextContent('Quién recogeYamila Rodríguez López');
     expect(row).not.toHaveTextContent('CG-2027');
-    expect(row).toHaveTextContent('2 × Recarga de 10 kg, 1 × Módulo de instalación');
+    expect(row).toHaveTextContent('2 × Recarga de 10 kg1 × Módulo de instalación');
     expect(row).toHaveTextContent('Pendiente de pago');
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(await axe(container)).toHaveNoViolations();

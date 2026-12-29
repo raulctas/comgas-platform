@@ -42,7 +42,7 @@ public static class SalesPeriods
 
 /// <summary>
 /// GET ~/management/sales/statistics: la evolución de las ventas entre dos días de Cuba, los dos incluidos. Pagado y sin
-/// cancelar; los pedidos de prueba no cuentan.
+/// cancelar.
 /// </summary>
 public sealed record GetSalesStatisticsQuery : Query<SalesStatisticsDto>, IValidatableObject
 {

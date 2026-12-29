@@ -126,7 +126,7 @@ public sealed class ManagedOrderReadRepository(ComgasDbContext context, IDateTim
 
     public async Task<IReadOnlyList<OrderStatusCountDto>> GetStatusCounts(IReadOnlyCollection<Guid>? pickupPointLimit, CancellationToken cancellationToken)
     {
-        var visible = Visible(pickupPointLimit).Where(order => !order.IsTest);
+        var visible = Visible(pickupPointLimit);
         var counts = await visible
             .GroupBy(order => order.Status)
             .OrderBy(group => group.Key)

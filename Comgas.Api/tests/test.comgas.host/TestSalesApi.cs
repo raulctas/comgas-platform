@@ -211,7 +211,7 @@ public sealed class TestSalesApi
         Assert.AreEqual(0, (await Sales(Between(-6, 0))).Count);
         Assert.AreEqual(1, (await Sales()).Count);
         await context.Set<Order>().ExecuteUpdateAsync(change => change.SetProperty(order => order.IsTest, true));
-        Assert.AreEqual(0, (await Sales()).Count, "Los pedidos de prueba no son ventas.");
+        Assert.AreEqual(1, (await Sales()).Count, "Los pedidos de prueba cuentan como los demás.");
 
         // La dirección ve los pedidos de todos los puntos, pero no cambia ninguno.
         Assert.AreEqual(1, (await Json(await director.GetAsync(Relative($"management/orders?pickupPointId={Cruces}")), HttpStatusCode.OK)).GetProperty("totalCount").GetInt32());

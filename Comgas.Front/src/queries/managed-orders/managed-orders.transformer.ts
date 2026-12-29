@@ -5,7 +5,7 @@ import type {
   PickupVerification,
 } from 'interfaces/managed-orders';
 import type { Schemas } from 'libs/api/schemas';
-import { toMoney } from 'queries/catalog/catalog.transformer';
+import { toMoney, toProductType } from 'queries/catalog/catalog.transformer';
 
 export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): ManagedOrderPage => ({
   pageIndex: dto.pageIndex,
@@ -28,7 +28,6 @@ export const toManagedOrderPage = (dto: Schemas['ManagedOrderSummaryPage']): Man
     isDelayed: item.isDelayed,
     statusSince: item.statusSince,
     lastContact: item.lastContact ?? null,
-    isTest: item.isTest,
     pendingRefund: item.pendingRefund ? toMoney(item.pendingRefund) : null,
     allowedStatuses: item.allowedStatuses,
     rowVersion: item.rowVersion,
@@ -78,6 +77,7 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
     : null,
   lines: dto.lines.map((line) => ({
     slug: line.slug,
+    type: toProductType(line.type),
     name: line.name,
     quantity: line.itemsQuantity,
     unitPrice: toMoney(line.unitPrice),
@@ -105,7 +105,6 @@ export const toManagedOrder = (dto: Schemas['ManagedOrderDetailDto']): ManagedOr
   })),
   allowedStatuses: dto.allowedStatuses,
   canBeCancelled: dto.canBeCancelled,
-  isTest: dto.isTest,
   refunded: toMoney(dto.refunded),
   refundable: toMoney(dto.refundable),
   replaceableCylinders: dto.replaceableCylinders,
