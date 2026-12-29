@@ -170,6 +170,8 @@ export const EditProductForm = ({
 }) => {
   const { t } = useTranslation();
   const update = useUpdateProductTexts(product.productId);
+  // La de cuando se abrió: si otra persona lo cambia después, la API avisa.
+  const [rowVersion] = useState(product.rowVersion);
   const isConflict = ApiError.from(update.error).status === 409;
 
   return (
@@ -178,9 +180,7 @@ export const EditProductForm = ({
       isPending={update.isPending}
       error={update.isError ? t(`managedProducts.${isConflict ? 'conflict' : 'saveError'}`) : null}
       onClose={onClose}
-      onSubmit={(data) =>
-        update.mutate({ ...textsOf(data), rowVersion: product.rowVersion }, { onSuccess: onSaved })
-      }
+      onSubmit={(data) => update.mutate({ ...textsOf(data), rowVersion }, { onSuccess: onSaved })}
     >
       <ProductFields product={product} />
     </FormShell>

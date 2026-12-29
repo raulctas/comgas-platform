@@ -10,12 +10,15 @@ import { TextField } from 'components/text-field';
 import { residenceOptions } from 'constants/countries';
 import { withDialingCode } from 'constants/dialing-codes';
 import { formatLanguage } from 'libs/format';
-import { CurrentUser, useUpdateProfile } from 'queries/accounts';
+import { CurrentUser, isStaff, useUpdateProfile, useUpdateStaffProfile } from 'queries/accounts';
 
-/** El cliente corrige sus datos. El correo no: es con lo que entra y está confirmado. */
+/** Cada uno corrige sus datos; el equipo, solo el nombre y el idioma. El correo no: es con lo que entra. */
 export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () => void }) => {
   const { t, i18n } = useTranslation();
-  const update = useUpdateProfile();
+  const updateCustomer = useUpdateProfile();
+  const updateStaff = useUpdateStaffProfile();
+  const isStaffMember = isStaff(user);
+  const update = isStaffMember ? updateStaff : updateCustomer;
   const [form, setForm] = useState({
     fullName: user.fullName,
     phone: withDialingCode(user.phone, user.countryId),
@@ -30,10 +33,15 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
       className={panelStyles.form}
       onSubmit={(event) => {
         event.preventDefault();
-        update.mutate(
-          { ...form, fullName: form.fullName.trim(), phone: form.phone || null },
-          { onSuccess: onClose },
-        );
+        const fullName = form.fullName.trim();
+        if (isStaffMember) {
+          updateStaff.mutate({ fullName, languageCode: form.languageCode }, { onSuccess: onClose });
+        } else {
+          updateCustomer.mutate(
+            { ...form, fullName, phone: form.phone || null },
+            { onSuccess: onClose },
+          );
+        }
       }}
     >
       <TextField
@@ -45,22 +53,26 @@ export const ProfileForm = ({ user, onClose }: { user: CurrentUser; onClose: () 
         value={form.fullName}
         onChange={set('fullName')}
       />
-      <SelectField
-        label={t('signupPage.country')}
-        placeholder={t('buyPage.payer.countryPlaceholder')}
-        required
-        options={residenceOptions(i18n.language)}
-        value={form.countryId}
-        onChange={set('countryId')}
-      />
-      <PhoneField
-        label={t('signupPage.phone')}
-        hint={t('signupPage.optional')}
-        autoComplete="tel"
-        defaultCountry={form.countryId}
-        value={form.phone}
-        onChange={(phone) => setForm((current) => ({ ...current, phone }))}
-      />
+      {!isStaffMember && (
+        <>
+          <SelectField
+            label={t('signupPage.country')}
+            placeholder={t('buyPage.payer.countryPlaceholder')}
+            required
+            options={residenceOptions(i18n.language)}
+            value={form.countryId}
+            onChange={set('countryId')}
+          />
+          <PhoneField
+            label={t('signupPage.phone')}
+            hint={t('signupPage.optional')}
+            autoComplete="tel"
+            defaultCountry={form.countryId}
+            value={form.phone}
+            onChange={(phone) => setForm((current) => ({ ...current, phone }))}
+          />
+        </>
+      )}
       <SelectField
         label={t('accountPage.details.language')}
         hint={t('accountPage.details.languageHint')}

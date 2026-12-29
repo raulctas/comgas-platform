@@ -56,6 +56,12 @@ public sealed class AccountsController(ICommandSender commandSender, IQuerySende
     public Task<CurrentUserDto> UpdateProfile(UpdateCustomerProfileCommand command, CancellationToken cancellationToken) =>
         CommandSender.Send(command, cancellationToken);
 
+    /// <summary>Un gestor o la dirección comercial corrige su nombre y su idioma.</summary>
+    [HttpPut("~/accounts/me/staff-profile")]
+    [Authorize(Roles = "Manager,AdministrativeDirector")]
+    public Task<CurrentUserDto> UpdateStaffProfile(UpdateStaffProfileCommand command, CancellationToken cancellationToken) =>
+        CommandSender.Send(command, cancellationToken);
+
     /// <summary>Alta de un cliente: queda con la sesión iniciada y el correo sin confirmar.</summary>
     [HttpPost("~/accounts")]
     [AllowAnonymous]

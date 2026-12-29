@@ -3,6 +3,7 @@
  * todo lo suyo de una vez (`queryClient.invalidateQueries({ queryKey: queryKeys.catalog.all })`).
  */
 export const queryKeys = {
+  currentUser: ['accounts', 'me'] as const,
   catalog: {
     all: ['catalog'] as const,
     products: () => [...queryKeys.catalog.all, 'products'] as const,

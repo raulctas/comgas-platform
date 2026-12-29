@@ -102,7 +102,8 @@ export const Account = () => {
                 </div>
               )}
             </dl>
-            {isCustomer && (
+            {/* A un administrador le corrige los datos la página del equipo. */}
+            {role !== 'Administrator' && (
               <div className={panelStyles.actions}>
                 <Button variant="outline" onClick={() => setIsEditing(true)}>
                   {t('accountPage.details.edit')}

@@ -113,6 +113,44 @@ describe('Account', () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each(['Manager', 'AdministrativeDirector'])(
+    '%s corrige solo su nombre y su idioma',
+    async (role) => {
+      const user = userEvent.setup();
+      const member = { ...manager, role };
+      vi.spyOn(apiClient, 'get').mockResolvedValue({ data: member });
+      const put = vi
+        .spyOn(apiClient, 'put')
+        .mockImplementation(async (_url, body) => ({ data: { ...member, ...(body as object) } }));
+      const { container } = renderAccount();
+
+      await user.click(await screen.findByRole('button', { name: 'Editar' }));
+      expect(screen.queryByLabelText(/Correo|Teléfono|País/)).not.toBeInTheDocument();
+      await user.clear(screen.getByLabelText(/Nombre/));
+      await user.type(screen.getByLabelText(/Nombre/), 'René Pérez ');
+      await user.selectOptions(screen.getByLabelText(/Idioma/), 'en');
+      expect(await axe(container)).toHaveNoViolations();
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      expect(await screen.findByText('Hola, René Pérez.')).toBeInTheDocument();
+      expect(screen.getByText('Inglés')).toBeInTheDocument();
+      expect(put).toHaveBeenCalledExactlyOnceWith('/accounts/me/staff-profile', {
+        fullName: 'René Pérez',
+        languageCode: 'en',
+      });
+    },
+  );
+
+  it('un administrador no edita sus datos aquí', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValue({
+      data: { ...admin, twoFactorSetupRequired: false },
+    });
+    renderAccount();
+
+    expect(await screen.findByText('Hola, Ana Admin.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+  });
+
   it('un administrador sin doble factor genera la clave y lo activa con un código', async () => {
     const user = userEvent.setup();
     vi.spyOn(apiClient, 'get').mockResolvedValue({ data: admin });

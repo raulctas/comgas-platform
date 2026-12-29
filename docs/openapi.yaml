@@ -300,6 +300,28 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
 
+  /accounts/me/staff-profile:
+    put:
+      tags: [Accounts]
+      operationId: updateStaffProfile
+      summary: Un gestor o la dirección comercial corrige su nombre y su idioma
+      description: 'Roles: Manager, AdministrativeDirector'
+      security: [{session: [], xsrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateStaffProfileCommand'}
+      responses:
+        '200':
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CurrentUserDto'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
   /accounts/me/two-factor:
     post:
       tags: [Accounts]
@@ -2262,6 +2284,13 @@ components:
         fullName: {type: string, minLength: 2, maxLength: 120}
         phone: {type: [string, 'null'], maxLength: 30}
         countryId: {type: string, minLength: 2, maxLength: 2}
+        languageCode: {$ref: '#/components/schemas/LanguageCode'}
+
+    UpdateStaffProfileCommand:
+      type: object
+      required: [fullName, languageCode]
+      properties:
+        fullName: {type: string, minLength: 2, maxLength: 120}
         languageCode: {$ref: '#/components/schemas/LanguageCode'}
 
     # ------------------------------------------------------------ Contratos

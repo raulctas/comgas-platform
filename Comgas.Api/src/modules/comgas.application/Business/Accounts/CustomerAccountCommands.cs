@@ -103,6 +103,29 @@ public sealed class UpdateCustomerProfileCommandHandler(IUnitOfWork unitOfWork, 
     }
 }
 
+/// <summary>PUT ~/accounts/me/staff-profile: un gestor o la dirección comercial corrige su nombre y su idioma; lo demás lo lleva un administrador.</summary>
+public sealed record UpdateStaffProfileCommand : Command<CurrentUserDto>
+{
+    [Required, StringLength(120, MinimumLength = 2)]
+    public required string FullName { get; init; }
+
+    [Required, RegularExpression("^(es|en)$")]
+    public required string LanguageCode { get; init; }
+}
+
+public sealed class UpdateStaffProfileCommandHandler(IUnitOfWork unitOfWork, IUserRepository users, IUserContextProvider currentUser)
+    : CommandHandler<UpdateStaffProfileCommand, CurrentUserDto>(unitOfWork)
+{
+    public override async Task<CurrentUserDto> Handle(UpdateStaffProfileCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var user = await users.GetById(currentUser.GetRequiredUserId(), cancellationToken);
+        user.UpdateStaffProfile(command.FullName, command.LanguageCode);
+        await UnitOfWork.CommitAsync(cancellationToken);
+        return user.ToDto(setupRequired: false);
+    }
+}
+
 /// <summary>POST ~/accounts/email-confirmations: confirma el correo con el enlace recibido. Enlace caducado o usado: InvalidToken.</summary>
 public sealed record ConfirmEmailCommand : Command
 {
