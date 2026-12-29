@@ -106,6 +106,27 @@ public sealed class TestUpdateCustomerProfile : CommandHandlerTesterBase<UpdateC
 }
 
 [TestClass]
+public sealed class TestUpdateStaffProfile : CommandHandlerTesterBase<UpdateStaffProfileCommandHandler>
+{
+    [TestMethod]
+    public async Task AManagerCorrectsTheirNameAndLanguageAndNothingElse()
+    {
+        var point = Guid.NewGuid();
+        var manager = User.InviteStaff("rene@example.com", "Rene", AccountRole.Manager, "es");
+        manager.AssignToPickupPoints([point]);
+        GetMock<IUserContextProvider>().Setup(context => context.GetRequiredUserId()).Returns(manager.Id);
+        GetMock<IUserRepository>().Setup(users => users.GetById(manager.Id, CancellationToken)).ReturnsAsync(manager);
+
+        var updated = await Sut.Handle(new UpdateStaffProfileCommand { FullName = " René Pérez ", LanguageCode = "en" }, CancellationToken);
+
+        Assert.AreEqual(("René Pérez", "en", "rene@example.com", UserRole.Manager), (updated.FullName, updated.LanguageCode, updated.Email, updated.Role));
+        CollectionAssert.AreEqual(new[] { point }, updated.PickupPointIds.ToArray());
+        VerifyCommitted();
+        await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => Sut.Handle(null!, CancellationToken));
+    }
+}
+
+[TestClass]
 public sealed class TestAccountRoles
 {
     [TestMethod]

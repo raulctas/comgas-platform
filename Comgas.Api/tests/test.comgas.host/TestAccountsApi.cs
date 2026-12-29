@@ -255,6 +255,29 @@ public sealed partial class TestAccountsApi
     }
 
     [TestMethod]
+    [DataRow("Manager")]
+    [DataRow("AdministrativeDirector")]
+    public async Task AManagerAndTheDirectorCorrectTheirNameAndLanguage(string role)
+    {
+        using var staff = await SignedIn(role);
+        var before = await Json(await staff.GetAsync(Relative("accounts/me")), HttpStatusCode.OK);
+        // El correo y el rol que se manden no cuentan.
+        var profile = new { fullName = "Nombre Nuevo", languageCode = "en", email = "otro@comgas.example", role = "Administrator" };
+
+        await Json(await staff.PutAsJsonAsync(Relative("accounts/me/staff-profile"), profile), HttpStatusCode.OK);
+        var saved = await Json(await staff.GetAsync(Relative("accounts/me")), HttpStatusCode.OK);
+        Assert.AreEqual("Nombre Nuevo", saved.GetProperty("fullName").GetString());
+        Assert.AreEqual("en", saved.GetProperty("languageCode").GetString());
+        Assert.AreEqual(before.GetProperty("email").GetString(), saved.GetProperty("email").GetString());
+        Assert.AreEqual(before.GetProperty("role").GetString(), saved.GetProperty("role").GetString());
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await staff.PutAsJsonAsync(Relative("accounts/me/staff-profile"), profile with { languageCode = "fr" })).StatusCode);
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await staff.PutAsJsonAsync(Relative("accounts/me/staff-profile"), profile with { fullName = " " })).StatusCode);
+
+        using var customer = await SignedIn("Customer");
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await customer.PutAsJsonAsync(Relative("accounts/me/staff-profile"), profile)).StatusCode);
+    }
+
+    [TestMethod]
     public async Task ACustomerKeepsWhoCollectsAndNobodyElseSeesThem()
     {
         using var customers = new ComgasApiFactory();

@@ -176,6 +176,14 @@ public sealed class User : AggregateRoot, IHasRowVersion
         LanguageCode = languageCode;
     }
 
+    /// <summary>Alguien del equipo corrige sus propios datos: su nombre y su idioma.</summary>
+    public void UpdateStaffProfile(string fullName, string languageCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
+        Rename(fullName);
+        LanguageCode = languageCode;
+    }
+
     /// <summary>Token de un solo uso para confirmar el correo; devuelve el valor en claro (va en el enlace).</summary>
     public string IssueEmailConfirmationToken(DateTime expiresAt)
     {

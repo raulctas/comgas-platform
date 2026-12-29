@@ -117,6 +117,16 @@ export const useUpdateProfile = () => {
   });
 };
 
+/** PUT ~/accounts/me/staff-profile: un gestor o la dirección comercial, su nombre y su idioma. */
+export const useUpdateStaffProfile = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Pick<UpdateProfileInput, 'fullName' | 'languageCode'>) =>
+      (await apiClient.put<CurrentUser>('/accounts/me/staff-profile', input)).data,
+    onSuccess: (user) => client.setQueryData(CURRENT_USER_KEY, user),
+  });
+};
+
 /** DELETE ~/sessions/current. */
 export const useLogout = () => {
   const client = useQueryClient();
