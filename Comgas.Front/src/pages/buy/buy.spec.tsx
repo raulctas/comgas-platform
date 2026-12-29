@@ -158,10 +158,14 @@ describe('Buy', () => {
     const services = within(step(WHAT));
     expect(services.getByText(/hasta 2 por pedido/)).toBeInTheDocument();
     await add(user, 'Cilindro nuevo con gas');
+    expect(services.queryByText(/Has llegado al máximo/)).not.toBeInTheDocument();
     await add(user, 'Cilindro nuevo con gas');
     expect(
       services.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }),
     ).toBeDisabled();
+    expect(
+      services.getByText('Has llegado al máximo: 2 cilindros nuevos por pedido.'),
+    ).toBeInTheDocument();
     await add(user, 'Recarga de 10 kg');
     expect(services.getByText(/tiene que llevar uno de tus cilindros/)).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Resumen' })).toHaveTextContent(/249\sUS\$/);
@@ -256,7 +260,9 @@ describe('Buy', () => {
 
     // En Cruces solo queda un cilindro.
     await user.click(screen.getByRole('radio', { name: /COMGAS Cruces/ }));
-    expect(screen.getByText('Aquí solo queda 1.')).toBeInTheDocument();
+    expect(
+      screen.getByText('No puedes añadir más: es la última de este punto.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Cilindro nuevo con gas' })).toHaveTextContent('1');
     expect(
       screen.getByRole('button', { name: 'Añadir uno de Cilindro nuevo con gas' }),
@@ -294,10 +300,22 @@ describe('Buy', () => {
     ).toBeDisabled();
     expect(within(step(WHAT)).getByText('Agotado')).toBeInTheDocument();
     expect(step(WHAT)).toHaveTextContent(
-      'No queda en este punto. Vuelve a la venta el 5 ene 2027.',
+      'Por ahora no quedan unidades en este punto. Volverá a la venta el 5 ene 2027. Si lo necesitas ya, elige otro punto de entrega: en alguno sí queda.',
     );
     await next(user, WHAT);
     isOpen(WHAT);
+  });
+
+  it('avisa de las últimas unidades y de que no se pueden añadir más', async () => {
+    const user = userEvent.setup();
+    withStock('modulo-instalacion', () => 2);
+    await renderBuy();
+    await add(user, 'Módulo de instalación');
+    expect(screen.getByText('Últimas 2 unidades en este punto.')).toBeInTheDocument();
+    await add(user, 'Módulo de instalación');
+    expect(
+      screen.getByText('No puedes añadir más: son las últimas 2 de este punto.'),
+    ).toBeInTheDocument();
   });
 
   it('sin sesión también se ve que la recarga está agotada', async () => {
@@ -306,6 +324,9 @@ describe('Buy', () => {
     await renderBuy();
     await userEvent.selectOptions(place(), 'Abreus (Cienfuegos)');
     expect(within(step(WHAT)).getByText('Agotado')).toBeInTheDocument();
+    // Agotada en todos: no se propone otro punto.
+    expect(step(WHAT)).toHaveTextContent('Por ahora no quedan unidades en este punto.');
+    expect(step(WHAT)).not.toHaveTextContent('elige otro punto');
     expect(screen.queryByRole('link', { name: 'Inicia sesión' })).not.toBeInTheDocument();
   });
 

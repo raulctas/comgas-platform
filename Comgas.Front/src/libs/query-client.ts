@@ -10,13 +10,13 @@ const shouldRetry = (failureCount: number, error: unknown) => {
   return failureCount < 2 && (status === 0 || status >= 500);
 };
 
-/** Lo que ve cualquiera, sin sesión: se puede guardar. */
-const PUBLIC_DATA = [queryKeys.catalog.all, queryKeys.coverage.all, queryKeys.pickupPoints.all];
+/** Lo que ve cualquiera y cambia poco: se puede guardar. Los puntos no: llevan lo que queda en cada uno. */
+const PUBLIC_DATA = [queryKeys.catalog.all, queryKeys.coverage.all];
 
 const MINUTE = 60_000;
 
 /**
- * Lo que depende de la cuenta (lo que no está en PUBLIC_DATA) no se guarda: se olvida al salir de la
+ * Lo demás (lo que depende de la cuenta y los cupos) no se guarda: se olvida al salir de la
  * pantalla y se pide otra vez al entrar y al volver a la pestaña. Así nadie ve datos de otra cuenta
  * ni un gestor los de un punto que ya no lleva.
  */

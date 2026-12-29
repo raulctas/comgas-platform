@@ -35,6 +35,13 @@ interface ServicesStepProps {
 const unavailableKey = (option: PurchaseOption) =>
   option.type === 'refill' ? 'buyPage.services.noCylinders' : 'buyPage.services.unavailable';
 
+/** Por qué no se puede añadir ni uno más: no quedan en el punto o es el máximo por pedido. */
+const limitKey = (option: PurchaseOption, stock: number) => {
+  if (stock < option.maxQuantity) return 'buyPage.services.limitStock';
+  if (option.type === 'newCylinder') return 'buyPage.services.limitNewCylinder';
+  return option.type === 'refill' ? 'buyPage.services.limitRefill' : 'buyPage.services.limitOther';
+};
+
 /** Paso 1: el punto de entrega y, después, los productos, con lo que se puede comprar en él. */
 export const ServicesStep = ({
   isGuest,
@@ -91,6 +98,8 @@ export const ServicesStep = ({
             const isOffered = pickupPoint.productIds.includes(option.productId);
             const isSoldOut = isOffered && stock === 0;
             const backOn = pickupPoint.backOnSale[option.productId];
+            const isElsewhere =
+              isSoldOut && points.some((point) => stockAt(point, option.productId) > 0);
             return (
               <li
                 key={option.productId}
@@ -112,9 +121,12 @@ export const ServicesStep = ({
                   </p>
                   <p className={isSoldOut ? styles.soldOut : styles.muted}>
                     {isSoldOut ? (
-                      t(backOn ? 'buyPage.services.soldOutUntil' : 'buyPage.services.soldOut', {
-                        date: backOn && formatDay(backOn, i18n.language),
-                      })
+                      <>
+                        {t(backOn ? 'buyPage.services.soldOutUntil' : 'buyPage.services.soldOut', {
+                          date: backOn && formatDay(backOn, i18n.language),
+                        })}
+                        {isElsewhere && ` ${t('buyPage.services.soldOutElsewhere')}`}
+                      </>
                     ) : !isOffered ? (
                       t('buyPage.services.notOffered')
                     ) : isGuest && option.type === 'refill' ? (
@@ -138,11 +150,19 @@ export const ServicesStep = ({
                       t(`products.items.${option.slug}.audience`, '')
                     )}
                   </p>
-                  {available && stock < option.maxQuantity && (
+                  {available && stock < option.maxQuantity && quantity < max && (
                     <p className={styles.lastItems}>
                       {t('buyPage.services.left', { count: stock })}
                     </p>
                   )}
+                  <div role="status">
+                    {available && quantity >= max && (
+                      <p className={styles.limit}>
+                        <Info aria-hidden="true" size={16} />
+                        <span>{t(limitKey(option, stock), { count: max })}</span>
+                      </p>
+                    )}
+                  </div>
                   {option.type === 'refill' && quantity > 0 && (
                     <p className={styles.refillNote}>
                       <Info aria-hidden="true" size={18} />

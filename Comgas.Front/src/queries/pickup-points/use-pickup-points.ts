@@ -11,14 +11,11 @@ export const usePickupPoints = (filters: PickupPointsFilters) =>
     queryKey: queryKeys.pickupPoints.list(filters),
     queryFn: async () => (await getPickupPoints(filters)).map(toPickupPoint),
     enabled: Boolean(filters.provinceId || filters.municipalityId),
-    staleTime: 5 * 60_000,
   });
 
-/** Todos los puntos abiertos, para elegir uno al comprar. */
+/** Todos los puntos abiertos, para elegir uno al comprar. No se guardan: lo que queda cambia con cada compra. */
 export const useAllPickupPoints = () =>
   useQuery({
     queryKey: queryKeys.pickupPoints.everywhere(),
     queryFn: async () => (await getPickupPoints({})).map(toPickupPoint),
-    // Lo agotado cambia con cada compra.
-    staleTime: 30_000,
   });

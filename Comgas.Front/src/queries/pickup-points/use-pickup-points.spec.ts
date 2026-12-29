@@ -1,11 +1,15 @@
-import { waitFor } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
 
 import { MUNICIPALITIES, PROVINCES } from 'data/coverage';
 import { PRODUCTS } from 'data/products';
+import { apiClient } from 'libs/api/api-client';
+import { queryClient } from 'libs/query-client';
 import { renderHookWithProviders } from 'test/test-utils';
 
 import { toPickupPoint } from './pickup-points.transformer';
-import { usePickupPoints } from './use-pickup-points';
+import { useAllPickupPoints, usePickupPoints } from './use-pickup-points';
 
 const cienfuegos = PROVINCES.find(({ name }) => name === 'Cienfuegos')!;
 const trinidad = MUNICIPALITIES.find(({ name }) => name === 'Trinidad')!;
@@ -65,5 +69,19 @@ describe('puntos de entrega', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.map(({ code }) => code)).toEqual(['SSP-TRI']);
+  });
+
+  it('lo que queda no se guarda: al volver a comprar se pide otra vez', async () => {
+    const get = vi.spyOn(apiClient, 'get');
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: queryClient }, children);
+    for (const calls of [1, 2]) {
+      const { result, unmount } = renderHook(() => useAllPickupPoints(), { wrapper });
+      expect(result.current.data).toBeUndefined();
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      expect(get).toHaveBeenCalledTimes(calls);
+      unmount();
+      await waitFor(() => expect(queryClient.getQueryCache().getAll()).toHaveLength(0));
+    }
   });
 });
