@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import styles from './panel.module.css';
 
-export type BadgeTone = 'success' | 'info' | 'warning' | 'error' | 'neutral' | 'test';
+export type BadgeTone = 'success' | 'info' | 'warning' | 'error' | 'neutral';
 
 /** Un estado: el mismo color significa lo mismo en todas las páginas. */
 export const Badge = ({ tone, children }: { tone: BadgeTone; children: ReactNode }) => (

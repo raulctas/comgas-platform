@@ -39,7 +39,6 @@ export const OrderRow = ({ order, action }: { order: ManagedOrderSummary; action
           ) : (
             <OrderStatusBadge status={order.status} />
           )}
-          {order.isTest && <Badge tone="test">{t('managedOrders.test.badge')}</Badge>}
         </>
       }
       aside={

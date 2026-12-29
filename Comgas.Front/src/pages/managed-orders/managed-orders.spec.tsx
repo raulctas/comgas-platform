@@ -776,24 +776,6 @@ describe('ManagedOrder', () => {
     expect(screen.getAllByRole('link', { name: /^\+/ })).toHaveLength(1);
   });
 
-  it('marca los pedidos de prueba en el listado', async () => {
-    mockApi(manager, () => ({
-      pageIndex: 0,
-      totalCount: 1,
-      totalPages: 1,
-      items: [{ ...summary('ABCDEFGHJK', 'Paid', 'María Pérez García'), isTest: true }],
-    }));
-    renderAt('/account/orders');
-    expect(await screen.findByText('Prueba')).toBeInTheDocument();
-  });
-
-  it('avisa en la ficha de que un pedido es de prueba', async () => {
-    mockApi(manager, () => ({ ...detail, isTest: true }));
-    renderAt('/account/orders/ABCDEFGHJK');
-    expect(await screen.findByText('Prueba')).toBeInTheDocument();
-    expect(screen.getByText(/no se ha cobrado nada/)).toBeInTheDocument();
-  });
-
   it('filtra en el historial los cancelados con dinero por devolver', async () => {
     const get = mockApi(manager, () => ({
       pageIndex: 0,

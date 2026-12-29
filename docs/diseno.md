@@ -51,7 +51,7 @@ están en `Comgas.Front/src/components/panel`. Lo que cambia entre roles es qué
   el punto y los datos, a la derecha.
 - **Sin resultados** (`PanelEmpty`): si es por los filtros, con el botón «Quitar los filtros».
 - **Estado** (`Badge`): verde, en marcha o terminado bien; azul, en curso; amarillo, falta algo; rojo,
-  problema; gris, cerrado; borde discontinuo, de prueba.
+  problema; gris, cerrado.
 - **Bloque** (`PanelSection`), **cifras** (`PanelStats`), **historial** (`PanelLog`) y **tablas**
   (`panelStyles.table`): los mismos en las fichas, el inicio y las estadísticas.
 

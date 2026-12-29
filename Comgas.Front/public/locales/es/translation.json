@@ -1281,10 +1281,6 @@
     "Refunded": "Reembolsado"
   },
   "managedOrders": {
-    "test": {
-      "badge": "Prueba",
-      "notice": "Es un pedido de prueba: no se ha cobrado nada. No entregues ningún producto."
-    },
     "title": "Pedidos",
     "tabs": {
       "open": "Pedidos abiertos",

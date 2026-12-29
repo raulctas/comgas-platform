@@ -450,7 +450,7 @@ PaymentGateway__TestAccountEmail=<correo de la cuenta>
 ```
 
 - La cuenta tiene que tener el correo confirmado y la sesión abierta. Quien entre en ella puede conseguir un QR sin pagar: usa una contraseña larga y única.
-- Solo se pagan así los pedidos hechos con la cuenta ya configurada. Salen con la etiqueta «Prueba» en el panel y, por lo demás, cuentan como cualquier otro: descuentan cupo y suman en «Inicio», en las ventas y en las estadísticas.
+- Solo se pagan así los pedidos hechos con la cuenta ya configurada. **El equipo los ve igual que los demás**, sin nada que diga que no se han cobrado: avisa en los puntos para que no entreguen producto por ellos. Cuentan como cualquier otro: descuentan cupo y suman en «Inicio», en las ventas y en las estadísticas.
 - **Al terminar**, borra la línea, reinicia la API y borra los pedidos. También borra sus pagos y los cilindros que se registraron al entregarlos, y dejan de sumar en las cifras. El cupo que descontaron no vuelve: revísalo en «Cupos de venta».
 
 ```bash
