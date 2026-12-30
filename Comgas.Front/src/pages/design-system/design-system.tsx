@@ -8,6 +8,7 @@ import { EmptyState } from 'components/empty-state';
 import { SelectField } from 'components/select-field';
 import { Spinner } from 'components/spinner';
 import { TextareaField } from 'components/textarea-field';
+import { PasswordField } from 'components/password-field';
 import { TextField } from 'components/text-field';
 import { usePageTitle } from 'hooks/use-page-title';
 
@@ -109,6 +110,7 @@ export const DesignSystem = () => {
             inputMode="numeric"
           />
           <TextField label="Correo electrónico" type="email" error="Escribe un correo válido" />
+          <PasswordField label="Contraseña" autoComplete="new-password" />
           <SelectField
             label="Provincia"
             placeholder="Elige una provincia"

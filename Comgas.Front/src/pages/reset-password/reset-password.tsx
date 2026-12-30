@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 
 import { Alert } from 'components/alert';
 import { Button } from 'components/button';
+import { PasswordField } from 'components/password-field';
 import { TextField } from 'components/text-field';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
@@ -78,10 +79,9 @@ export const ResetPassword = () => {
           }}
         >
           <TextField label={t('loginPage.email')} type="email" required value={email} readOnly />
-          <TextField
+          <PasswordField
             label={t('resetPasswordPage.password')}
             hint={t('resetPasswordPage.passwordHint')}
-            type="password"
             autoComplete="new-password"
             minLength={12}
             required
