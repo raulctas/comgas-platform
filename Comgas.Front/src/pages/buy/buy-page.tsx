@@ -5,11 +5,12 @@ import { Breadcrumbs } from 'components/breadcrumbs';
 import { Spinner } from 'components/spinner';
 import { routes } from 'constants/routes';
 import { usePageTitle } from 'hooks/use-page-title';
+import { loadChunk } from 'libs/load-chunk';
 
 import styles from './buy.module.css';
 import { loadBuyFlow } from './load-buy-flow';
 
-const BuyFlow = lazy(() => loadBuyFlow().then((module) => ({ default: module.BuyFlow })));
+const BuyFlow = lazy(() => loadChunk(loadBuyFlow).then((module) => ({ default: module.BuyFlow })));
 
 /**
  * Comprar (Pantallas y rutas, Comprar). El título y la

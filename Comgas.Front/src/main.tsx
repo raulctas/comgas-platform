@@ -16,16 +16,25 @@ import 'src/styles/design-tokens.css';
 import 'src/styles/global.css';
 
 import { PageLoader } from 'components/page-loader';
-import { i18nextInit } from 'libs/i18n';
+import { hasTexts, i18nextInit } from 'libs/i18n';
 import { queryClient } from 'libs/query-client';
+import { StartError } from 'pages/load-error';
 
 import { router } from './router';
 import { preloadPage } from './routes';
 
 preloadPage(window.location.pathname);
-i18nextInit();
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const root = ReactDOM.createRoot(document.getElementById('root')!);
+
+// i18next ya reintenta los cortes de red. Si no llega ningún idioma, solo se verían las claves.
+void i18nextInit().then(() => {
+  if (!hasTexts()) {
+    root.render(<StartError />);
+  }
+});
+
+root.render(
   <StrictMode>
     {/* Mientras llegan los textos no hay traducción posible: la etiqueta va en los dos idiomas. */}
     <QueryClientProvider client={queryClient}>

@@ -176,6 +176,7 @@ check "assets: caché de un año" "Cache-Control: public, max-age=31536000, immu
 check "assets: también con CSP" "Content-Security-Policy:" "$h"
 check "assets: comprimidos" "Content-Encoding: gzip" "$h"
 check "asset que no existe: 404 (no la web)" "404" "$(status http "test.${domain}" /assets/no-existe.js "${auth[@]}")"
+check_absent "asset que no existe: el 404 no se guarda en caché" "Cache-Control" "$(headers http "test.${domain}" /assets/no-existe.js "${auth[@]}")"
 h="$(headers http "test.${domain}" /locales/es/translation.json "${auth[@]}")"
 check "textos: sin caché" "Cache-Control: no-cache" "$h"
 check "textos: JSON" "Content-Type: application/json" "$h"

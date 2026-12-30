@@ -8,6 +8,7 @@ import { axe } from 'test/axe';
 import { renderWithProviders } from 'test/test-utils';
 
 import { DeliverOrder } from './deliver-order';
+import * as qrReader from './load-qr-reader';
 
 vi.mock('jsqr', () => ({ default: vi.fn() }));
 
@@ -366,6 +367,18 @@ describe('DeliverOrder', () => {
 
       const notice = await screen.findByText(message);
       expect(notice).toHaveTextContent(/escrib(e|ir) los códigos/);
+    });
+
+    it('si no se descarga el lector, lo dice y apaga la cámara', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(qrReader, 'loadQrReader').mockRejectedValue(new Error('sin red'));
+      renderPage();
+      await user.click(await screen.findByRole('button', { name: 'Abrir la cámara' }));
+
+      expect(
+        await screen.findByText(/No hemos podido descargar el lector de códigos/),
+      ).toBeInTheDocument();
+      expect(stop).toHaveBeenCalled();
     });
   });
 });
