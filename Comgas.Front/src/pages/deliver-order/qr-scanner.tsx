@@ -7,6 +7,7 @@ import { Button } from 'components/button';
 import { panelStyles } from 'components/panel';
 
 import styles from './deliver-order.module.css';
+import { loadQrReader } from './load-qr-reader';
 
 /** Con lo que empieza el QR de un pedido (PickupCode en la API). */
 const PICKUP_CODE_PREFIX = 'CG1.';
@@ -20,10 +21,15 @@ const CAMERA_ERRORS = {
   NotFoundError: 'missing',
   NotReadableError: 'busy',
 } as const;
-type CameraError = (typeof CAMERA_ERRORS)[keyof typeof CAMERA_ERRORS] | 'other';
+type CameraError = (typeof CAMERA_ERRORS)[keyof typeof CAMERA_ERRORS] | 'download' | 'other';
+
+/** No se ha podido descargar el lector: la cámara no tiene la culpa. */
+class ReaderDownloadError extends Error {}
 
 const cameraErrorOf = (error: unknown): CameraError =>
-  CAMERA_ERRORS[(error as Error | null)?.name as keyof typeof CAMERA_ERRORS] ?? 'other';
+  error instanceof ReaderDownloadError
+    ? 'download'
+    : CAMERA_ERRORS[(error as Error | null)?.name as keyof typeof CAMERA_ERRORS] ?? 'other';
 
 /** Lee códigos con la cámara hasta encontrar el de un pedido. Devuelve cómo apagarla. */
 const scan = (video: HTMLVideoElement, onRead: (content: string) => void) => {
@@ -37,15 +43,20 @@ const scan = (video: HTMLVideoElement, onRead: (content: string) => void) => {
   };
 
   const start = async () => {
-    // El lector pesa: solo se descarga al usar la cámara.
-    const [camera, { default: jsQR }] = await Promise.all([
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }),
-      import('jsqr'),
-    ]);
+    // A la vez que la cámara. Si falla, se sabe después, con la cámara ya apuntada en
+    // `stream`: así se puede apagar.
+    const reader = loadQrReader().catch(() => null);
+    const camera = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' },
+    });
     stream = camera;
+    const jsQR = isStopped ? null : await reader;
     if (isStopped) {
       stop();
       return;
+    }
+    if (!jsQR) {
+      throw new ReaderDownloadError();
     }
     video.srcObject = camera;
     await video.play();

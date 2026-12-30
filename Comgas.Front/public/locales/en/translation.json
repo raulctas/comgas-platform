@@ -1999,6 +1999,7 @@
       "denied": "The browser doesn't have permission to use the camera. Tap the icon next to the web address, allow the camera and reload the page. You can also type the codes.",
       "missing": "This device has no camera. Use a phone or type the codes.",
       "busy": "The camera can't be turned on: another program may be using it. Close it and try again, or type the codes.",
+      "download": "We couldn't download the code reader. Check your connection and reload the page, or type the codes.",
       "other": "We couldn't use the camera. Try again or type the codes."
     },
     "typeTitle": "Or type the codes",

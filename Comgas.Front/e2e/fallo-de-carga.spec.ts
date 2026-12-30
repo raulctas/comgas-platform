@@ -33,3 +33,17 @@ test('si sigue fallando, avisa y deja reintentar', async ({ page }) => {
   await page.getByRole('button', { name: 'Reintentar' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Quiénes somos' })).toBeVisible();
 });
+
+test('si no llegan los textos, avisa en vez de enseñar las claves', async ({ page }) => {
+  const LOCALES = /\/locales\//;
+  await page.route(LOCALES, (route) => route.fulfill({ status: 404 }));
+
+  await page.goto('/about-us');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'No hemos podido cargar la página' }),
+  ).toBeVisible();
+
+  await page.unroute(LOCALES);
+  await page.getByRole('button', { name: 'Reintentar · Try again' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Quiénes somos' })).toBeVisible();
+});

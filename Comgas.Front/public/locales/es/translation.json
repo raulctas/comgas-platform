@@ -1995,6 +1995,7 @@
       "denied": "El navegador no tiene permiso para usar la cámara. Pulsa el icono que hay junto a la dirección de la web, permite la cámara y recarga la página. También puedes escribir los códigos.",
       "missing": "Este equipo no tiene cámara. Usa un móvil o escribe los códigos.",
       "busy": "No se puede encender la cámara: puede que la esté usando otro programa. Ciérralo y inténtalo de nuevo, o escribe los códigos.",
+      "download": "No hemos podido descargar el lector de códigos. Comprueba tu conexión y recarga la página, o escribe los códigos.",
       "other": "No hemos podido usar la cámara. Inténtalo de nuevo o escribe los códigos."
     },
     "typeTitle": "O escribe los códigos",

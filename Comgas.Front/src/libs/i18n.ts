@@ -17,6 +17,10 @@ export const syncDocumentLanguage = (instance: I18n) => {
   apply();
 };
 
+/** Si ha llegado algún idioma. Con el español basta: es el de reserva. */
+export const hasTexts = (instance: I18n = i18n) =>
+  SUPPORTED_LANGUAGES.some(({ code }) => instance.hasResourceBundle(code, 'translation'));
+
 /**
  * Inicializa i18next. Los textos se cargan desde `/locales/{{lng}}/translation.json`.
  * Orden de elección del idioma (Diseño de la web, Idiomas): `?lng=` en la URL,
