@@ -66,7 +66,6 @@ export const PayerStep = ({
   const pay = usePayOrder();
   // La misma compra lleva siempre la misma clave: repetir el envío no crea dos pedidos.
   const sent = useRef({ purchase: '', key: '' });
-  const canPay = isPaymentAvailable && user.isEmailConfirmed;
   const {
     register,
     control,
@@ -191,12 +190,6 @@ export const PayerStep = ({
         {...register('acceptsTerms')}
       />
 
-      {!user.isEmailConfirmed && (
-        <Alert variant="warning" title={t('buyPage.payer.unconfirmedTitle')}>
-          {t('buyPage.payer.unconfirmedText')}
-        </Alert>
-      )}
-
       {submitError && (
         <Alert variant="error" title={t('buyPage.payer.errorTitle')}>
           {t(
@@ -214,7 +207,7 @@ export const PayerStep = ({
           type="submit"
           size="lg"
           fullWidth
-          disabled={!canPay || isSubmitting}
+          disabled={!isPaymentAvailable || isSubmitting}
           aria-describedby={isPaymentAvailable ? undefined : 'buy-pay-soon'}
           iconStart={<Lock aria-hidden="true" size={18} />}
         >
