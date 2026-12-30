@@ -135,6 +135,42 @@ describe('Buy', () => {
     expect(await screen.findByText(/Con una cuenta de gestión no se puede/)).toBeInTheDocument();
   });
 
+  it('sin confirmar el correo no se empieza, y al confirmarlo sigue donde estaba', async () => {
+    const user = userEvent.setup();
+    // Lo que eligió antes de crear la cuenta.
+    sessionStorage.clear();
+    const guest = await renderBuy('/buy?product=cilindro-nuevo-10kg');
+    await user.selectOptions(place(), 'Abreus (Cienfuegos)');
+    guest.unmount();
+
+    signInMockCustomer();
+    let isEmailConfirmed = false;
+    answer('/accounts/me', (data: object) =>
+      Array.isArray(data) ? data : { ...data, isEmailConfirmed },
+    );
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: undefined });
+    const { container } = mount();
+
+    expect(
+      await screen.findByText('Confirma tu correo para comprar', {}, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+
+    await user.click(screen.getByRole('button', { name: 'Enviarme otro enlace' }));
+    expect(await screen.findByText(/el anterior ya no vale/)).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/accounts/email-confirmations/resend');
+
+    await user.click(screen.getByRole('button', { name: 'Ya lo he confirmado' }));
+    expect(await screen.findByText(/todavía no está confirmado/)).toBeInTheDocument();
+
+    isEmailConfirmed = true;
+    await user.click(screen.getByRole('button', { name: 'Ya lo he confirmado' }));
+    await screen.findByRole('region', { name: WHO });
+    isOpen(WHO);
+    expect(step(WHAT)).toHaveTextContent('COMGAS Abreus · Cilindro nuevo con gas × 1');
+  });
+
   it('son tres pasos y empieza por el punto y los productos, sin formularios ni contratos', async () => {
     const { container } = await renderBuy();
 

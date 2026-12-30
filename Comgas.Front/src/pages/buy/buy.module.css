@@ -297,3 +297,10 @@
   min-height: 100vh;
   padding-top: var(--space-10);
 }
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}

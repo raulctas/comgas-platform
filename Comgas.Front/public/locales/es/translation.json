@@ -791,7 +791,7 @@
     },
     "account": {
       "title": "Crea tu cuenta para decir quién lo recoge",
-      "text": "Lo que has elegido queda guardado y sigues justo aquí. Con la cuenta ves tus pedidos, su código QR y repites una compra en un momento."
+      "text": "Lo que has elegido queda guardado y, en cuanto confirmes tu correo, sigues justo aquí. Con la cuenta ves tus pedidos, su código QR y repites una compra en un momento."
     },
     "services": {
       "refillHint_one": "Hasta {{count}} recarga: tantas como cilindros tienes.",
@@ -837,8 +837,6 @@
       "errorTitle": "No hemos podido hacer el pedido",
       "errorChanged": "Algo de lo que elegiste ya no está disponible. Revisa los productos, el punto de entrega y quién lo recoge.",
       "errorGeneric": "No se ha cobrado nada. Inténtalo de nuevo en unos minutos.",
-      "unconfirmedTitle": "Confirma tu correo para poder pagar",
-      "unconfirmedText": "Abre el enlace que te enviamos al crear la cuenta. Hasta entonces no se pueden hacer pedidos.",
       "name": "Nombre",
       "email": "Correo electrónico",
       "phone": "Teléfono",
@@ -866,6 +864,12 @@
     "errorTitle": "No hemos podido preparar la compra",
     "errorText": "Inténtalo de nuevo en unos minutos. Si sigue sin funcionar,",
     "onlyCustomers": "Comprar en línea es para los clientes. Con una cuenta de gestión no se puede.",
+    "confirmEmail": {
+      "title": "Confirma tu correo para comprar",
+      "text": "Mira también en el correo no deseado. Cuando lo confirmes, vuelve a esta página para seguir: lo que hayas elegido queda guardado.",
+      "check": "Ya lo he confirmado",
+      "stillPending": "Tu correo todavía no está confirmado. Abre el enlace que te hemos enviado y vuelve a intentarlo."
+    },
     "repeatAccount": {
       "title": "Inicia sesión para repetir el pedido",
       "text": "Después vuelves aquí, con todo ya puesto."

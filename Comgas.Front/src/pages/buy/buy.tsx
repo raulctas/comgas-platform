@@ -20,6 +20,7 @@ import { usePurchaseOptions } from 'queries/purchase-options';
 
 import styles from './buy.module.css';
 import { CollectorStep } from './collector-step';
+import { ConfirmEmailFirst } from './confirm-email-first';
 import { PayerStep } from './payer-step';
 import { optionsAt } from './point-stock';
 import { ServicesStep } from './services-step';
@@ -40,7 +41,7 @@ interface PurchaseProps {
 
 /**
  * Se empieza sin cuenta: hace falta al decir quién recoge, y para repetir un pedido. Con la de un
- * gestor no se puede comprar. Se carga bajo demanda desde BuyPage.
+ * gestor o sin confirmar el correo no se puede comprar. Se carga bajo demanda desde BuyPage.
  */
 export const BuyFlow = () => {
   const { t } = useTranslation();
@@ -61,6 +62,9 @@ export const BuyFlow = () => {
   }
   if (user.data && user.data.role !== 'Customer') {
     return <Alert variant="warning">{t('buyPage.onlyCustomers')}</Alert>;
+  }
+  if (user.data && !user.data.isEmailConfirmed) {
+    return <ConfirmEmailFirst email={user.data.email} />;
   }
   // Al entrar o salir de la cuenta se empieza de nuevo, con lo guardado.
   return <PurchaseLoader key={user.data?.userId} user={user.data ?? null} />;

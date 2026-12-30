@@ -795,7 +795,7 @@
     },
     "account": {
       "title": "Create your account to say who collects it",
-      "text": "What you have chosen is saved and you carry on right here. With the account you see your orders and their QR code, and repeat a purchase in no time."
+      "text": "What you have chosen is saved and, once you confirm your email, you carry on right here. With the account you see your orders and their QR code, and repeat a purchase in no time."
     },
     "services": {
       "refillHint_one": "Up to {{count}} refill: as many as your cylinders.",
@@ -841,8 +841,6 @@
       "errorTitle": "We couldn't place the order",
       "errorChanged": "Something you chose is no longer available. Check the products, the pickup point and who collects it.",
       "errorGeneric": "Nothing was charged. Try again in a few minutes.",
-      "unconfirmedTitle": "Confirm your email to be able to pay",
-      "unconfirmedText": "Open the link we sent you when you created the account. Until then, orders cannot be placed.",
       "name": "Name",
       "email": "Email",
       "phone": "Phone",
@@ -870,6 +868,12 @@
     "errorTitle": "We couldn't get your purchase ready",
     "errorText": "Try again in a few minutes. If it still doesn’t work,",
     "onlyCustomers": "Buying online is for customers. It is not available with a management account.",
+    "confirmEmail": {
+      "title": "Confirm your email to buy",
+      "text": "Check your spam folder too. Once you confirm it, come back to this page to carry on: anything you have chosen is saved.",
+      "check": "I have confirmed it",
+      "stillPending": "Your email is not confirmed yet. Open the link we sent you and try again."
+    },
     "repeatAccount": {
       "title": "Sign in to repeat the order",
       "text": "You will come back here with everything filled in."
