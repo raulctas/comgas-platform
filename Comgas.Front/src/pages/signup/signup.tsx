@@ -7,6 +7,7 @@ import { Button } from 'components/button';
 import { CheckboxField } from 'components/checkbox-field';
 import { SelectField } from 'components/select-field';
 import { PhoneField } from 'components/phone-field';
+import { PasswordField } from 'components/password-field';
 import { TextField } from 'components/text-field';
 import { residenceOptions } from 'constants/countries';
 import { routes } from 'constants/routes';
@@ -81,10 +82,9 @@ export const Signup = () => {
           value={form.email}
           onChange={set('email')}
         />
-        <TextField
+        <PasswordField
           label={t('loginPage.password')}
           hint={t('resetPasswordPage.passwordHint')}
-          type="password"
           autoComplete="new-password"
           minLength={12}
           maxLength={128}
