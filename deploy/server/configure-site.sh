@@ -157,10 +157,11 @@ EOF
         try_files \$uri =404;
     }
 
-    # Ficheros con hash en el nombre: caché de un año.
+    # Ficheros con hash en el nombre: caché de un año. Sin "always", para que un 404 no
+    # la lleve: el navegador lo recordaría un año aunque el fichero vuelva a estar.
     location ^~ /assets/ {
         include ${headers_file};
-        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header Cache-Control "public, max-age=31536000, immutable";
         try_files \$uri =404;
     }
 

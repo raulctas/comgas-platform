@@ -5,8 +5,10 @@ import { routes as routePaths } from 'constants/routes';
 import { AccountAreaLayout } from 'layouts/account-area-layout';
 import { AccountLayout } from 'layouts/account-layout';
 import { PublicLayout } from 'layouts/public-layout';
+import { loadChunk } from 'libs/load-chunk';
 import { Buy, ContractRedirect } from 'pages/buy';
 import { Home } from 'pages/home';
+import { LoadError } from 'pages/load-error';
 import { NotFound } from 'pages/not-found';
 
 /**
@@ -18,8 +20,13 @@ const lazyPage = <Module extends Record<string, unknown>>(
   load: () => Promise<Module>,
   name: keyof Module,
 ) => {
-  const Page = lazy(() => load().then((module) => ({ default: module[name] as ComponentType })));
-  return Object.assign(Page, { preload: load });
+  // Una sola descarga para la precarga y la página: a la segunda, Vite ya no espera al CSS.
+  let loading: Promise<Module> | undefined;
+  const loadOnce = () => (loading ??= loadChunk(load));
+  const Page = lazy(() =>
+    loadOnce().then((module) => ({ default: module[name] as ComponentType })),
+  );
+  return Object.assign(Page, { preload: loadOnce });
 };
 
 const Products = lazyPage(() => import('pages/products'), 'Products');
@@ -100,12 +107,13 @@ const LAZY_PAGES: [string, { preload: () => Promise<unknown> }][] = [
  */
 export const preloadPage = (pathname: string) => {
   const entry = LAZY_PAGES.find(([path]) => matchPath(path, pathname));
-  void entry?.[1].preload();
+  // Si falla, el error lo recibe la página al pintarse.
+  entry?.[1].preload().catch(() => {});
 };
 
 /** Rutas de la web. */
 export const routes = (
-  <>
+  <Route errorElement={<LoadError />}>
     <Route element={<PublicLayout />}>
       <Route path={routePaths.home} element={<Home />} />
       <Route path={routePaths.products} element={<Products />} />
@@ -171,5 +179,5 @@ export const routes = (
     {/* El antiguo panel lleva a Mi cuenta. */}
     <Route path={routePaths.admin} element={<Navigate to={routePaths.account} replace />} />
     {DesignSystem && <Route path={routePaths.designSystem} element={<DesignSystem />} />}
-  </>
+  </Route>
 );

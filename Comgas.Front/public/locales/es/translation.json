@@ -81,6 +81,10 @@
     "code": "Error 404",
     "suggestions": "Quizá te interese"
   },
+  "loadError": {
+    "title": "No hemos podido cargar la página",
+    "text": "Comprueba tu conexión a internet y vuelve a intentarlo."
+  },
   "nav": {
     "menu": "Menú",
     "mainNavigation": "Menú principal",

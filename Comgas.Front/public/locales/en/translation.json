@@ -81,6 +81,10 @@
     "code": "Error 404",
     "suggestions": "You may be looking for"
   },
+  "loadError": {
+    "title": "We couldn't load the page",
+    "text": "Check your internet connection and try again."
+  },
   "nav": {
     "menu": "Menu",
     "mainNavigation": "Main menu",
